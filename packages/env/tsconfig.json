@@ -1,0 +1,3 @@
+{
+  "extends": "@sme-suite/config/tsconfig.base.json"
+}

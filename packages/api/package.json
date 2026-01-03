@@ -1,0 +1,33 @@
+{
+  "name": "@sme-suite/api",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {},
+  "dependencies": {
+    "@orpc/server": "catalog:",
+    "@orpc/client": "catalog:",
+    "@orpc/openapi": "catalog:",
+    "@orpc/contract": "catalog:",
+    "@orpc/zod": "catalog:",
+    "hono": "catalog:",
+    "drizzle-orm": "catalog:",
+    "drizzle-zod": "catalog:",
+    "@types/pg": "^8.15.6",
+    "dotenv": "catalog:",
+    "zod": "catalog:",
+    "@sme-suite/env": "workspace:*",
+    "@sme-suite/auth": "workspace:*",
+    "@sme-suite/db": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@sme-suite/config": "workspace:*"
+  }
+}

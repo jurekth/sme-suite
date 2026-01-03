@@ -1,0 +1,27 @@
+{
+  "name": "@sme-suite/auth",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@sme-suite/config": "workspace:*"
+  },
+  "dependencies": {
+    "better-auth": "catalog:",
+    "@polar-sh/better-auth": "catalog:",
+    "@polar-sh/sdk": "^0.34.16",
+    "dotenv": "catalog:",
+    "zod": "catalog:",
+    "@sme-suite/env": "workspace:*",
+    "@sme-suite/db": "workspace:*"
+  }
+}
