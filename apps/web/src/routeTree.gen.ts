@@ -9,31 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TodosRouteImport } from './routes/todos'
-import { Route as SuccessRouteImport } from './routes/success'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as DemoEditRouteImport } from './routes/demo-edit'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedTodosRouteImport } from './routes/_authenticated/todos'
+import { Route as AuthenticatedSitesRouteImport } from './routes/_authenticated/sites'
+import { Route as AuthenticatedDemoEditRouteImport } from './routes/_authenticated/demo-edit'
+import { Route as AuthenticatedSiteSiteIdRouteImport } from './routes/_authenticated/site.$siteId'
+import { Route as AuthenticatedSiteSiteIdIndexRouteImport } from './routes/_authenticated/site.$siteId/index'
+import { Route as AuthenticatedSiteSiteIdPagesRouteImport } from './routes/_authenticated/site.$siteId/pages'
 
-const TodosRoute = TodosRouteImport.update({
-  id: '/todos',
-  path: '/todos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SuccessRoute = SuccessRouteImport.update({
-  id: '/success',
-  path: '/success',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DemoEditRoute = DemoEditRouteImport.update({
-  id: '/demo-edit',
-  path: '/demo-edit',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -41,95 +30,132 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedTodosRoute = AuthenticatedTodosRouteImport.update({
+  id: '/todos',
+  path: '/todos',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSitesRoute = AuthenticatedSitesRouteImport.update({
+  id: '/sites',
+  path: '/sites',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDemoEditRoute = AuthenticatedDemoEditRouteImport.update({
+  id: '/demo-edit',
+  path: '/demo-edit',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSiteSiteIdRoute = AuthenticatedSiteSiteIdRouteImport.update({
+  id: '/site/$siteId',
+  path: '/site/$siteId',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSiteSiteIdIndexRoute =
+  AuthenticatedSiteSiteIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedSiteSiteIdRoute,
+  } as any)
+const AuthenticatedSiteSiteIdPagesRoute =
+  AuthenticatedSiteSiteIdPagesRouteImport.update({
+    id: '/pages',
+    path: '/pages',
+    getParentRoute: () => AuthenticatedSiteSiteIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/demo-edit': typeof DemoEditRoute
   '/login': typeof LoginRoute
-  '/success': typeof SuccessRoute
-  '/todos': typeof TodosRoute
+  '/demo-edit': typeof AuthenticatedDemoEditRoute
+  '/sites': typeof AuthenticatedSitesRoute
+  '/todos': typeof AuthenticatedTodosRoute
+  '/site/$siteId': typeof AuthenticatedSiteSiteIdRouteWithChildren
+  '/site/$siteId/pages': typeof AuthenticatedSiteSiteIdPagesRoute
+  '/site/$siteId/': typeof AuthenticatedSiteSiteIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/demo-edit': typeof DemoEditRoute
   '/login': typeof LoginRoute
-  '/success': typeof SuccessRoute
-  '/todos': typeof TodosRoute
+  '/demo-edit': typeof AuthenticatedDemoEditRoute
+  '/sites': typeof AuthenticatedSitesRoute
+  '/todos': typeof AuthenticatedTodosRoute
+  '/site/$siteId/pages': typeof AuthenticatedSiteSiteIdPagesRoute
+  '/site/$siteId': typeof AuthenticatedSiteSiteIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/dashboard': typeof DashboardRoute
-  '/demo-edit': typeof DemoEditRoute
   '/login': typeof LoginRoute
-  '/success': typeof SuccessRoute
-  '/todos': typeof TodosRoute
+  '/_authenticated/demo-edit': typeof AuthenticatedDemoEditRoute
+  '/_authenticated/sites': typeof AuthenticatedSitesRoute
+  '/_authenticated/todos': typeof AuthenticatedTodosRoute
+  '/_authenticated/site/$siteId': typeof AuthenticatedSiteSiteIdRouteWithChildren
+  '/_authenticated/site/$siteId/pages': typeof AuthenticatedSiteSiteIdPagesRoute
+  '/_authenticated/site/$siteId/': typeof AuthenticatedSiteSiteIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/dashboard'
-    | '/demo-edit'
     | '/login'
-    | '/success'
+    | '/demo-edit'
+    | '/sites'
     | '/todos'
+    | '/site/$siteId'
+    | '/site/$siteId/pages'
+    | '/site/$siteId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/demo-edit' | '/login' | '/success' | '/todos'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/login'
+    | '/demo-edit'
+    | '/sites'
+    | '/todos'
+    | '/site/$siteId/pages'
+    | '/site/$siteId'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/dashboard'
-    | '/demo-edit'
     | '/login'
-    | '/success'
-    | '/todos'
+    | '/_authenticated/demo-edit'
+    | '/_authenticated/sites'
+    | '/_authenticated/todos'
+    | '/_authenticated/site/$siteId'
+    | '/_authenticated/site/$siteId/pages'
+    | '/_authenticated/site/$siteId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   DashboardRoute: typeof DashboardRoute
-  DemoEditRoute: typeof DemoEditRoute
   LoginRoute: typeof LoginRoute
-  SuccessRoute: typeof SuccessRoute
-  TodosRoute: typeof TodosRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/todos': {
-      id: '/todos'
-      path: '/todos'
-      fullPath: '/todos'
-      preLoaderRoute: typeof TodosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/success': {
-      id: '/success'
-      path: '/success'
-      fullPath: '/success'
-      preLoaderRoute: typeof SuccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/demo-edit': {
-      id: '/demo-edit'
-      path: '/demo-edit'
-      fullPath: '/demo-edit'
-      preLoaderRoute: typeof DemoEditRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -139,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -146,16 +179,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/todos': {
+      id: '/_authenticated/todos'
+      path: '/todos'
+      fullPath: '/todos'
+      preLoaderRoute: typeof AuthenticatedTodosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/sites': {
+      id: '/_authenticated/sites'
+      path: '/sites'
+      fullPath: '/sites'
+      preLoaderRoute: typeof AuthenticatedSitesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/demo-edit': {
+      id: '/_authenticated/demo-edit'
+      path: '/demo-edit'
+      fullPath: '/demo-edit'
+      preLoaderRoute: typeof AuthenticatedDemoEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/site/$siteId': {
+      id: '/_authenticated/site/$siteId'
+      path: '/site/$siteId'
+      fullPath: '/site/$siteId'
+      preLoaderRoute: typeof AuthenticatedSiteSiteIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/site/$siteId/': {
+      id: '/_authenticated/site/$siteId/'
+      path: '/'
+      fullPath: '/site/$siteId/'
+      preLoaderRoute: typeof AuthenticatedSiteSiteIdIndexRouteImport
+      parentRoute: typeof AuthenticatedSiteSiteIdRoute
+    }
+    '/_authenticated/site/$siteId/pages': {
+      id: '/_authenticated/site/$siteId/pages'
+      path: '/pages'
+      fullPath: '/site/$siteId/pages'
+      preLoaderRoute: typeof AuthenticatedSiteSiteIdPagesRouteImport
+      parentRoute: typeof AuthenticatedSiteSiteIdRoute
+    }
   }
 }
 
+interface AuthenticatedSiteSiteIdRouteChildren {
+  AuthenticatedSiteSiteIdPagesRoute: typeof AuthenticatedSiteSiteIdPagesRoute
+  AuthenticatedSiteSiteIdIndexRoute: typeof AuthenticatedSiteSiteIdIndexRoute
+}
+
+const AuthenticatedSiteSiteIdRouteChildren: AuthenticatedSiteSiteIdRouteChildren =
+  {
+    AuthenticatedSiteSiteIdPagesRoute: AuthenticatedSiteSiteIdPagesRoute,
+    AuthenticatedSiteSiteIdIndexRoute: AuthenticatedSiteSiteIdIndexRoute,
+  }
+
+const AuthenticatedSiteSiteIdRouteWithChildren =
+  AuthenticatedSiteSiteIdRoute._addFileChildren(
+    AuthenticatedSiteSiteIdRouteChildren,
+  )
+
+interface AuthenticatedRouteChildren {
+  AuthenticatedDemoEditRoute: typeof AuthenticatedDemoEditRoute
+  AuthenticatedSitesRoute: typeof AuthenticatedSitesRoute
+  AuthenticatedTodosRoute: typeof AuthenticatedTodosRoute
+  AuthenticatedSiteSiteIdRoute: typeof AuthenticatedSiteSiteIdRouteWithChildren
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedDemoEditRoute: AuthenticatedDemoEditRoute,
+  AuthenticatedSitesRoute: AuthenticatedSitesRoute,
+  AuthenticatedTodosRoute: AuthenticatedTodosRoute,
+  AuthenticatedSiteSiteIdRoute: AuthenticatedSiteSiteIdRouteWithChildren,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
   DashboardRoute: DashboardRoute,
-  DemoEditRoute: DemoEditRoute,
   LoginRoute: LoginRoute,
-  SuccessRoute: SuccessRoute,
-  TodosRoute: TodosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

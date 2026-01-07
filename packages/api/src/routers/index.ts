@@ -1,13 +1,11 @@
 import { todoContract } from "./todo";
 import { oc } from "@orpc/contract";
 import z from "zod";
+import { userSchema } from "../schema";
+import { siteContract } from "./sites";
+import { authorizedContractBase } from "./base";
 
-const authorizedContractBase = oc
-  .errors({
-    UNAUTHORIZED: {
-      message: "User is not authorized / authenticated."
-    }
-  })
+
 
 const healthCheckContract = oc
   .input(z.void())
@@ -17,7 +15,7 @@ const privateDataContract = authorizedContractBase
   .input(z.void())
   .output(z.object({
     message: z.string(),
-    user: z.object()
+    user: userSchema
   }))
 
 export const appContract = {
@@ -33,8 +31,11 @@ export const appContract = {
   privateData: privateDataContract,
   healthCheck: healthCheckContract,
   todo: todoContract,
+  site: siteContract
 };
 
 
 //export type AppRouter = typeof appRouter;
 //export type AppRouterClient = RouterClient<typeof appRouter>;
+
+export { authorizedContractBase }

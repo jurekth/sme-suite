@@ -43,7 +43,7 @@ export interface ContainerProps extends BaseComponentProps {
 
 // --- 3. The Node Union ---
 // This list restricts what can be put into the JSON
-export type ComponentType = 'TextBlock';
+export type ComponentType = 'TextBlock' | 'RootNode';
 
 // --- 4. The Recursive JSON Data Structure ---
 export interface CNode {

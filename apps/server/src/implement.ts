@@ -2,6 +2,7 @@ import { type RouterClient } from "@orpc/server";
 import { publicProcedure, protectedProcedure } from "./auth";
 import { todo } from "@sme-suite/db/schema/todo";
 import { db } from "@sme-suite/db";
+import { createSite, getAllSites } from "./site";
 
 const getAllTodo = publicProcedure.todo.getAll
     .handler(async () => {
@@ -9,13 +10,16 @@ const getAllTodo = publicProcedure.todo.getAll
     })
 
 const healthCheck = publicProcedure.healthCheck
-    .handler(() => {
+    .handler(() => { 
         return "OK"
     })
 
 const privateData = protectedProcedure.privateData
     .handler(async ({ context }) => {
-        return context.session?.user
+        return {
+            message: "my message",
+            user: context.session?.user
+        }
     })
 
 export const appRouter = publicProcedure.router({
@@ -23,7 +27,11 @@ export const appRouter = publicProcedure.router({
         getAll: getAllTodo
     },
     privateData: privateData,
-    healthCheck: healthCheck
+    healthCheck: healthCheck,
+    site: {
+        create: createSite,
+        getAll: getAllSites
+    }
 })
 
 export type AppRouter = typeof appRouter;

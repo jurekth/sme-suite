@@ -1,6 +1,4 @@
-import { db } from "@sme-suite/db";
 import { todo } from "@sme-suite/db/schema/todo";
-import { eq } from "drizzle-orm";
 import z from "zod";
 import { oc } from "@orpc/contract";
 import { createInsertSchema } from "drizzle-zod";
@@ -15,6 +13,7 @@ const getAllTodosContract = oc
 export const todoContract = {
   getAll: getAllTodosContract
 }
+
 /*
 export const todoRouterOld = {
   getAll: publicProcedure.handler(async () => {

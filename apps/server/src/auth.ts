@@ -11,7 +11,7 @@ const authMiddleware = implement(appContract)
         }
 
         if (!context.session?.user) {
-            throw errors.UNAUTHORIZED
+            throw errors.UNAUTHORIZED()
         }
 
         return next({
@@ -21,5 +21,5 @@ const authMiddleware = implement(appContract)
         });
     });
 
-export const publicProcedure = implement(appContract)
+export const publicProcedure = implement(appContract).$context<Context>()
 export const protectedProcedure = publicProcedure.use(authMiddleware)

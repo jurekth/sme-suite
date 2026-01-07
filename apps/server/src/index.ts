@@ -43,7 +43,10 @@ export const rpcHandler = new RPCHandler(appRouter, {
   interceptors: [
     onError((error) => {
       console.error(error);
+      
+      
     }),
+
   ],
 });
 

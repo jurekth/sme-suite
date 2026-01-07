@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { orpc } from "@/utils/orpc";
 
-export const Route = createFileRoute("/todos")({
+export const Route = createFileRoute("/_authenticated/todos")({
   component: TodosRoute,
 });
 
@@ -17,6 +17,7 @@ function TodosRoute() {
   const [newTodoText, setNewTodoText] = useState("");
 
   const todos = useQuery(orpc.todo.getAll.queryOptions());
+  
   const createMutation = useMutation(
     orpc.todo.create.mutationOptions({
       onSuccess: () => {
