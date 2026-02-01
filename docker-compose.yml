@@ -1,0 +1,8 @@
+services:
+  clickhouse:
+    extends:
+      file: ./infra/clickhouse/docker-compose.yml
+      service: clickhouse
+
+volumes:
+  clickhouse_data:

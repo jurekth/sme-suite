@@ -4,7 +4,8 @@
   "workspaces": {
     "packages": [
       "apps/*",
-      "packages/*"
+      "packages/*",
+      "infra/*"
     ],
     "catalog": {
       "dotenv": "^17.2.2",
@@ -33,17 +34,21 @@
     "db:push": "turbo -F @sme-suite/db db:push",
     "db:studio": "turbo -F @sme-suite/db db:studio",
     "db:generate": "turbo db:generate",
-    "db:migrate": "turbo -F @sme-suite/db db:migrate"
+    "db:migrate": "turbo -F @sme-suite/db db:migrate",
+    "dev:infra": "docker compose -f docker-compose.yml up -d"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
     "@sme-suite/env": "workspace:*",
-    "dotenv": "catalog:",
-    "zod": "catalog:"
+    "dotenv": "^17.2.3",
+    "lucide-react": "^0.562.0",
+    "react-hook-form": "^7.70.0",
+    "zod": "^4.3.5"
   },
   "devDependencies": {
-    "turbo": "^2.6.3",
-    "typescript": "catalog:",
-    "@types/bun": "catalog:",
+    "turbo": "^2.7.3",
+    "typescript": "^5.9.3",
+    "@types/bun": "^1.3.5",
     "@sme-suite/config": "workspace:*"
   },
   "packageManager": "bun@1.3.5"

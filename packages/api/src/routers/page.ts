@@ -1,0 +1,96 @@
+import z from "zod";
+import { authorizedContractBase } from "./base";
+import { PageIdSchema, ProjectIdSchema } from "@sme-suite/domain";
+
+
+
+// Manually defining schemas to avoid drizzle-zod type mismatches
+const pageSelectSchema = z.object({
+    id: PageIdSchema,
+    name: z.string(),
+    slug: z.string(),
+    content: z.unknown().nullable(),
+});
+
+const pageInsertSchema = z.object({
+    projectId: ProjectIdSchema,
+    name: z.string(),
+    slug: z.string(),
+});
+
+const getAllPages = authorizedContractBase
+    .input(z.object({
+        projectId: ProjectIdSchema
+    }))
+    .output(z.array(pageSelectSchema))
+
+const getOnePage = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Page not found"
+        }
+    })
+    .input(z.object({
+        id: PageIdSchema,
+    }))
+    .output(pageSelectSchema)
+
+const getPageBySlug = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Page not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+        slug: z.string()
+    }))
+    .output(pageSelectSchema)
+
+const createPage = authorizedContractBase
+    .errors({
+        FAILED_TO_CREATE: {
+            message: "Could not create page"
+        }
+    })
+    .input(pageInsertSchema)
+    .output(pageSelectSchema)
+
+const updatePage = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Page not found"
+        },
+        FAILED_TO_UPDATE: {
+            message: "Could not update page"
+        }
+    })
+    .input(z.object({
+        id: PageIdSchema,
+        projectId: ProjectIdSchema,
+        content: z.unknown()
+    }))
+    .output(pageSelectSchema)
+
+const deletePage = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Page not found"
+        }
+    })
+    .input(z.object({
+        id: PageIdSchema,
+    }))
+    .output(z.object({
+        success: z.boolean()
+    }))
+
+export const pageContract = {
+    getAll: getAllPages,
+    getOne: getOnePage,
+    getBySlug: getPageBySlug,
+    create: createPage,
+    update: updatePage,
+    delete: deletePage
+}
+

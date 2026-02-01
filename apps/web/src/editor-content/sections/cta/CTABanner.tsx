@@ -1,0 +1,79 @@
+/**
+ * CTABanner - Full-Width Call to Action Banner
+ *
+ * A clean, prominent CTA section with optional accent background.
+ * Centered layout with elegant spacing.
+ *
+ * Layout:
+ * ┌────────────────────────────────────────────────────┐
+ * │                                                    │
+ * │              Section Headline                      │
+ * │        Supporting description text                 │
+ * │                                                    │
+ * │           [Button 1]  [Button 2]                   │
+ * │                                                    │
+ * └────────────────────────────────────────────────────┘
+ */
+
+import React from 'react';
+import { cn } from '@/lib/utils';
+
+export interface CTABannerProps {
+  /** Pre-rendered body content (heading, description) */
+  bodySlot?: React.ReactNode;
+  /** Pre-rendered action buttons */
+  actionsSlot?: React.ReactNode;
+  /** Use accent/primary background color */
+  accentBackground?: boolean;
+  /** Additional className for the section */
+  className?: string;
+}
+
+export const CTABanner: React.FC<CTABannerProps> = ({
+  bodySlot,
+  actionsSlot,
+  accentBackground = false,
+  className,
+}) => {
+  return (
+    <section
+      className={cn(
+        // Layout
+        'flex flex-col items-center justify-center text-center',
+        // Padding
+        'py-20 lg:py-28 px-6 lg:px-8',
+        // Colors - accent or muted background
+        accentBackground 
+          ? 'bg-theme-primary text-theme-primary-foreground' 
+          : 'bg-theme-muted text-theme-foreground',
+        className
+      )}
+      data-section="cta"
+      data-variant="banner"
+    >
+      <div className="max-w-3xl mx-auto flex flex-col items-center gap-8">
+        {/* Body slot - heading and description */}
+        {bodySlot && (
+          <div 
+            className="flex flex-col items-center gap-4"
+            data-slot="body"
+          >
+            {bodySlot}
+          </div>
+        )}
+
+        {/* Actions slot - CTA buttons */}
+        {actionsSlot && (
+          <div
+            className="flex flex-wrap items-center justify-center gap-4 pt-2"
+            data-slot="actions"
+          >
+            {actionsSlot}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default CTABanner;

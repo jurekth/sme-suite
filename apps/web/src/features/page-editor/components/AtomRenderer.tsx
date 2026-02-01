@@ -1,0 +1,215 @@
+import { useCallback, useState } from "react";
+import { useBuilderStore, useNode } from "../lib/store";
+import { ATOM_REGISTRY, type TextAtomProps, type BadgeAtomProps, type ButtonAtomProps, type DividerAtomProps, type IconAtomProps, type ImageAtomProps, type LinkAtomProps } from "@/editor-content";
+import { cn } from "@/lib/utils";
+import { isComponentNode, type ComponentNode } from "../lib/types";
+import EditableText from "./EditableText";
+import { useQuery } from "@tanstack/react-query";
+import { orpc } from "@/utils/orpc";
+
+
+
+/**
+ * Wrapper component that fetches presigned URLs for images stored in the media library.
+ * Falls back to the static src prop if no mediaId is provided.
+ */
+interface ImageWithPresignedUrlProps extends ImageAtomProps {
+    mediaId?: string;
+}
+
+const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
+    mediaId,
+    src,
+    ...rest
+}) => {
+    // Fetch presigned URL if mediaId is provided
+    const { data: urlData } = useQuery({
+        ...orpc.media.getDownloadUrl.queryOptions({
+            input: { id: mediaId as any, forceDownload: false },
+        }),
+        enabled: !!mediaId,
+        staleTime: 1000 * 60 * 30, // Cache for 30 minutes (URLs expire in 1 hour)
+        gcTime: 1000 * 60 * 35, // Keep in cache for 35 minutes
+    });
+
+    // Use presigned URL if available, otherwise fall back to static src
+    const imageSrc = urlData?.url ?? src;
+
+    const ImageAtom = ATOM_REGISTRY.image;
+    return <ImageAtom src={imageSrc} {...rest} />;
+};
+
+/**
+ * Renders atomic components (buttons, badges, icons, etc.)
+ * This is a leaf node - it cannot contain children.
+ * 
+ * Text components use EditableText for inline editing via contentEditable.
+ */
+interface AtomRendererProps {
+    nodeId: string;
+    /** Slot orientation - determines if hover spans full width or content width */
+    slotOrientation?: 'vertical' | 'horizontal';
+}
+export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientation = 'vertical' }) => {
+    const node = useNode(nodeId);
+    const selectNode = useBuilderStore((state) => state.selectNode);
+    const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
+
+    // Track if this component is being edited (for text components)
+    const [isEditing, setIsEditing] = useState(false);
+
+    // Memoized edit mode change handler
+    const handleEditModeChange = useCallback((editing: boolean) => {
+        setIsEditing(editing);
+    }, []);
+
+    if (!node || !isComponentNode(node)) {
+        return (
+            <div className="p-2 text-xs text-red-500 border border-red-300 rounded">
+                Invalid component: {nodeId}
+            </div>
+        );
+    }
+
+    const isSelected = selectedNodeId === nodeId;
+
+    // Get the atom component from the registry
+    const AtomComponent = ATOM_REGISTRY[node.componentType];
+
+    // Map the node props to atom-specific props
+    const atomProps = mapPropsToAtom(node.componentType, node.props);
+
+    const handleClick = (e: React.MouseEvent) => {
+        // Don't change selection while editing
+        if (isEditing) {
+            e.stopPropagation();
+            return;
+        }
+        e.stopPropagation();
+        selectNode(nodeId);
+    };
+
+    // For text components, use EditableText wrapper
+    const isTextComponent = node.componentType === 'text';
+
+    return (
+        <div
+            onClick={handleClick}
+            data-node-id={nodeId}
+            data-node-type="component"
+            data-component-type={node.componentType}
+            data-editing={isEditing || undefined}
+            className={cn(
+                'rounded-sm transition-colors p-1 -m-1',
+                slotOrientation === 'vertical' ? 'w-full' : 'inline-block',
+                // Cursor: text for text components (double-click to edit), pointer for others
+                isTextComponent ? 'cursor-text' : 'cursor-pointer',
+                // Don't show hover/selection bg when editing
+                !isEditing && isSelected && 'hover:bg-current/10',
+                !isEditing && !isSelected && 'hover:bg-current/10'
+            )}
+        >
+            {/* Render text components with inline editing support */}
+            {isTextComponent ? (
+                <EditableText
+                    nodeId={nodeId}
+                    isSelected={isSelected}
+                    onEditModeChange={handleEditModeChange}
+                    content={atomProps.content as string}
+                    as={atomProps.as as TextAtomProps['as']}
+                    size={atomProps.size as TextAtomProps['size']}
+                    align={atomProps.align as TextAtomProps['align']}
+                    pretty={atomProps.pretty as boolean | undefined}
+                />
+            ) : node.componentType === 'image' ? (
+                // Image components need special handling for presigned URLs
+                <ImageWithPresignedUrl {...(atomProps as unknown as ImageWithPresignedUrlProps)} />
+            ) : AtomComponent ? (
+                // @ts-expect-error - Props are dynamically mapped based on componentType
+                <AtomComponent {...atomProps} />
+            ) : (
+                <div className="p-2 text-xs text-yellow-600 border border-yellow-300 rounded">
+                    Unknown component: {node.componentType}
+                </div>
+            )}
+        </div>
+    );
+};
+
+
+/**
+ * Maps ComponentNode props to the appropriate atom props.
+ * This handles the translation from our normalized store format to component props.
+ */
+function mapPropsToAtom(
+    componentType: ComponentNode['componentType'],
+    props: ComponentNode['props']
+): Record<string, unknown> {
+    switch (componentType) {
+        case 'button': {
+            const buttonVariant = props.variant as ButtonAtomProps['variant'];
+            const buttonSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
+            return {
+                label: props.label || 'Button',
+                variant: buttonVariant || 'primary',
+                size: buttonSize,
+            } satisfies ButtonAtomProps;
+        }
+
+        case 'badge': {
+            const badgeSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
+            return {
+                label: props.label || 'Badge',
+                variant: props.variant === 'secondary' ? 'secondary' :
+                    props.variant === 'outline' ? 'outline' : 'primary',
+                size: badgeSize,
+            } satisfies BadgeAtomProps;
+        }
+
+        case 'link': {
+            const linkSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
+            return {
+                label: props.label || 'Link',
+                href: props.href || '#',
+                variant: props.variant === 'primary' ? 'primary' : 'default',
+                size: linkSize,
+            } satisfies LinkAtomProps;
+        }
+
+        case 'text':
+            return {
+                content: (props.label as string) || (props.content as string) || 'Text content',
+                as: (props.as as TextAtomProps['as']) || 'paragraph',
+                size: props.size as TextAtomProps['size'],
+                align: props.align as TextAtomProps['align'],
+                pretty: props.pretty as boolean | undefined,
+            } satisfies TextAtomProps;
+
+        case 'image':
+            return {
+                src: props.src || 'https://via.placeholder.com/400x300',
+                alt: props.alt || 'Image',
+                aspectRatio: (props.aspectRatio as ImageAtomProps['aspectRatio']) || '16/9',
+                objectFit: (props.objectFit as ImageAtomProps['objectFit']) || 'cover',
+                rounded: (props.rounded as ImageAtomProps['rounded']) || 'md',
+                mediaId: props.mediaId, // Pass through for presigned URL fetching
+            } satisfies ImageAtomProps & { mediaId?: unknown };
+
+        case 'icon':
+            return {
+                name: props.iconName || 'Star',
+                size: (props.size as IconAtomProps['size']) || 'md',
+                color: (props.color as IconAtomProps['color']) || 'default',
+            } satisfies IconAtomProps;
+
+        case 'divider':
+            return {
+                orientation: (props.orientation as DividerAtomProps['orientation']) || 'horizontal',
+                variant: (props.variant as DividerAtomProps['variant']) || 'solid',
+                color: (props.color as DividerAtomProps['color']) || 'default',
+            } satisfies DividerAtomProps;
+
+        default:
+            return props;
+    }
+}

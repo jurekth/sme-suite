@@ -46,7 +46,7 @@ export default function LoginForm({
                 {
                     onSuccess: () => {
                         navigate({
-                            to: "/dashboard",
+                            to: "/projects",
                         });
                         toast.success("Sign in successful");
                     },

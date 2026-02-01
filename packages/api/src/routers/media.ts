@@ -1,0 +1,167 @@
+import z from "zod";
+import { authorizedContractBase } from "./base";
+import { MediaIdSchema, ProjectIdSchema } from "@sme-suite/domain";
+
+// =============================================================================
+// SCHEMAS
+// =============================================================================
+
+const mediaTypeSchema = z.enum(["image", "video", "document", "other"]);
+const mediaStatusSchema = z.enum(["pending", "uploaded", "failed"]);
+
+const mediaSelectSchema = z.object({
+    id: MediaIdSchema,
+    projectId: ProjectIdSchema,
+    filename: z.string(),
+    originalFilename: z.string(),
+    mimeType: z.string(),
+    size: z.number(),
+    s3Key: z.string(),
+    s3Bucket: z.string(),
+    type: mediaTypeSchema,
+    status: mediaStatusSchema,
+    alt: z.string().nullable(),
+    width: z.number().nullable(),
+    height: z.number().nullable(),
+    url: z.string(), // Computed public URL
+    createdAt: z.date(),
+    updatedAt: z.date(),
+});
+
+// =============================================================================
+// CONTRACTS
+// =============================================================================
+
+/**
+ * Request a presigned URL for uploading a file
+ */
+const requestUploadUrl = authorizedContractBase
+    .errors({
+        INVALID_FILE_TYPE: {
+            message: "File type is not allowed"
+        },
+        FILE_TOO_LARGE: {
+            message: "File size exceeds maximum limit"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+        filename: z.string().min(1).max(255),
+        mimeType: z.string().min(1),
+        size: z.number().positive(),
+    }))
+    .output(z.object({
+        uploadUrl: z.string(),
+        mediaId: MediaIdSchema,
+        s3Key: z.string(),
+        expiresAt: z.date(),
+    }));
+
+/**
+ * Confirm that an upload has completed successfully
+ */
+const confirmUpload = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Media not found"
+        },
+        UPLOAD_NOT_FOUND: {
+            message: "File not found in storage"
+        }
+    })
+    .input(z.object({
+        mediaId: MediaIdSchema,
+        width: z.number().positive().optional(),
+        height: z.number().positive().optional(),
+        alt: z.string().max(500).optional(),
+    }))
+    .output(mediaSelectSchema);
+
+/**
+ * Get all media for a project
+ */
+const getAll = authorizedContractBase
+    .input(z.object({
+        projectId: ProjectIdSchema,
+        type: mediaTypeSchema.optional(),
+        limit: z.number().min(1).max(100).default(50),
+        offset: z.number().min(0).default(0),
+    }))
+    .output(z.object({
+        items: z.array(mediaSelectSchema),
+        total: z.number(),
+    }));
+
+/**
+ * Get a single media item
+ */
+const getOne = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Media not found"
+        }
+    })
+    .input(z.object({
+        id: MediaIdSchema,
+    }))
+    .output(mediaSelectSchema);
+
+/**
+ * Update media metadata
+ */
+const update = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Media not found"
+        }
+    })
+    .input(z.object({
+        id: MediaIdSchema,
+        alt: z.string().max(500).optional(),
+    }))
+    .output(mediaSelectSchema);
+
+/**
+ * Delete a media item
+ */
+const deleteMedia = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Media not found"
+        }
+    })
+    .input(z.object({
+        id: MediaIdSchema,
+    }))
+    .output(z.object({
+        success: z.boolean(),
+    }));
+
+/**
+ * Get a presigned URL for downloading/viewing a file
+ */
+const getDownloadUrl = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Media not found"
+        }
+    })
+    .input(z.object({
+        id: MediaIdSchema,
+        /** If true, forces download with original filename */
+        forceDownload: z.boolean().optional().default(false),
+    }))
+    .output(z.object({
+        url: z.string(),
+        expiresAt: z.date(),
+    }));
+
+export const mediaContract = {
+    requestUploadUrl,
+    confirmUpload,
+    getAll,
+    getOne,
+    update,
+    delete: deleteMedia,
+    getDownloadUrl,
+};

@@ -21,12 +21,15 @@ export interface RouterAppContext {
   queryClient: QueryClient;
 }
 
+import { NotFound } from "@/components/not-found";
+
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
+  notFoundComponent: NotFound,
   head: () => ({
     meta: [
       {
-        title: "sme-suite",
+        title: "SME Suite",
       },
       {
         name: "description",
@@ -56,10 +59,10 @@ function RootComponent() {
         disableTransitionOnChange
         storageKey="vite-ui-theme"
       >
-        <div className="h-full w-full flex flex-col">
+        <div className="overflow-x-hidden bg-white flex flex-col h-screen">
           <Outlet />
         </div>
-        <Toaster richColors />
+        <Toaster />
       </ThemeProvider>
       <TanStackRouterDevtools position="bottom-right" />
       <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />

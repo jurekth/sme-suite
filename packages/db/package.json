@@ -27,6 +27,7 @@
     "ws": "^8.18.3",
     "dotenv": "catalog:",
     "zod": "catalog:",
-    "@sme-suite/env": "workspace:*"
+    "@sme-suite/env": "workspace:*",
+    "@sme-suite/domain": "workspace:*"
   }
 }

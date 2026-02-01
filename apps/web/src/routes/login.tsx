@@ -11,6 +11,6 @@ export const Route = createFileRoute("/login")({
 function RouteComponent() {
   const [showSignIn, setShowSignIn] = useState(false);
 
-  return <div className="flex w-full h-full items-center justify-center bg-neutral-100">
+  return <div className="flex w-full h-full items-center justify-center">
     <LoginForm className="max-w-[420px]"/></div>
 }

@@ -10,24 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedTodosRouteImport } from './routes/_authenticated/todos'
-import { Route as AuthenticatedSitesRouteImport } from './routes/_authenticated/sites'
-import { Route as AuthenticatedDemoEditRouteImport } from './routes/_authenticated/demo-edit'
-import { Route as AuthenticatedSiteSiteIdRouteImport } from './routes/_authenticated/site.$siteId'
-import { Route as AuthenticatedSiteSiteIdIndexRouteImport } from './routes/_authenticated/site.$siteId/index'
-import { Route as AuthenticatedSiteSiteIdPagesRouteImport } from './routes/_authenticated/site.$siteId/pages'
+import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
+import { Route as AuthenticatedProjectProjectIdRouteImport } from './routes/_authenticated/project.$projectId'
+import { Route as AuthenticatedProjectProjectIdIndexRouteImport } from './routes/_authenticated/project.$projectId/index'
+import { Route as AuthenticatedProjectProjectIdWebsiteRouteImport } from './routes/_authenticated/project.$projectId/website'
+import { Route as AuthenticatedProjectProjectIdSettingsRouteImport } from './routes/_authenticated/project.$projectId/settings'
+import { Route as AuthenticatedProjectProjectIdPagesRouteImport } from './routes/_authenticated/project.$projectId/pages'
+import { Route as AuthenticatedProjectProjectIdMediaRouteImport } from './routes/_authenticated/project.$projectId/media'
+import { Route as AuthenticatedProjectProjectIdDiscoverabilityRouteImport } from './routes/_authenticated/project.$projectId/discoverability'
+import { Route as AuthenticatedProjectProjectIdBrandingRouteImport } from './routes/_authenticated/project.$projectId/branding'
+import { Route as AuthenticatedProjectProjectIdAnalyticsRouteImport } from './routes/_authenticated/project.$projectId/analytics'
+import { Route as AuthenticatedProjectProjectIdPreviewIndexRouteImport } from './routes/_authenticated/project.$projectId/preview.index'
+import { Route as AuthenticatedProjectProjectIdPreviewSlugRouteImport } from './routes/_authenticated/project.$projectId/preview.$slug'
+import { Route as AuthenticatedProjectProjectIdPagePageIdRouteImport } from './routes/_authenticated/project.$projectId/page.$pageId'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -39,113 +40,193 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedTodosRoute = AuthenticatedTodosRouteImport.update({
-  id: '/todos',
-  path: '/todos',
+const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedSitesRoute = AuthenticatedSitesRouteImport.update({
-  id: '/sites',
-  path: '/sites',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedDemoEditRoute = AuthenticatedDemoEditRouteImport.update({
-  id: '/demo-edit',
-  path: '/demo-edit',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedSiteSiteIdRoute = AuthenticatedSiteSiteIdRouteImport.update({
-  id: '/site/$siteId',
-  path: '/site/$siteId',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedSiteSiteIdIndexRoute =
-  AuthenticatedSiteSiteIdIndexRouteImport.update({
+const AuthenticatedProjectProjectIdRoute =
+  AuthenticatedProjectProjectIdRouteImport.update({
+    id: '/project/$projectId',
+    path: '/project/$projectId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedProjectProjectIdIndexRoute =
+  AuthenticatedProjectProjectIdIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => AuthenticatedSiteSiteIdRoute,
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
-const AuthenticatedSiteSiteIdPagesRoute =
-  AuthenticatedSiteSiteIdPagesRouteImport.update({
+const AuthenticatedProjectProjectIdWebsiteRoute =
+  AuthenticatedProjectProjectIdWebsiteRouteImport.update({
+    id: '/website',
+    path: '/website',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdSettingsRoute =
+  AuthenticatedProjectProjectIdSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdPagesRoute =
+  AuthenticatedProjectProjectIdPagesRouteImport.update({
     id: '/pages',
     path: '/pages',
-    getParentRoute: () => AuthenticatedSiteSiteIdRoute,
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdMediaRoute =
+  AuthenticatedProjectProjectIdMediaRouteImport.update({
+    id: '/media',
+    path: '/media',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdDiscoverabilityRoute =
+  AuthenticatedProjectProjectIdDiscoverabilityRouteImport.update({
+    id: '/discoverability',
+    path: '/discoverability',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdBrandingRoute =
+  AuthenticatedProjectProjectIdBrandingRouteImport.update({
+    id: '/branding',
+    path: '/branding',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdAnalyticsRoute =
+  AuthenticatedProjectProjectIdAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdPreviewIndexRoute =
+  AuthenticatedProjectProjectIdPreviewIndexRouteImport.update({
+    id: '/preview/',
+    path: '/preview/',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdPreviewSlugRoute =
+  AuthenticatedProjectProjectIdPreviewSlugRouteImport.update({
+    id: '/preview/$slug',
+    path: '/preview/$slug',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdPagePageIdRoute =
+  AuthenticatedProjectProjectIdPagePageIdRouteImport.update({
+    id: '/page/$pageId',
+    path: '/page/$pageId',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
-  '/demo-edit': typeof AuthenticatedDemoEditRoute
-  '/sites': typeof AuthenticatedSitesRoute
-  '/todos': typeof AuthenticatedTodosRoute
-  '/site/$siteId': typeof AuthenticatedSiteSiteIdRouteWithChildren
-  '/site/$siteId/pages': typeof AuthenticatedSiteSiteIdPagesRoute
-  '/site/$siteId/': typeof AuthenticatedSiteSiteIdIndexRoute
+  '/projects': typeof AuthenticatedProjectsRoute
+  '/project/$projectId': typeof AuthenticatedProjectProjectIdRouteWithChildren
+  '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
+  '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
+  '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
+  '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
+  '/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
+  '/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
+  '/project/$projectId/': typeof AuthenticatedProjectProjectIdIndexRoute
+  '/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
+  '/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
+  '/project/$projectId/preview': typeof AuthenticatedProjectProjectIdPreviewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
-  '/demo-edit': typeof AuthenticatedDemoEditRoute
-  '/sites': typeof AuthenticatedSitesRoute
-  '/todos': typeof AuthenticatedTodosRoute
-  '/site/$siteId/pages': typeof AuthenticatedSiteSiteIdPagesRoute
-  '/site/$siteId': typeof AuthenticatedSiteSiteIdIndexRoute
+  '/projects': typeof AuthenticatedProjectsRoute
+  '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
+  '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
+  '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
+  '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
+  '/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
+  '/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
+  '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
+  '/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
+  '/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
+  '/project/$projectId/preview': typeof AuthenticatedProjectProjectIdPreviewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/dashboard': typeof DashboardRoute
   '/login': typeof LoginRoute
-  '/_authenticated/demo-edit': typeof AuthenticatedDemoEditRoute
-  '/_authenticated/sites': typeof AuthenticatedSitesRoute
-  '/_authenticated/todos': typeof AuthenticatedTodosRoute
-  '/_authenticated/site/$siteId': typeof AuthenticatedSiteSiteIdRouteWithChildren
-  '/_authenticated/site/$siteId/pages': typeof AuthenticatedSiteSiteIdPagesRoute
-  '/_authenticated/site/$siteId/': typeof AuthenticatedSiteSiteIdIndexRoute
+  '/_authenticated/projects': typeof AuthenticatedProjectsRoute
+  '/_authenticated/project/$projectId': typeof AuthenticatedProjectProjectIdRouteWithChildren
+  '/_authenticated/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
+  '/_authenticated/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/_authenticated/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
+  '/_authenticated/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
+  '/_authenticated/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
+  '/_authenticated/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
+  '/_authenticated/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
+  '/_authenticated/project/$projectId/': typeof AuthenticatedProjectProjectIdIndexRoute
+  '/_authenticated/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
+  '/_authenticated/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
+  '/_authenticated/project/$projectId/preview/': typeof AuthenticatedProjectProjectIdPreviewIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/dashboard'
     | '/login'
-    | '/demo-edit'
-    | '/sites'
-    | '/todos'
-    | '/site/$siteId'
-    | '/site/$siteId/pages'
-    | '/site/$siteId/'
+    | '/projects'
+    | '/project/$projectId'
+    | '/project/$projectId/analytics'
+    | '/project/$projectId/branding'
+    | '/project/$projectId/discoverability'
+    | '/project/$projectId/media'
+    | '/project/$projectId/pages'
+    | '/project/$projectId/settings'
+    | '/project/$projectId/website'
+    | '/project/$projectId/'
+    | '/project/$projectId/page/$pageId'
+    | '/project/$projectId/preview/$slug'
+    | '/project/$projectId/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/dashboard'
     | '/login'
-    | '/demo-edit'
-    | '/sites'
-    | '/todos'
-    | '/site/$siteId/pages'
-    | '/site/$siteId'
+    | '/projects'
+    | '/project/$projectId/analytics'
+    | '/project/$projectId/branding'
+    | '/project/$projectId/discoverability'
+    | '/project/$projectId/media'
+    | '/project/$projectId/pages'
+    | '/project/$projectId/settings'
+    | '/project/$projectId/website'
+    | '/project/$projectId'
+    | '/project/$projectId/page/$pageId'
+    | '/project/$projectId/preview/$slug'
+    | '/project/$projectId/preview'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/dashboard'
     | '/login'
-    | '/_authenticated/demo-edit'
-    | '/_authenticated/sites'
-    | '/_authenticated/todos'
-    | '/_authenticated/site/$siteId'
-    | '/_authenticated/site/$siteId/pages'
-    | '/_authenticated/site/$siteId/'
+    | '/_authenticated/projects'
+    | '/_authenticated/project/$projectId'
+    | '/_authenticated/project/$projectId/analytics'
+    | '/_authenticated/project/$projectId/branding'
+    | '/_authenticated/project/$projectId/discoverability'
+    | '/_authenticated/project/$projectId/media'
+    | '/_authenticated/project/$projectId/pages'
+    | '/_authenticated/project/$projectId/settings'
+    | '/_authenticated/project/$projectId/website'
+    | '/_authenticated/project/$projectId/'
+    | '/_authenticated/project/$projectId/page/$pageId'
+    | '/_authenticated/project/$projectId/preview/$slug'
+    | '/_authenticated/project/$projectId/preview/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  DashboardRoute: typeof DashboardRoute
   LoginRoute: typeof LoginRoute
 }
 
@@ -156,13 +237,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -179,79 +253,154 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/todos': {
-      id: '/_authenticated/todos'
-      path: '/todos'
-      fullPath: '/todos'
-      preLoaderRoute: typeof AuthenticatedTodosRouteImport
+    '/_authenticated/projects': {
+      id: '/_authenticated/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof AuthenticatedProjectsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/sites': {
-      id: '/_authenticated/sites'
-      path: '/sites'
-      fullPath: '/sites'
-      preLoaderRoute: typeof AuthenticatedSitesRouteImport
+    '/_authenticated/project/$projectId': {
+      id: '/_authenticated/project/$projectId'
+      path: '/project/$projectId'
+      fullPath: '/project/$projectId'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/demo-edit': {
-      id: '/_authenticated/demo-edit'
-      path: '/demo-edit'
-      fullPath: '/demo-edit'
-      preLoaderRoute: typeof AuthenticatedDemoEditRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/site/$siteId': {
-      id: '/_authenticated/site/$siteId'
-      path: '/site/$siteId'
-      fullPath: '/site/$siteId'
-      preLoaderRoute: typeof AuthenticatedSiteSiteIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/site/$siteId/': {
-      id: '/_authenticated/site/$siteId/'
+    '/_authenticated/project/$projectId/': {
+      id: '/_authenticated/project/$projectId/'
       path: '/'
-      fullPath: '/site/$siteId/'
-      preLoaderRoute: typeof AuthenticatedSiteSiteIdIndexRouteImport
-      parentRoute: typeof AuthenticatedSiteSiteIdRoute
+      fullPath: '/project/$projectId/'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdIndexRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
-    '/_authenticated/site/$siteId/pages': {
-      id: '/_authenticated/site/$siteId/pages'
+    '/_authenticated/project/$projectId/website': {
+      id: '/_authenticated/project/$projectId/website'
+      path: '/website'
+      fullPath: '/project/$projectId/website'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdWebsiteRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/settings': {
+      id: '/_authenticated/project/$projectId/settings'
+      path: '/settings'
+      fullPath: '/project/$projectId/settings'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdSettingsRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/pages': {
+      id: '/_authenticated/project/$projectId/pages'
       path: '/pages'
-      fullPath: '/site/$siteId/pages'
-      preLoaderRoute: typeof AuthenticatedSiteSiteIdPagesRouteImport
-      parentRoute: typeof AuthenticatedSiteSiteIdRoute
+      fullPath: '/project/$projectId/pages'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdPagesRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/media': {
+      id: '/_authenticated/project/$projectId/media'
+      path: '/media'
+      fullPath: '/project/$projectId/media'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdMediaRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/discoverability': {
+      id: '/_authenticated/project/$projectId/discoverability'
+      path: '/discoverability'
+      fullPath: '/project/$projectId/discoverability'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/branding': {
+      id: '/_authenticated/project/$projectId/branding'
+      path: '/branding'
+      fullPath: '/project/$projectId/branding'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdBrandingRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/analytics': {
+      id: '/_authenticated/project/$projectId/analytics'
+      path: '/analytics'
+      fullPath: '/project/$projectId/analytics'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/preview/': {
+      id: '/_authenticated/project/$projectId/preview/'
+      path: '/preview'
+      fullPath: '/project/$projectId/preview'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdPreviewIndexRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/preview/$slug': {
+      id: '/_authenticated/project/$projectId/preview/$slug'
+      path: '/preview/$slug'
+      fullPath: '/project/$projectId/preview/$slug'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdPreviewSlugRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/page/$pageId': {
+      id: '/_authenticated/project/$projectId/page/$pageId'
+      path: '/page/$pageId'
+      fullPath: '/project/$projectId/page/$pageId'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdPagePageIdRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
   }
 }
 
-interface AuthenticatedSiteSiteIdRouteChildren {
-  AuthenticatedSiteSiteIdPagesRoute: typeof AuthenticatedSiteSiteIdPagesRoute
-  AuthenticatedSiteSiteIdIndexRoute: typeof AuthenticatedSiteSiteIdIndexRoute
+interface AuthenticatedProjectProjectIdRouteChildren {
+  AuthenticatedProjectProjectIdAnalyticsRoute: typeof AuthenticatedProjectProjectIdAnalyticsRoute
+  AuthenticatedProjectProjectIdBrandingRoute: typeof AuthenticatedProjectProjectIdBrandingRoute
+  AuthenticatedProjectProjectIdDiscoverabilityRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
+  AuthenticatedProjectProjectIdMediaRoute: typeof AuthenticatedProjectProjectIdMediaRoute
+  AuthenticatedProjectProjectIdPagesRoute: typeof AuthenticatedProjectProjectIdPagesRoute
+  AuthenticatedProjectProjectIdSettingsRoute: typeof AuthenticatedProjectProjectIdSettingsRoute
+  AuthenticatedProjectProjectIdWebsiteRoute: typeof AuthenticatedProjectProjectIdWebsiteRoute
+  AuthenticatedProjectProjectIdIndexRoute: typeof AuthenticatedProjectProjectIdIndexRoute
+  AuthenticatedProjectProjectIdPagePageIdRoute: typeof AuthenticatedProjectProjectIdPagePageIdRoute
+  AuthenticatedProjectProjectIdPreviewSlugRoute: typeof AuthenticatedProjectProjectIdPreviewSlugRoute
+  AuthenticatedProjectProjectIdPreviewIndexRoute: typeof AuthenticatedProjectProjectIdPreviewIndexRoute
 }
 
-const AuthenticatedSiteSiteIdRouteChildren: AuthenticatedSiteSiteIdRouteChildren =
+const AuthenticatedProjectProjectIdRouteChildren: AuthenticatedProjectProjectIdRouteChildren =
   {
-    AuthenticatedSiteSiteIdPagesRoute: AuthenticatedSiteSiteIdPagesRoute,
-    AuthenticatedSiteSiteIdIndexRoute: AuthenticatedSiteSiteIdIndexRoute,
+    AuthenticatedProjectProjectIdAnalyticsRoute:
+      AuthenticatedProjectProjectIdAnalyticsRoute,
+    AuthenticatedProjectProjectIdBrandingRoute:
+      AuthenticatedProjectProjectIdBrandingRoute,
+    AuthenticatedProjectProjectIdDiscoverabilityRoute:
+      AuthenticatedProjectProjectIdDiscoverabilityRoute,
+    AuthenticatedProjectProjectIdMediaRoute:
+      AuthenticatedProjectProjectIdMediaRoute,
+    AuthenticatedProjectProjectIdPagesRoute:
+      AuthenticatedProjectProjectIdPagesRoute,
+    AuthenticatedProjectProjectIdSettingsRoute:
+      AuthenticatedProjectProjectIdSettingsRoute,
+    AuthenticatedProjectProjectIdWebsiteRoute:
+      AuthenticatedProjectProjectIdWebsiteRoute,
+    AuthenticatedProjectProjectIdIndexRoute:
+      AuthenticatedProjectProjectIdIndexRoute,
+    AuthenticatedProjectProjectIdPagePageIdRoute:
+      AuthenticatedProjectProjectIdPagePageIdRoute,
+    AuthenticatedProjectProjectIdPreviewSlugRoute:
+      AuthenticatedProjectProjectIdPreviewSlugRoute,
+    AuthenticatedProjectProjectIdPreviewIndexRoute:
+      AuthenticatedProjectProjectIdPreviewIndexRoute,
   }
 
-const AuthenticatedSiteSiteIdRouteWithChildren =
-  AuthenticatedSiteSiteIdRoute._addFileChildren(
-    AuthenticatedSiteSiteIdRouteChildren,
+const AuthenticatedProjectProjectIdRouteWithChildren =
+  AuthenticatedProjectProjectIdRoute._addFileChildren(
+    AuthenticatedProjectProjectIdRouteChildren,
   )
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedDemoEditRoute: typeof AuthenticatedDemoEditRoute
-  AuthenticatedSitesRoute: typeof AuthenticatedSitesRoute
-  AuthenticatedTodosRoute: typeof AuthenticatedTodosRoute
-  AuthenticatedSiteSiteIdRoute: typeof AuthenticatedSiteSiteIdRouteWithChildren
+  AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
+  AuthenticatedProjectProjectIdRoute: typeof AuthenticatedProjectProjectIdRouteWithChildren
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedDemoEditRoute: AuthenticatedDemoEditRoute,
-  AuthenticatedSitesRoute: AuthenticatedSitesRoute,
-  AuthenticatedTodosRoute: AuthenticatedTodosRoute,
-  AuthenticatedSiteSiteIdRoute: AuthenticatedSiteSiteIdRouteWithChildren,
+  AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
+  AuthenticatedProjectProjectIdRoute:
+    AuthenticatedProjectProjectIdRouteWithChildren,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -261,7 +410,6 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  DashboardRoute: DashboardRoute,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

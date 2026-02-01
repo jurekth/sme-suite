@@ -78,4 +78,14 @@ app.get("/", (c) => {
   return c.text("OK");
 });
 
-export default app;
+// TODO: Implement WebSocket collab handler
+// app.get("/collab/:pageId", upgradeWebSocket((c) => ({
+//   onMessage(event, ws) { ... },
+//   onClose() { ... },
+// })))
+
+export default {
+  port: 3000,
+  hostname: "0.0.0.0",
+  fetch: app.fetch,
+};

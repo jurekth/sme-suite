@@ -1,6 +1,5 @@
-import { IconCirclePlusFilled, IconMail, type Icon } from "@tabler/icons-react"
-
-import { Button } from "@/components/ui/button"
+import type { Icon as TablerIcon } from "@tabler/icons-react"
+import type { LucideIcon } from "lucide-react"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -10,44 +9,40 @@ import {
 } from "@/components/ui/sidebar"
 import { Link } from "@tanstack/react-router"
 
+type IconType = TablerIcon | LucideIcon
+
 export function NavMain({
   items,
 }: {
   items: {
     title: string
     url: string
-    icon?: Icon
+    icon?: IconType
+    exact?: boolean
   }[]
 }) {
   return (
     <SidebarGroup>
-      <SidebarGroupContent className="flex flex-col gap-2">
-        {/*
-        <SidebarMenu>
-          <SidebarMenuItem className="flex items-center gap-2">
-                       <SidebarMenuButton
-              tooltip="Quick Create"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear"
-            >
-              <IconCirclePlusFilled />
-              <span>Quick Create</span>
-            </SidebarMenuButton>
-            <Button
-              size="icon"
-              className="size-8 group-data-[collapsible=icon]:opacity-0"
-              variant="outline"
-            >
-              <IconMail />
-              <span className="sr-only">Inbox</span>
-            </Button>
-          </SidebarMenuItem>
-        </SidebarMenu>*/}
+      <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton tooltip={item.title}>
-                {item.icon && <item.icon />}
-                <Link to={item.url}>{item.title}</Link>
+              <SidebarMenuButton
+                tooltip={item.title} // 1. This prop handles the collapsed tooltip automatically
+                asChild
+                className="w-full group/menu-btn hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 ease-in-out" // Keep your custom group
+              >
+                <Link
+                  to={item.url}
+                  activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-medium" }}
+                  activeOptions={{ exact: item.exact }}                  
+                  className="flex items-center gap-2 w-full" 
+                >
+                  {item.icon && <item.icon />}
+                  <span className="transition-transform duration-200 group-hover/menu-btn:translate-x-1">
+                    {item.title}
+                  </span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}

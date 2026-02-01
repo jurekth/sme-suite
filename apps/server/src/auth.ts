@@ -1,6 +1,7 @@
 import { implement } from "@orpc/server";
 import type { Context } from "./context";
 import { appContract } from "@sme-suite/api/routers/index";
+import type { UserId } from "@sme-suite/domain";
 
 
 const authMiddleware = implement(appContract)
@@ -16,7 +17,13 @@ const authMiddleware = implement(appContract)
 
         return next({
             context: {
-                session: context.session,
+                session: {
+                    ...context.session,
+                    user: {
+                        ...context.session.user,
+                        id: context.session.user.id as UserId,                        
+                    }
+                },
             },
         });
     });

@@ -4,6 +4,8 @@ import {
   IconLogout,
   IconNotification,
   IconUserCircle,
+  IconMoon,
+  IconSun
 } from "@tabler/icons-react"
 
 import {
@@ -28,6 +30,8 @@ import {
 } from "@/components/ui/sidebar"
 import { type UserSchema } from "@sme-suite/api/schema";
 import { authClient } from "@/lib/auth-client";
+import { useNavigate } from "@tanstack/react-router";
+import { useTheme } from "next-themes";
 
 export function UserMenu({
   user,
@@ -35,7 +39,9 @@ export function UserMenu({
   user: UserSchema
 }) {
   const { isMobile } = useSidebar()
-
+  const navigate = useNavigate()
+  const { setTheme, theme } = useTheme()
+  
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -92,9 +98,19 @@ export function UserMenu({
                 <IconNotification />
                 Notifications
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+                {theme === "dark" ? <IconSun /> : <IconMoon />}
+                {theme === "dark" ? "Light Mode" : "Dark Mode"}
+              </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => authClient.signOut()}>
+            <DropdownMenuItem onClick={() => authClient.signOut({
+              fetchOptions: {
+                onSuccess: () => {
+                  navigate({ to: "/login" })
+                }
+              }
+            })}>
               <IconLogout />
               Log out
             </DropdownMenuItem>

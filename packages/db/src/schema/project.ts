@@ -1,0 +1,35 @@
+import { relations } from "drizzle-orm";
+import { pgTable, text, uuid, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
+import { user } from "./auth";
+import { type UserId, type PageId, type ProjectId } from "@sme-suite/domain";
+import type { ProjectSettings } from "./settings";
+
+export const project = pgTable("project", {
+    id: uuid("id").$type<ProjectId>().primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    userOwnerId: text("user_owner_id").$type<UserId>().notNull().references(() => user.id, { onDelete: "cascade" }),
+    settings: jsonb("settings").$type<ProjectSettings>().default({}),
+});
+
+export const page = pgTable("page", {
+    id: uuid("id").$type<PageId>().primaryKey().defaultRandom(),
+    projectId: uuid("project_id").$type<ProjectId>().notNull().references(() => project.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    content: jsonb("content")
+},
+    (table) => [
+        uniqueIndex("pages_project_slug_unique")
+            .on(table.projectId, table.slug),
+    ])
+
+export const projectRelations = relations(project, ({ many }) => ({
+    pages: many(page),
+}));
+
+export const pageRelations = relations(page, ({ one }) => ({
+    project: one(project, {
+        fields: [page.projectId],
+        references: [project.id],
+    }),
+}));

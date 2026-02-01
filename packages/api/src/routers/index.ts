@@ -2,10 +2,12 @@ import { todoContract } from "./todo";
 import { oc } from "@orpc/contract";
 import z from "zod";
 import { userSchema } from "../schema";
-import { siteContract } from "./sites";
+import { projectContract } from "./project";
+import { pageContract } from "./page";
 import { authorizedContractBase } from "./base";
-
-
+import { analyticsContract } from "./analytics";
+import { mediaContract } from "./media";
+import { formContract } from "./form";
 
 const healthCheckContract = oc
   .input(z.void())
@@ -19,23 +21,14 @@ const privateDataContract = authorizedContractBase
   }))
 
 export const appContract = {
-  /*healthCheck: publicProcedure.handler(() => {
-    return "OK";
-  }),
-  privateData: protectedProcedure.handler(({ context }) => {
-    return {
-      message: "This is private",
-      user: context.session?.user,
-    };
-  }),*/
   privateData: privateDataContract,
   healthCheck: healthCheckContract,
   todo: todoContract,
-  site: siteContract
+  project: projectContract,
+  page: pageContract,
+  analytics: analyticsContract,
+  media: mediaContract,
+  form: formContract
 };
-
-
-//export type AppRouter = typeof appRouter;
-//export type AppRouterClient = RouterClient<typeof appRouter>;
 
 export { authorizedContractBase }

@@ -1,0 +1,28 @@
+{
+    "name": "@sme-suite/domain",
+    "type": "module",
+    "exports": {
+      ".": {
+        "default": "./src/index.ts"
+      },
+      "./*": {
+        "default": "./src/*.ts"
+      }
+    },
+    "scripts": {
+      "db:push": "drizzle-kit push",
+      "db:generate": "drizzle-kit generate",
+      "db:studio": "drizzle-kit studio",
+      "db:migrate": "drizzle-kit migrate"
+    },
+    "devDependencies": {
+      "typescript": "catalog:",
+      "@sme-suite/config": "workspace:*"
+    },
+    "dependencies": {
+      "drizzle-orm": "catalog:",      
+      "zod": "catalog:",
+      "@sme-suite/env": "workspace:*"
+    }
+  }
+  

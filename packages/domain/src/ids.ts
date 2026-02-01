@@ -1,0 +1,23 @@
+import z from "zod";
+
+export const ProjectIdSchema = z.uuid().brand("ProjectId");
+export type ProjectId = z.infer<typeof ProjectIdSchema>;
+
+export const UserIdSchema = z.string().brand("UserId")
+export type UserId = z.infer<typeof UserIdSchema>
+
+export const PageIdSchema = z.uuid().brand("PageId");
+export type PageId = z.infer<typeof PageIdSchema>;
+
+export const MediaIdSchema = z.uuid().brand("MediaId");
+export type MediaId = z.infer<typeof MediaIdSchema>;
+
+// Form-related IDs
+export const FormIdSchema = z.uuid().brand("FormId");
+export type FormId = z.infer<typeof FormIdSchema>;
+
+export const FormFieldIdSchema = z.uuid().brand("FormFieldId");
+export type FormFieldId = z.infer<typeof FormFieldIdSchema>;
+
+export const SubmissionIdSchema = z.uuid().brand("SubmissionId");
+export type SubmissionId = z.infer<typeof SubmissionIdSchema>;
