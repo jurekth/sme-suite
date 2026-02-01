@@ -12,7 +12,6 @@ import { Compass, Sparkles } from "lucide-react"
 import { useParams } from "@tanstack/react-router"
 
 import { NavMain } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
 import { UserMenu } from "@/components/sidebar/user-menu"
 import { ProjectSwitcher } from "@/features/projects/project-switcher"
 import { authClient } from "@/lib/auth-client"
