@@ -98,3 +98,26 @@ export const updateProject = protectedProcedure.project.update
         return updatedProject
     })
 
+export const publishProject = protectedProcedure.project.publish
+    .handler(async ({ input, context, errors }) => {
+        const { id, publish } = input
+
+        const [updatedProject] = await db
+            .update(project)
+            .set({
+                isPublished: publish,
+                publishedAt: publish ? new Date() : null,
+            })
+            .where(and(
+                eq(project.id, id),
+                eq(project.userOwnerId, context.session.user.id)
+            ))
+            .returning()
+
+        if (!updatedProject) {
+            throw errors.NOT_FOUND
+        }
+
+        return updatedProject
+    })
+

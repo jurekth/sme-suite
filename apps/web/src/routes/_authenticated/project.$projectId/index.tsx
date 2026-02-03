@@ -44,9 +44,9 @@ import {
   CheckCircle2, 
   Circle,
   ExternalLink,
-  Zap,
-  AlertTriangle
+  Zap
 } from 'lucide-react'
+import { env } from "@sme-suite/env/web"
 
 // --- Dummy Data Constants ---
 
@@ -104,12 +104,14 @@ function RouteComponent() {
             <p className="text-muted-foreground">Here's what's happening with <span className="font-medium text-foreground">{project.name || 'your site'}</span> today.</p>
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="secondary" className="h-9">
-               <a href={`https://${project.id}.yourservice.com`} target="_blank" rel="noreferrer">
+            {project.isPublished && project.subdomain && (
+              <Button asChild variant="secondary" className="h-9">
+                <a href={`https://${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}`} target="_blank" rel="noreferrer">
                   <ExternalLink className="mr-2 h-4 w-4" />
                   View Live Site
-               </a>
-            </Button>
+                </a>
+              </Button>
+            )}
             <Button asChild className="h-9">
               <Link to="/project/$projectId/pages" params={{ projectId }}>
                  Edit Website <ArrowRight className="ml-2 h-4 w-4" />
@@ -162,54 +164,32 @@ function RouteComponent() {
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              {/* LOGIC: Change these booleans to test different states */}
-              {(() => {
-                const isPublished = true; // Replace with project.isPublished
-                const isSystemNormal = true; // Replace with system status check
-
-                if (!isSystemNormal) {
-                  return (
-                    <>
-                      <div className="text-2xl font-bold text-yellow-600 flex items-center gap-2">
-                        <AlertTriangle className="h-6 w-6" />
-                        System Issues
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        We are experiencing some delays.
-                      </p>
-                    </>
-                  );
-                }
-
-                if (isPublished) {
-                  return (
-                    <>
-                      <div className="text-2xl font-bold text-green-600 flex items-center gap-2">
-                        <span className="relative flex h-3 w-3">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-                        </span>
-                        Live
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Your site is online and reachable.
-                      </p>
-                    </>
-                  );
-                }
-
-                return (
-                  <>
-                    <div className="text-2xl font-bold text-blue-600 flex items-center gap-2">
-                      <Globe className="h-6 w-6" />
-                      Unpublished
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Site is in draft mode. Only you can see it.
-                    </p>
-                  </>
-                );
-              })()}
+              {project.isPublished ? (
+                <>
+                  <div className="text-2xl font-bold text-green-600 flex items-center gap-2">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
+                    Live
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {project.subdomain 
+                      ? `Live at ${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}`
+                      : "Your site is online and reachable."}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                    <Globe className="h-6 w-6" />
+                    Private
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Site is in draft mode. Only you can see it.
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
         </div>

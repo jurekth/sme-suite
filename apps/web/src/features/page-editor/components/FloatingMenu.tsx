@@ -601,24 +601,25 @@ const ImageControls: React.FC<ImageControlsProps> = ({ component, onUpdate }) =>
   // Get the media ID from props (if set)
   const mediaId = props.mediaId as string | undefined;
 
-  // Fetch presigned URL for displaying the current image
+  // Fetch signed URL for displaying the current image
   const { data: urlData, isLoading: isLoadingUrl } = useQuery({
-    ...orpc.media.getDownloadUrl.queryOptions({
-      input: { id: mediaId as any, forceDownload: false },
+    ...orpc.media.requestMediaUrl.queryOptions({
+      input: { 
+          id: mediaId as any,
+          options: { width: 400, resizeType: 'fit' }
+      },
     }),
     enabled: !!mediaId,
-    staleTime: 1000 * 60 * 30, // Cache for 30 minutes (URLs expire in 1 hour)
-    gcTime: 1000 * 60 * 35, // Keep in cache for 35 minutes
+    staleTime: 1000 * 60 * 60, // 1 hour
   });
 
   const handleImageSelect = (image: MediaImage) => {
-    // Update both mediaId (for persistence) and src (for runtime display)
+    // Update mediaId - the URL will be fetched by the query when rendered
     onUpdate('mediaId', image.id);
-    onUpdate('src', image.url);
     onUpdate('alt', image.originalFilename);
   };
 
-  const imageUrl = urlData?.url ?? props.src as string;
+  const imageUrl = urlData?.url ?? (props.src as string);
 
   return (
     <div className="space-y-4">

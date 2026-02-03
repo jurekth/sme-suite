@@ -23,14 +23,9 @@ const mediaSelectSchema = z.object({
     alt: z.string().nullable(),
     width: z.number().nullable(),
     height: z.number().nullable(),
-    url: z.string(), // Computed public URL
     createdAt: z.date(),
     updatedAt: z.date(),
 });
-
-// =============================================================================
-// CONTRACTS
-// =============================================================================
 
 /**
  * Request a presigned URL for uploading a file
@@ -137,10 +132,19 @@ const deleteMedia = authorizedContractBase
         success: z.boolean(),
     }));
 
+const imageResizeOptionsSchema = z.object({
+    width: z.number().optional(),
+    height: z.number().optional(),
+    resizeType: z.enum(["fit", "fill", "auto", "force"]).optional(),
+    gravity: z.enum(["sm", "ce", "no", "so", "ea", "we", "noea", "nowe", "soea", "sowe"]).optional(),
+    format: z.enum(["auto", "webp", "avif", "jpeg", "png"]).optional(),
+    quality: z.number().min(1).max(100).optional(),
+});
+
 /**
- * Get a presigned URL for downloading/viewing a file
+ * Request a signed URL for a media file
  */
-const getDownloadUrl = authorizedContractBase
+const requestMediaUrl = authorizedContractBase
     .errors({
         NOT_FOUND: {
             message: "Media not found"
@@ -148,12 +152,10 @@ const getDownloadUrl = authorizedContractBase
     })
     .input(z.object({
         id: MediaIdSchema,
-        /** If true, forces download with original filename */
-        forceDownload: z.boolean().optional().default(false),
+        options: imageResizeOptionsSchema.optional()
     }))
     .output(z.object({
-        url: z.string(),
-        expiresAt: z.date(),
+        url: z.string()
     }));
 
 export const mediaContract = {
@@ -163,5 +165,5 @@ export const mediaContract = {
     getOne,
     update,
     delete: deleteMedia,
-    getDownloadUrl,
+    requestMediaUrl,
 };

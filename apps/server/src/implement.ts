@@ -1,16 +1,16 @@
 import { type RouterClient } from "@orpc/server";
 import { publicProcedure } from "./auth";
-import { createProject, getAllProjects, getOneProject, updateProject } from "./project";
+import { createProject, getAllProjects, getOneProject, updateProject, publishProject } from "./project";
 import { createPage, deletePage, getAllPages, getOnePage, updatePage, getPageBySlug } from "./page";
 import { trackEvent, getDashboardStats } from "./analytics";
 import { 
+    requestMediaUrl,
     requestUploadUrl, 
     confirmUpload, 
     getAllMedia, 
     getOneMedia, 
     updateMedia, 
-    deleteMedia,
-    getDownloadUrl
+    deleteMedia
 } from "./media";
 
 export const appRouter = publicProcedure.router({
@@ -18,7 +18,8 @@ export const appRouter = publicProcedure.router({
         create: createProject,
         getAll: getAllProjects,
         getOne: getOneProject,
-        update: updateProject
+        update: updateProject,
+        publish: publishProject
     },
     page: {
         create: createPage,
@@ -33,13 +34,13 @@ export const appRouter = publicProcedure.router({
         getDashboardStats: getDashboardStats
     },
     media: {
+        requestMediaUrl: requestMediaUrl,
         requestUploadUrl: requestUploadUrl,
         confirmUpload: confirmUpload,
         getAll: getAllMedia,
         getOne: getOneMedia,
         update: updateMedia,
-        delete: deleteMedia,
-        getDownloadUrl: getDownloadUrl
+        delete: deleteMedia
     }
 })
 

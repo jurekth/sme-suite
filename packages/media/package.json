@@ -1,0 +1,25 @@
+{
+  "name": "@sme-suite/media",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./imgproxy": {
+      "default": "./src/imgproxy.ts"
+    }
+  },
+  "scripts": {
+    "check-types": "tsc -b"
+  },
+  "dependencies": {
+    "@sme-suite/env": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/node": "^22",
+    "@sme-suite/config": "workspace:*"
+  }
+}

@@ -8,6 +8,9 @@ const projectSelectSchema = z.object({
     name: z.string(),
     userOwnerId: UserIdSchema,
     settings: z.any().optional(), // Using any for jsonb, can be refined
+    subdomain: z.string().nullable().optional(),
+    isPublished: z.boolean(),
+    publishedAt: z.date().nullable().optional(),
 });
 
 export const pageSelectSchema = z.object({
@@ -32,6 +35,13 @@ const projectInsertSchema = z.object({
 const projectUpdateSchema = z.object({
     id: ProjectIdSchema,
     name: z.string().optional(),
+    subdomain: z.string()
+        .min(3, "Subdomain must be at least 3 characters")
+        .max(63, "Subdomain must be at most 63 characters")
+        .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Invalid subdomain format")
+        .nullable()
+        .optional(),
+    isPublished: z.boolean().optional(),
     settings: z.object({
         description: z.string().optional(),
         contact: z.object({
@@ -85,9 +95,25 @@ const getOneProject = authorizedContractBase
         pages: z.array(pageSelectSchema.strict())
     }))
 
+const publishProject = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        },
+        FAILED_TO_PUBLISH: {
+            message: "Failed to publish project"
+        }
+    })
+    .input(z.object({
+        id: ProjectIdSchema,
+        publish: z.boolean(), // true = publish, false = unpublish
+    }))
+    .output(projectSelectSchema)
+
 export const projectContract = {
     getAll: getAllProjects,
     create: createProject,
     update: updateProject,
-    getOne: getOneProject
+    getOne: getOneProject,
+    publish: publishProject
 }

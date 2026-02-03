@@ -84,45 +84,6 @@ export function useSectionSettings() {
 export { SectionSettingsContext };
 
 // =============================================================================
-// IMAGE WITH PRESIGNED URL
-// =============================================================================
-
-/**
- * Wrapper component that fetches presigned URLs for images stored in the media library.
- * Falls back to the static src prop if no mediaId is provided.
- */
-interface ImageWithPresignedUrlProps extends ImageAtomProps {
-  mediaId?: string;
-}
-
-const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
-  mediaId,
-  src,
-  ...rest
-}) => {
-  // Fetch presigned URL if mediaId is provided
-  const { data: urlData } = useQuery({
-    ...orpc.media.getDownloadUrl.queryOptions({
-      input: { id: mediaId as any, forceDownload: false },
-    }),
-    enabled: !!mediaId,
-    staleTime: 1000 * 60 * 30, // Cache for 30 minutes (URLs expire in 1 hour)
-    gcTime: 1000 * 60 * 35, // Keep in cache for 35 minutes
-  });
-
-  // Use presigned URL if available, otherwise fall back to static src
-  const imageSrc = urlData?.url ?? src;
-
-  const ImageAtom = ATOM_REGISTRY.image;
-  return <ImageAtom src={imageSrc} {...rest} />;
-};
-
-
-
-
-
-
-// =============================================================================
 // 2. SLOT RENDERER
 // =============================================================================
 

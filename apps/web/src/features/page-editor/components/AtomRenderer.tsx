@@ -22,17 +22,19 @@ const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
     src,
     ...rest
 }) => {
-    // Fetch presigned URL if mediaId is provided
+    // Fetch signed URL if mediaId is provided
     const { data: urlData } = useQuery({
-        ...orpc.media.getDownloadUrl.queryOptions({
-            input: { id: mediaId as any, forceDownload: false },
+        ...orpc.media.requestMediaUrl.queryOptions({
+            input: { 
+                id: mediaId as any,
+                options: { width: 800, resizeType: 'fit' } // Optimize for editor view
+            },
         }),
         enabled: !!mediaId,
-        staleTime: 1000 * 60 * 30, // Cache for 30 minutes (URLs expire in 1 hour)
-        gcTime: 1000 * 60 * 35, // Keep in cache for 35 minutes
+        staleTime: 1000 * 60 * 60, // 1 hour
     });
 
-    // Use presigned URL if available, otherwise fall back to static src
+    // Use signed URL if available, otherwise fall back to static src
     const imageSrc = urlData?.url ?? src;
 
     const ImageAtom = ATOM_REGISTRY.image;

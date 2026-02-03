@@ -21,6 +21,10 @@ export const env = createEnv({
     S3_SECRET_ACCESS_KEY: z.string().min(1),
     S3_ENDPOINT: z.string().optional(), // For S3-compatible services like Cloudflare R2, MinIO
     S3_PUBLIC_URL: z.string().optional(), // Public URL prefix for accessing files
+    // Imgproxy Configuration
+    IMGPROXY_URL: z.string().url().optional(),
+    IMGPROXY_KEY: z.string().min(1).optional(),
+    IMGPROXY_SALT: z.string().min(1).optional(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

@@ -186,8 +186,11 @@ const PublicImageAtom: React.FC<ImageAtomProps & { mediaId?: string }> = ({
   ...rest 
 }) => {
   const { data: urlData } = useQuery({
-    ...orpc.media.getDownloadUrl.queryOptions({
-      input: { id: mediaId as any, forceDownload: false },
+    ...orpc.media.requestMediaUrl.queryOptions({
+      input: { 
+          id: mediaId as any,
+          options: { width: 1920 } // Load high quality for public view
+      },
     }),
     enabled: !!mediaId,
     staleTime: 1000 * 60 * 60, // 1 hour

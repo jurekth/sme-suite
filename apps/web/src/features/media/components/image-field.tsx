@@ -70,8 +70,6 @@ export interface ImageBorder {
 export interface ImageFieldValue {
   /** Selected media ID */
   mediaId: MediaId | null
-  /** Media URL (for display) */
-  url?: string
   /** Alt text */
   alt?: string
   /** Object fit mode */
@@ -142,23 +140,24 @@ export function ImageField({
 }: ImageFieldProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
 
-  // Fetch presigned URL for the selected image
+  // Fetch signed URL for the selected image
   const { data: urlData } = useQuery({
-    ...orpc.media.getDownloadUrl.queryOptions({
-      input: { id: value.mediaId as any, forceDownload: false },
+    ...orpc.media.requestMediaUrl.queryOptions({
+      input: { 
+          id: value.mediaId as any,
+          options: { width: 400, resizeType: 'fit' }
+      },
     }),
     enabled: !!value.mediaId,
-    staleTime: 1000 * 60 * 30, // Cache for 30 minutes (URLs expire in 1 hour)
-    gcTime: 1000 * 60 * 35, // Keep in cache for 35 minutes
+    staleTime: 1000 * 60 * 60, // 1 hour
   })
 
-  const imageUrl = urlData?.url ?? value.url
+  const imageUrl = urlData?.url
 
   const handleImageSelect = (image: MediaImage) => {
     onChange({
       ...value,
       mediaId: image.id,
-      url: image.url,
       alt: value.alt || image.originalFilename,
     })
   }
@@ -167,7 +166,6 @@ export function ImageField({
     onChange({
       ...value,
       mediaId: null,
-      url: undefined,
     })
   }
 

@@ -1,0 +1,37 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      # For production with Cloudflare DNS challenge:
+      # CF_API_TOKEN: ${CF_API_TOKEN:-}
+      
+      # Log level (debug, info, warn, error)
+      CADDY_LOG_LEVEL: ${CADDY_LOG_LEVEL:-info}
+    
+    # For local development, use host networking to access localhost services
+    # In production, use Docker networking with service discovery
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    
+    # Healthcheck
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local

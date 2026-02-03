@@ -20,9 +20,7 @@ export function SiteHeader({ title, children }: { title: string, children?: Reac
         <div className="flex items-center gap-2">
           {children}
         </div>
-        <div className="flex-1 flex items-center justify-end">
-            <Button variant={"secondary"}><HelpCircle></HelpCircle> Help</Button>
-        </div>
+
       </div>
     </header>
   )

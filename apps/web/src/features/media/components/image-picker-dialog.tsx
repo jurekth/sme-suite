@@ -43,7 +43,6 @@ import { cn } from '@/lib/utils'
 
 export interface MediaImage {
   id: MediaId
-  url: string
   originalFilename: string
   filename: string
   mimeType: string
@@ -54,7 +53,6 @@ export interface MediaImage {
 
 interface MediaListItem {
   id: string
-  url: string
   originalFilename: string
   filename: string
   mimeType: string
@@ -178,7 +176,6 @@ export function ImagePickerDialog({
   const handleSelectImage = (item: MediaListItem) => {
     onSelect({
       id: item.id as MediaId,
-      url: item.url,
       originalFilename: item.originalFilename,
       filename: item.filename,
       mimeType: item.mimeType,
@@ -319,7 +316,6 @@ interface UploadingFile {
 interface ImageGridItemProps {
   item: {
     id: string
-    url: string
     originalFilename: string
     width: number | null
     height: number | null
@@ -329,13 +325,15 @@ interface ImageGridItemProps {
 }
 
 function ImageGridItem({ item, isSelected, onSelect }: ImageGridItemProps) {
-  // Fetch presigned URL for viewing
+  // Fetch signed URL for viewing (using thumbnail preset)
   const { data: viewUrlData } = useQuery({
-    ...orpc.media.getDownloadUrl.queryOptions({
-      input: { id: item.id as any, forceDownload: false },
+    ...orpc.media.requestMediaUrl.queryOptions({
+      input: { 
+          id: item.id as any,
+          options: { width: 300, resizeType: 'fit' }
+      },
     }),
-    staleTime: 1000 * 60 * 30, // Cache for 30 minutes (URLs expire in 1 hour)
-    gcTime: 1000 * 60 * 35, // Keep in cache for 35 minutes
+    staleTime: 1000 * 60 * 60, // 1 hour
   })
 
   return (

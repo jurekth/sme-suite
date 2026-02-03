@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, uuid, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, uuid, jsonb, uniqueIndex, boolean, timestamp } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { type UserId, type PageId, type ProjectId } from "@sme-suite/domain";
 import type { ProjectSettings } from "./settings";
@@ -9,6 +9,11 @@ export const project = pgTable("project", {
     name: text("name").notNull(),
     userOwnerId: text("user_owner_id").$type<UserId>().notNull().references(() => user.id, { onDelete: "cascade" }),
     settings: jsonb("settings").$type<ProjectSettings>().default({}),
+    // Subdomain for <slug>.<PUBLIC_DOMAIN>
+    subdomain: text("subdomain").unique(),
+    // Publishing status
+    isPublished: boolean("is_published").notNull().default(false),
+    publishedAt: timestamp("published_at"),
 });
 
 export const page = pgTable("page", {

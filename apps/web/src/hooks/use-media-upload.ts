@@ -28,7 +28,6 @@ export interface UploadProgress {
 
 export interface UploadResult {
     id: string;
-    url: string;
     filename: string;
     mimeType: string;
     size: number;
@@ -170,7 +169,6 @@ export function useMediaUpload({ projectId, onSuccess, onError }: UseMediaUpload
             
             const uploadResult: UploadResult = {
                 id: result.id,
-                url: result.url,
                 filename: result.originalFilename,
                 mimeType: result.mimeType,
                 size: result.size,

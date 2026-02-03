@@ -6,7 +6,7 @@
  */
 
 import { cn } from '@/lib/utils';
-import * as LucideIcons from 'lucide-react';
+//import * as LucideIcons from 'lucide-react';
 
 export interface IconAtomProps {
   /** Icon name from Lucide icons (e.g., "ArrowRight", "Check", "Star") */
@@ -41,6 +41,8 @@ const COLOR_CLASSES = {
   secondary: 'text-theme-secondary',
   accent: 'text-theme-accent',
 } as const;
+
+const LucideIcons: any = {};
 
 /**
  * Get Lucide icon component by name

@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  imgproxy:
+    image: darthsim/imgproxy:latest
+    container_name: imgproxy
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      # Security - URL signing (required for obscurity)
+      # These get their values from the env_file in the root docker-compose.yml
+      IMGPROXY_KEY: ${IMGPROXY_KEY:-}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:-}
+      
+      # S3/R2 Configuration - imgproxy uses AWS_ prefixed vars
+      IMGPROXY_USE_S3: "true"
+      IMGPROXY_S3_REGION: ${S3_REGION:-auto}
+      IMGPROXY_S3_ENDPOINT: ${S3_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      
+      # Required for Cloudflare R2 and other S3-compatible services
+      # This tells imgproxy to use path-style URLs (bucket in path, not subdomain)
+      AWS_S3_ADDRESSING_STYLE: path
+      
+      # Performance tuning
+      IMGPROXY_WORKERS: 4
+      IMGPROXY_MAX_SRC_RESOLUTION: 50  # 50 megapixels max source
+      
+      # Auto-format detection (WebP/AVIF based on Accept header)
+      IMGPROXY_AUTO_WEBP: "true"
+      IMGPROXY_AUTO_AVIF: "true"
+      IMGPROXY_PREFERRED_FORMATS: "avif,webp,jpeg"
+      
+      # Quality settings
+      IMGPROXY_QUALITY: 80
+      IMGPROXY_AVIF_SPEED: 5
+      
+      # Cache headers (for CDN caching)
+      IMGPROXY_TTL: 31536000  # 1 year in seconds
+      
+      # Development: allow unsigned URLs if keys not set
+      # Remove this in production!
+      IMGPROXY_ALLOW_INSECURE_URLS: ${IMGPROXY_ALLOW_INSECURE:-false}
+      
+      # Enable debug logging to troubleshoot issues
+      IMGPROXY_LOG_LEVEL: ${IMGPROXY_LOG_LEVEL:-info}

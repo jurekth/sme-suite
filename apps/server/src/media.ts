@@ -13,27 +13,57 @@ import { media } from "@sme-suite/db/schema/media";
 import { eq, and, desc, count } from "drizzle-orm";
 import { protectedProcedure } from "./auth";
 import { env } from "@sme-suite/env/server";
+import { MediaIdSchema, ProjectIdSchema } from "@sme-suite/domain";
 import {
     generateS3Key,
     generatePresignedUploadUrl,
-    generatePresignedDownloadUrl,
-    getPublicUrl,
     validateFile,
     getMediaType,
     checkFileExists,
     deleteFile,
 } from "./s3";
+import { getOptimizedImageUrl } from "./imgproxy";
 
 // =============================================================================
-// HELPER: Add URL to media record
+// HELPER: Transform database media record to API response format
 // =============================================================================
 
-function addUrlToMedia<T extends { s3Key: string }>(record: T): T & { url: string } {
+function transformMediaResponse<T extends { id: string; projectId: string }>(
+    record: T
+): T {
     return {
         ...record,
-        url: getPublicUrl(record.s3Key),
+        id: MediaIdSchema.parse(record.id),
+        projectId: ProjectIdSchema.parse(record.projectId),
     };
 }
+
+// =============================================================================
+// REQUEST MEDIA URL
+// =============================================================================
+
+export const requestMediaUrl = protectedProcedure.media.requestMediaUrl
+    .handler(async ({ input, errors }) => {
+        const { id, options } = input;
+
+        // Find the media record
+        const existingMedia = await db.query.media.findFirst({
+            where: eq(media.id, id),
+        });
+
+        if (!existingMedia) {
+            throw errors.NOT_FOUND;
+        }
+
+        // Generate signed imgproxy URL
+        const url = getOptimizedImageUrl(existingMedia.s3Key, options);
+        
+        if (!url) {
+            throw new Error("imgproxy is not configured. Please set IMGPROXY_URL, IMGPROXY_KEY, and IMGPROXY_SALT environment variables.");
+        }
+
+        return { url };
+    });
 
 // =============================================================================
 // REQUEST UPLOAD URL
@@ -133,7 +163,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload
             throw errors.NOT_FOUND;
         }
 
-        return addUrlToMedia(updatedMedia);
+        return transformMediaResponse(updatedMedia);
     });
 
 // =============================================================================
@@ -169,7 +199,7 @@ export const getAllMedia = protectedProcedure.media.getAll
             .where(and(...conditions));
 
         return {
-            items: items.map(addUrlToMedia),
+            items: items.map(transformMediaResponse),
             total: countResult?.count ?? 0,
         };
     });
@@ -190,7 +220,7 @@ export const getOneMedia = protectedProcedure.media.getOne
             throw errors.NOT_FOUND;
         }
 
-        return addUrlToMedia(foundMedia);
+        return transformMediaResponse(foundMedia);
     });
 
 // =============================================================================
@@ -213,7 +243,7 @@ export const updateMedia = protectedProcedure.media.update
             throw errors.NOT_FOUND;
         }
 
-        return addUrlToMedia(updatedMedia);
+        return transformMediaResponse(updatedMedia);
     });
 
 // =============================================================================
@@ -247,35 +277,3 @@ export const deleteMedia = protectedProcedure.media.delete
         return { success: true };
     });
 
-// =============================================================================
-// GET DOWNLOAD URL
-// =============================================================================
-
-export const getDownloadUrl = protectedProcedure.media.getDownloadUrl
-    .handler(async ({ input, errors }) => {
-        const { id, forceDownload } = input;
-
-        // Find the media record
-        const existingMedia = await db.query.media.findFirst({
-            where: eq(media.id, id),
-        });
-
-        if (!existingMedia) {
-            throw errors.NOT_FOUND;
-        }
-
-        // Generate presigned download URL (1 hour expiry)
-        const expiresIn = 60 * 60;
-        const url = await generatePresignedDownloadUrl({
-            s3Key: existingMedia.s3Key,
-            expiresIn,
-            downloadFilename: forceDownload ? existingMedia.originalFilename : undefined,
-        });
-
-        console.log("[S3] Download URL created")
-
-        return {
-            url,
-            expiresAt: new Date(Date.now() + expiresIn * 1000),
-        };
-    });

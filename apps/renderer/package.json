@@ -1,0 +1,40 @@
+{
+  "name": "@sme-suite/renderer",
+  "type": "module",
+  "main": "src/index.tsx",
+  "scripts": {
+    "build": "tsdown",
+    "build:client": "NODE_ENV=development rollup -c",
+    "build:client:prod": "NODE_ENV=production rollup -c",
+    "check-types": "tsc -b",
+    "dev": "rollup -c && bun run --hot src/index.tsx",
+    "start": "bun run dist/index.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.3",
+    "@sme-suite/db": "workspace:*",
+    "@sme-suite/domain": "workspace:*",
+    "@sme-suite/editor-content": "workspace:*",
+    "@sme-suite/env": "workspace:*",
+    "@sme-suite/media": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^29.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-replace": "^6.0.3",
+    "@rollup/plugin-swc": "^0.4.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@sme-suite/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "rollup": "^4.57.1",
+    "rollup-plugin-visualizer": "^6.0.5",
+    "tsdown": "^0.16.5",
+    "typescript": "catalog:"
+  }
+}

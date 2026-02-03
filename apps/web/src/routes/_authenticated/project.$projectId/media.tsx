@@ -208,7 +208,6 @@ function RouteComponent() {
 // --- Types for Media Item ---
 interface MediaItem {
   id: string;
-  url: string;
   originalFilename: string;
   filename: string;
   mimeType: string;
@@ -224,31 +223,43 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
     const [deleteOpen, setDeleteOpen] = useState(false)
     const [imageUrl, setImageUrl] = useState<string | null>(null)
 
-    // Fetch presigned URL for viewing
+    // Fetch signed URL for viewing (using preview preset for grid)
     const { data: viewUrlData } = useQuery({
-        ...orpc.media.getDownloadUrl.queryOptions({
-            input: { id: item.id as any, forceDownload: false }
+        ...orpc.media.requestMediaUrl.queryOptions({
+            input: { 
+                id: item.id as any,
+                options: { width: 300, resizeType: 'fit' } 
+            }
         }),
-        staleTime: 1000 * 60 * 30, // Cache for 30 minutes (URLs expire in 1 hour)
-        gcTime: 1000 * 60 * 35, // Keep in cache for 35 minutes
+        staleTime: 1000 * 60 * 60, // 1 hour
     })
 
-    // Update image URL when presigned URL is fetched
-    useState(() => {
-        if (viewUrlData?.url) {
-            setImageUrl(viewUrlData.url)
+    const handleCopyLink = async () => {
+        try {
+            // Get a fresh full-size URL for sharing
+            const result = await orpc.media.requestMediaUrl.call({ 
+                id: item.id as any, 
+                options: { width: 1920 } 
+            })
+            navigator.clipboard.writeText(result.url)
+            toast.success("Link copied to clipboard")
+        } catch {
+            toast.error("Failed to get link")
         }
-    })
+    }
 
-    const downloadUrlMutation = useMutation(orpc.media.getDownloadUrl.mutationOptions({
-        onSuccess: (data) => {
-            // Open the presigned download URL
-            window.open(data.url, '_blank')
-        },
-        onError: (err) => {
-            toast.error(err.message)
+    const handleDownload = async () => {
+        try {
+             // Get full size URL for download
+             const result = await orpc.media.requestMediaUrl.call({ 
+                id: item.id as any, 
+                options: { width: 0, resizeType: 'force' } // Original size
+            })
+            window.open(result.url, '_blank')
+        } catch {
+            toast.error("Failed to get download link")
         }
-    }))
+    }
 
     const deleteMutation = useMutation(orpc.media.delete.mutationOptions({
         onSuccess: () => {
@@ -277,24 +288,6 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
         }
     }
 
-    const handleCopyLink = async () => {
-        try {
-            // Get a fresh presigned URL for sharing
-            const result = await orpc.media.getDownloadUrl.call({ 
-                id: item.id as any, 
-                forceDownload: false 
-            })
-            navigator.clipboard.writeText(result.url)
-            toast.success("Link copied to clipboard (expires in 1 hour)")
-        } catch {
-            toast.error("Failed to get link")
-        }
-    }
-
-    const handleDownload = () => {
-        downloadUrlMutation.mutate({ id: item.id as any, forceDownload: true })
-    }
-
     return (
         <>
         <div className="group flex flex-col gap-2">
@@ -305,7 +298,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                 <div className="w-full h-full bg-muted/5 flex items-center justify-center relative">
                    {item.type === 'image' ? (
                        <img 
-                        src={viewUrlData?.url ?? ''} 
+                        src={viewUrlData?.url} 
                         alt={item.originalFilename} 
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
                         onError={(e) => {
@@ -354,9 +347,9 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                         <DropdownMenuItem onClick={handleCopyLink}>
                             <Copy className="mr-2 h-4 w-4" /> Copy Link
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={handleDownload} disabled={downloadUrlMutation.isPending}>
+                        <DropdownMenuItem onClick={handleDownload}>
                             <Download className="mr-2 h-4 w-4" /> 
-                            {downloadUrlMutation.isPending ? 'Loading...' : 'Download'}
+                            Download
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem 
@@ -414,6 +407,14 @@ interface UploadingFile {
   error?: string
 }
 
+function generateUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
 function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
     const [isDragOver, setIsDragOver] = useState(false)
     const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([])
@@ -434,7 +435,7 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
         
         // Add files to uploading state
         const newUploadingFiles: UploadingFile[] = fileArray.map(file => ({
-            id: crypto.randomUUID(),
+            id: generateUUID(),
             file,
             status: 'pending' as const,
             progress: 0,

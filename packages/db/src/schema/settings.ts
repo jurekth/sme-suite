@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 // 1. Define Icon Names as simple strings (No React dependencies)
-export type IconName = "dashboard" | "phone";
+export type IconName = "dashboard" | "phone" | "globe" | "rocket";
 
 // 2. Define the Field Structure
 // We include the 'schema' here so we can infer the Zod object later
 type FieldDefinition = {
   label: string;
-  type: "text" | "textarea" | "email" | "tel";
+  type: "text" | "textarea" | "email" | "tel" | "subdomain";
   placeholder?: string;
   description?: string;
   schema: z.ZodTypeAny; 
@@ -19,6 +19,14 @@ type SectionDefinition = {
   description: string;
   fields: Record<string, FieldDefinition>;
 };
+
+// Subdomain validation: lowercase letters, numbers, hyphens, 3-63 chars
+const subdomainSchema = z.string()
+  .min(3, "Subdomain must be at least 3 characters")
+  .max(63, "Subdomain must be at most 63 characters")
+  .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Subdomain can only contain lowercase letters, numbers, and hyphens (cannot start or end with hyphen)")
+  .optional()
+  .or(z.literal(""));
 
 // 3. The Single Source of Truth for UI config
 export const SETTINGS_CONFIG = {
@@ -39,6 +47,20 @@ export const SETTINGS_CONFIG = {
         type: "textarea",
         placeholder: "Briefly describe your business...",
         schema: z.string().optional(),
+      },
+    },
+  },
+  domain: {
+    title: "Domain",
+    icon: "globe",
+    description: "Configure your site's web address.",
+    fields: {
+      subdomain: {
+        label: "Subdomain",
+        type: "subdomain",
+        placeholder: "mysite",
+        description: "Your site will be available at <subdomain>.<your-domain>",
+        schema: subdomainSchema,
       },
     },
   },
@@ -67,12 +89,25 @@ export const SETTINGS_CONFIG = {
       },
     },
   },
+  publishing: {
+    title: "Publishing",
+    icon: "rocket",
+    description: "Control your site's visibility.",
+    fields: {},
+  },
 } satisfies Record<string, SectionDefinition>;
 
 // 4. Define schema with explicit type structure for proper TypeScript inference
 // Note: 'name' is stored as a separate column in the project table, not in settings
+// Note: 'subdomain' is stored as a separate column in the project table
 export const settingsFormSchema = z.object({
   name: z.string().min(1, "Project name is required"),
+  subdomain: z.string()
+    .min(3, "Subdomain must be at least 3 characters")
+    .max(63, "Subdomain must be at most 63 characters")
+    .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Subdomain can only contain lowercase letters, numbers, and hyphens")
+    .optional()
+    .or(z.literal("")),
   description: z.string().optional(),
   contact: z.object({
     email: z.string().email("Invalid email").optional().or(z.literal("")),
@@ -86,8 +121,8 @@ export const settingsFormSchema = z.object({
   domains: z.array(z.string()).optional(),
 });
 
-// Type for the full form (includes name for form handling)
+// Type for the full form (includes name and subdomain for form handling)
 export type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
-// Type for database storage (excludes name since it's a separate column)
-export type ProjectSettings = Omit<SettingsFormValues, 'name'>;
+// Type for database storage (excludes name and subdomain since they're separate columns)
+export type ProjectSettings = Omit<SettingsFormValues, 'name' | 'subdomain'>;

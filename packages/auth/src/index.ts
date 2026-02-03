@@ -14,13 +14,14 @@ export const auth = betterAuth({
     enabled: true,
   },
   advanced: {
+    // TODO: change to none and secure when using https / production
     defaultCookieAttributes: {
-      sameSite: "none",
-      secure: true,
+      sameSite: "lax",
+      secure: false,
       httpOnly: true,
     },
   },
   plugins: [
-    
+
   ],
 });
