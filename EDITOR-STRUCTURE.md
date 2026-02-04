@@ -21,6 +21,7 @@ This document provides a comprehensive analysis of the SME Suite page editor arc
 │ - Zustand Store (normalized state + Immer + Zundo)              │
 │ - Section/Component definitions (types.ts)                      │
 │ - Registry mappings (ATOM_REGISTRY, SECTION_REGISTRY)           │
+│ - Atom Strategy Pattern (atom-strategies/)                      │
 ├─────────────────────────────────────────────────────────────────┤
 │ LAYER 1: Content/Render Layer                                    │
 │ - Atoms (TextAtom, ButtonAtom, etc.) - leaf components          │
@@ -147,13 +148,47 @@ export const SECTION_REGISTRY = {
 - Different mapping keys (componentType vs variantId)
 - Allows extensibility without coupling
 
-### 3.2 Adding New Components
+### 3.2 Atom Strategy Pattern
+
+**New Architecture Addition**: Each atom type now has a corresponding strategy that defines editor behavior:
+
+```typescript
+// lib/atom-strategies/types.ts
+interface AtomStrategy<TProps> {
+  type: ComponentVariant;
+  label: string;
+  icon: LucideIcon;
+  description: string;
+  defaultProps: TProps;
+  mapProps: (props: ComponentProps) => TProps;
+  EditorComponent: FC<EditorAtomProps>;
+}
+```
+
+**Strategy Registry**:
+```typescript
+export const ATOM_STRATEGY_REGISTRY = {
+  button: buttonStrategy,
+  badge: badgeStrategy,
+  text: textStrategy,
+  // ...
+};
+```
+
+**Benefits:**
+- Separates pure rendering from editor behavior
+- Consistent prop mapping across the editor
+- Reusable editor UI components per atom type
+- Type-safe defaults and validation
+
+### 3.3 Adding New Components
 
 **To add a new Atom**:
 1. Create component in `editor-content/atoms/NewAtom.tsx`
 2. Export from `editor-content/atoms/index.ts`
 3. Add to `ATOM_REGISTRY` in `editor-content/index.ts`
-4. Add to `ComponentVariant` type in `types.ts`
+4. Create strategy in `lib/atom-strategies/newatom-strategy.tsx`
+5. Add to `ATOM_STRATEGY_REGISTRY` in `lib/atom-strategies/registry.ts`
 
 **To add a new Section**:
 1. Create component in `editor-content/sections/category/`
@@ -173,35 +208,31 @@ The flow from normalized state to rendered React components involves several tra
 ```
 Store.nodes['text-1']                    // Source: normalized state
     ↓
-mapPropsToAtom('text', props)            // Transform 1: Map to atom props
+strategy.mapProps(props)                 // Transform 1: Strategy maps to atom props
     ↓
-EditableText receives atomProps          // Transform 2: Render wrapper
+AtomRenderer receives atomProps          // Transform 2: Render wrapper
     ↓
 TextAtom receives final props            // Transform 3: Leaf render
 ```
 
 ### 4.2 Step-by-Step Breakdown
 
-**Step 1: Store Lookup** (in SectionRenderer)
+**Step 1: Store Lookup** (in AtomRenderer)
 ```typescript
 const node = useNode(nodeId);           // Gets ComponentNode from store
-const atomProps = mapPropsToAtom(node.componentType, node.props);
+const strategy = ATOM_STRATEGY_REGISTRY[node.componentType];
+const atomProps = strategy.mapProps(node.props);
 ```
 
-**Step 2: Props Mapping** (mapPropsToAtom function)
+**Step 2: Props Mapping** (strategy.mapProps function)
 ```typescript
-function mapPropsToAtom(componentType, props) {
-  switch (componentType) {
-    case 'text':
-      return {
-        content: props.content || 'Text content',
-        as: props.as || 'p',
-        align: props.align,
-        pretty: props.pretty,
-      } satisfies TextAtomProps;
-    // ... other cases
-  }
-}
+// text-strategy.tsx
+mapProps: (props) => ({
+  content: props.content || 'Text content',
+  as: props.as || 'paragraph',
+  align: props.align,
+  weight: props.weight,
+}),
 ```
 
 **Step 3: Component Resolution**
@@ -215,14 +246,11 @@ const AtomComponent = ATOM_REGISTRY[node.componentType];
 Text components have a special `EditableText` wrapper that handles contentEditable:
 
 ```typescript
-// In SectionRenderer
+// In AtomRenderer
 {isTextComponent ? (
   <EditableText
     nodeId={nodeId}
-    content={atomProps.content}
-    as={atomProps.as}
-    align={atomProps.align}
-    pretty={atomProps.pretty}
+    {...atomProps}
   />
 ) : (
   <AtomComponent {...atomProps} />
@@ -265,7 +293,7 @@ SectionNode.slots['body'] = ['text-1', 'text-2']
               ↓
     For each childId:
       - Get node from store
-      - mapPropsToAtom()
+      - strategy.mapProps()
       - Render AtomComponent
               ↓
     Collect all rendered children
@@ -306,6 +334,7 @@ const SLOT_ORIENTATIONS: Record<string, SlotOrientation> = {
   items: 'horizontal',  // Grid/flex row
   links: 'horizontal',  // Inline, wrapped
   media: 'horizontal',  // Inline
+  logo: 'horizontal',   // Inline (navbar)
 };
 ```
 
@@ -358,7 +387,7 @@ export const useBuilderStore = create<BuilderStore>()(
 
 **Selection**: `selectNode`, `setHoveredNode`
 **Updates**: `updateSettings` (handles both sections and components)
-**CRUD**: `addNode`, `removeNode`, `duplicateSection`, `resetSection`
+**CRUD**: `addNode`, `removeNode`, `duplicateSection`, `resetSection`, `resetToDefault`
 **Reordering**: `moveNode`, `reorderRootSections`
 **Variant**: `swapSectionVariant`
 
@@ -408,6 +437,8 @@ const themeRef = useThemeRef();
 --xforeground: #0f172a
 --xfont-heading: 'Inter'
 --xfont-body: 'Inter'
+--xfont-size: 16
+--xtype-scale: 'balanced'
 --xradius: 0.5rem
 ```
 
@@ -481,8 +512,8 @@ className={cn(
 
 **For Component Props**:
 1. Add to `ComponentProps` interface in `types.ts`
-2. Map in `mapPropsToAtom()` in `SectionRenderer.tsx`
-3. Add UI control in `FloatingMenu.tsx` (for component editing)
+2. Map in strategy's `mapProps()` function
+3. Add UI control in strategy's `EditorComponent`
 4. Apply in Atom component (e.g., `TextAtom.tsx`)
 
 **For Section Settings**:
@@ -531,10 +562,11 @@ This allows users to switch from "Hero A" to "Hero B" without losing content.
 3. **Registry pattern** makes it easy to add new atoms/sections
 4. **CSS variable theming** allows instant brand updates
 5. **Slot-based architecture** provides flexible content composition
+6. **Atom Strategy Pattern** separates concerns and enables type safety
 
 ### 10.2 Areas for Improvement
 
-1. **Props mapping duplication**: `mapPropsToAtom` manually maps each prop. Consider a schema-based approach.
+1. **Props mapping duplication**: Each strategy manually maps props. Consider a schema-based approach.
 
 2. **Type safety**: The `ComponentProps` interface uses index signatures, losing type safety for specific components.
 
@@ -551,12 +583,12 @@ This allows users to switch from "Hero A" to "Hero B" without losing content.
 // Instead of manual mapping
 const TextAtomSchema = {
   content: { type: 'string', default: 'Text content' },
-  as: { type: 'enum', values: ['h1', 'h2', 'p'], default: 'p' },
+  as: { type: 'enum', values: ['heading', 'paragraph', 'eyebrow'], default: 'paragraph' },
   align: { type: 'enum', values: ['left', 'center', 'right'] },
-  pretty: { type: 'boolean', default: false },
+  weight: { type: 'enum', values: ['normal', 'medium', 'semibold', 'bold'] },
 };
 
-// Auto-generate mapPropsToAtom from schema
+// Auto-generate mapProps from schema
 ```
 
 **2. Typed Component Props**:
@@ -584,7 +616,7 @@ const HeroCenteredDefinition = {
   defaultSettings: { alignment: 'center' },
   defaultContent: {
     body: [
-      { componentType: 'text', props: { content: 'Title', as: 'h1' } },
+      { componentType: 'text', props: { content: 'Title', as: 'heading' } },
     ],
   },
 };
@@ -599,23 +631,44 @@ features/page-editor/
 ├── lib/
 │   ├── types.ts              # All type definitions
 │   ├── store.ts              # Zustand store + actions
-│   └── section-catalog.ts    # Section metadata for picker
+│   ├── section-catalog.ts    # Section metadata for picker
+│   ├── sidebar-nav-context.tsx # Sidebar navigation state
+│   └── atom-strategies/      # Atom Strategy Pattern
+│       ├── types.ts          # Strategy interface
+│       ├── registry.ts       # Strategy registry
+│       ├── badge-strategy.tsx
+│       ├── button-strategy.tsx
+│       ├── divider-strategy.tsx
+│       ├── icon-strategy.tsx
+│       ├── image-strategy.tsx
+│       ├── link-strategy.tsx
+│       └── text-strategy.tsx
 ├── components/
-│   ├── SectionRenderer.tsx   # Main section rendering + prop mapping
+│   ├── SectionRenderer.tsx   # Main section rendering (contains PageRenderer)
+│   ├── AtomRenderer.tsx      # Atom rendering with strategy lookup
+│   ├── ComponentPicker.tsx   # UI for adding components
 │   ├── FloatingMenu.tsx      # Component property editor
 │   ├── EditableText.tsx      # Text inline editing wrapper
-│   └── PageCanvas.tsx        # CSS variable injection
+│   ├── PageCanvas.tsx        # CSS variable injection
+│   └── PublicRenderer.tsx    # Public-facing renderer
+└── hooks/
+    ├── useThemeRef.ts        # CSS variable injection hook
+    └── usePagePersistence.ts # Auto-save/load hook
 
 editor-content/
 ├── index.ts                  # ATOM_REGISTRY + SECTION_REGISTRY
 ├── atoms/
 │   ├── TextAtom.tsx          # Leaf text component
 │   ├── ButtonAtom.tsx        # Leaf button component
+│   ├── ImageAtom.tsx         # Image with S3 integration
 │   └── ...
 └── sections/
     ├── hero/
     │   ├── HeroCentered.tsx  # Section component
-    │   └── HeroSplit.tsx
+    │   ├── HeroSplit.tsx
+    │   └── HeroBackground.tsx
+    ├── navbar/
+    │   └── NavbarSimple.tsx  # Navigation bar
     └── ...
 ```
 
@@ -662,25 +715,21 @@ export const TextAtom: React.FC<TextAtomProps> = ({
 };
 ```
 
-**Step 3**: Map props (`SectionRenderer.tsx`)
+**Step 3**: Update strategy (`lib/atom-strategies/text-strategy.tsx`)
 ```typescript
-case 'text':
-  return {
+export const textStrategy: AtomStrategy<TextAtomProps> = {
+  // ... existing config
+  mapProps: (props) => ({
     // ... existing mappings
     maxWidth: props.maxWidth as TextAtomProps['maxWidth'],
-  };
+  }),
+  EditorComponent: TextEditor,
+};
 ```
 
-**Step 4**: Add to EditableText wrapper
+**Step 4**: Add UI control in strategy's EditorComponent
 ```typescript
-<EditableText
-  // ... existing props
-  maxWidth={atomProps.maxWidth}
-/>
-```
-
-**Step 5**: Add UI control (`FloatingMenu.tsx`)
-```typescript
+// Inside TextEditor component
 <ToggleButtonGroup
   label="Max Width"
   value={props.maxWidth as string || 'full'}
@@ -704,7 +753,12 @@ The page editor uses a well-architected three-layer system with clear separation
 2. **Registry pattern** provides extensibility without tight coupling
 3. **Slot-based content** separates layout from content
 4. **CSS variable theming** allows instant brand updates
+5. **Atom Strategy Pattern** separates rendering from editor behavior
 
 The main areas for improvement are around type safety (stricter ComponentProps) and reducing duplication in the props mapping layer.
 
 **Key Takeaway**: Always remember the content/settings split - content lives in slots (ComponentNodes), settings configure how sections look (SectionNode.settings).
+
+---
+
+*Last updated: February 2026*

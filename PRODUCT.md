@@ -19,8 +19,8 @@ An intuitive, all-in-one platform to create, manage, and grow a small business w
 **Concept:** The structural building blocks of each website.
 **Example:** Home, About, Contact, Services, Testimonials.
 **Functionality:**
-- Visual page builder/editor.
-- easy navigation management.
+- Visual page builder/editor with drag-and-drop.
+- Easy navigation management.
 - Pre-built templates for common business needs.
 
 ### 3. Analytics
@@ -34,9 +34,10 @@ An intuitive, all-in-one platform to create, manage, and grow a small business w
 **Concept:** Centralized control over the visual identity of the business.
 **Functionality:**
 - Global settings for Colors (primary, secondary, accent).
-- Typography management (font selection, scaling).
+- Typography management (font selection, scaling, type scale ratios).
 - Logo upload and placement.
 - Business slogans and messaging consistency.
+- Live preview of theme changes.
 
 ### 5. Discoverability (SEO + AI SEO)
 **Concept:** Tools to ensure the website is found by potential customers on search engines.
@@ -47,7 +48,17 @@ An intuitive, all-in-one platform to create, manage, and grow a small business w
   - Keyword strategy generation based on business type.
   - Auto-generated meta descriptions and titles.
 
+### 6. Forms (In Progress)
+**Concept:** Built-in form builder for lead capture and customer inquiries.
+**Functionality:**
+- Visual form builder with drag-and-drop fields.
+- Field types: text, email, phone, textarea, select, checkbox, radio.
+- Form validation and submission handling.
+- Email notifications on form submission.
+- Data export capabilities.
+
 ## Future Scope (Potential)
 - **E-commerce:** Simple product listings and checkout.
 - **Scheduling:** Appointment booking for service-based businesses.
 - **CRM:** Basic customer contact management and newsletters.
+- **Media Library:** Centralized asset management with S3 integration.

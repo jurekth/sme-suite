@@ -9,11 +9,12 @@ This document provides a comprehensive overview of the page editor system in SME
 3. [State Management](#state-management)
 4. [Type System](#type-system)
 5. [Component Architecture](#component-architecture)
-6. [Editor Content (Atoms & Sections)](#editor-content-atoms--sections)
-7. [Theming System](#theming-system)
-8. [Data Flow](#data-flow)
-9. [Section Picker](#section-picker)
-10. [Adding New Components](#adding-new-components)
+6. [Atom Strategy Pattern](#atom-strategy-pattern)
+7. [Editor Content (Atoms & Sections)](#editor-content-atoms--sections)
+8. [Theming System](#theming-system)
+9. [Data Flow](#data-flow)
+10. [Section Picker](#section-picker)
+11. [Adding New Components](#adding-new-components)
 
 ---
 
@@ -22,7 +23,7 @@ This document provides a comprehensive overview of the page editor system in SME
 The page editor is a visual website builder that allows users to construct pages using:
 
 - **Sections**: Container components with predefined layouts (Hero, Features, CTA, etc.)
-- **Atoms**: Leaf components that hold actual content (Text, Button, Image, etc.)
+- **Atoms**: Leaf components that hold actual content (Text, Button, Image, Form Fields, etc.)
 - **Slots**: Named content areas within sections that hold atoms
 
 **Key Principles:**
@@ -30,6 +31,7 @@ The page editor is a visual website builder that allows users to construct pages
 - Slot-based content composition
 - CSS variable theming for live updates
 - Registry pattern for extensibility
+- Atom Strategy Pattern for editor behavior
 - Undo/redo built-in
 
 ---
@@ -45,18 +47,35 @@ page-editor/
 │   ├── page-editor-sidebar.tsx    # Left sidebar navigation
 │   ├── PageCanvas.tsx             # Themed container with CSS vars
 │   ├── SectionRenderer.tsx        # Core rendering (sections, slots, atoms)
+│   ├── AtomRenderer.tsx           # Renders atomic components
+│   ├── ComponentPicker.tsx        # UI for picking components to add
 │   ├── SectionPickerDialog.tsx    # Add new sections dialog
 │   ├── SectionsPanel.tsx          # Section list in sidebar
 │   ├── BrandingPanel.tsx          # Theme/branding editor
 │   ├── FloatingMenu.tsx           # Context menu for components
+│   ├── EditableText.tsx           # Inline editing wrapper for text
+│   ├── PublicRenderer.tsx         # Public-facing page renderer
 │   ├── editor-panels.tsx          # Properties panel
 │   └── toolbar.tsx                # Top toolbar
 ├── hooks/
-│   └── useThemeRef.ts             # CSS variable injection hook
-└── lib/
-    ├── store.ts                   # Zustand store
-    ├── types.ts                   # TypeScript definitions
-    └── section-catalog.ts         # Section definitions for picker
+│   ├── useThemeRef.ts             # CSS variable injection hook
+│   └── usePagePersistence.ts      # Auto-save/load from server
+├── lib/
+│   ├── store.ts                   # Zustand store
+│   ├── types.ts                   # TypeScript definitions
+│   ├── section-catalog.ts         # Section definitions for picker
+│   ├── sidebar-nav-context.tsx    # Sidebar navigation context
+│   └── atom-strategies/           # Atom Strategy Pattern implementations
+│       ├── index.ts               # Strategy exports
+│       ├── registry.ts            # Strategy registry
+│       ├── types.ts               # Strategy type definitions
+│       ├── badge-strategy.tsx     # Badge atom editor behavior
+│       ├── button-strategy.tsx    # Button atom editor behavior
+│       ├── divider-strategy.tsx   # Divider atom editor behavior
+│       ├── icon-strategy.tsx      # Icon atom editor behavior
+│       ├── image-strategy.tsx     # Image atom editor behavior
+│       ├── link-strategy.tsx      # Link atom editor behavior
+│       └── text-strategy.tsx      # Text atom editor behavior
 ```
 
 ### Editor Content (`apps/web/src/editor-content/`)
@@ -75,14 +94,15 @@ editor-content/
 │   └── DividerAtom.tsx
 └── sections/
     ├── index.ts
-    ├── hero/           # HeroCentered, HeroSplit
-    ├── features/       # FeaturesGrid, FeaturesList
-    ├── cta/            # CTABanner, CTACard
-    ├── content/        # ContentText, ContentWithImage
-    ├── footer/         # FooterSimple, FooterColumns
-    ├── testimonials/   # TestimonialsGrid
-    ├── stats/          # StatsRow
-    └── logos/          # LogoCloud
+    ├── hero/                      # HeroCentered, HeroSplit, HeroBackground
+    ├── features/                  # FeaturesGrid, FeaturesList
+    ├── cta/                       # CTABanner, CTACard
+    ├── content/                   # ContentText, ContentWithImage
+    ├── footer/                    # FooterSimple, FooterColumns
+    ├── navbar/                    # NavbarSimple
+    ├── testimonials/              # TestimonialsGrid
+    ├── stats/                     # StatsRow
+    └── logos/                     # LogoCloud
 ```
 
 ---
@@ -94,6 +114,7 @@ editor-content/
 - **Zustand** - State management
 - **Immer** - Immutable updates with mutable syntax
 - **Zundo** - Undo/redo temporal history
+- **TanStack Query** - Server state management
 
 ### State Shape
 
@@ -124,6 +145,7 @@ interface Branding {
     headingFont: string;  // e.g., 'Inter'
     bodyFont: string;
     baseSize: number;     // in pixels
+    typeScale: TypeScaleRatio; // 'compact' | 'balanced' | 'classic' | 'distinct' | 'bold'
   };
   borderRadius: string;   // e.g., '0.5rem'
   spacing: {
@@ -147,6 +169,9 @@ interface Branding {
 | `setPage` | `(nodes: Record, rootOrder: string[]) => void` | Bulk replace page data |
 | `setBranding` | `(branding: Branding) => void` | Update branding |
 | `reorderRootSections` | `(newOrder: string[]) => void` | Reorder sections |
+| `duplicateSection` | `(sectionId: string) => void` | Create deep copy of section |
+| `resetSection` | `(sectionId: string) => void` | Reset section to default content |
+| `resetToDefault` | `() => void` | Reset entire page to default state |
 
 ### Selector Hooks
 
@@ -216,20 +241,25 @@ interface SectionNode extends BaseNode {
 ```
 
 **Section Categories:**
-`hero | features | testimonials | stats | logos | cta | footer | header | content | gallery | pricing | contact`
+`hero | features | testimonials | stats | logos | cta | footer | header | content | gallery | pricing | contact | navbar`
 
 ### ComponentNode
 
 ```typescript
 interface ComponentNode extends BaseNode {
   type: 'COMPONENT';
-  componentType: ComponentVariant;        // 'button' | 'text' | etc.
+  componentType: ComponentVariant;        // 'button' | 'text' | 'field-text' | etc.
   props: ComponentProps;                  // Component-specific props
 }
 ```
 
 **Component Variants:**
+
+**UI Components:**
 `button | link | icon | badge | image | text | divider`
+
+**Form Fields:**
+`field-text | field-email | field-phone | field-textarea | field-select | field-checkbox | field-radio | submit-button`
 
 ### ComponentProps
 
@@ -237,7 +267,7 @@ interface ComponentNode extends BaseNode {
 interface ComponentProps {
   // Text
   content?: string;
-  as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span' | 'label';
+  as?: 'heading' | 'paragraph' | 'eyebrow';  // Semantic types, not HTML tags
   
   // Button/Link
   label?: string;
@@ -248,6 +278,7 @@ interface ComponentProps {
   // Image
   src?: string;
   alt?: string;
+  mediaId?: string;              // For S3/media library integration
   
   // Icon
   iconName?: string;
@@ -277,7 +308,7 @@ function isComponentNode(node: BuilderNode): node is ComponentNode;
 ```
 PageEditorRoute
 └── PageCanvas (CSS variable injection)
-    └── PageRenderer
+    └── PageRenderer (defined in SectionRenderer.tsx)
         └── SectionRenderer (per root section)
             ├── [SectionComponent] (from SECTION_REGISTRY)
             │   ├── bodySlot → SlotRenderer → AtomRenderer(s)
@@ -296,6 +327,7 @@ PageEditorRoute
 3. Pre-render slot contents via `SlotRenderer`
 4. Handle selection/hover states
 5. Render add/delete controls
+6. Contains `PageRenderer` component (lines 551-581)
 
 ```typescript
 const SectionComponent = SECTION_REGISTRY[section.variantId];
@@ -329,19 +361,24 @@ const SectionComponent = SECTION_REGISTRY[section.variantId];
 | `items` | horizontal | Inline/grid |
 | `links` | horizontal | Inline, wrapped |
 | `media` | horizontal | Inline |
+| `logo` | horizontal | Inline |
 
 ### AtomRenderer
 
+**File:** `components/AtomRenderer.tsx`
+
 **Responsibilities:**
 1. Look up component node from store
-2. Map `node.props` → atom-specific props via `mapPropsToAtom()`
+2. Map `node.props` → atom-specific props via strategy's `mapProps()`
 3. Resolve `componentType` → React component via `ATOM_REGISTRY`
 4. Handle click for selection
 5. Apply hover styling based on slot orientation
+6. Special handling for images with presigned URLs
 
 ```typescript
 const AtomComponent = ATOM_REGISTRY[node.componentType];
-const atomProps = mapPropsToAtom(node.componentType, node.props);
+const strategy = ATOM_STRATEGY_REGISTRY[node.componentType];
+const atomProps = strategy.mapProps(node.props);
 
 <div className={slotOrientation === 'vertical' ? 'w-full' : 'inline-block'}>
   <AtomComponent {...atomProps} />
@@ -366,6 +403,7 @@ export const ATOM_REGISTRY = {
 export const SECTION_REGISTRY = {
   'hero-centered': HeroCentered,
   'hero-split': HeroSplit,
+  'hero-background': HeroBackground,
   'features-grid': FeaturesGrid,
   'features-list': FeaturesList,
   'cta-banner': CTABanner,
@@ -374,11 +412,62 @@ export const SECTION_REGISTRY = {
   'content-with-image': ContentWithImage,
   'footer-simple': FooterSimple,
   'footer-columns': FooterColumns,
+  'navbar-simple': NavbarSimple,
   'testimonials-grid': TestimonialsGrid,
   'stats-row': StatsRow,
   'logos-cloud': LogoCloud,
 } as const;
 ```
+
+---
+
+## Atom Strategy Pattern
+
+The Atom Strategy Pattern separates pure rendering components from editor-specific behavior. Each atom type has a strategy that defines:
+
+- Default props
+- How to map store props to atom props
+- Editor UI components (controls, forms)
+- Icon and label for the component picker
+
+### Strategy Interface
+
+**File:** `lib/atom-strategies/types.ts`
+
+```typescript
+interface AtomStrategy<TProps> {
+  type: ComponentVariant;
+  label: string;
+  icon: LucideIcon;
+  description: string;
+  defaultProps: TProps;
+  mapProps: (props: ComponentProps) => TProps;
+  EditorComponent: FC<EditorAtomProps>;
+}
+```
+
+### Strategy Registry
+
+**File:** `lib/atom-strategies/registry.ts`
+
+```typescript
+export const ATOM_STRATEGY_REGISTRY = {
+  button: buttonStrategy,
+  badge: badgeStrategy,
+  link: linkStrategy,
+  text: textStrategy,
+  image: imageStrategy,
+  icon: iconStrategy,
+  divider: dividerStrategy,
+};
+```
+
+### Adding a New Atom Strategy
+
+1. Create strategy file in `lib/atom-strategies/`
+2. Define strategy with default props, mapping, and editor component
+3. Export from `lib/atom-strategies/index.ts`
+4. Add to `ATOM_STRATEGY_REGISTRY`
 
 ---
 
@@ -391,8 +480,8 @@ export const SECTION_REGISTRY = {
 | **ButtonAtom** | `label, variant, size, icon, disabled` | Themed button (primary/secondary/outline/ghost) |
 | **BadgeAtom** | `label, variant, size` | Small label badge |
 | **LinkAtom** | `label, href, variant, size, openInNewTab` | Styled hyperlink |
-| **TextAtom** | `content, as, weight, align, color` | Semantic text (h1-h6, p) with auto-sizing |
-| **ImageAtom** | `src, alt, aspectRatio, objectFit, rounded` | Responsive image |
+| **TextAtom** | `content, as, weight, align, color` | Semantic text (heading/paragraph/eyebrow) with auto-sizing |
+| **ImageAtom** | `src, alt, aspectRatio, objectFit, rounded, mediaId` | Responsive image with S3 integration |
 | **IconAtom** | `name, size, color, strokeWidth` | Lucide icon |
 | **DividerAtom** | `orientation, variant, thickness, color` | Horizontal/vertical divider |
 
@@ -400,11 +489,12 @@ export const SECTION_REGISTRY = {
 
 | Category | Variants | Slots |
 |----------|----------|-------|
-| **Hero** | `hero-centered`, `hero-split` | body, actions, media |
+| **Hero** | `hero-centered`, `hero-split`, `hero-background` | body, actions, media |
 | **Features** | `features-grid`, `features-list` | header, items |
 | **CTA** | `cta-banner`, `cta-card` | body, actions, (media) |
 | **Content** | `content-text`, `content-with-image` | body, (media, actions) |
 | **Footer** | `footer-simple`, `footer-columns` | body, links, (social, actions) |
+| **Navbar** | `navbar-simple` | logo, links, actions |
 | **Testimonials** | `testimonials-grid` | header, items |
 | **Stats** | `stats-row` | items |
 | **Logos** | `logos-cloud` | header, items |
@@ -439,6 +529,7 @@ export const SECTION_REGISTRY = {
 --xfont-heading: typography.headingFont
 --xfont-body: typography.bodyFont
 --xfont-size: typography.baseSize
+--xtype-scale: typography.typeScale
 --xcontainer-padding: spacing.containerPadding
 --xsection-gap: spacing.sectionGap
 ```
@@ -493,7 +584,7 @@ className="py-[var(--xsection-gap)] px-[var(--xcontainer-padding)] bg-xbackgroun
 ┌─────────────────────────────────────────────────────────┐
 │ AtomRenderer                                             │
 │ 1. useNode('t1') → component node                        │
-│ 2. mapPropsToAtom() → atom props                         │
+│ 2. strategy.mapProps() → atom props                      │
 │ 3. ATOM_REGISTRY[componentType] → TextAtom               │
 │ 4. <TextAtom {...atomProps} />                           │
 └─────────────────────────────────────────────────────────┘
@@ -617,22 +708,32 @@ export const ATOM_REGISTRY = {
 };
 ```
 
-4. **Add ComponentVariant type:**
+4. **Create atom strategy:**
 
 ```typescript
-// lib/types.ts
-type ComponentVariant = '...' | 'newatom';
-```
-
-5. **Add prop mapping:**
-
-```typescript
-// SectionRenderer.tsx - mapPropsToAtom()
-case 'newatom':
-  return {
+// lib/atom-strategies/newatom-strategy.tsx
+export const newAtomStrategy: AtomStrategy<NewAtomProps> = {
+  type: 'newatom',
+  label: 'New Atom',
+  icon: SomeIcon,
+  description: 'Description of new atom',
+  defaultProps: { myProp: 'default', variant: 'default' },
+  mapProps: (props) => ({
     myProp: props.myProp || 'default',
     variant: props.variant || 'default',
-  } satisfies NewAtomProps;
+  }),
+  EditorComponent: NewAtomEditor,
+};
+```
+
+5. **Add to strategy registry:**
+
+```typescript
+// lib/atom-strategies/registry.ts
+export const ATOM_STRATEGY_REGISTRY = {
+  // ...existing
+  newatom: newAtomStrategy,
+};
 ```
 
 ### Adding a New Section Variant
@@ -698,7 +799,7 @@ export const SECTION_REGISTRY = {
 // section-catalog.ts or wherever defaults are created
 if (variantId === 'new-section') {
   return [
-    { componentType: 'text', slotName: 'body', props: { content: 'Title', as: 'h2' } },
+    { componentType: 'text', slotName: 'body', props: { content: 'Title', as: 'heading' } },
     { componentType: 'button', slotName: 'actions', props: { label: 'Click Me' } },
   ];
 }
@@ -713,7 +814,8 @@ if (variantId === 'new-section') {
 3. **useSlotChildIds**: Returns stable array reference to prevent unnecessary re-renders
 4. **Direct DOM Updates**: Theme changes update CSS variables directly, avoiding React re-renders
 5. **Memoization**: `useMemo` for resolved slots in SectionRenderer
+6. **Image Optimization**: Presigned URLs with caching via TanStack Query
 
 ---
 
-*Last updated: January 2026*
+*Last updated: February 2026*
