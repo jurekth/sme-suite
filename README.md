@@ -15,6 +15,10 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 - **PostgreSQL** - Database engine
 - **Authentication** - Better-Auth
 - **Turborepo** - Optimized monorepo build system
+- **Clickhouse**
+- **imgproxy**
+- **Cloudflare R2**
+- **Cloudflare CDN**
 
 ## Getting Started
 
