@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@source "../../packages/editor-content/src/**/*.{ts,tsx}";
+
+/* 1. Define the Map: Tell Tailwind these colors exist */
+@theme {
+    /* This automatically creates bg-theme-primary, text-theme-primary, etc. */
+    --color-theme-primary: var(--color-theme-primary);
+    --color-theme-primary-foreground: var(--color-theme-primary-foreground);
+
+    --color-theme-secondary: var(--color-theme-secondary);
+    --color-theme-secondary-foreground: var(--color-theme-secondary-foreground);
+
+    --color-theme-accent: var(--color-theme-accent);
+    --color-theme-accent-foreground: var(--color-theme-accent-foreground);
+
+    --color-theme-background: var(--color-theme-background);
+    --color-theme-foreground: var(--color-theme-foreground);
+
+    --color-theme-muted: var(--color-theme-muted);
+    --color-theme-muted-foreground: var(--color-theme-muted-foreground);
+
+    --color-theme-border: var(--color-theme-border);
+}
+
+/* 2. (Optional) Set defaults so the file doesn't break locally */
+@layer base {
+    :root {
+
+        /* Fallback */
+        /* ... add other fallbacks if needed */
+    }
+}

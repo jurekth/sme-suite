@@ -35,7 +35,7 @@
     "db:studio": "turbo -F @sme-suite/db db:studio",
     "db:generate": "turbo db:generate",
     "db:migrate": "turbo -F @sme-suite/db db:migrate",
-    "dev:infra": "docker compose -f docker-compose.yml up -d"
+    "infra:dev": "docker compose -f docker-compose.yml up -d"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -20,7 +20,6 @@ export { BadgeAtom, type BadgeAtomProps } from './BadgeAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
 export { TextAtom, type TextAtomProps, type HeadingSize, type ParagraphSize, type EyebrowSize } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';
-export { IconAtom, type IconAtomProps } from './IconAtom';
 export { DividerAtom, type DividerAtomProps } from './DividerAtom';
 
 import { ButtonAtom } from './ButtonAtom';
@@ -28,7 +27,6 @@ import { BadgeAtom } from './BadgeAtom';
 import { LinkAtom } from './LinkAtom';
 import { TextAtom } from './TextAtom';
 import { ImageAtom } from './ImageAtom';
-import { IconAtom } from './IconAtom';
 import { DividerAtom } from './DividerAtom';
 
 /**
@@ -41,7 +39,7 @@ export const ATOM_REGISTRY = {
   link: LinkAtom,
   text: TextAtom,
   image: ImageAtom,
-  icon: IconAtom,
+  //icon: IconAtom,
   divider: DividerAtom,
 } as const;
 

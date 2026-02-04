@@ -26,11 +26,11 @@ import { orpc, queryClient } from "@/utils/orpc"
 import { env } from "@sme-suite/env/web"
 
 // --- IMPORT FROM DB PACKAGE ---
-import { 
-  SETTINGS_CONFIG, 
-  settingsFormSchema, 
+import {
+  SETTINGS_CONFIG,
+  settingsFormSchema,
   type SettingsFormValues,
-  type IconName 
+  type IconName
 } from "@sme-suite/db/schema/settings"
 import { useProject } from "@/hooks/use-project"
 
@@ -98,14 +98,14 @@ export function ProjectSettings() {
   function onSubmit(data: SettingsFormValues) {
     // Separate 'name' and 'subdomain' (root columns) from 'settings' (jsonb column)
     const { name, subdomain, ...settings } = data
-    
+
     updateProject.mutate({
       id: projectId,
       name,
       subdomain: subdomain || null,
       settings: {
         ...project?.settings,
-        ...settings, 
+        ...settings,
       },
     })
   }
@@ -129,18 +129,18 @@ export function ProjectSettings() {
   const activeSection = SETTINGS_CONFIG[activeTab]
   const isPublished = project?.isPublished ?? false
   const publicDomain = env.VITE_PUBLIC_DOMAIN
-  const siteUrl = project?.subdomain ? `https://${project.subdomain}.${publicDomain}` : null
+  const siteUrl = project?.subdomain ? `http://${project.subdomain}.${publicDomain}` : null
 
   return (
     <div className="flex h-screen w-full bg-background">
-      
+
       {/* SIDEBAR TABS */}
       <aside className="w-[250px] border-r bg-muted/10 p-4 flex flex-col gap-2">
         <h2 className="px-2 mb-2 text-lg font-semibold tracking-tight">Settings</h2>
-        
+
         {Object.entries(SETTINGS_CONFIG).map(([key, section]) => {
           // Resolve Icon from Map
-          const Icon = ICON_MAP[section.icon] 
+          const Icon = ICON_MAP[section.icon]
           const isActive = activeTab === key
 
           return (
@@ -168,7 +168,7 @@ export function ProjectSettings() {
         <div className="max-w-2xl mx-auto">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              
+
               <div className="mb-6">
                 <h1 className="text-2xl font-bold">{activeSection.title}</h1>
                 <p className="text-muted-foreground">{activeSection.description}</p>
@@ -185,7 +185,7 @@ export function ProjectSettings() {
                       </Badge>
                     </CardTitle>
                     <CardDescription>
-                      {isPublished 
+                      {isPublished
                         ? "Your site is live and accessible to the public."
                         : "Your site is private. Only you can see it."}
                     </CardDescription>
@@ -194,9 +194,9 @@ export function ProjectSettings() {
                     {isPublished && siteUrl && (
                       <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
                         <Globe className="h-4 w-4 text-muted-foreground" />
-                        <a 
-                          href={siteUrl} 
-                          target="_blank" 
+                        <a
+                          href={siteUrl}
+                          target="_blank"
                           rel="noopener noreferrer"
                           className="text-sm text-primary hover:underline flex items-center gap-1"
                         >
@@ -205,7 +205,7 @@ export function ProjectSettings() {
                         </a>
                       </div>
                     )}
-                    
+
                     {!project?.subdomain && (
                       <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
                         <p className="text-sm text-yellow-600 dark:text-yellow-500">
@@ -228,9 +228,9 @@ export function ProjectSettings() {
                   </CardContent>
                   <CardFooter className="flex gap-2">
                     {isPublished ? (
-                      <Button 
+                      <Button
                         type="button"
-                        variant="destructive" 
+                        variant="destructive"
                         onClick={handleUnpublish}
                         disabled={publishProject.isPending}
                       >
@@ -238,7 +238,7 @@ export function ProjectSettings() {
                         Unpublish Site
                       </Button>
                     ) : (
-                      <Button 
+                      <Button
                         type="button"
                         onClick={handlePublish}
                         disabled={publishProject.isPending || !project?.subdomain}
@@ -265,7 +265,7 @@ export function ProjectSettings() {
                           <FormLabel>Subdomain</FormLabel>
                           <FormControl>
                             <div className="flex">
-                              <Input 
+                              <Input
                                 placeholder="mysite"
                                 className="rounded-r-none border-r-0"
                                 {...field}
@@ -309,15 +309,15 @@ export function ProjectSettings() {
                     <CardDescription>{activeSection.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    
+
                     {/* Dynamic Fields Loop */}
                     {Object.entries(activeSection.fields).map(([fieldKey, fieldConfig]) => {
-                      
+
                       // Logic to handle Field Names correctly for Nested Objects
                       // If we are in 'contact' tab, fieldName is 'contact.email'
                       // If in 'general', fieldName is 'name' (root) or 'description' (root)
-                      const fieldName = activeTab === "contact" 
-                        ? `${activeTab}.${fieldKey}` 
+                      const fieldName = activeTab === "contact"
+                        ? `${activeTab}.${fieldKey}`
                         : fieldKey
 
                       return (
@@ -325,22 +325,22 @@ export function ProjectSettings() {
                           key={fieldKey}
                           control={form.control}
                           // @ts-ignore - TS has trouble with dynamic path strings, but this is type-safe via Zod
-                          name={fieldName} 
+                          name={fieldName}
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>{fieldConfig.label}</FormLabel>
                               <FormControl>
                                 {fieldConfig.type === "textarea" ? (
-                                  <Textarea 
-                                    placeholder={fieldConfig.placeholder} 
-                                    className="resize-none min-h-[100px]" 
+                                  <Textarea
+                                    placeholder={fieldConfig.placeholder}
+                                    className="resize-none min-h-[100px]"
                                     {...field}
                                     value={field.value as string ?? ""}
                                   />
                                 ) : (
-                                  <Input 
-                                    type={fieldConfig.type === "subdomain" ? "text" : fieldConfig.type} 
-                                    placeholder={fieldConfig.placeholder} 
+                                  <Input
+                                    type={fieldConfig.type === "subdomain" ? "text" : fieldConfig.type}
+                                    placeholder={fieldConfig.placeholder}
                                     {...field}
                                     value={field.value as string ?? ""}
                                   />

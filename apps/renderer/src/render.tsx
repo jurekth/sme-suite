@@ -49,7 +49,7 @@ export type MediaUrlMap = Record<string, string>;
  */
 export function collectMediaIds(content: PageContent): string[] {
   const mediaIds: string[] = [];
-  
+
   for (const node of Object.values(content.nodes)) {
     if (isComponentNode(node) && node.componentType === 'image') {
       const mediaId = node.props.mediaId as string | undefined;
@@ -58,7 +58,7 @@ export function collectMediaIds(content: PageContent): string[] {
       }
     }
   }
-  
+
   return mediaIds;
 }
 
@@ -72,7 +72,7 @@ export function generateMediaUrls(
   mediaRecords: Array<{ id: string; s3Key: string }>
 ): MediaUrlMap {
   const urlMap: MediaUrlMap = {};
-  
+
   for (const record of mediaRecords) {
     // Generate full-size imgproxy URL
     const url = getPresetUrl(record.s3Key, 'full');
@@ -80,7 +80,7 @@ export function generateMediaUrls(
       urlMap[record.id] = url;
     }
   }
-  
+
   return urlMap;
 }
 
@@ -92,15 +92,15 @@ function renderAtom(
   mediaUrls: MediaUrlMap
 ): React.ReactElement | null {
   const AtomComponent = ATOM_REGISTRY[node.componentType];
-  
+
   if (!AtomComponent) {
     console.warn(`Unknown atom type: ${node.componentType}`);
     return null;
   }
-  
+
   // Use shared prop mapper
   const props = mapPropsToAtom(node.componentType, node.props);
-  
+
   // Resolve image URLs for image components
   if (node.componentType === 'image') {
     const mediaId = node.props.mediaId as string | undefined;
@@ -109,7 +109,7 @@ function renderAtom(
       (props as Record<string, unknown>).src = mediaUrls[mediaId];
     }
   }
-  
+
   return React.createElement(AtomComponent as React.ComponentType<Record<string, unknown>>, { ...props, key: node.id });
 }
 
@@ -122,7 +122,7 @@ function renderSlotComponents(
   mediaUrls: MediaUrlMap
 ): React.ReactNode[] {
   const elements: React.ReactNode[] = [];
-  
+
   for (const nodeId of slotNodeIds) {
     const node = nodes[nodeId];
     if (node && isComponentNode(node)) {
@@ -132,7 +132,7 @@ function renderSlotComponents(
       }
     }
   }
-  
+
   return elements;
 }
 
@@ -145,15 +145,15 @@ function renderSection(
   mediaUrls: MediaUrlMap
 ): React.ReactElement | null {
   const SectionComponent = SECTION_REGISTRY[node.variantId as SectionVariantId];
-  
+
   if (!SectionComponent) {
     console.warn(`Unknown section variant: ${node.variantId}`);
     return null;
   }
-  
+
   // Build slot props from the section's slots using shared mapper
   const slotProps: Record<string, React.ReactNode> = {};
-  
+
   for (const [slotName, nodeIds] of Object.entries(node.slots)) {
     const slotElements = renderSlotComponents(nodeIds, nodes, mediaUrls);
     if (slotElements.length > 0) {
@@ -161,14 +161,14 @@ function renderSection(
       slotProps[propName] = React.createElement(React.Fragment, { key: slotName }, ...slotElements);
     }
   }
-  
+
   // Merge section settings with slot props
   const props = {
     key: node.id,
     ...node.settings,
     ...slotProps,
   };
-  
+
   return React.createElement(SectionComponent as React.ComponentType<Record<string, unknown>>, props);
 }
 
@@ -180,7 +180,7 @@ function renderPageContent(
   mediaUrls: MediaUrlMap
 ): React.ReactElement {
   const { rootOrder, nodes } = content;
-  
+
   // Render sections in order specified by rootOrder
   const sections = rootOrder
     .map((sectionId) => {
@@ -191,7 +191,7 @@ function renderPageContent(
       return null;
     })
     .filter((el): el is React.ReactElement => el !== null);
-  
+
   return React.createElement(React.Fragment, null, ...sections);
 }
 
@@ -219,8 +219,14 @@ function Page({ title, content, mediaUrls, styles, hydrate = true }: PageProps):
       React.createElement('meta', { charSet: 'utf-8' }),
       React.createElement('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
       React.createElement('title', null, title),
+      React.createElement('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap' }),
+      React.createElement('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap' }),
+      React.createElement('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Oswald:wght@200..700&family=Outfit:wght@100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&display=swap' }),
+      React.createElement('script', { crossorigin: true, src: 'https://unpkg.com/react@19.2.3/umd/react.development.js' }),
+      React.createElement('script', { crossorigin: true, src: 'https://unpkg.com/react-dom@19.2.3/umd/react-dom.development.js' }),
+
       // Include Tailwind CDN for now (in production, you'd build CSS)
-      React.createElement('script', { src: 'https://cdn.tailwindcss.com' }),
+      React.createElement('link', { rel: 'stylesheet', href: '/_assets/global.v1.css' }),
       styles && React.createElement('style', { dangerouslySetInnerHTML: { __html: styles } }),
     ),
     React.createElement('body', { className: 'min-h-screen bg-theme-background text-theme-foreground' },
@@ -262,10 +268,10 @@ export function renderPageToHtml(options: {
   // Use provided branding or fall back to defaults
   const branding = options.branding || DEFAULT_BRANDING;
   const mediaUrls = options.mediaUrls || {};
-  
+
   // Generate theme stylesheet using shared utility
   const styles = generateThemeStylesheet(branding);
-  
+
   const element = React.createElement(Page, {
     title: options.title,
     content: options.content,
@@ -273,30 +279,7 @@ export function renderPageToHtml(options: {
     styles,
     hydrate: options.hydrate ?? true,
   });
-  
+
   const html = renderToString(element);
   return `<!DOCTYPE html>${html}`;
-}
-
-/**
- * @deprecated Use renderPageToHtml with branding parameter instead.
- * This function is kept for backwards compatibility with existing preview endpoint.
- */
-export function generateThemeStyles(theme?: {
-  primaryColor?: string;
-  backgroundColor?: string;
-  foregroundColor?: string;
-}): string {
-  // Convert legacy theme format to Branding
-  const branding: Branding = {
-    ...DEFAULT_BRANDING,
-    colors: {
-      ...DEFAULT_BRANDING.colors,
-      primary: theme?.primaryColor || DEFAULT_BRANDING.colors.primary,
-      background: theme?.backgroundColor || DEFAULT_BRANDING.colors.background,
-      foreground: theme?.foregroundColor || DEFAULT_BRANDING.colors.foreground,
-    },
-  };
-  
-  return generateThemeStylesheet(branding);
 }

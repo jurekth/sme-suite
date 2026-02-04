@@ -1,0 +1,26 @@
+{
+	"name": "cfrenderer",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"start": "wrangler dev",
+		"test": "vitest",
+		"cf-typegen": "wrangler types"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "^0.12.4",
+		"typescript": "^5.5.2",
+		"vitest": "~3.2.0",
+		"wrangler": "^4.62.0"
+	},
+	"dependencies": {
+		"@neondatabase/serverless": "^1.0.2",
+		"@sme-suite/editor-content": "workspace:*",
+		"@types/react": "^19.2.11",
+		"@types/react-dom": "^19.2.3",
+		"react": "^19.2.4",
+		"react-dom": "^19.2.4"
+	}
+}

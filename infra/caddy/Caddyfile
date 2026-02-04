@@ -68,7 +68,13 @@ http://api.127.0.0.1.nip.io {
 # labels.4 = "0", labels.5 = "127", labels.6 = "my-business"
 http://*.127.0.0.1.nip.io {
     # Set the project slug header from the subdomain (labels.6)
+    encode zstd gzip
+
     request_header X-Project-Slug {labels.6}
+
+    header {
+        Cache-Control "public, max-age=1209600, stale-while-revalidate=5, stale-if-error=86400"
+    }
     
     # Proxy to the renderer service
     reverse_proxy host.docker.internal:3003 {

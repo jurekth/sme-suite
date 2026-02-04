@@ -152,7 +152,7 @@ function HomeComponent() {
                   <ChevronRight className="h-3 w-3" />
                 </div>
 
-                <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-5xl">
+                <h1 className="mb-6 text-4xl font-display font-bold leading-tight tracking-tight sm:text-5xl lg:text-5xl">
                   The simpler way to
                   <br />
                   build your business
@@ -295,7 +295,7 @@ function HomeComponent() {
                 <Zap className="h-4 w-4" />
                 How it works
               </div>
-              <h2 className="mb-4 text-3xl font-bold sm:text-4xl">
+              <h2 className="mb-4 font-display text-3xl font-bold sm:text-4xl">
                 Build your website in 3 simple steps
               </h2>
               <p className="mx-auto max-w-2xl text-gray-600">

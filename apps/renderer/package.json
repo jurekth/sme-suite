@@ -8,10 +8,13 @@
     "build:client:prod": "NODE_ENV=production rollup -c",
     "check-types": "tsc -b",
     "dev": "rollup -c && bun run --hot src/index.tsx",
-    "start": "bun run dist/index.js"
+    "start": "bun run dist/index.js",
+    "build:css": "npx @tailwindcss/cli -i ./input.css -o ./dist/global.v1.css minify",
+    "build:js": "NODE_ENV=production rollup -c"
   },
   "dependencies": {
     "@hono/node-server": "^1.14.3",
+    "@rollup/plugin-alias": "^6.0.0",
     "@sme-suite/db": "workspace:*",
     "@sme-suite/domain": "workspace:*",
     "@sme-suite/editor-content": "workspace:*",
@@ -19,8 +22,10 @@
     "@sme-suite/media": "workspace:*",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
+    "preact": "^10.28.3",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^29.0.0",
