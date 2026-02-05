@@ -1,0 +1,99 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - docker.io
+  - docker-compose
+  - git
+  - curl
+
+write_files:
+  - path: /opt/sme-suite/docker-compose.yml
+    content: |
+      services:
+        caddy:
+          image: caddy:2-alpine
+          restart: unless-stopped
+          ports:
+            - "80:80"
+            - "443:443"
+          volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+            - caddy_config:/config
+          depends_on:
+            - app
+          networks:
+            - sme-network
+
+        app:
+          image: ghcr.io/jurekth/sme-suite:latest
+          restart: unless-stopped
+          environment:
+            - NODE_ENV=production
+            - CORS_ORIGIN=${CORS_ORIGIN}
+          expose:
+            - "3000"
+          networks:
+            - sme-network
+
+      volumes:
+        caddy_data:
+        caddy_config:
+
+      networks:
+        sme-network:
+          driver: bridge
+
+  - path: /opt/sme-suite/Caddyfile
+    content: |
+      ${DOMAIN} {
+        reverse_proxy app:3000
+        encode gzip
+        log {
+          output stdout
+        }
+      }
+
+  - path: /opt/sme-suite/deploy.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -e
+      cd /opt/sme-suite
+      
+      # Pull latest images
+      docker-compose pull
+      
+      # Restart services
+      docker-compose up -d --remove-orphans
+      
+      # Cleanup old images
+      docker image prune -f
+
+  - path: /etc/systemd/system/sme-suite.service
+    content: |
+      [Unit]
+      Description=SME Suite Application
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      WorkingDirectory=/opt/sme-suite
+      ExecStart=/usr/bin/docker-compose up -d
+      ExecStop=/usr/bin/docker-compose down
+
+      [Install]
+      WantedBy=multi-user.target
+
+runcmd:
+  - systemctl enable docker
+  - systemctl start docker
+  - usermod -aG docker root
+  - systemctl daemon-reload
+  - systemctl enable sme-suite.service
+  # Start the application (will pull images and start containers)
+  - cd /opt/sme-suite && docker-compose pull && docker-compose up -d
