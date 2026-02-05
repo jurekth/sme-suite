@@ -219,7 +219,8 @@ export default {
 			const query = `
           SELECT 
               p.*, 
-              pr.name as project_name 
+              pr.name as project_name,
+              pr.is_published as project_is_published
           FROM page p
           INNER JOIN project pr ON p."project_id" = pr.id
           WHERE pr.id = $1 AND p.slug = $2
@@ -233,6 +234,11 @@ export default {
 			}
 
 			const row = result.rows[0];
+
+			// Check if project is published
+			if (!row.project_is_published) {
+				return new Response("Project not published", { status: 403 });
+			}
 			const rawContent = row.content as any;
 
 			// 2. Parse Content

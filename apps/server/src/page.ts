@@ -71,7 +71,10 @@ export const getPageBySlug = protectedProcedure.page.getBySlug
 export const updatePage = protectedProcedure.page.update
     .handler(async ({ input, errors }) => {
         const updated = await db.update(page)
-            .set({ content: input.content })
+            .set({ 
+                content: input.content,
+                updatedAt: new Date()
+            })
             .where(
                 eq(page.id, input.id),
             )

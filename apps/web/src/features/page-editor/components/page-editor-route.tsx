@@ -71,7 +71,7 @@ export const PageEditorRoute = () => {
 
                             {/* The Actual Canvas Scroller */}
                             <div
-                                className="flex-1 overflow-auto p-8 pt-20 flex justify-center canvas-background"
+                                className="flex-1 overflow-auto p-6 flex justify-center canvas-background"
                                 onClick={() => selectNode(null)}
                             >
                                 {/* The "Page" Frame - now with dynamic viewport width */}

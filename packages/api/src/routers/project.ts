@@ -19,6 +19,7 @@ export const pageSelectSchema = z.object({
     name: z.string(),
     slug: z.string(),
     content: z.any().optional(), // Using any for jsonb, can be refined
+    updatedAt: z.date().optional(),
 });
 
 

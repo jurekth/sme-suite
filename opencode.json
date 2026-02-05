@@ -82,6 +82,7 @@
     }
   },
   "instructions": [
+    "RULES.md",
     "PRODUCT.md",
     "EDITOR.md"
   ],

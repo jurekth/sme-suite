@@ -21,7 +21,8 @@ export const page = pgTable("page", {
     projectId: uuid("project_id").$type<ProjectId>().notNull().references(() => project.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     slug: text("slug").notNull(),
-    content: jsonb("content")
+    content: jsonb("content"),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
 },
     (table) => [
         uniqueIndex("pages_project_slug_unique")
