@@ -15,7 +15,7 @@ app.use(
 );
 
 app.get("/", (c) => {
-  return c.text("Hrllo World!");
+  return c.text("Hello World!");
 });
 
 export default app;
