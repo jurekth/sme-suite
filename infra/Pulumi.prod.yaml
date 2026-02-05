@@ -1,0 +1,7 @@
+config:
+  sme-suite-infra:serverType: cax11
+  sme-suite-infra:location: fsn1
+  sme-suite-infra:domain: jrth.dev
+  sme-suite-infra:corsOrigin: https://jrth.dev
+environment:
+  - sme-suite-infra/hetzner
