@@ -24,9 +24,11 @@ const sshKey = new hcloud.SshKey("sme-suite-ssh-key", {
     publicKey: config.require("sshPublicKey"),
 });
 
-const floatingIp = new hcloud.FloatingIp("sme-suite-floating-ip", {
+const primaryIp = new hcloud.PrimaryIp("sme-suite-primary-ip", {
     type: "ipv4",
-    homeLocation: "fsn1",
+    assigneeType: "server",
+    location: "fsn1",
+    autoDelete: false,
 });
 
 // Firewall to allow SSH, HTTP, and HTTPS
@@ -161,15 +163,17 @@ const server = new hcloud.Server("sme-suite-server", {
         app: "sme-suite",
         environment: environment,
     },
-});
-
-const floatingIpAssignment = new hcloud.FloatingIpAssignment("sme-suite-floating-ip-assignment", {
-    floatingIpId: floatingIp.id.apply(id => parseInt(id)),
-    serverId: server.id.apply(id => parseInt(id)),
+    publicNets: [
+        {
+            ipv4Enabled: true,
+            ipv6Enabled: true,
+            ipv4: primaryIp.id.apply(id => parseInt(id)),
+        }
+    ]
 });
 
 // Exports
-export const serverIp = floatingIp.ipAddress;
+export const serverIp = primaryIp.ipAddress;
 export const serverIpv6 = server.ipv6Address;
 export const serverStatus = server.status;
 export const serverName = server.name;
