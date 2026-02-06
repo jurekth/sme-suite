@@ -114,6 +114,7 @@ write_files:
 
 runcmd:
   - mkdir -p /opt/sme-suite
+  - chown -R deploy:deploy /opt/sme-suite
   - systemctl enable docker
   - systemctl start docker
   - sleep 5
