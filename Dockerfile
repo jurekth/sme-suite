@@ -1,45 +1,44 @@
-# Build stage
-FROM oven/bun:1.3.5-alpine AS builder
+# Stage 1: Prune
+FROM node:20-slim AS harvester
+WORKDIR /app
+# Turbo prune needs node to resolve the workspace graph correctly
+RUN npm install -g turbo@2.6.3
+COPY . .
+RUN turbo prune server --docker
 
+# Stage 2: Builder
+FROM oven/bun:1.3.5 AS builder
 WORKDIR /app
 
-# Copy package files
-COPY package.json bun.lock ./
-COPY apps/server/package.json ./apps/server/
-COPY packages/config/package.json ./packages/config/
-COPY packages/env/package.json ./packages/env/
+# Copy lockfile and pruned package.json files
+COPY --from=harvester /app/out/json/ .
+#COPY --from=harvester /app/out/bun.lockb ./bun.lockb
 
-# Install dependencies
-RUN bun install --frozen-lockfile
+# Install dependencies using Bun
+RUN bun install
 
 # Copy source code
-COPY . .
+COPY --from=harvester /app/out/full/ .
 
-# Build the server
-RUN cd apps/server && bun run build
+# Build the server app
+# Turbo will look for your turbo.json in the root and run the 'build' task
+RUN bun x turbo run build --filter=server
 
-# Production stage
-FROM oven/bun:1.3.5-alpine AS runner
-
+# Stage 3: Runner
+FROM oven/bun:1.3.5-slim AS runner
 WORKDIR /app
 
-# Create non-root user
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S hono -u 1001
+# Non-root user for security
+USER bun
 
-# Copy built artifacts and dependencies
-COPY --from=builder /app/node_modules ./node_modules
+# Copy bundled output and the specific server package.json
+# Note: tsdown output is targeted based on your tsdown.config.ts
 COPY --from=builder /app/apps/server/dist ./dist
 COPY --from=builder /app/apps/server/package.json ./
-COPY --from=builder /app/packages ./packages
-
-# Set ownership
-RUN chown -R hono:nodejs /app
-
-USER hono
-
-EXPOSE 3000
 
 ENV NODE_ENV=production
+ENV PORT=3000
+EXPOSE 3000
 
-CMD ["bun", "run", "start"]
+# Start command
+CMD ["bun", "run", "dist/index.mjs"]

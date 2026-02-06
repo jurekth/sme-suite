@@ -1,4 +1,18 @@
 #cloud-config
+users:
+  #- name: root
+  #  ssh_authorized_keys:
+  #    - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDNAP0fNCTMrIsXXmtqUykroj0JU5jUlm3SsKGkk2piY8LgMNuNivlWC4UwgymzADXVzg1bwJAHhj+FjZM4+jH/pHOmckJP9gCYJaPmoKbawS0tRbvwirwNuYcvVh3yk8qM5Sg7cHqLbFMJ3/MiNNeIHJ8WCuJFGcrmEWb86C1NiysLekObBUmxU0fvlLb2Ic0Fbc8zP4mXIKKl1S1RSe5OdKTVCfI6+6fmJyViEVAHDAmce8x3wLNWc3o9UqI0vekWIiZUN5Bg6/podTNr/qmacGd4U0nhsUD0c6hKz1409KWexsNVRJkag22qTgwxT5vazU4re+ciIB12GeMNCXDS3wLo3TyQg+RCH6RhYW0BechdxAWfPZvCB7n5xFBywhi5flgbBTN/dsiWGdtVvH4lWg521V6aSIJMI71X6zt6RTy97KqeaVlQYBlB7jLxiQqvo11FjBunMwcEbKWbyrSD/lsOdI9D3V1PrpexlCSzAiI/mo1ktkdDFlT166JaN8oNdBFxfqxibZOzX0bD7xncbNEueWZJbxH6X1pblhc4PDSJ5kR+Z+QkNzO8J115MLUrlBJYCwIH/xeCw59vA4qZjhPoEYSB0GcHDeF3dH/8/gz08gHqspYC4ECzxpZ5mEVjWGTf9NUWJv1THbqlFF3s/fBWriJwmG3RySQVSBt7kQ== jurek_orthner@protonmail.ch
+  - name: deploy
+    groups: sudo, docker
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    ssh_authorized_keys:
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDNAP0fNCTMrIsXXmtqUykroj0JU5jUlm3SsKGkk2piY8LgMNuNivlWC4UwgymzADXVzg1bwJAHhj+FjZM4+jH/pHOmckJP9gCYJaPmoKbawS0tRbvwirwNuYcvVh3yk8qM5Sg7cHqLbFMJ3/MiNNeIHJ8WCuJFGcrmEWb86C1NiysLekObBUmxU0fvlLb2Ic0Fbc8zP4mXIKKl1S1RSe5OdKTVCfI6+6fmJyViEVAHDAmce8x3wLNWc3o9UqI0vekWIiZUN5Bg6/podTNr/qmacGd4U0nhsUD0c6hKz1409KWexsNVRJkag22qTgwxT5vazU4re+ciIB12GeMNCXDS3wLo3TyQg+RCH6RhYW0BechdxAWfPZvCB7n5xFBywhi5flgbBTN/dsiWGdtVvH4lWg521V6aSIJMI71X6zt6RTy97KqeaVlQYBlB7jLxiQqvo11FjBunMwcEbKWbyrSD/lsOdI9D3V1PrpexlCSzAiI/mo1ktkdDFlT166JaN8oNdBFxfqxibZOzX0bD7xncbNEueWZJbxH6X1pblhc4PDSJ5kR+Z+QkNzO8J115MLUrlBJYCwIH/xeCw59vA4qZjhPoEYSB0GcHDeF3dH/8/gz08gHqspYC4ECzxpZ5mEVjWGTf9NUWJv1THbqlFF3s/fBWriJwmG3RySQVSBt7kQ== jurek_orthner@protonmail.ch
+
+ssh_pwauth: false
+disable_root: true
+
 package_update: true
 package_upgrade: true
 
@@ -9,6 +23,12 @@ packages:
   - curl
 
 write_files:
+  - path: /opt/sme-suite/cert.pem
+    permissions: "0600"
+    content: "${CLOUDFLARE_CERT}"
+  - path: /opt/sme-suite/key.pem
+    permissions: "0600"
+    content: "${CLOUDFLARE_KEY}"
   - path: /opt/sme-suite/docker-compose.yml
     content: |
       services:
@@ -20,6 +40,8 @@ write_files:
             - "443:443"
           volumes:
             - ./Caddyfile:/etc/caddy/Caddyfile:ro
+            - ./cert.pem:/etc/caddy/cert.pem:ro
+            - ./key.pem:/etc/caddy/key.pem:ro
             - caddy_data:/data
             - caddy_config:/config
           depends_on:
@@ -49,6 +71,7 @@ write_files:
   - path: /opt/sme-suite/Caddyfile
     content: |
       ${DOMAIN} {
+        tls /etc/caddy/cert.pem /etc/caddy/key.pem
         reverse_proxy app:3000
         encode gzip
         log {
@@ -90,10 +113,11 @@ write_files:
       WantedBy=multi-user.target
 
 runcmd:
+  - mkdir -p /opt/sme-suite
   - systemctl enable docker
   - systemctl start docker
-  - usermod -aG docker root
-  - systemctl daemon-reload
-  - systemctl enable sme-suite.service
-  # Start the application (will pull images and start containers)
-  - cd /opt/sme-suite && docker-compose pull && docker-compose up -d
+  - sleep 5
+  - echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "${GITHUB_USERNAME}" --password-stdin
+  - cd /opt/sme-suite
+  - docker-compose pull
+  - docker-compose up -d
