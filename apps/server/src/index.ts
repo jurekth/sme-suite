@@ -5,6 +5,8 @@ import { logger } from "hono/logger";
 
 const app = new Hono();
 
+console.log(env.CORS_ORIGIN);
+
 app.use(logger());
 app.use(
   "/*",
