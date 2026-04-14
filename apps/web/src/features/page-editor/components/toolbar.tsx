@@ -1,4 +1,4 @@
-import { useTemporalStore } from "../lib/store";
+import { useBuilderStore, useTemporalStore } from "../lib/store";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -85,7 +85,46 @@ export const MiddleToolbar = ({ }) => {
 }
 
 export const RightToolbar = ({ }) => {
-  return <p>right</p>
+  const rootOrder = useBuilderStore((state) => state.page.rootOrder);
+  const nodes = useBuilderStore((state) => state.page.nodes);
+  const branding = useBuilderStore((state) => state.branding);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyState = async () => {
+    const content = {
+      page: {
+        rootOrder,
+        nodes,
+      },
+      branding,
+    };
+
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(content, null, 2));
+      setCopied(true);
+      toast.success("State copied");
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error("Copy failed");
+    }
+  };
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 gap-2"
+          onClick={handleCopyState}
+        >
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+          <span className="hidden sm:inline">Copy State</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">Copy editor state</TooltipContent>
+    </Tooltip>
+  )
 }
 
 export const Toolbar = ({ saveStatus }: ToolbarProps) => {
