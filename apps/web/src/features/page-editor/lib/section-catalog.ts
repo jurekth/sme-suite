@@ -25,8 +25,8 @@ import {
   BarChart3,
   Building2,
 } from 'lucide-react';
+import { SECTION_REGISTRY } from '@sme-suite/editor-content';
 
-import { SECTION_REGISTRY } from '@/editor-content';
 
 // =============================================================================
 // TYPES
@@ -385,6 +385,170 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
       },
     ],
   },
+
+  // -------------------------------------------------------------------------
+  // NEW SECTIONS
+  // -------------------------------------------------------------------------
+  {
+    id: 'pricing',
+    name: 'Pricing',
+    description: 'Pricing plans and tiered subscriptions',
+    icon: LayoutGrid, // You can change this to a better icon if you add it to imports
+    variants: [
+      {
+        id: 'pricing-cards',
+        name: 'Pricing Cards',
+        description: 'Tiered pricing cards with optional toggle',
+        implemented: isVariantImplemented('pricing-cards'),
+        defaultSettings: { columns: 3 },
+        defaultSlots: { header: [], items: [], toggle: [] },
+      },
+    ],
+  },
+  {
+    id: 'faq',
+    name: 'FAQ',
+    description: 'Frequently asked questions',
+    icon: FileText,
+    variants: [
+      {
+        id: 'faq-accordion',
+        name: 'FAQ Accordion',
+        description: 'Expandable questions and answers',
+        implemented: isVariantImplemented('faq-accordion'),
+        defaultSettings: { twoColumn: false },
+        defaultSlots: { header: [], items: [] },
+      },
+    ],
+  },
+  {
+    id: 'team',
+    name: 'Team',
+    description: 'Showcase your team members',
+    icon: Building2,
+    variants: [
+      {
+        id: 'team-grid',
+        name: 'Team Grid',
+        description: 'Grid layout of team member profiles',
+        implemented: isVariantImplemented('team-grid'),
+        defaultSettings: { columns: 3 },
+        defaultSlots: { header: [], items: [] },
+      },
+    ],
+  },
+  {
+    id: 'gallery',
+    name: 'Gallery',
+    description: 'Image and media galleries',
+    icon: LayoutGrid,
+    variants: [
+      {
+        id: 'gallery-grid',
+        name: 'Gallery Grid',
+        description: 'Masonry or uniform image grid',
+        implemented: isVariantImplemented('gallery-grid'),
+        defaultSettings: { columns: 3, gap: 'md' },
+        defaultSlots: { header: [], items: [] },
+      },
+    ],
+  },
+  {
+    id: 'contact',
+    name: 'Contact',
+    description: 'Contact forms and information',
+    icon: MousePointerClick,
+    variants: [
+      {
+        id: 'contact-split',
+        name: 'Contact Split',
+        description: 'Split layout with info and form',
+        implemented: isVariantImplemented('contact-split'),
+        defaultSettings: { formPosition: 'right' },
+        defaultSlots: { info: [], form: [] },
+      },
+    ],
+  },
+  {
+    id: 'timeline',
+    name: 'Timeline',
+    description: 'Process steps and history timeline',
+    icon: BarChart3,
+    variants: [
+      {
+        id: 'timeline-list',
+        name: 'Timeline List',
+        description: 'Vertical timeline of events or steps',
+        implemented: isVariantImplemented('timeline-list'),
+        defaultSettings: { layout: 'left' },
+        defaultSlots: { header: [], items: [] },
+      },
+    ],
+  },
+  {
+    id: 'bento',
+    name: 'Bento Grid',
+    description: 'Modern bento-box layouts',
+    icon: LayoutGrid,
+    variants: [
+      {
+        id: 'bento-grid',
+        name: 'Bento Feature Grid',
+        description: 'Asymmetric feature display in a bento grid',
+        implemented: isVariantImplemented('bento-grid'),
+        defaultSettings: {},
+        defaultSlots: { header: [], items: [] },
+      },
+    ],
+  },
+  {
+    id: 'newsletter',
+    name: 'Newsletter',
+    description: 'Email capture and subscriptions',
+    icon: Sparkles,
+    variants: [
+      {
+        id: 'newsletter-section',
+        name: 'Newsletter Signup',
+        description: 'Clean inline newsletter form',
+        implemented: isVariantImplemented('newsletter-section'),
+        defaultSettings: { accentBackground: false },
+        defaultSlots: { body: [], form: [], disclaimer: [] },
+      },
+    ],
+  },
+  {
+    id: 'video',
+    name: 'Video',
+    description: 'Video players and hero trailers',
+    icon: Sparkles,
+    variants: [
+      {
+        id: 'video-section',
+        name: 'Video Player',
+        description: 'Large framed video section',
+        implemented: isVariantImplemented('video-section'),
+        defaultSettings: {},
+        defaultSlots: { header: [], video: [] },
+      },
+    ],
+  },
+  {
+    id: 'comparison',
+    name: 'Comparison',
+    description: 'Feature and pricing comparisons',
+    icon: LayoutGrid,
+    variants: [
+      {
+        id: 'comparison-table',
+        name: 'Comparison Table',
+        description: 'Horizontally scrollable comparison table',
+        implemented: isVariantImplemented('comparison-table'),
+        defaultSettings: {},
+        defaultSlots: { header: [], table: [] },
+      },
+    ],
+  },
 ];
 
 // =============================================================================
@@ -395,7 +559,7 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
  * Get all implemented section variants
  */
 export function getImplementedVariants(): SectionVariantCatalog[] {
-  return SECTION_CATALOG.flatMap(category => 
+  return SECTION_CATALOG.flatMap(category =>
     category.variants.filter(v => v.implemented)
   );
 }
@@ -415,9 +579,28 @@ export function getVariantById(variantId: string): SectionVariantCatalog | undef
  * Get the category for a variant
  */
 export function getCategoryForVariant(variantId: string): SectionCategoryCatalog | undefined {
-  return SECTION_CATALOG.find(category => 
+  return SECTION_CATALOG.find(category =>
     category.variants.some(v => v.id === variantId)
   );
+}
+
+/**
+ * Get available variants for a section category.
+ * Keeps the editor panels aligned with the section picker catalog.
+ */
+export function getVariantsForSectionType(sectionType: string): Array<{ id: string; name: string }> {
+  const category = SECTION_CATALOG.find((entry) => entry.id === sectionType);
+
+  if (!category) {
+    return [{ id: 'default', name: 'Default' }];
+  }
+
+  return category.variants
+    .filter((variant) => variant.implemented)
+    .map((variant) => ({
+      id: variant.id,
+      name: variant.name,
+    }));
 }
 
 /**
@@ -433,7 +616,7 @@ function generateId(prefix: string): string {
 export function createSectionFromVariant(variantId: string): SectionNode | null {
   const variant = getVariantById(variantId);
   const category = getCategoryForVariant(variantId);
-  
+
   if (!variant || !category) {
     console.warn(`[createSectionFromVariant] Variant not found: ${variantId}`);
     return null;
@@ -518,7 +701,7 @@ export function createDefaultComponents(
       },
     });
   }
-  
+
   // ---------------------------------------------------------------------------
   // HERO SECTIONS
   // ---------------------------------------------------------------------------
@@ -853,6 +1036,361 @@ export function createDefaultComponents(
         },
       });
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // DEFAULT CONTENT FOR NEW SECTIONS
+  // ---------------------------------------------------------------------------
+
+  if (variantId.startsWith('pricing')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Simple, transparent pricing',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Choose the plan that fits your stage of growth.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
+  } else if (variantId.startsWith('faq')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Frequently Asked Questions',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'text',
+      props: {
+        content: 'How quickly can I launch?',
+        as: 'heading',
+        size: 'L',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'text',
+      props: {
+        content: 'Most businesses can publish a polished first version in a single afternoon.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
+  } else if (variantId.startsWith('team')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Meet Our Team',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'A focused team helping small businesses move faster online.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
+  } else if (variantId.startsWith('gallery')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Selected work',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('image'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'image',
+      props: {
+        src: 'https://via.placeholder.com/1200x900',
+        alt: 'Gallery item',
+        aspectRatio: '4/3',
+        objectFit: 'cover',
+        rounded: 'md',
+      },
+    });
+    components.push({
+      id: generateId('image'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'image',
+      props: {
+        src: 'https://via.placeholder.com/1200x900',
+        alt: 'Gallery item',
+        aspectRatio: '4/3',
+        objectFit: 'cover',
+        rounded: 'md',
+      },
+    });
+  } else if (variantId.startsWith('contact')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'info',
+      componentType: 'text',
+      props: {
+        content: 'Let’s plan your next launch',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'info',
+      componentType: 'text',
+      props: {
+        content: 'Share a few details and we will respond with a tailored setup plan.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
+    components.push({
+      id: generateId('button'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'form',
+      componentType: 'button',
+      props: {
+        label: 'Book a call',
+        variant: 'primary',
+        size: 'lg',
+      },
+    });
+  } else if (variantId.startsWith('timeline')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'How the process works',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'text',
+      props: {
+        content: '1. Discover',
+        as: 'heading',
+        size: 'L',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'text',
+      props: {
+        content: 'We align on goals, audience, and the pages your business actually needs.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
+  } else if (variantId.startsWith('bento')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Everything in one operating system',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'text',
+      props: {
+        content: 'Bookings, payments, CRM, and content tools in one place.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'default',
+      },
+    });
+  } else if (variantId.startsWith('newsletter')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'body',
+      componentType: 'text',
+      props: {
+        content: 'Stay in the loop',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'body',
+      componentType: 'text',
+      props: {
+        content: 'Product updates, launch notes, and practical growth ideas.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
+    components.push({
+      id: generateId('button'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'form',
+      componentType: 'button',
+      props: {
+        label: 'Subscribe',
+        variant: 'primary',
+        size: 'lg',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'disclaimer',
+      componentType: 'text',
+      props: {
+        content: 'No spam. Unsubscribe anytime.',
+        as: 'paragraph',
+        size: 'SM',
+        color: 'muted',
+      },
+    });
+  } else if (variantId.startsWith('video')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'See the product in action',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'video',
+      componentType: 'text',
+      props: {
+        content: 'Add a video embed, thumbnail, or product walkthrough here.',
+        as: 'paragraph',
+        size: 'Base',
+        align: 'center',
+        color: 'muted',
+      },
+    });
+  } else if (variantId.startsWith('comparison')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Compare plans at a glance',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'table',
+      componentType: 'text',
+      props: {
+        content: 'Feature comparison table goes here.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
   }
 
   return components;

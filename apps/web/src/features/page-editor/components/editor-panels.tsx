@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/popover';
 import { Plus, RefreshCw, MoreHorizontal, AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
+import { getVariantsForSectionType } from '../lib/section-catalog';
 
 // =============================================================================
 // PROPERTY FIELD TYPES
@@ -1141,46 +1142,6 @@ const ComponentPropertiesPanel: React.FC<ComponentPropertiesPanelProps> = ({
 // =============================================================================
 // HELPER FUNCTIONS
 // =============================================================================
-
-/**
- * Returns available variants for a given section type.
- * These IDs match the SECTION_REGISTRY in editor-content.
- */
-function getVariantsForSectionType(sectionType: string) {
-  const variants: Record<string, Array<{ id: string; name: string }>> = {
-    hero: [
-      { id: 'hero-centered', name: 'Centered' },
-      { id: 'hero-split', name: 'Split' },
-    ],
-    features: [
-      { id: 'features-grid', name: 'Grid' },
-      { id: 'features-list', name: 'List' },
-    ],
-    cta: [
-      { id: 'cta-banner', name: 'Banner' },
-      { id: 'cta-card', name: 'Card' },
-    ],
-    footer: [
-      { id: 'footer-simple', name: 'Simple' },
-      { id: 'footer-columns', name: 'Columns' },
-    ],
-    content: [
-      { id: 'content-text', name: 'Text' },
-      { id: 'content-with-image', name: 'With Image' },
-    ],
-    testimonials: [
-      { id: 'testimonials-grid', name: 'Grid' },
-    ],
-    stats: [
-      { id: 'stats-row', name: 'Row' },
-    ],
-    logos: [
-      { id: 'logos-cloud', name: 'Cloud' },
-    ],
-  };
-
-  return variants[sectionType] || [{ id: 'default', name: 'Default' }];
-}
 
 /**
  * Returns default props for a component type.

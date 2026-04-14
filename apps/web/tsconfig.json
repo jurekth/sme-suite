@@ -13,7 +13,9 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@f/*": ["./src/features/*"]
+      "@f/*": ["./src/features/*"],
+      "@sme-suite/editor-content": ["../../packages/editor-content/src/index.ts"],
+      "@sme-suite/editor-content/*": ["../../packages/editor-content/src/*"]
     }
   }
 }

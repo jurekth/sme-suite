@@ -42,7 +42,7 @@ import {
   type ImageAtomProps,
   type IconAtomProps,
   type DividerAtomProps,
-} from '@/editor-content';
+} from '@sme-suite/editor-content';
 
 import { SectionPickerDialog } from './SectionPickerDialog';
 import { EditableText } from './EditableText';

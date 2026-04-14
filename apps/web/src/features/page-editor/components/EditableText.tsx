@@ -16,7 +16,7 @@ import {
   type FocusEvent,
 } from 'react';
 import { cn } from '@/lib/utils';
-import { TextAtom, type TextAtomProps } from '@/editor-content';
+import { TextAtom, type TextAtomProps } from '@sme-suite/editor-content';
 import { useBuilderStore } from '@f/page-editor/lib/store';
 
 interface EditableTextProps extends TextAtomProps {

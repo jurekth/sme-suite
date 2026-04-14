@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useBuilderStore, useNode } from "../lib/store";
-import { ATOM_REGISTRY, type TextAtomProps, type BadgeAtomProps, type ButtonAtomProps, type DividerAtomProps, type IconAtomProps, type ImageAtomProps, type LinkAtomProps } from "@/editor-content";
+import { ATOM_REGISTRY, type TextAtomProps, type BadgeAtomProps, type ButtonAtomProps, type DividerAtomProps, type IconAtomProps, type ImageAtomProps, type LinkAtomProps } from "@sme-suite/editor-content";
 import { cn } from "@/lib/utils";
 import { isComponentNode, type ComponentNode } from "../lib/types";
 import EditableText from "./EditableText";
@@ -76,7 +76,7 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientat
     const isSelected = selectedNodeId === nodeId;
 
     // Get the atom component from the registry
-    const AtomComponent = ATOM_REGISTRY[node.componentType];
+    const AtomComponent = ATOM_REGISTRY[node.componentType as keyof typeof ATOM_REGISTRY];
 
     // Map the node props to atom-specific props
     const atomProps = mapPropsToAtom(node.componentType, node.props);
@@ -127,8 +127,10 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientat
                 // Image components need special handling for presigned URLs
                 <ImageWithPresignedUrl {...(atomProps as unknown as ImageWithPresignedUrlProps)} />
             ) : AtomComponent ? (
-                // @ts-expect-error - Props are dynamically mapped based on componentType
-                <AtomComponent {...atomProps} />
+                React.createElement(
+                    AtomComponent as React.ComponentType<Record<string, unknown>>,
+                    atomProps
+                )
             ) : (
                 <div className="p-2 text-xs text-yellow-600 border border-yellow-300 rounded">
                     Unknown component: {node.componentType}

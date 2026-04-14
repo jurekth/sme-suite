@@ -6,7 +6,7 @@
  */
 
 import { cn } from '../utils/cn';
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 
 export interface IconAtomProps {
   /** Icon name from Lucide icons (e.g., "ArrowRight", "Check", "Star") */

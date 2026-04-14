@@ -9,17 +9,18 @@ import {
   isSectionNode,
   isComponentNode,
 } from '@f/page-editor/lib/types';
-import { 
-  ATOM_REGISTRY, 
+import {
+  ATOM_REGISTRY,
   SECTION_REGISTRY,
-  type TextAtomProps,
-  type ButtonAtomProps,
   type BadgeAtomProps,
-  type LinkAtomProps,
-  type ImageAtomProps,
-  type IconAtomProps,
+  type ButtonAtomProps,
   type DividerAtomProps,
-} from '@/editor-content';
+  type IconAtomProps,
+  type ImageAtomProps,
+  type LinkAtomProps,
+  type TextAtomProps,
+} from '@sme-suite/editor-content';
+
 import { useQuery } from '@tanstack/react-query';
 import { orpc } from '@/utils/orpc';
 
@@ -38,7 +39,7 @@ const TYPE_SCALE_RATIOS: Record<TypeScaleRatio, number> = {
 function computeTypeScale(baseSize: number, ratio: TypeScaleRatio): Record<string, string> {
   const r = TYPE_SCALE_RATIOS[ratio] || 1.250;
   const base = baseSize / 16;
-  
+
   return {
     'xs': `${(base * 0.75).toFixed(3)}rem`,
     'sm': `${(base * 0.875).toFixed(3)}rem`,
@@ -114,7 +115,7 @@ function mapPropsToAtom(
   props: ComponentNode['props']
 ): Record<string, unknown> {
   // Reuse the logic from SectionRenderer, simplified (copied here for independence)
-   switch (componentType) {
+  switch (componentType) {
     case 'button': {
       const buttonVariant = props.variant as ButtonAtomProps['variant'];
       const buttonSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
@@ -128,8 +129,8 @@ function mapPropsToAtom(
       const badgeSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
       return {
         label: props.label || 'Badge',
-        variant: props.variant === 'secondary' ? 'secondary' : 
-                 props.variant === 'outline' ? 'outline' : 'primary',
+        variant: props.variant === 'secondary' ? 'secondary' :
+          props.variant === 'outline' ? 'outline' : 'primary',
         size: badgeSize,
       } satisfies BadgeAtomProps;
     }
@@ -180,16 +181,16 @@ function mapPropsToAtom(
 // IMAGE COMPONENT (Presigned URL support)
 // =============================================================================
 
-const PublicImageAtom: React.FC<ImageAtomProps & { mediaId?: string }> = ({ 
-  mediaId, 
-  src, 
-  ...rest 
+const PublicImageAtom: React.FC<ImageAtomProps & { mediaId?: string }> = ({
+  mediaId,
+  src,
+  ...rest
 }) => {
   const { data: urlData } = useQuery({
     ...orpc.media.requestMediaUrl.queryOptions({
-      input: { 
-          id: mediaId as any,
-          options: { width: 1920 } // Load high quality for public view
+      input: {
+        id: mediaId as any,
+        options: { width: 1920 } // Load high quality for public view
       },
     }),
     enabled: !!mediaId,
@@ -215,23 +216,25 @@ const PublicAtomRenderer: React.FC<PublicAtomRendererProps> = ({ nodeId, slotOri
 
   if (!node || !isComponentNode(node)) return null;
 
-  const AtomComponent = ATOM_REGISTRY[node.componentType];
+  const AtomComponent = ATOM_REGISTRY[node.componentType as keyof typeof ATOM_REGISTRY];
   const atomProps = mapPropsToAtom(node.componentType, node.props);
 
   if (node.componentType === 'image') {
-      return (
-        <div className={slotOrientation === 'vertical' ? 'w-full' : 'inline-block'}>
-           <PublicImageAtom {...(atomProps as any)} />
-        </div>
-      )
+    return (
+      <div className={slotOrientation === 'vertical' ? 'w-full' : 'inline-block'}>
+        <PublicImageAtom {...(atomProps as any)} />
+      </div>
+    )
   }
 
   if (!AtomComponent) return null;
 
   return (
     <div className={slotOrientation === 'vertical' ? 'w-full' : 'inline-block'}>
-      {/* @ts-expect-error - dynamic props */}
-      <AtomComponent {...atomProps} />
+      {React.createElement(
+        AtomComponent as React.ComponentType<Record<string, unknown>>,
+        atomProps
+      )}
     </div>
   );
 };
@@ -276,17 +279,17 @@ const PublicSlotRenderer: React.FC<PublicSlotRendererProps> = ({ parentId, slotN
 
 const PublicNodeRenderer: React.FC<{ nodeId: string; slotOrientation: 'vertical' | 'horizontal' }> = ({ nodeId, slotOrientation }) => {
   const node = usePublicNode(nodeId);
-  
+
   if (!node) return null;
-  
+
   if (isSectionNode(node)) {
     return <PublicSectionRenderer nodeId={nodeId} />;
   }
-  
+
   if (isComponentNode(node)) {
     return <PublicAtomRenderer nodeId={nodeId} slotOrientation={slotOrientation} />;
   }
-  
+
   return null;
 };
 
@@ -306,7 +309,7 @@ const PublicSectionRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
   // Resolve slots
   const slotNames = Object.keys(section.slots);
   const resolvedSlots: Record<string, React.ReactNode> = {};
-  
+
   for (const slotName of slotNames) {
     resolvedSlots[slotName] = (
       <PublicSlotRenderer parentId={nodeId} slotName={slotName} />
@@ -326,8 +329,8 @@ const PublicSectionRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
         logoSlot={resolvedSlots.logo}
         backgroundImage={section.settings.backgroundImage}
         {...((section.variantId === 'hero-split' || section.variantId === 'content-with-image') && {
-            mediaPosition: (section.settings.mediaPosition as 'left' | 'right') || 'right',
-            imagePosition: (section.settings.mediaPosition as 'left' | 'right') || 'left',
+          mediaPosition: (section.settings.mediaPosition as 'left' | 'right') || 'right',
+          imagePosition: (section.settings.mediaPosition as 'left' | 'right') || 'left',
         })}
         // Pass other settings as props if needed
         {...section.settings}
@@ -354,7 +357,7 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({ content,
   // Pre-compute children map for O(1) slot lookups
   const childrenMap = useMemo(() => {
     const map: Record<string, Record<string, string[]>> = {};
-    
+
     // Initialize map for all sections
     Object.values(nodes).forEach(node => {
       if (isSectionNode(node)) {
@@ -393,13 +396,13 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({ content,
       '--color-theme-muted-raw': muted,
       '--color-theme-muted-foreground-raw': mutedForeground,
       '--color-theme-border-raw': border,
-      
+
       '--radius-theme': branding.borderRadius,
       '--font-theme-heading': `"${branding.typography.headingFont}", system-ui, sans-serif`,
       '--font-theme-body': `"${branding.typography.bodyFont}", system-ui, sans-serif`,
       '--spacing-theme-container': branding.spacing.containerPadding,
       '--spacing-theme-section': branding.spacing.sectionGap,
-      
+
       // Type scale
       '--text-theme-xs': typeScale['xs'],
       '--text-theme-sm': typeScale['sm'],
@@ -417,7 +420,7 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({ content,
 
   return (
     <PublicRenderContext.Provider value={{ nodes, childrenMap }}>
-      <div 
+      <div
         className="min-h-screen bg-[var(--color-theme-background-raw)] text-[var(--color-theme-foreground-raw)] font-sans"
         style={style}
       >
