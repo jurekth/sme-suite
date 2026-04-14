@@ -35,6 +35,8 @@ import {
 import {
   ATOM_REGISTRY,
   SECTION_REGISTRY,
+  getSlotOrientation,
+  getSlotPropName,
   type ButtonAtomProps,
   type BadgeAtomProps,
   type LinkAtomProps,
@@ -42,6 +44,7 @@ import {
   type ImageAtomProps,
   type IconAtomProps,
   type DividerAtomProps,
+  type SlotOrientation,
 } from '@sme-suite/editor-content';
 
 import { SectionPickerPopover } from './SectionPickerPopover';
@@ -86,24 +89,6 @@ export { SectionSettingsContext };
 // 2. SLOT RENDERER
 // =============================================================================
 
-/** Slot orientation type - vertical slots stack content, horizontal slots lay out side by side */
-type SlotOrientation = 'vertical' | 'horizontal';
-
-/** 
- * Mapping of slot names to their default orientation.
- * - Vertical: body, header (stacked text content)
- * - Horizontal: actions, social, items, links, media (side-by-side elements)
- */
-const SLOT_ORIENTATIONS: Record<string, SlotOrientation> = {
-  body: 'vertical',
-  header: 'vertical',
-  actions: 'horizontal',
-  social: 'horizontal',
-  items: 'horizontal',
-  links: 'horizontal',
-  media: 'horizontal',
-};
-
 /**
  * Renders all children within a named slot.
  * Maps the flat array of node IDs into rendered AtomRenderer elements.
@@ -121,7 +106,7 @@ export const SlotRenderer: React.FC<SlotRendererProps> = ({
   className = '',
 }) => {
   const childIds = useSlotChildIds(parentId, slotName);
-  const slotOrientation = SLOT_ORIENTATIONS[slotName] || 'vertical';
+  const slotOrientation = getSlotOrientation(slotName);
 
   // Empty slot - show component picker with plus button
   if (childIds.length === 0) {
@@ -457,25 +442,10 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
       {/* Render using the registered section component */}
       {SectionComponent ? (
         <SectionComponent
-          // Common slots (hero, cta, content)
-          bodySlot={resolvedSlots.body}
-          actionsSlot={resolvedSlots.actions}
-          mediaSlot={resolvedSlots.media}
-          // Features, testimonials, logos, stats slots
-          headerSlot={resolvedSlots.header}
-          itemsSlot={resolvedSlots.items}
-          // Footer slots
-          linksSlot={resolvedSlots.links}
-          socialSlot={resolvedSlots.social}
-          // Navbar slots
-          logoSlot={resolvedSlots.logo}
-          // Section-specific settings
-          backgroundImage={section.settings.backgroundImage}
-          // For HeroSplit and ContentWithImage - media/image position
-          {...((section.variantId === 'hero-split' || section.variantId === 'content-with-image') && {
-            mediaPosition: (section.settings.mediaPosition as 'left' | 'right') || 'right',
-            imagePosition: (section.settings.mediaPosition as 'left' | 'right') || 'left',
-          })}
+          {...Object.fromEntries(
+            Object.entries(resolvedSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
+          )}
+          {...section.settings}
         />
       ) : (
         // Fallback for unknown variants

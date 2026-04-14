@@ -12,6 +12,7 @@ import {
 import {
   ATOM_REGISTRY,
   SECTION_REGISTRY,
+  getSlotPropName,
   type BadgeAtomProps,
   type ButtonAtomProps,
   type DividerAtomProps,
@@ -319,20 +320,9 @@ const PublicSectionRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
   return (
     <div id={section.settings.htmlId as string | undefined}>
       <SectionComponent
-        bodySlot={resolvedSlots.body}
-        actionsSlot={resolvedSlots.actions}
-        mediaSlot={resolvedSlots.media}
-        headerSlot={resolvedSlots.header}
-        itemsSlot={resolvedSlots.items}
-        linksSlot={resolvedSlots.links}
-        socialSlot={resolvedSlots.social}
-        logoSlot={resolvedSlots.logo}
-        backgroundImage={section.settings.backgroundImage}
-        {...((section.variantId === 'hero-split' || section.variantId === 'content-with-image') && {
-          mediaPosition: (section.settings.mediaPosition as 'left' | 'right') || 'right',
-          imagePosition: (section.settings.mediaPosition as 'left' | 'right') || 'left',
-        })}
-        // Pass other settings as props if needed
+        {...Object.fromEntries(
+          Object.entries(resolvedSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
+        )}
         {...section.settings}
       />
     </div>
