@@ -124,13 +124,13 @@ export function SectionPickerPopover({
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
+              placeholder="Search sections"
               className="h-9 rounded-xl border-theme-border/60 pl-9"
             />
           </div>
 
-          <div className="-mx-1 overflow-x-auto px-1 pb-1">
-            <div className="flex w-max gap-1.5">
+          <div className="px-1 pb-1">
+            <div className="flex flex-wrap gap-1.5">
               <CategoryChip
                 label="All"
                 isSelected={selectedCategory === ALL_SECTIONS_ID}
