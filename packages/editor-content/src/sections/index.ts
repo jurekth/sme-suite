@@ -25,6 +25,18 @@ export * from './logos';
 // Navbar sections
 export * from './navbar';
 
+// New sections
+export * from './pricing';
+export * from './faq';
+export * from './team';
+export * from './gallery';
+export * from './contact';
+export * from './timeline';
+export * from './bento';
+export * from './newsletter';
+export * from './video';
+export * from './comparison';
+
 // =============================================================================
 // SECTION REGISTRY
 // =============================================================================
@@ -38,6 +50,17 @@ import { TestimonialsGrid } from './testimonials';
 import { StatsRow } from './stats';
 import { LogoCloud } from './logos';
 import { NavbarSimple } from './navbar';
+
+import { PricingCards } from './pricing';
+import { FAQAccordion } from './faq';
+import { TeamGrid } from './team';
+import { GalleryGrid } from './gallery';
+import { ContactSection } from './contact';
+import { TimelineList } from './timeline';
+import { BentoGrid } from './bento';
+import { NewsletterSection } from './newsletter';
+import { VideoSection } from './video';
+import { ComparisonTable } from './comparison';
 
 /**
  * Mapping of section variant IDs to their React components.
@@ -68,6 +91,18 @@ export const SECTION_REGISTRY = {
   'logos-cloud': LogoCloud,
   // Navbar variants
   'navbar-simple': NavbarSimple,
+  
+  // New variants
+  'pricing-cards': PricingCards,
+  'faq-accordion': FAQAccordion,
+  'team-grid': TeamGrid,
+  'gallery-grid': GalleryGrid,
+  'contact-split': ContactSection,
+  'timeline-list': TimelineList,
+  'bento-grid': BentoGrid,
+  'newsletter-section': NewsletterSection,
+  'video-section': VideoSection,
+  'comparison-table': ComparisonTable,
 } as const;
 
 export type SectionRegistryKey = keyof typeof SECTION_REGISTRY;
