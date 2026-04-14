@@ -12,6 +12,7 @@ import {
     updateMedia, 
     deleteMedia
 } from "./media";
+import { createBlogPost, deleteBlogPost, getAllBlogPosts, getOneBlogPost, updateBlogPost } from "./blog";
 
 export const appRouter = publicProcedure.router({
     project: {
@@ -41,6 +42,13 @@ export const appRouter = publicProcedure.router({
         getOne: getOneMedia,
         update: updateMedia,
         delete: deleteMedia
+    },
+    blog: {
+        create: createBlogPost,
+        getAll: getAllBlogPosts,
+        getOne: getOneBlogPost,
+        update: updateBlogPost,
+        delete: deleteBlogPost,
     }
 })
 

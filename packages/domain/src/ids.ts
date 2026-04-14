@@ -9,6 +9,9 @@ export type UserId = z.infer<typeof UserIdSchema>
 export const PageIdSchema = z.uuid().brand("PageId");
 export type PageId = z.infer<typeof PageIdSchema>;
 
+export const BlogPostIdSchema = z.uuid().brand("BlogPostId");
+export type BlogPostId = z.infer<typeof BlogPostIdSchema>;
+
 export const MediaIdSchema = z.uuid().brand("MediaId");
 export type MediaId = z.infer<typeof MediaIdSchema>;
 

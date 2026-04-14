@@ -3,6 +3,7 @@ import { pgTable, text, uuid, jsonb, uniqueIndex, boolean, timestamp } from "dri
 import { user } from "./auth";
 import { type UserId, type PageId, type ProjectId } from "@sme-suite/domain";
 import type { ProjectSettings } from "./settings";
+import { blogPost } from "./blog";
 
 export const project = pgTable("project", {
     id: uuid("id").$type<ProjectId>().primaryKey().defaultRandom(),
@@ -31,6 +32,7 @@ export const page = pgTable("page", {
 
 export const projectRelations = relations(project, ({ many }) => ({
     pages: many(page),
+    blogPosts: many(blogPost),
 }));
 
 export const pageRelations = relations(page, ({ one }) => ({
