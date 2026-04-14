@@ -13,7 +13,7 @@
  * │  ┌──────────────────────────────────────────────┐  │
  * │  │  Feature 1                                   │  │
  * │  └──────────────────────────────────────────────┘  │
- * │                                                    │
+ * │                          ─ ─ ─                     │
  * │  ┌──────────────────────────────────────────────┐  │
  * │  │  Feature 2                                   │  │
  * │  └──────────────────────────────────────────────┘  │
@@ -41,9 +41,7 @@ export const FeaturesList: React.FC<FeaturesListProps> = ({
   return (
     <section
       className={cn(
-        // Padding
-        'py-20 lg:py-28 px-6 lg:px-8',
-        // Colors from theme
+        'py-20 lg:py-28 px-5 lg:px-8',
         'bg-theme-background text-theme-foreground',
         className
       )}
@@ -51,20 +49,26 @@ export const FeaturesList: React.FC<FeaturesListProps> = ({
       data-variant="list"
     >
       <div className="max-w-4xl mx-auto">
-        {/* Header slot - section title and description */}
+        {/* Section header */}
         {headerSlot && (
-          <div 
-            className="flex flex-col items-center text-center gap-4 mb-16"
+          <div
+            className="flex flex-col items-center text-center gap-4 mb-16 lg:mb-20"
             data-slot="header"
           >
             {headerSlot}
           </div>
         )}
 
-        {/* Items slot - feature items in vertical list */}
+        {/* Feature items — separated by a subtle hairline divider */}
         {itemsSlot && (
           <div
-            className="flex flex-col gap-16 lg:gap-20"
+            className={cn(
+              'flex flex-col',
+              // Hairline dividers between items via CSS
+              '[&>*+*]:border-t [&>*+*]:border-theme-border/60',
+              '[&>*+*]:pt-12 lg:[&>*+*]:pt-16',
+              '[&>*:not(:last-child)]:pb-12 lg:[&>*:not(:last-child)]:pb-16'
+            )}
             data-slot="items"
           >
             {itemsSlot}

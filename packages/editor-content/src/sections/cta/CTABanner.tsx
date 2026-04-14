@@ -2,16 +2,18 @@
  * CTABanner - Full-Width Call to Action Banner
  *
  * A clean, prominent CTA section with optional accent background.
- * Centered layout with elegant spacing.
+ * Centered layout with elegant spacing and a subtle inner border frame.
  *
  * Layout:
  * ┌────────────────────────────────────────────────────┐
- * │                                                    │
- * │              Section Headline                      │
- * │        Supporting description text                 │
- * │                                                    │
- * │           [Button 1]  [Button 2]                   │
- * │                                                    │
+ * │  ┌──────────────────────────────────────────────┐  │
+ * │  │                                              │  │
+ * │  │           Section Headline                   │  │
+ * │  │     Supporting description text              │  │
+ * │  │                                              │  │
+ * │  │        [Button 1]  [Button 2]                │  │
+ * │  │                                              │  │
+ * │  └──────────────────────────────────────────────┘  │
  * └────────────────────────────────────────────────────┘
  */
 
@@ -38,34 +40,37 @@ export const CTABanner: React.FC<CTABannerProps> = ({
   return (
     <section
       className={cn(
-        // Layout
-        'flex flex-col items-center justify-center text-center',
-        // Padding
-        'py-20 lg:py-28 px-6 lg:px-8',
-        // Colors - accent or muted background
-        accentBackground 
-          ? 'bg-theme-primary text-theme-primary-foreground' 
-          : 'bg-theme-muted text-theme-foreground',
+        'py-20 lg:py-28 px-5 lg:px-8',
+        accentBackground
+          ? 'bg-theme-primary text-theme-primary-foreground'
+          : 'bg-theme-background text-theme-foreground',
         className
       )}
       data-section="cta"
       data-variant="banner"
     >
-      <div className="max-w-3xl mx-auto flex flex-col items-center gap-8">
-        {/* Body slot - heading and description */}
+      {/* Inner frame — subtle border for non-accent, stronger for accent */}
+      <div
+        className={cn(
+          'max-w-4xl mx-auto rounded-2xl px-8 py-14 lg:px-14 lg:py-20',
+          'flex flex-col items-center text-center gap-8',
+          accentBackground
+            ? 'border border-white/20'
+            : 'border border-theme-border/70 bg-theme-muted/30'
+        )}
+      >
         {bodySlot && (
-          <div 
-            className="flex flex-col items-center gap-4"
+          <div
+            className="flex flex-col items-center gap-4 max-w-2xl"
             data-slot="body"
           >
             {bodySlot}
           </div>
         )}
 
-        {/* Actions slot - CTA buttons */}
         {actionsSlot && (
           <div
-            className="flex flex-wrap items-center justify-center gap-4 pt-2"
+            className="flex flex-wrap items-center justify-center gap-3"
             data-slot="actions"
           >
             {actionsSlot}

@@ -45,9 +45,7 @@ export const ContentWithImage: React.FC<ContentWithImageProps> = ({
   return (
     <section
       className={cn(
-        // Padding
-        'py-20 lg:py-28 px-6 lg:px-8',
-        // Colors from theme
+        'py-20 lg:py-28 px-5 lg:px-8',
         'bg-theme-background text-theme-foreground',
         className
       )}
@@ -60,6 +58,9 @@ export const ContentWithImage: React.FC<ContentWithImageProps> = ({
           <div
             className={cn(
               'flex items-center justify-center',
+              // Rounded frame with subtle ring
+              '[&>*]:rounded-xl [&>*]:w-full [&>*]:shadow-lg [&>*]:shadow-black/[0.07]',
+              'ring-1 ring-theme-border/40 rounded-xl overflow-hidden',
               imagePosition === 'right' ? 'lg:order-2' : 'lg:order-1'
             )}
             data-slot="media"
@@ -70,13 +71,12 @@ export const ContentWithImage: React.FC<ContentWithImageProps> = ({
           {/* Content */}
           <div
             className={cn(
-              'flex flex-col gap-6',
+              'flex flex-col gap-7',
               imagePosition === 'right' ? 'lg:order-1' : 'lg:order-2'
             )}
           >
-            {/* Body */}
             {bodySlot && (
-              <div 
+              <div
                 className="flex flex-col gap-4"
                 data-slot="body"
               >
@@ -84,10 +84,9 @@ export const ContentWithImage: React.FC<ContentWithImageProps> = ({
               </div>
             )}
 
-            {/* Actions */}
             {actionsSlot && (
-              <div 
-                className="flex flex-wrap gap-4 pt-2"
+              <div
+                className="flex flex-wrap gap-3"
                 data-slot="actions"
               >
                 {actionsSlot}

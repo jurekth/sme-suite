@@ -26,10 +26,10 @@ const MAX_WIDTH_CLASSES = {
     full: 'max-w-none',
 };
 export const ContentText = ({ bodySlot, maxWidth = 'md', className, }) => {
-    return (_jsx("section", { className: cn(
-        // Padding
-        'py-20 lg:py-28 px-6 lg:px-8', 
-        // Colors from theme
-        'bg-theme-background text-theme-foreground', className), "data-section": "content", "data-variant": "text", children: _jsx("div", { className: cn('mx-auto', MAX_WIDTH_CLASSES[maxWidth]), children: bodySlot && (_jsx("div", { className: "flex flex-col gap-6", "data-slot": "body", children: bodySlot })) }) }));
+    return (_jsx("section", { className: cn('py-20 lg:py-28 px-5 lg:px-8', 'bg-theme-background text-theme-foreground', className), "data-section": "content", "data-variant": "text", children: _jsx("div", { className: cn('mx-auto', MAX_WIDTH_CLASSES[maxWidth]), children: bodySlot && (_jsx("div", { className: cn('flex flex-col gap-6', 
+                // Elegant prose spacing for child elements
+                '[&>p]:leading-relaxed', '[&>h2]:mt-10 [&>h2]:mb-4', '[&>h3]:mt-8 [&>h3]:mb-3', 
+                // Horizontal rules get a subtle style
+                '[&>hr]:border-theme-border/50 [&>hr]:my-10'), "data-slot": "body", children: bodySlot })) }) }));
 };
 export default ContentText;

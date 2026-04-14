@@ -2,7 +2,7 @@
  * NavbarSimple - Simple Navigation Bar Section
  *
  * A clean, minimal navbar with logo, navigation links, and optional CTA.
- * Sticky by default with a subtle border bottom.
+ * Sticky by default with a glass-morphism blur effect.
  *
  * Layout:
  * ┌─────────────────────────────────────────────────────────────┐
@@ -41,41 +41,41 @@ export const NavbarSimple: React.FC<NavbarSimpleProps> = ({
   return (
     <header
       className={cn(
-        // Layout
         'w-full',
-        // Sticky behavior
         sticky && 'sticky top-0 z-50',
-        // Colors from theme
-        'bg-theme-background/95 backdrop-blur-sm',
-        // Border
-        'border-b border-theme-border',
+        // Glassmorphism background
+        'bg-theme-background/80 backdrop-blur-md backdrop-saturate-150',
+        // Subtle bottom border
+        'border-b border-theme-border/50',
+        // Smooth shadow on scroll (CSS only — shadow on the element itself)
+        'shadow-sm shadow-black/[0.04]',
         className
       )}
       data-section="header"
       data-variant="navbar-simple"
     >
-      <nav className="flex items-center justify-between h-16 px-6 lg:px-8 max-w-7xl mx-auto">
-        {/* Logo slot */}
+      <nav className="flex items-center justify-between h-[3.75rem] px-5 lg:px-8 max-w-7xl mx-auto">
+        {/* Logo */}
         {logoSlot && (
           <div className="flex-shrink-0" data-slot="logo">
             {logoSlot}
           </div>
         )}
 
-        {/* Navigation links - centered on desktop */}
+        {/* Nav links — centered on desktop */}
         {linksSlot && (
           <div
-            className="hidden md:flex items-center gap-6"
+            className="hidden md:flex items-center gap-1"
             data-slot="links"
           >
             {linksSlot}
           </div>
         )}
 
-        {/* Actions slot - right aligned */}
+        {/* Actions — right aligned */}
         {actionsSlot && (
           <div
-            className="flex items-center gap-3"
+            className="flex items-center gap-2"
             data-slot="actions"
           >
             {actionsSlot}

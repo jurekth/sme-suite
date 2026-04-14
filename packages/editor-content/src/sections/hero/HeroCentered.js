@@ -27,13 +27,15 @@ export const HeroCentered = ({ bodySlot, actionsSlot, mediaSlot, backgroundImage
     return (_jsxs("section", { className: cn(
         // Layout
         'relative flex flex-col items-center justify-center text-center', 
-        // Sizing - generous vertical padding
-        'min-h-[85vh] w-full', 
-        // Padding
-        'py-20 lg:py-32 px-6 lg:px-8', 
+        // Sizing
+        'min-h-[88vh] w-full', 
+        // Padding — tighter on mobile, generous on desktop
+        'pt-24 pb-16 lg:pt-36 lg:pb-24 px-5 lg:px-8', 
         // Colors from theme
         'bg-theme-background text-theme-foreground', 
-        // Background image handling
-        backgroundImage && 'bg-cover bg-center bg-no-repeat', className), style: backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : undefined, "data-section": "hero", "data-variant": "centered", children: [_jsxs("div", { className: "flex flex-col items-center gap-8 max-w-3xl mx-auto", children: [bodySlot && (_jsx("div", { className: "flex flex-col items-center gap-6", "data-slot": "body", children: bodySlot })), actionsSlot && (_jsx("div", { className: "flex flex-wrap items-center justify-center gap-4 pt-2", "data-slot": "actions", children: actionsSlot }))] }), mediaSlot && (_jsx("div", { className: "w-full max-w-5xl mx-auto mt-16 lg:mt-20", "data-slot": "media", children: mediaSlot }))] }));
+        // Background image
+        backgroundImage && 'bg-cover bg-center bg-no-repeat', className), style: backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : undefined, "data-section": "hero", "data-variant": "centered", children: [_jsx("div", { className: "absolute top-0 left-1/2 -translate-x-1/2 h-px w-32 bg-gradient-to-r from-transparent via-theme-primary/40 to-transparent", "aria-hidden": "true" }), _jsxs("div", { className: "relative z-10 flex flex-col items-center gap-10 w-full max-w-3xl mx-auto", children: [bodySlot && (_jsx("div", { className: "flex flex-col items-center gap-5 w-full", "data-slot": "body", children: bodySlot })), actionsSlot && (_jsx("div", { className: "flex flex-wrap items-center justify-center gap-3", "data-slot": "actions", children: actionsSlot }))] }), mediaSlot && (_jsx("div", { className: cn('relative z-10 w-full max-w-5xl mx-auto', 'mt-16 lg:mt-24', 
+                // Subtle shadow to lift it off the page
+                '[&>*]:rounded-xl [&>*]:shadow-2xl [&>*]:shadow-black/10'), "data-slot": "media", children: mediaSlot }))] }));
 };
 export default HeroCentered;

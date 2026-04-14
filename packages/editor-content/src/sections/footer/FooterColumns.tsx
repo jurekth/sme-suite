@@ -43,21 +43,21 @@ export const FooterColumns: React.FC<FooterColumnsProps> = ({
   return (
     <footer
       className={cn(
-        // Padding
-        'py-16 lg:py-20 px-6 lg:px-8',
-        // Colors
-        'bg-theme-muted text-theme-muted-foreground',
+        'py-16 lg:py-20 px-5 lg:px-8',
+        // Slightly different from main bg for visual separation
+        'bg-theme-muted/20 text-theme-muted-foreground',
+        'border-t border-theme-border/60',
         className
       )}
       data-section="footer"
       data-variant="columns"
     >
       <div className="max-w-6xl mx-auto">
-        {/* Main footer content */}
+        {/* Main grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-12">
           {/* Brand column */}
           {bodySlot && (
-            <div 
+            <div
               className="flex flex-col gap-4"
               data-slot="body"
             >
@@ -65,9 +65,9 @@ export const FooterColumns: React.FC<FooterColumnsProps> = ({
             </div>
           )}
 
-          {/* Links */}
+          {/* Link columns */}
           {linksSlot && (
-            <div 
+            <div
               className="lg:col-span-2 flex flex-wrap gap-10"
               data-slot="links"
             >
@@ -75,9 +75,9 @@ export const FooterColumns: React.FC<FooterColumnsProps> = ({
             </div>
           )}
 
-          {/* Actions (Newsletter) */}
+          {/* Newsletter / extra action */}
           {actionsSlot && (
-            <div 
+            <div
               className="flex flex-col gap-4"
               data-slot="actions"
             >
@@ -87,16 +87,13 @@ export const FooterColumns: React.FC<FooterColumnsProps> = ({
         </div>
 
         {/* Bottom bar */}
-        <div className="border-t border-theme-border pt-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm">
-              © {new Date().getFullYear()} All rights reserved.
-            </p>
+        <div className="border-t border-theme-border/60 pt-8">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <p>© {new Date().getFullYear()} All rights reserved.</p>
 
-            {/* Social icons */}
             {socialSlot && (
-              <div 
-                className="flex items-center gap-4"
+              <div
+                className="flex items-center gap-3"
                 data-slot="social"
               >
                 {socialSlot}

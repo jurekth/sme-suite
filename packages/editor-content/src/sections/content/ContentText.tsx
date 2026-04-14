@@ -44,9 +44,7 @@ export const ContentText: React.FC<ContentTextProps> = ({
   return (
     <section
       className={cn(
-        // Padding
-        'py-20 lg:py-28 px-6 lg:px-8',
-        // Colors from theme
+        'py-20 lg:py-28 px-5 lg:px-8',
         'bg-theme-background text-theme-foreground',
         className
       )}
@@ -55,8 +53,16 @@ export const ContentText: React.FC<ContentTextProps> = ({
     >
       <div className={cn('mx-auto', MAX_WIDTH_CLASSES[maxWidth])}>
         {bodySlot && (
-          <div 
-            className="flex flex-col gap-6"
+          <div
+            className={cn(
+              'flex flex-col gap-6',
+              // Elegant prose spacing for child elements
+              '[&>p]:leading-relaxed',
+              '[&>h2]:mt-10 [&>h2]:mb-4',
+              '[&>h3]:mt-8 [&>h3]:mb-3',
+              // Horizontal rules get a subtle style
+              '[&>hr]:border-theme-border/50 [&>hr]:my-10',
+            )}
             data-slot="body"
           >
             {bodySlot}

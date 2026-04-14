@@ -34,8 +34,8 @@ export interface TestimonialsGridProps {
 }
 
 const GRID_COLS = {
-  2: 'md:grid-cols-2',
-  3: 'md:grid-cols-2 lg:grid-cols-3',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
 } as const;
 
 export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
@@ -47,10 +47,8 @@ export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
   return (
     <section
       className={cn(
-        // Padding
-        'py-20 lg:py-28 px-6 lg:px-8',
-        // Colors from theme
-        'bg-theme-background text-theme-foreground',
+        'py-20 lg:py-28 px-5 lg:px-8',
+        'bg-theme-muted/20 text-theme-foreground',
         className
       )}
       data-section="testimonials"
@@ -59,18 +57,21 @@ export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         {headerSlot && (
-          <div 
-            className="flex flex-col items-center text-center gap-4 mb-16 max-w-3xl mx-auto"
+          <div
+            className="flex flex-col items-center text-center gap-4 mb-14 lg:mb-18 max-w-2xl mx-auto"
             data-slot="header"
           >
             {headerSlot}
           </div>
         )}
 
-        {/* Testimonials Grid */}
+        {/* Testimonials grid */}
         {itemsSlot && (
-          <div 
-            className={cn('grid grid-cols-1 gap-8', GRID_COLS[columns])}
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-5',
+              GRID_COLS[columns]
+            )}
             data-slot="items"
           >
             {itemsSlot}

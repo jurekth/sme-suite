@@ -2,7 +2,7 @@
  * CTACard - Card Style Call to Action
  *
  * A contained CTA with optional icon/media.
- * Clean card design with rounded corners and subtle background.
+ * Clean card design with rounded corners and subtle border.
  *
  * Layout:
  * ┌────────────────────────────────────────────────────┐
@@ -42,9 +42,7 @@ export const CTACard: React.FC<CTACardProps> = ({
   return (
     <section
       className={cn(
-        // Padding
-        'py-20 lg:py-28 px-6 lg:px-8',
-        // Colors from theme
+        'py-20 lg:py-28 px-5 lg:px-8',
         'bg-theme-background text-theme-foreground',
         className
       )}
@@ -52,29 +50,38 @@ export const CTACard: React.FC<CTACardProps> = ({
       data-variant="card"
     >
       <div className="max-w-2xl mx-auto">
-        {/* Card container */}
-        <div className="flex flex-col items-center text-center gap-6 bg-theme-muted rounded-2xl p-10 lg:p-14">
-          {/* Media slot - icon or image */}
+        {/* Card */}
+        <div
+          className={cn(
+            'flex flex-col items-center text-center gap-7',
+            'bg-theme-muted/40 border border-theme-border/60',
+            'rounded-2xl p-10 lg:p-14',
+          )}
+        >
+          {/* Media / Icon */}
           {mediaSlot && (
-            <div data-slot="media">
+            <div
+              className="flex items-center justify-center"
+              data-slot="media"
+            >
               {mediaSlot}
             </div>
           )}
 
-          {/* Body slot - heading and description */}
+          {/* Body */}
           {bodySlot && (
-            <div 
-              className="flex flex-col items-center gap-4"
+            <div
+              className="flex flex-col items-center gap-3 max-w-md"
               data-slot="body"
             >
               {bodySlot}
             </div>
           )}
 
-          {/* Actions slot - CTA buttons */}
+          {/* Actions */}
           {actionsSlot && (
             <div
-              className="flex flex-wrap items-center justify-center gap-4 pt-2"
+              className="flex flex-wrap items-center justify-center gap-3"
               data-slot="actions"
             >
               {actionsSlot}

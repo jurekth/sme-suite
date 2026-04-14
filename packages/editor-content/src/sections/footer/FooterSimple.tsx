@@ -2,10 +2,11 @@
  * FooterSimple - Minimal Footer Section
  *
  * A clean, minimal footer with copyright and links.
- * Elegant single-row layout.
+ * Elegant single-row layout with a top border accent.
  *
  * Layout:
  * ┌────────────────────────────────────────────────────┐
+ * │ ── ── ── ── ── ── ── ── ── ── ── ── ── ── ── ──   │
  * │                                                    │
  * │   © 2024 Company Name     Privacy | Terms | Contact│
  * │                                                    │
@@ -32,21 +33,21 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
   return (
     <footer
       className={cn(
-        // Padding
-        'py-8 lg:py-10 px-6 lg:px-8',
-        // Colors
-        'bg-theme-muted text-theme-muted-foreground',
+        'py-8 lg:py-10 px-5 lg:px-8',
+        'bg-theme-background text-theme-muted-foreground',
+        // Top border
+        'border-t border-theme-border/60',
         className
       )}
       data-section="footer"
       data-variant="simple"
     >
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Body (Logo/Copyright) */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+          {/* Body — logo / copyright */}
           {bodySlot && (
-            <div 
-              className="flex items-center gap-2"
+            <div
+              className="flex items-center gap-2 text-sm"
               data-slot="body"
             >
               {bodySlot}
@@ -55,8 +56,8 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
 
           {/* Links */}
           {linksSlot && (
-            <nav 
-              className="flex flex-wrap items-center gap-6"
+            <nav
+              className="flex flex-wrap items-center gap-5 text-sm"
               data-slot="links"
             >
               {linksSlot}

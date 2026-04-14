@@ -35,9 +35,9 @@ export interface FeaturesGridProps {
 }
 
 const GRID_COLS = {
-  2: 'md:grid-cols-2',
-  3: 'md:grid-cols-2 lg:grid-cols-3',
-  4: 'md:grid-cols-2 lg:grid-cols-4',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
 } as const;
 
 export const FeaturesGrid: React.FC<FeaturesGridProps> = ({
@@ -49,9 +49,7 @@ export const FeaturesGrid: React.FC<FeaturesGridProps> = ({
   return (
     <section
       className={cn(
-        // Padding - generous vertical space
-        'py-20 lg:py-28 px-6 lg:px-8',
-        // Colors from theme
+        'py-20 lg:py-28 px-5 lg:px-8',
         'bg-theme-background text-theme-foreground',
         className
       )}
@@ -59,21 +57,21 @@ export const FeaturesGrid: React.FC<FeaturesGridProps> = ({
       data-variant="grid"
     >
       <div className="max-w-6xl mx-auto">
-        {/* Header slot - section title and description */}
+        {/* Section header */}
         {headerSlot && (
-          <div 
-            className="flex flex-col items-center text-center gap-4 mb-16 max-w-3xl mx-auto"
+          <div
+            className="flex flex-col items-center text-center gap-4 mb-14 lg:mb-20 max-w-2xl mx-auto"
             data-slot="header"
           >
             {headerSlot}
           </div>
         )}
 
-        {/* Items slot - feature cards in grid */}
+        {/* Feature cards */}
         {itemsSlot && (
           <div
             className={cn(
-              'grid grid-cols-1 gap-8 lg:gap-12',
+              'grid grid-cols-1 gap-6 lg:gap-8',
               GRID_COLS[columns]
             )}
             data-slot="items"

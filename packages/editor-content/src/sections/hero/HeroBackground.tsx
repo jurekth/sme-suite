@@ -7,13 +7,9 @@
  * Layout:
  * ┌─────────────────────────────────────────┐
  * │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
- * │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
  * │▓▓▓▓▓▓▓▓▓▓▓[Eyebrow]▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
- * │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
  * │▓▓▓▓▓▓▓▓▓Main Headline▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
- * │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
  * │▓▓▓▓▓Supporting description text▓▓▓▓▓▓▓▓▓│
- * │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
  * │▓▓▓▓▓▓▓[Button 1]  [Button 2]▓▓▓▓▓▓▓▓▓▓▓▓│
  * │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
  * └─────────────────────────────────────────┘
@@ -57,24 +53,21 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
   minHeight = 'screen',
   className,
 }) => {
-  // Calculate min-height based on prop
   const heightClasses = {
     screen: 'min-h-screen',
     large: 'min-h-[85vh]',
     medium: 'min-h-[65vh]',
   };
 
-  // Overlay gradient based on color variant
+  // Richer gradient — heavier towards the bottom for grounding
   const overlayGradients = {
-    dark: 'from-black/80 via-black/50 to-black/80',
-    light: 'from-white/80 via-white/50 to-white/80',
-    primary: 'from-theme-primary/80 via-theme-primary/50 to-theme-primary/80',
+    dark: 'from-black/70 via-black/40 to-black/80',
+    light: 'from-white/70 via-white/40 to-white/80',
+    primary: 'from-theme-primary/70 via-theme-primary/40 to-theme-primary/80',
   };
 
-  // Text color based on overlay
   const textColorClass = overlayColor === 'light' ? 'text-theme-foreground' : 'text-white';
 
-  // Alignment classes
   const alignmentClasses = {
     left: 'items-start text-left',
     center: 'items-center text-center',
@@ -84,14 +77,10 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
   return (
     <section
       className={cn(
-        // Layout
         'relative flex flex-col justify-center w-full',
         heightClasses[minHeight],
-        // Padding
-        'py-20 lg:py-32 px-6 lg:px-8',
-        // Background handling
+        'py-24 lg:py-36 px-5 lg:px-8',
         'bg-cover bg-center bg-no-repeat',
-        // Fallback background color
         'bg-theme-foreground',
         className
       )}
@@ -99,9 +88,9 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
       data-section="hero"
       data-variant="background"
     >
-      {/* Overlay */}
+      {/* Gradient overlay */}
       {backgroundImage && (
-        <div 
+        <div
           className={cn(
             'absolute inset-0 bg-gradient-to-b',
             overlayGradients[overlayColor]
@@ -110,18 +99,23 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
         />
       )}
 
+      {/* Bottom vignette for depth */}
+      <div
+        className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"
+        aria-hidden="true"
+      />
+
       {/* Content container */}
       <div
         className={cn(
-          'relative z-10 flex flex-col gap-8 max-w-4xl mx-auto w-full',
+          'relative z-10 flex flex-col gap-9 max-w-4xl mx-auto w-full',
           alignmentClasses[alignment]
         )}
       >
-        {/* Body slot - contains eyebrow, headline, description */}
         {bodySlot && (
           <div
             className={cn(
-              'flex flex-col gap-6',
+              'flex flex-col gap-5',
               textColorClass,
               alignment === 'center' && 'items-center',
               alignment === 'right' && 'items-end'
@@ -132,11 +126,10 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
           </div>
         )}
 
-        {/* Actions slot - CTA buttons */}
         {actionsSlot && (
           <div
             className={cn(
-              'flex flex-wrap gap-4 pt-2',
+              'flex flex-wrap gap-3',
               alignment === 'center' && 'justify-center',
               alignment === 'right' && 'justify-end'
             )}
