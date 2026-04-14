@@ -116,9 +116,9 @@ export function SectionPickerPopover({
       <PopoverContent
         align="start"
         sideOffset={8}
-        className="w-[min(92vw,28rem)] rounded-2xl border-theme-border/60 p-3 shadow-xl"
+        className="flex max-h-[min(72vh,34rem)] w-[min(92vw,28rem)] flex-col overflow-hidden rounded-2xl border-theme-border/60 p-3 shadow-xl"
       >
-        <div className="space-y-3">
+        <div className="flex min-h-0 flex-col gap-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -129,8 +129,8 @@ export function SectionPickerPopover({
             />
           </div>
 
-          <ScrollArea className="w-full whitespace-nowrap">
-            <div className="flex gap-1.5 pb-1">
+          <div className="-mx-1 overflow-x-auto px-1 pb-1">
+            <div className="flex w-max gap-1.5">
               <CategoryChip
                 label="All"
                 isSelected={selectedCategory === ALL_SECTIONS_ID}
@@ -145,11 +145,12 @@ export function SectionPickerPopover({
                 />
               ))}
             </div>
-          </ScrollArea>
+          </div>
 
-          <ScrollArea className="max-h-80">
+          <div className="min-h-0">
+            <ScrollArea className="h-[min(56vh,22rem)]">
             {variants.length > 0 ? (
-              <div className="grid grid-cols-2 gap-2 pr-1">
+              <div className="grid grid-cols-2 gap-2 pr-3 pb-1">
                 {variants.map((variant) => (
                   <button
                     key={variant.id}
@@ -177,7 +178,8 @@ export function SectionPickerPopover({
                 No matches
               </div>
             )}
-          </ScrollArea>
+            </ScrollArea>
+          </div>
         </div>
       </PopoverContent>
     </Popover>
