@@ -8,7 +8,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 
 import {
@@ -116,41 +115,42 @@ export function SectionPickerPopover({
       <PopoverContent
         align="start"
         sideOffset={8}
-        className="flex max-h-[min(72vh,34rem)] w-[min(92vw,28rem)] flex-col overflow-hidden rounded-2xl border-theme-border/60 p-3 shadow-xl"
+        className="w-[min(92vw,30rem)] overflow-hidden rounded-2xl border-theme-border/60 p-0 shadow-xl"
       >
-        <div className="flex min-h-0 flex-col gap-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search sections"
-              className="h-9 rounded-xl border-theme-border/60 pl-9"
-            />
-          </div>
-
-          <div className="px-1 pb-1">
-            <div className="flex flex-wrap gap-1.5">
-              <CategoryChip
-                label="All"
-                isSelected={selectedCategory === ALL_SECTIONS_ID}
-                onClick={() => setSelectedCategory(ALL_SECTIONS_ID)}
+        <div className="flex max-h-[min(78vh,40rem)] min-h-0 flex-col">
+          <div className="shrink-0 space-y-3 border-b border-theme-border/50 p-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search sections"
+                className="h-9 rounded-xl border-theme-border/60 pl-9"
               />
-              {categories.map((category) => (
+            </div>
+
+            <div className="max-h-24 overflow-y-auto px-1">
+              <div className="flex flex-wrap gap-1.5 pb-1">
                 <CategoryChip
-                  key={category.id}
-                  label={category.name}
-                  isSelected={selectedCategory === category.id}
-                  onClick={() => setSelectedCategory(category.id)}
+                  label="All"
+                  isSelected={selectedCategory === ALL_SECTIONS_ID}
+                  onClick={() => setSelectedCategory(ALL_SECTIONS_ID)}
                 />
-              ))}
+                {categories.map((category) => (
+                  <CategoryChip
+                    key={category.id}
+                    label={category.name}
+                    isSelected={selectedCategory === category.id}
+                    onClick={() => setSelectedCategory(category.id)}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="min-h-0">
-            <ScrollArea className="h-[min(56vh,22rem)]">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
             {variants.length > 0 ? (
-              <div className="grid grid-cols-2 gap-2 pr-3 pb-1">
+              <div className="grid grid-cols-2 gap-2 pb-1">
                 {variants.map((variant) => (
                   <button
                     key={variant.id}
@@ -178,7 +178,6 @@ export function SectionPickerPopover({
                 No matches
               </div>
             )}
-            </ScrollArea>
           </div>
         </div>
       </PopoverContent>
