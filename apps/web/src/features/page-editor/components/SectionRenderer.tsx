@@ -49,7 +49,6 @@ import { EditableText } from './EditableText';
 import { ComponentPicker } from './ComponentPicker';
 import { SectionPropertiesPanel } from './editor-panels';
 import { AtomRenderer } from './AtomRenderer';
-import { Dialog, DialogTitle, DialogContent, DialogTrigger, DialogHeader, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 
 // =============================================================================
 // HELPERS
@@ -405,9 +404,8 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
             <RotateCcw className="h-4 w-4" />
           </Button>
 
-          {/* Delete confirmation dialog */}
-          <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-            <DialogTrigger asChild>
+          <Popover open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+            <PopoverTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
@@ -416,30 +414,43 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
-            </DialogTrigger>
-            <DialogContent showCloseButton={false}>
-              <DialogHeader>
-                <DialogTitle>Delete section?</DialogTitle>
-                <DialogDescription>
-                  This action cannot be undone. The section and all its content will be permanently removed.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline">Cancel</Button>
-                </DialogClose>
-                <Button
-                  variant="destructive"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleDelete(e as any);
-                  }}
-                >
-                  Delete
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              sideOffset={8}
+              className="w-64 p-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="space-y-3">
+                <p className="text-sm font-medium">Delete section?</p>
+                <p className="text-xs text-muted-foreground">
+                  This removes the section and its content.
+                </p>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowDeleteConfirm(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleDelete(e as any);
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       )}
 
