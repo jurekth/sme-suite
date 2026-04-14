@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // 1. Define Icon Names as simple strings (No React dependencies)
-export type IconName = "dashboard" | "phone" | "globe" | "rocket";
+export type IconName = "dashboard" | "phone" | "globe" | "rocket" | "creditCard" | "languages";
 
 // 2. Define the Field Structure
 // We include the 'schema' here so we can infer the Zod object later
@@ -89,10 +89,22 @@ export const SETTINGS_CONFIG = {
       },
     },
   },
+  languages: {
+    title: "Languages",
+    icon: "languages",
+    description: "Configure which content languages are available in the editor and on published pages.",
+    fields: {},
+  },
   publishing: {
     title: "Publishing",
     icon: "rocket",
     description: "Control your site's visibility.",
+    fields: {},
+  },
+  billing: {
+    title: "Billing",
+    icon: "creditCard",
+    description: "Manage your subscription and billing details.",
     fields: {},
   },
 } satisfies Record<string, SectionDefinition>;
@@ -117,6 +129,10 @@ export const settingsFormSchema = z.object({
   seo: z.object({
     title: z.string().optional(),
     description: z.string().optional(),
+  }).optional(),
+  i18n: z.object({
+    defaultLocale: z.string().min(2),
+    locales: z.array(z.string().min(2)).min(1),
   }).optional(),
   domains: z.array(z.string()).optional(),
 });

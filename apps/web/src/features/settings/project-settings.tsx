@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { useParams } from "@tanstack/react-router"
 import { toast } from "sonner"
-import { LayoutDashboard, Phone, Globe, Rocket, type LucideIcon, Loader2, ExternalLink } from "lucide-react"
+import { LayoutDashboard, Phone, Globe, Rocket, CreditCard, Languages, type LucideIcon, Loader2, ExternalLink, Plus, X } from "lucide-react"
 
 // UI Components
 import { Button } from "@/components/ui/button"
@@ -24,6 +24,14 @@ import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { orpc, queryClient } from "@/utils/orpc"
 import { env } from "@sme-suite/env/web"
+import { BillingScreen } from "@/features/billing/billing-screen"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 // --- IMPORT FROM DB PACKAGE ---
 import {
@@ -33,6 +41,7 @@ import {
   type IconName
 } from "@sme-suite/db/schema/settings"
 import { useProject } from "@/hooks/use-project"
+import { Sidebar, SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 
 // 1. Icon Mapping (Frontend Only)
 const ICON_MAP: Record<IconName, LucideIcon> = {
@@ -40,11 +49,14 @@ const ICON_MAP: Record<IconName, LucideIcon> = {
   phone: Phone,
   globe: Globe,
   rocket: Rocket,
+  creditCard: CreditCard,
+  languages: Languages,
 }
 
 export function ProjectSettings() {
   const { projectId } = useParams({ from: '/_authenticated/project/$projectId/settings' })
   const [activeTab, setActiveTab] = useState<keyof typeof SETTINGS_CONFIG>("general")
+  const [newLocale, setNewLocale] = useState("")
 
   const { data: project, refetch: refetchProject, isLoading: isProjectLoading } = useProject();
 
@@ -78,6 +90,7 @@ export function ProjectSettings() {
       subdomain: "",
       description: "",
       contact: { email: "", phone: "", address: "" },
+      i18n: { defaultLocale: "en", locales: ["en"] },
     },
   })
 
@@ -91,9 +104,62 @@ export function ProjectSettings() {
         description: project.settings?.description || "",
         // @ts-ignore: Assuming 'contact' is in your DB settings JSON
         contact: project.settings?.contact || { email: "", phone: "", address: "" },
+        i18n: {
+          defaultLocale: project.settings?.i18n?.defaultLocale || "en",
+          locales:
+            project.settings?.i18n?.locales?.filter((locale: unknown): locale is string => typeof locale === "string" && locale.length > 0) || ["en"],
+        },
       })
     }
   }, [project, form])
+
+  const locales = form.watch("i18n.locales") || ["en"]
+  const defaultLocale = form.watch("i18n.defaultLocale") || locales[0] || "en"
+
+  function normalizeLocaleCode(value: string) {
+    return value.trim().toLowerCase().replace(/_/g, "-")
+  }
+
+  function addLocale() {
+    const normalized = normalizeLocaleCode(newLocale)
+
+    if (!normalized) {
+      return
+    }
+
+    if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(normalized)) {
+      toast.error("Use a valid locale code like en, de, or en-us")
+      return
+    }
+
+    if (locales.includes(normalized)) {
+      toast.error("Locale already added")
+      return
+    }
+
+    const nextLocales = [...locales, normalized]
+    form.setValue("i18n.locales", nextLocales, { shouldDirty: true, shouldValidate: true })
+
+    if (!defaultLocale) {
+      form.setValue("i18n.defaultLocale", normalized, { shouldDirty: true, shouldValidate: true })
+    }
+
+    setNewLocale("")
+  }
+
+  function removeLocale(localeToRemove: string) {
+    if (locales.length === 1) {
+      toast.error("At least one locale is required")
+      return
+    }
+
+    const nextLocales = locales.filter((locale) => locale !== localeToRemove)
+    form.setValue("i18n.locales", nextLocales, { shouldDirty: true, shouldValidate: true })
+
+    if (defaultLocale === localeToRemove) {
+      form.setValue("i18n.defaultLocale", nextLocales[0], { shouldDirty: true, shouldValidate: true })
+    }
+  }
 
   function onSubmit(data: SettingsFormValues) {
     // Separate 'name' and 'subdomain' (root columns) from 'settings' (jsonb column)
@@ -138,6 +204,36 @@ export function ProjectSettings() {
       <aside className="w-[250px] border-r bg-muted/10 p-4 flex flex-col gap-2">
         <h2 className="px-2 mb-2 text-lg font-semibold tracking-tight">Settings</h2>
 
+
+        <Sidebar collapsible="none" className="w-100 border-r h-full bg-background overflow-hidden">
+
+
+          <SidebarContent className="relative overflow-hidden">
+            <SidebarMenu className="px-2">
+              {Object.entries(SETTINGS_CONFIG).map(([key, section]) => {
+                const uniqueKey = key
+                const Icon = ICON_MAP[section.icon]
+                return (
+                  <SidebarMenuItem key={uniqueKey}>
+                    <SidebarMenuButton
+                      tooltip={section.title}
+                      onClick={() => setActiveTab(key as keyof typeof SETTINGS_CONFIG)}
+                      className="group/menu-btn justify-between flex items-center gap-2"
+                    >
+                      <div className="flex items-center gap-2">
+                        {section.icon && <Icon className="w-[20px]" />}
+                        <span className="transition-transform duration-200 group-hover/menu-btn:translate-x-1">
+                          {section.title}
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+
         {Object.entries(SETTINGS_CONFIG).map(([key, section]) => {
           // Resolve Icon from Map
           const Icon = ICON_MAP[section.icon]
@@ -174,8 +270,12 @@ export function ProjectSettings() {
                 <p className="text-muted-foreground">{activeSection.description}</p>
               </div>
 
-              {/* Publishing Section - Special handling */}
-              {activeTab === "publishing" ? (
+              {/* Billing Section */}
+              {activeTab === "billing" ? (
+                <div className="-mt-12">
+                  <BillingScreen hideHeader />
+                </div>
+              ) : activeTab === "publishing" ? (
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -301,6 +401,95 @@ export function ProjectSettings() {
                     )}
                   </CardContent>
                 </Card>
+              ) : activeTab === "languages" ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{activeSection.title}</CardTitle>
+                    <CardDescription>{activeSection.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-3">
+                      <FormLabel>Supported Languages</FormLabel>
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="e.g. en, de, fr"
+                          value={newLocale}
+                          onChange={(e) => setNewLocale(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault()
+                              addLocale()
+                            }
+                          }}
+                        />
+                        <Button type="button" variant="outline" onClick={addLocale}>
+                          <Plus className="h-4 w-4" />
+                          Add
+                        </Button>
+                      </div>
+                      <FormDescription>
+                        Add locale codes like <code>en</code>, <code>de</code>, or <code>en-us</code>.
+                      </FormDescription>
+                    </div>
+
+                    <div className="space-y-3">
+                      <FormLabel>Configured Languages</FormLabel>
+                      <div className="flex flex-wrap gap-2">
+                        {locales.map((locale) => (
+                          <Badge
+                            key={locale}
+                            variant={locale === defaultLocale ? "default" : "secondary"}
+                            className="flex items-center gap-2 px-3 py-1"
+                          >
+                            <span className="uppercase">{locale}</span>
+                            {locale === defaultLocale ? (
+                              <span className="text-[10px] uppercase opacity-80">Default</span>
+                            ) : null}
+                            <button
+                              type="button"
+                              className="rounded-sm opacity-80 hover:opacity-100"
+                              onClick={() => removeLocale(locale)}
+                              aria-label={`Remove ${locale}`}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="i18n.defaultLocale"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Default Language</FormLabel>
+                          <Select
+                            value={field.value || locales[0]}
+                            onValueChange={(value) => field.onChange(value)}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a default language" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {locales.map((locale) => (
+                                <SelectItem key={locale} value={locale}>
+                                  {locale.toUpperCase()}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            Missing translations will fall back to this language.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </CardContent>
+                </Card>
               ) : (
                 /* Standard Fields Card */
                 <Card>
@@ -359,8 +548,8 @@ export function ProjectSettings() {
                 </Card>
               )}
 
-              {/* Save Button - Only show for non-publishing tabs */}
-              {activeTab !== "publishing" && (
+              {/* Save Button - Only show for non-publishing and non-billing tabs */}
+              {activeTab !== "publishing" && activeTab !== "billing" && (
                 <div className="flex justify-end sticky bottom-6 bg-background/80 backdrop-blur-sm p-4 border rounded-lg shadow-sm">
                   <Button type="submit" disabled={updateProject.isPending}>
                     {updateProject.isPending ? "Saving..." : "Save Changes"}
