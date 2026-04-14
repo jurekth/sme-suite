@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { useBuilderStore } from '../lib/store';
 import { isSectionNode } from '../lib/types';
 import { SECTION_CATALOG, getCategoryForVariant } from '../lib/section-catalog';
-import { SectionPickerDialog } from './SectionPickerDialog';
+import { SectionPickerPopover } from './SectionPickerPopover';
 
 export function SectionsPanel() {
   const rootOrder = useBuilderStore((state) => state.page.rootOrder);
@@ -102,7 +102,7 @@ export function SectionsPanel() {
       </div>
 
       {/* Add Section Button */}
-      <SectionPickerDialog
+      <SectionPickerPopover
         trigger={
           <Button variant="outline" className="w-full gap-2">
             <Plus className="h-4 w-4" />

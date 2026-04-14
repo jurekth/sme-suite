@@ -44,7 +44,7 @@ import {
   type DividerAtomProps,
 } from '@sme-suite/editor-content';
 
-import { SectionPickerDialog } from './SectionPickerDialog';
+import { SectionPickerPopover } from './SectionPickerPopover';
 import { EditableText } from './EditableText';
 import { ComponentPicker } from './ComponentPicker';
 import { SectionPropertiesPanel } from './editor-panels';
@@ -514,7 +514,7 @@ interface AddSectionButtonProps {
 
 const AddSectionButton: React.FC<AddSectionButtonProps> = ({ insertIndex }) => {
   return (
-    <SectionPickerDialog
+    <SectionPickerPopover
       insertIndex={insertIndex}
       trigger={
         <button
