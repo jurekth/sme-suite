@@ -24,6 +24,7 @@ import {
   Quote,
   BarChart3,
   Building2,
+  Newspaper,
 } from 'lucide-react';
 import { SECTION_REGISTRY } from '@sme-suite/editor-content';
 
@@ -546,6 +547,30 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
         implemented: isVariantImplemented('comparison-table'),
         defaultSettings: {},
         defaultSlots: { header: [], table: [] },
+      },
+    ],
+  },
+  {
+    id: 'blog',
+    name: 'Blog',
+    description: 'Article feeds and featured stories',
+    icon: Newspaper,
+    variants: [
+      {
+        id: 'blog-grid',
+        name: 'Blog Grid',
+        description: 'Editorial grid of recent posts',
+        implemented: isVariantImplemented('blog-grid'),
+        defaultSettings: { columns: 3 },
+        defaultSlots: { header: [], items: [] },
+      },
+      {
+        id: 'blog-featured',
+        name: 'Featured Blog',
+        description: 'Featured story with supporting posts',
+        implemented: isVariantImplemented('blog-featured'),
+        defaultSettings: {},
+        defaultSlots: { header: [], featured: [], items: [] },
       },
     ],
   },
@@ -1389,6 +1414,87 @@ export function createDefaultComponents(
         as: 'paragraph',
         size: 'Base',
         color: 'muted',
+      },
+    });
+  } else if (variantId.startsWith('blog')) {
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'From the blog',
+        as: 'heading',
+        size: 'XL',
+        color: 'default',
+      },
+    });
+    components.push({
+      id: generateId('text'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'header',
+      componentType: 'text',
+      props: {
+        content: 'Articles, launch notes, and practical guidance for growing online.',
+        as: 'paragraph',
+        size: 'Base',
+        color: 'muted',
+      },
+    });
+
+    if (variantId === 'blog-featured') {
+      components.push({
+        id: generateId('blog'),
+        type: 'COMPONENT',
+        parentId: sectionId,
+        slotName: 'featured',
+        componentType: 'blog-post-card',
+        props: {
+          title: 'How service businesses can turn one landing page into steady bookings',
+          excerpt: 'A practical breakdown of what to publish first, what to skip, and how to turn visitors into enquiries.',
+          category: 'Guide',
+          date: 'Apr 14, 2026',
+          readTime: '7 min read',
+          author: 'SME Editorial',
+          href: '#',
+          src: 'https://via.placeholder.com/1200x800',
+          alt: 'Featured blog post image',
+        },
+      });
+    }
+
+    components.push({
+      id: generateId('blog'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'blog-post-card',
+      props: {
+        title: 'What small businesses should publish on their homepage first',
+        excerpt: 'A lean content structure that helps customers understand your offer in seconds.',
+        category: 'Strategy',
+        date: 'Apr 10, 2026',
+        readTime: '4 min read',
+        author: 'SME Editorial',
+        href: '#',
+      },
+    });
+    components.push({
+      id: generateId('blog'),
+      type: 'COMPONENT',
+      parentId: sectionId,
+      slotName: 'items',
+      componentType: 'blog-post-card',
+      props: {
+        title: 'A simple editorial calendar for local businesses',
+        excerpt: 'Use recurring themes to stay consistent without spending your week planning content.',
+        category: 'Operations',
+        date: 'Apr 06, 2026',
+        readTime: '5 min read',
+        author: 'SME Editorial',
+        href: '#',
       },
     });
   }

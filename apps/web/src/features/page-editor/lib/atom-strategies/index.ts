@@ -26,3 +26,5 @@ export { textStrategy } from './text-strategy';
 export { imageStrategy } from './image-strategy';
 export { iconStrategy } from './icon-strategy';
 export { dividerStrategy } from './divider-strategy';
+export { blogPostCardStrategy } from './blog-post-card-strategy';
+export { blogPostMetaStrategy } from './blog-post-meta-strategy';

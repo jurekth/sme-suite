@@ -14,6 +14,8 @@ import type {
   ImageAtomProps,
   IconAtomProps,
   DividerAtomProps,
+  BlogPostCardAtomProps,
+  BlogPostMetaAtomProps,
 } from '../atoms';
 
 /**
@@ -113,6 +115,29 @@ export function mapDividerProps(props: ComponentProps): DividerAtomProps {
   };
 }
 
+export function mapBlogPostCardProps(props: ComponentProps): BlogPostCardAtomProps {
+  return {
+    title: (props.title as string) || (props.label as string) || 'Blog post title',
+    excerpt: (props.excerpt as string) || (props.content as string) || 'Short summary of the article.',
+    category: (props.category as string) || 'News',
+    date: (props.date as string) || 'Apr 14, 2026',
+    readTime: (props.readTime as string) || '5 min read',
+    author: (props.author as string) || 'Editorial Team',
+    href: (props.href as string) || '#',
+    src: (props.src as string) || '',
+    alt: (props.alt as string) || 'Blog post image',
+  };
+}
+
+export function mapBlogPostMetaProps(props: ComponentProps): BlogPostMetaAtomProps {
+  return {
+    category: (props.category as string) || 'News',
+    date: (props.date as string) || 'Apr 14, 2026',
+    readTime: (props.readTime as string) || '5 min read',
+    author: (props.author as string) || 'Editorial Team',
+  };
+}
+
 /**
  * Type for the result of mapPropsToAtom - a union of all atom prop types.
  */
@@ -123,7 +148,9 @@ export type MappedAtomProps =
   | TextAtomProps
   | (ImageAtomProps & { mediaId?: string })
   | IconAtomProps
-  | DividerAtomProps;
+  | DividerAtomProps
+  | BlogPostCardAtomProps
+  | BlogPostMetaAtomProps;
 
 /**
  * Maps ComponentProps to the appropriate atom props based on component type.
@@ -148,6 +175,10 @@ export function mapPropsToAtom(
       return mapIconProps(props);
     case 'divider':
       return mapDividerProps(props);
+    case 'blog-post-card':
+      return mapBlogPostCardProps(props);
+    case 'blog-post-meta':
+      return mapBlogPostMetaProps(props);
     default:
       // Fallback - return props as-is
       return props as MappedAtomProps;
@@ -165,4 +196,6 @@ export const PROP_MAPPERS = {
   image: mapImageProps,
   icon: mapIconProps,
   divider: mapDividerProps,
+  'blog-post-card': mapBlogPostCardProps,
+  'blog-post-meta': mapBlogPostMetaProps,
 } as const;

@@ -22,6 +22,8 @@ export { TextAtom, type TextAtomProps, type HeadingSize, type ParagraphSize, typ
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';
 export { IconAtom, type IconAtomProps } from './IconAtom';
 export { DividerAtom, type DividerAtomProps } from './DividerAtom';
+export { BlogPostCardAtom, type BlogPostCardAtomProps } from './BlogPostCardAtom';
+export { BlogPostMetaAtom, type BlogPostMetaAtomProps } from './BlogPostMetaAtom';
 
 import { ButtonAtom } from './ButtonAtom';
 import { BadgeAtom } from './BadgeAtom';
@@ -30,6 +32,8 @@ import { TextAtom } from './TextAtom';
 import { ImageAtom } from './ImageAtom';
 import { IconAtom } from './IconAtom';
 import { DividerAtom } from './DividerAtom';
+import { BlogPostCardAtom } from './BlogPostCardAtom';
+import { BlogPostMetaAtom } from './BlogPostMetaAtom';
 
 /**
  * Mapping of component types to their React components.
@@ -43,6 +47,8 @@ export const ATOM_REGISTRY = {
   image: ImageAtom,
   icon: IconAtom,
   divider: DividerAtom,
+  'blog-post-card': BlogPostCardAtom,
+  'blog-post-meta': BlogPostMetaAtom,
 } as const;
 
 export type AtomRegistryKey = keyof typeof ATOM_REGISTRY;

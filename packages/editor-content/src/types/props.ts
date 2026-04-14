@@ -16,6 +16,12 @@ export interface ComponentProps {
   // Text component props
   content?: string;
   as?: 'heading' | 'paragraph' | 'eyebrow';
+  title?: string;
+  excerpt?: string;
+  date?: string;
+  category?: string;
+  author?: string;
+  readTime?: string;
   
   // Button/Link props
   label?: string;

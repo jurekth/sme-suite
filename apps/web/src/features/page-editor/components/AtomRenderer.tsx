@@ -1,6 +1,17 @@
 import React, { useCallback, useState } from "react";
 import { useBuilderStore, useNode } from "../lib/store";
-import { ATOM_REGISTRY, type TextAtomProps, type BadgeAtomProps, type ButtonAtomProps, type DividerAtomProps, type IconAtomProps, type ImageAtomProps, type LinkAtomProps } from "@sme-suite/editor-content";
+import {
+    ATOM_REGISTRY,
+    type TextAtomProps,
+    type BadgeAtomProps,
+    type ButtonAtomProps,
+    type DividerAtomProps,
+    type IconAtomProps,
+    type ImageAtomProps,
+    type LinkAtomProps,
+    type BlogPostCardAtomProps,
+    type BlogPostMetaAtomProps,
+} from "@sme-suite/editor-content";
 import { cn } from "@/lib/utils";
 import { isComponentNode, type ComponentNode } from "../lib/types";
 import EditableText from "./EditableText";
@@ -212,6 +223,27 @@ function mapPropsToAtom(
                 variant: (props.variant as DividerAtomProps['variant']) || 'solid',
                 color: (props.color as DividerAtomProps['color']) || 'default',
             } satisfies DividerAtomProps;
+
+        case 'blog-post-card':
+            return {
+                title: (props.title as string) || (props.label as string) || 'Blog post title',
+                excerpt: (props.excerpt as string) || (props.content as string) || 'Short article summary.',
+                category: (props.category as string) || 'News',
+                date: (props.date as string) || 'Apr 14, 2026',
+                readTime: (props.readTime as string) || '5 min read',
+                author: (props.author as string) || 'Editorial Team',
+                href: (props.href as string) || '#',
+                src: (props.src as string) || '',
+                alt: (props.alt as string) || 'Blog post image',
+            } satisfies BlogPostCardAtomProps;
+
+        case 'blog-post-meta':
+            return {
+                category: (props.category as string) || 'News',
+                date: (props.date as string) || 'Apr 14, 2026',
+                readTime: (props.readTime as string) || '5 min read',
+                author: (props.author as string) || 'Editorial Team',
+            } satisfies BlogPostMetaAtomProps;
 
         default:
             return props;

@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { Plus, Type, MousePointer2, Image, Minus } from 'lucide-react';
+import { Plus, Type, MousePointer2, Image, Minus, Newspaper, Rows3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -76,6 +76,49 @@ const SLOT_COMPONENTS: Record<string, ComponentOption[]> = {
       defaultProps: { src: 'https://via.placeholder.com/400x300', alt: 'Image', aspectRatio: '16/9', rounded: 'md' },
     },
   ],
+  items: [
+    {
+      type: 'text',
+      label: 'Text',
+      icon: <Type className="h-4 w-4" />,
+      description: 'Heading or paragraph',
+      defaultProps: { content: 'New text', as: 'paragraph', size: 'Base', align: 'left' },
+    },
+    {
+      type: 'image',
+      label: 'Image',
+      icon: <Image className="h-4 w-4" />,
+      description: 'Photo or graphic',
+      defaultProps: { src: 'https://via.placeholder.com/400x300', alt: 'Image', aspectRatio: '16/9', rounded: 'md' },
+    },
+    {
+      type: 'blog-post-card',
+      label: 'Blog Card',
+      icon: <Newspaper className="h-4 w-4" />,
+      description: 'Article card preview',
+      defaultProps: {
+        title: 'Blog post title',
+        excerpt: 'Short article summary.',
+        category: 'News',
+        date: 'Apr 14, 2026',
+        readTime: '5 min read',
+        author: 'Editorial Team',
+        href: '#',
+      },
+    },
+    {
+      type: 'blog-post-meta',
+      label: 'Blog Meta',
+      icon: <Rows3 className="h-4 w-4" />,
+      description: 'Compact article metadata',
+      defaultProps: {
+        category: 'News',
+        date: 'Apr 14, 2026',
+        readTime: '5 min read',
+        author: 'Editorial Team',
+      },
+    },
+  ],
   // Default for any other slot
   default: [
     {
@@ -98,6 +141,33 @@ const SLOT_COMPONENTS: Record<string, ComponentOption[]> = {
       icon: <Image className="h-4 w-4" />,
       description: 'Photo or graphic',
       defaultProps: { src: 'https://via.placeholder.com/400x300', alt: 'Image', aspectRatio: '16/9', rounded: 'md' },
+    },
+    {
+      type: 'blog-post-card',
+      label: 'Blog Card',
+      icon: <Newspaper className="h-4 w-4" />,
+      description: 'Article card preview',
+      defaultProps: {
+        title: 'Blog post title',
+        excerpt: 'Short article summary.',
+        category: 'News',
+        date: 'Apr 14, 2026',
+        readTime: '5 min read',
+        author: 'Editorial Team',
+        href: '#',
+      },
+    },
+    {
+      type: 'blog-post-meta',
+      label: 'Blog Meta',
+      icon: <Rows3 className="h-4 w-4" />,
+      description: 'Compact article metadata',
+      defaultProps: {
+        category: 'News',
+        date: 'Apr 14, 2026',
+        readTime: '5 min read',
+        author: 'Editorial Team',
+      },
     },
   ],
 };

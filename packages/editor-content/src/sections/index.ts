@@ -36,6 +36,7 @@ export * from './bento';
 export * from './newsletter';
 export * from './video';
 export * from './comparison';
+export * from './blog';
 
 // =============================================================================
 // SECTION REGISTRY
@@ -61,6 +62,7 @@ import { BentoGrid } from './bento';
 import { NewsletterSection } from './newsletter';
 import { VideoSection } from './video';
 import { ComparisonTable } from './comparison';
+import { BlogGrid, BlogFeatured } from './blog';
 
 /**
  * Mapping of section variant IDs to their React components.
@@ -103,6 +105,8 @@ export const SECTION_REGISTRY = {
   'newsletter-section': NewsletterSection,
   'video-section': VideoSection,
   'comparison-table': ComparisonTable,
+  'blog-grid': BlogGrid,
+  'blog-featured': BlogFeatured,
 } as const;
 
 export type SectionRegistryKey = keyof typeof SECTION_REGISTRY;

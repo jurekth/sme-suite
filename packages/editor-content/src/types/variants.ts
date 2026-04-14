@@ -19,7 +19,9 @@ export type ComponentVariant =
   | 'badge'
   | 'image'
   | 'text'
-  | 'divider';
+  | 'divider'
+  | 'blog-post-card'
+  | 'blog-post-meta';
 
 // =============================================================================
 // SECTION CATEGORIES
@@ -42,4 +44,12 @@ export type SectionCategory =
   | 'gallery'
   | 'pricing'
   | 'contact'
-  | 'form';
+  | 'form'
+  | 'faq'
+  | 'team'
+  | 'timeline'
+  | 'bento'
+  | 'newsletter'
+  | 'video'
+  | 'comparison'
+  | 'blog';

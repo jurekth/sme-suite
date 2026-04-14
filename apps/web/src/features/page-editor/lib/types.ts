@@ -96,7 +96,15 @@ export type SectionCategory =
   | 'gallery'
   | 'pricing'
   | 'contact'
-  | 'form';
+  | 'form'
+  | 'faq'
+  | 'team'
+  | 'timeline'
+  | 'bento'
+  | 'newsletter'
+  | 'video'
+  | 'comparison'
+  | 'blog';
 
 /**
  * SectionNode: A container that holds content via named slots.
@@ -179,6 +187,8 @@ export type ComponentVariant =
   | 'image'
   | 'text'
   | 'divider'
+  | 'blog-post-card'
+  | 'blog-post-meta'
   // Form field types
   | 'field-text'
   | 'field-email'
@@ -220,6 +230,12 @@ export interface ComponentProps {
   content?: string;
   /** Text element type: heading, paragraph, or eyebrow */
   as?: 'heading' | 'paragraph' | 'eyebrow';
+  title?: string;
+  excerpt?: string;
+  date?: string;
+  category?: string;
+  author?: string;
+  readTime?: string;
   
   // Button/Link props
   label?: string;

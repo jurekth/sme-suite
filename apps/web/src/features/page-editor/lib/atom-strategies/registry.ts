@@ -16,6 +16,8 @@ import { textStrategy } from './text-strategy';
 import { imageStrategy } from './image-strategy';
 import { iconStrategy } from './icon-strategy';
 import { dividerStrategy } from './divider-strategy';
+import { blogPostCardStrategy } from './blog-post-card-strategy';
+import { blogPostMetaStrategy } from './blog-post-meta-strategy';
 
 /**
  * The complete registry of all atom strategies.
@@ -33,6 +35,8 @@ export const ATOM_STRATEGY_REGISTRY: AtomStrategyRegistry = {
   image: imageStrategy,
   icon: iconStrategy,
   divider: dividerStrategy,
+  'blog-post-card': blogPostCardStrategy,
+  'blog-post-meta': blogPostMetaStrategy,
 };
 
 /**

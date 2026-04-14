@@ -204,6 +204,20 @@ const SECTION_VARIANT_FIELDS: Record<string, PropField[]> = {
 
   // Logos variants
   'logos-cloud': [],
+
+  // Blog variants
+  'blog-grid': [
+    {
+      key: 'columns',
+      label: 'Columns',
+      type: 'button-group',
+      options: [
+        { value: '2', label: '2' },
+        { value: '3', label: '3' },
+      ]
+    },
+  ],
+  'blog-featured': [],
 };
 
 /**
@@ -455,6 +469,25 @@ const COMPONENT_PROP_SCHEMAS: Record<ComponentVariant, PropField[]> = {
         { value: 'lg', label: 'L' },
       ]
     },
+  ],
+
+  'blog-post-card': [
+    { key: 'title', label: 'Title', type: 'text', placeholder: 'Post title...' },
+    { key: 'excerpt', label: 'Excerpt', type: 'text', placeholder: 'Short summary...' },
+    { key: 'category', label: 'Category', type: 'text', placeholder: 'News' },
+    { key: 'date', label: 'Date', type: 'text', placeholder: 'Apr 14, 2026' },
+    { key: 'readTime', label: 'Read Time', type: 'text', placeholder: '5 min read' },
+    { key: 'author', label: 'Author', type: 'text', placeholder: 'Editorial Team' },
+    { key: 'href', label: 'URL', type: 'text', placeholder: '/blog/post' },
+    { key: 'src', label: 'Image URL', type: 'text', placeholder: 'https://...' },
+    { key: 'alt', label: 'Image Alt', type: 'text', placeholder: 'Blog post image' },
+  ],
+
+  'blog-post-meta': [
+    { key: 'category', label: 'Category', type: 'text', placeholder: 'News' },
+    { key: 'date', label: 'Date', type: 'text', placeholder: 'Apr 14, 2026' },
+    { key: 'readTime', label: 'Read Time', type: 'text', placeholder: '5 min read' },
+    { key: 'author', label: 'Author', type: 'text', placeholder: 'Editorial Team' },
   ],
 };
 
@@ -1155,6 +1188,23 @@ function getDefaultPropsForComponent(componentType: ComponentVariant): Record<st
     image: { src: '', alt: 'Image', aspectRatio: 'auto', objectFit: 'cover', rounded: 'md' },
     text: { content: 'Text content', as: 'paragraph', size: 'Base', align: 'left' },
     divider: { orientation: 'horizontal', variant: 'solid', thickness: 'thin', color: 'default', length: 'full', spacing: 'md' },
+    'blog-post-card': {
+      title: 'Blog post title',
+      excerpt: 'Short article summary.',
+      category: 'News',
+      date: 'Apr 14, 2026',
+      readTime: '5 min read',
+      author: 'Editorial Team',
+      href: '#',
+      src: '',
+      alt: 'Blog post image',
+    },
+    'blog-post-meta': {
+      category: 'News',
+      date: 'Apr 14, 2026',
+      readTime: '5 min read',
+      author: 'Editorial Team',
+    },
   };
 
   return defaults[componentType] || {};
