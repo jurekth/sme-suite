@@ -4,6 +4,8 @@
  * Defines the props schemas for components and sections.
  */
 
+import type { LocalizedPropValue } from './i18n';
+
 // =============================================================================
 // COMPONENT PROPS
 // =============================================================================
@@ -14,24 +16,24 @@
  */
 export interface ComponentProps {
   // Text component props
-  content?: string;
+  content?: LocalizedPropValue;
   as?: 'heading' | 'paragraph' | 'eyebrow';
-  title?: string;
-  excerpt?: string;
+  title?: LocalizedPropValue;
+  excerpt?: LocalizedPropValue;
   date?: string;
   category?: string;
   author?: string;
   readTime?: string;
   
   // Button/Link props
-  label?: string;
+  label?: LocalizedPropValue;
   href?: string;
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'default' | 'muted' | 'underline';
   size?: 'sm' | 'md' | 'lg' | 'L' | 'XL' | '2XL' | '3XL' | 'SM' | 'Base' | 'LG';
   
   // Image props
   src?: string;
-  alt?: string;
+  alt?: LocalizedPropValue;
   aspectRatio?: string;
   objectFit?: string;
   rounded?: string;
@@ -48,6 +50,10 @@ export interface ComponentProps {
   
   // Divider props
   orientation?: 'horizontal' | 'vertical';
+
+  // Form content props
+  placeholder?: LocalizedPropValue;
+  helpText?: LocalizedPropValue;
   
   // Allow additional component-specific props
   [key: string]: unknown;

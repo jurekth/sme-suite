@@ -54,6 +54,10 @@ const projectUpdateSchema = z.object({
             title: z.string().optional(),
             description: z.string().optional(),
         }).optional(),
+        i18n: z.object({
+            defaultLocale: z.string().min(2),
+            locales: z.array(z.string().min(2)).min(1),
+        }).optional(),
         domains: z.array(z.string()).optional(),
     }).optional(),
 });

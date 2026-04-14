@@ -8,6 +8,8 @@
  * - Sections have settings (layout config) and slots (content)
  */
 
+import type { LocalizedPropValue } from '@sme-suite/editor-content';
+
 // =============================================================================
 // 1. BRANDING (Global Theme Context)
 // =============================================================================
@@ -227,18 +229,18 @@ export interface ComponentNode extends BaseNode {
  */
 export interface ComponentProps {
   // Text component props
-  content?: string;
+  content?: LocalizedPropValue;
   /** Text element type: heading, paragraph, or eyebrow */
   as?: 'heading' | 'paragraph' | 'eyebrow';
-  title?: string;
-  excerpt?: string;
+  title?: LocalizedPropValue;
+  excerpt?: LocalizedPropValue;
   date?: string;
   category?: string;
   author?: string;
   readTime?: string;
   
   // Button/Link props
-  label?: string;
+  label?: LocalizedPropValue;
   href?: string;
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'default' | 'muted' | 'underline';
   /** Size for buttons/links/icons (sm, md, lg) */
@@ -246,7 +248,7 @@ export interface ComponentProps {
   
   // Image props
   src?: string;
-  alt?: string;
+  alt?: LocalizedPropValue;
   
   // Icon props
   iconName?: string;
@@ -260,9 +262,9 @@ export interface ComponentProps {
   /** Field name attribute (auto-generated from label if not provided) */
   name?: string;
   /** Placeholder text */
-  placeholder?: string;
+  placeholder?: LocalizedPropValue;
   /** Help text shown below the field */
-  helpText?: string;
+  helpText?: LocalizedPropValue;
   /** Whether the field is required */
   required?: boolean;
   /** Field width: 'full' | 'half' | 'third' | 'two-thirds' */

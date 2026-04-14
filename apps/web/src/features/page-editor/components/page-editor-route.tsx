@@ -22,6 +22,9 @@ import { usePagePersistence } from "../hooks/usePagePersistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar, Toolbar } from "./toolbar";
 import { Link } from "@tanstack/react-router";
+import { useProject } from "@/hooks/use-project";
+import { getProjectContentLocales } from "../lib/localized-page-content";
+import { ContentLocaleProvider } from "../lib/content-locale-context";
 
 // Viewport mode type
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
@@ -36,6 +39,8 @@ const VIEWPORT_WIDTHS: Record<ViewportMode, string> = {
 export const PageEditorRoute = () => {
     const selectNode = useBuilderStore((state) => state.selectNode);
     const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
+    const { data: project } = useProject();
+    const { defaultLocale, locales } = getProjectContentLocales(project.settings);
 
     // Initialize persistence - loads content and enables auto-save
     const { isInitialized, saveStatus } = usePagePersistence();
@@ -53,7 +58,7 @@ export const PageEditorRoute = () => {
     }
 
     return (
-        <>
+        <ContentLocaleProvider defaultLocale={defaultLocale} locales={locales}>
             <SiteHeader title="Page Editor" middle={<MiddleToolbar />} right={<RightToolbar />} />
 
             <SidebarNavProvider>
@@ -103,7 +108,7 @@ export const PageEditorRoute = () => {
                     <FloatingMenu />
                 </div>
             </SidebarNavProvider>
-        </>
+        </ContentLocaleProvider>
     );
 }
 

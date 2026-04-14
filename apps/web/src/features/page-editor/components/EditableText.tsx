@@ -16,8 +16,14 @@ import {
   type FocusEvent,
 } from 'react';
 import { cn } from '@/lib/utils';
-import { TextAtom, type TextAtomProps } from '@sme-suite/editor-content';
+import {
+  TextAtom,
+  setLocalizedValue,
+  type LocalizedPropValue,
+  type TextAtomProps,
+} from '@sme-suite/editor-content';
 import { useBuilderStore } from '@f/page-editor/lib/store';
+import { useContentLocale } from '../lib/content-locale-context';
 
 interface EditableTextProps extends TextAtomProps {
   /** Node ID for updating the store */
@@ -26,12 +32,15 @@ interface EditableTextProps extends TextAtomProps {
   isSelected: boolean;
   /** Callback when edit mode changes */
   onEditModeChange?: (isEditing: boolean) => void;
+  /** Original store value, used to preserve localized wrappers */
+  rawContent?: LocalizedPropValue;
 }
 
 export const EditableText: React.FC<EditableTextProps> = ({
   nodeId,
   isSelected,
   onEditModeChange,
+  rawContent,
   content,
   as = 'paragraph',
   size,
@@ -39,6 +48,7 @@ export const EditableText: React.FC<EditableTextProps> = ({
   pretty,
   className,
 }) => {
+  const { currentLocale, defaultLocale } = useContentLocale();
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(content);
   const editableRef = useRef<HTMLDivElement>(null);
@@ -86,11 +96,16 @@ export const EditableText: React.FC<EditableTextProps> = ({
 
     // Only update if content actually changed
     if (newContent !== content) {
-      useBuilderStore.getState().updateSettings(nodeId, { content: newContent });
+      useBuilderStore.getState().updateSettings(nodeId, {
+        content:
+          typeof rawContent === 'string' || typeof rawContent === 'undefined'
+            ? newContent
+            : setLocalizedValue(rawContent, currentLocale, newContent, defaultLocale),
+      });
     }
 
     setIsEditing(false);
-  }, [nodeId, content]);
+  }, [nodeId, content, currentLocale, defaultLocale, rawContent]);
 
   const cancelEdit = useCallback(() => {
     // Clear the DOM content before React re-renders to prevent orphaned text nodes

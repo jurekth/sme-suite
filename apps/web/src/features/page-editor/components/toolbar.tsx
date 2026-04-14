@@ -3,6 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -33,6 +40,7 @@ import { orpc, queryClient } from "@/utils/orpc";
 import { toast } from "sonner";
 import { env } from "@sme-suite/env/web";
 import { useState } from "react";
+import { useContentLocale } from "../lib/content-locale-context";
 
 interface ToolbarProps {
   saveStatus: SaveStatus;
@@ -89,6 +97,7 @@ export const RightToolbar = ({ }) => {
   const nodes = useBuilderStore((state) => state.page.nodes);
   const branding = useBuilderStore((state) => state.branding);
   const [copied, setCopied] = useState(false);
+  const { currentLocale, defaultLocale, locales, setCurrentLocale } = useContentLocale();
 
   const handleCopyState = async () => {
     const content = {
@@ -110,20 +119,41 @@ export const RightToolbar = ({ }) => {
   };
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8 gap-2"
-          onClick={handleCopyState}
-        >
-          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-          <span className="hidden sm:inline">Copy State</span>
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">Copy editor state</TooltipContent>
-    </Tooltip>
+    <div className="flex items-center gap-2">
+      <Select value={currentLocale} onValueChange={setCurrentLocale}>
+        <SelectTrigger className="h-8 w-[140px] gap-2">
+          <Globe className="h-4 w-4 text-muted-foreground" />
+          <SelectValue placeholder="Language" />
+        </SelectTrigger>
+        <SelectContent>
+          {locales.map((locale) => (
+            <SelectItem key={locale} value={locale}>
+              <div className="flex items-center gap-2">
+                <span className="uppercase">{locale}</span>
+                {locale === defaultLocale ? (
+                  <span className="text-xs text-muted-foreground">Default</span>
+                ) : null}
+              </div>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-2"
+            onClick={handleCopyState}
+          >
+            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            <span className="hidden sm:inline">Copy State</span>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Copy editor state</TooltipContent>
+      </Tooltip>
+    </div>
   )
 }
 

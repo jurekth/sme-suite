@@ -15,23 +15,11 @@ import { toast } from 'sonner';
 import { usePage } from '@/hooks/use-page';
 import { orpc, queryClient } from '@/utils/orpc';
 import { useBuilderStore } from '@f/page-editor/lib/store';
-import type { BuilderNode, Branding } from '@f/page-editor/lib/types';
+import { parsePageContent, serializePageContent, type PageContent } from '@f/page-editor/lib/localized-page-content';
 
 // =============================================================================
 // TYPES
 // =============================================================================
-
-/**
- * The shape of page content stored in the database.
- * Matches the partialized state from the store.
- */
-export interface PageContent {
-  page: {
-    rootOrder: string[];
-    nodes: Record<string, BuilderNode>;
-  };
-  branding: Branding;
-}
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -117,7 +105,7 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
       return await orpc.page.update.call({
         id: pageIdRef.current,
         projectId: projectIdRef.current,
-        content,
+        content: serializePageContent(content),
       });
     },
     onSuccess: (data) => {
@@ -210,7 +198,7 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
     // Skip if already initialized for this page
     if (!pageData || isInitializedRef.current) return;
 
-    const content = pageData.content as PageContent | null;
+    const content = parsePageContent(pageData.content);
 
     if (content?.page) {
       // Load existing content
@@ -229,13 +217,13 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
       
       // Store the default state as baseline for change detection
       const state = useBuilderStore.getState();
-      const initialContent = JSON.stringify({
+      const initialContent = JSON.stringify(serializePageContent({
         page: {
           rootOrder: state.page.rootOrder,
           nodes: state.page.nodes,
         },
         branding: state.branding,
-      });
+      }));
       lastSavedContentRef.current = initialContent;
       previousStateRef.current = initialContent;
     }
@@ -259,13 +247,13 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
       if (!isInitializedRef.current) return;
 
       // Extract only the content we care about (not selection/hover state)
-      const currentContent = {
+      const currentContent = serializePageContent({
         page: {
           rootOrder: state.page.rootOrder,
           nodes: state.page.nodes,
         },
         branding: state.branding,
-      };
+      });
       const currentString = JSON.stringify(currentContent);
 
       // Check if content actually changed
