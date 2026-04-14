@@ -1,15 +1,15 @@
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
-import { authClient } from '@/lib/auth-client'
 import { OnboardingFlow } from '@/features/onboarding/onboarding-flow'
 import { useQuery } from '@tanstack/react-query'
+import { getCachedSession } from '@/lib/session-cache'
 
 export const Route = createFileRoute('/_authenticated')({
   component: RouteComponent,
-  beforeLoad: async ({ location }) => {
-    const session = await authClient.getSession()
-    if (!session.data) {
+  beforeLoad: async ({ context }) => {
+    const session = await getCachedSession(context.queryClient)
+    if (!session) {
       throw redirect({ to: "/login" })
     }
   }
@@ -33,4 +33,3 @@ function RouteComponent() {
 
   )
 }
-

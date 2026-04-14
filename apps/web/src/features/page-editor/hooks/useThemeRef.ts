@@ -46,10 +46,10 @@ const TYPE_SCALE_RATIOS: Record<TypeScaleRatio, number> = {
  */
 function computeTypeScale(baseSize: number, ratio: TypeScaleRatio): Record<string, string> {
   const r = TYPE_SCALE_RATIOS[ratio];
-  
+
   // Base size in rem (assuming 16px root)
   const base = baseSize / 16;
-  
+
   return {
     // Smaller sizes (fixed ratios for readability)
     'xs': `${(base * 0.75).toFixed(3)}rem`,
@@ -73,7 +73,7 @@ function computeTypeScale(baseSize: number, ratio: TypeScaleRatio): Record<strin
 function isLightColor(hex: string): boolean {
   // Handle invalid hex gracefully
   if (!hex || hex.length < 4) return true;
-  
+
   try {
     const cleanHex = hex.startsWith('#') ? hex.slice(1) : hex;
     const rgb = parseInt(cleanHex, 16);
@@ -99,7 +99,7 @@ function deriveForegroundColor(bgHex: string): string {
  */
 function deriveMutedColors(bgHex: string): { muted: string; mutedForeground: string } {
   if (isLightColor(bgHex)) {
-    return { muted: '#f4f4f5', mutedForeground: '#71717a' };
+    return { muted: '#f4f4f5', mutedForeground: '#333333' };
   }
   return { muted: '#27272a', mutedForeground: '#a1a1aa' };
 }
@@ -117,7 +117,7 @@ function deriveBorderColor(bgHex: string): string {
  */
 function applyBrandingToElement(element: HTMLElement, branding: Branding): void {
   const { colors, typography, borderRadius, spacing } = branding;
-  
+
   // Derive additional colors
   const primaryFg = deriveForegroundColor(colors.primary);
   const secondaryFg = deriveForegroundColor(colors.secondary);
@@ -148,7 +148,7 @@ function applyBrandingToElement(element: HTMLElement, branding: Branding): void 
   s.setProperty('--spacing-theme-container', spacing.containerPadding);
   s.setProperty('--spacing-theme-section', spacing.sectionGap);
   s.setProperty('font-family', `"${typography.bodyFont}"`);
-  
+
   // Set type scale CSS variables
   s.setProperty('--text-theme-xs', typeScale['xs']);
   s.setProperty('--text-theme-sm', typeScale['sm']);
@@ -181,7 +181,7 @@ export function useThemeRef(): React.RefCallback<HTMLElement> {
   // STABLE callback ref - empty dependency array means it never changes
   const callbackRef = useCallback((element: HTMLElement | null) => {
     elementRef.current = element;
-    
+
     // Apply initial branding when element is attached
     if (element) {
       const branding = useBuilderStore.getState().branding;

@@ -16,7 +16,9 @@ export default defineConfig({
     port: 3001,
     host: "0.0.0.0",
     allowedHosts: [
-      "app.127.0.0.1.nip.io"
+      "localhost",
+      "127.0.0.1",
+      "app.localhost"
     ]
   },
   preview: {

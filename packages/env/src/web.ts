@@ -5,7 +5,7 @@ export const env = createEnv({
   clientPrefix: "VITE_",
   client: {
     VITE_SERVER_URL: z.string(),
-    VITE_PUBLIC_DOMAIN: z.string().default("127.0.0.1.nip.io"), // Domain for published sites: <slug>.<domain>
+    VITE_PUBLIC_DOMAIN: z.string().default("localhost"), // Domain for published sites: <slug>.<domain>
   },
 
   runtimeEnv: (import.meta as any).env,

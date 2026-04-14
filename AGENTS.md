@@ -1,10 +1,30 @@
 # Agentic Development Guide for `sme-suite`
 
+## Purpose
+Operational rules for AI agents working in this repository.
+
 This repository is a monorepo managed with **Turbo** and **Bun**. It contains a web frontend (`apps/web`), a server (`apps/server`), and several shared packages (`packages/*`).
 
 ## Project Scope
 **Description:** This project is a website builder designed to empower small businesses with a comprehensive suite of online tools.
 **Goal:** Provide an intuitive platform for small business owners to create, manage, and grow their online presence without technical expertise.
+
+## Source of Truth
+- Product and scope decisions must follow `PRODUCT.md`.
+- Visual design, component usage, and UX consistency must follow `DESIGN.md`.
+- If implementation details conflict with assumptions, update work to match `PRODUCT.md` or ask the user.
+
+## Hard Safety Rule: Database Migrations
+- Agents must **never** run Drizzle/database migration commands on their own.
+- Prohibited agent commands include (not exhaustive):
+  - `bun run db:push`
+  - `bun run db:generate`
+  - `bun run db:migrate`
+  - `bun run db:studio`
+  - `drizzle-kit push|generate|migrate|studio`
+- If schema changes are required:
+  - Agent may edit schema files and prepare migration instructions.
+  - Agent must stop and ask the user to run migration commands manually.
 
 ## 1. Build, Lint, and Test Commands
 
@@ -28,10 +48,11 @@ Use `turbo` filters to target specific packages or apps.
 - **Type Check:** `turbo -F server check-types`
 
 **Database (`packages/db`):**
-- **Generate Migrations:** `bun run db:generate`
-- **Push Schema:** `bun run db:push`
-- **Studio:** `bun run db:studio`
-- **Migrate:** `bun run db:migrate`
+- `bun run db:generate`
+- `bun run db:push`
+- `bun run db:studio`
+- `bun run db:migrate`
+- Note: these commands are for manual user execution only (see migration safety rule above).
 
 ### Testing
 *Note: No explicit test scripts were found in the root `package.json` at the time of writing. If tests are added, they should follow the pattern `bun test` or `turbo test`.*
@@ -39,7 +60,7 @@ Use `turbo` filters to target specific packages or apps.
 - **Run a single test file (Bun default):** `bun test <path-to-file>`
 - **Run a single test by name:** `bun test -t "test name"`
 
-## 2. Code Style & Guidelines
+## 2. Code Style & Architecture Constraints
 
 ### Tech Stack
 - **Runtime:** Bun
@@ -52,50 +73,65 @@ Use `turbo` filters to target specific packages or apps.
 
 ### Imports & File Structure
 - **Frontend (`apps/web`):**
-  - **Feature-Based Structure:** Code should be organized by feature in `apps/web/src/features/` (e.g., `features/auth/login-screen.tsx`).
-  - **Aliases:**
-    - `@/*` -> `./src/*` (Root src)
-    - `@f/*` -> `./src/features/*` (Features directory)
-    - **Example:** `import { LoginScreen } from "@f/auth/login-screen";`
-- **Workspace Packages:** Always import shared code using the workspace alias (e.g., `import { db } from "@sme-suite/db"`).
-- **Extension:** Use explicit file extensions in imports if required by module resolution (e.g., `.js` or `.ts` depending on config), though `verbatimModuleSyntax` is enabled.
+  - Feature-first structure in `apps/web/src/features/<feature-name>/`.
+  - Shared frontend code lives in:
+    - `apps/web/src/components`
+    - `apps/web/src/components/ui` (prefer `shadcn/ui`)
+    - `apps/web/src/lib`
+  - Aliases:
+    - `@/*` -> `./src/*`
+    - `@f/*` -> `./src/features/*`
+  - Example: `import { LoginScreen } from "@f/auth/login-screen";`
+- **API & Server split:**
+  - API contracts and router definitions live in `packages/api`.
+  - Server runtime implementation and handler wiring live in `apps/server`.
+  - Do not duplicate contract schemas in `apps/server`.
+- **Workspace Packages:** Always import shared code using workspace aliases (e.g., `@sme-suite/db`).
+- **Extensions:** Use explicit file extensions in imports when required by module resolution.
+
+### UI Constraint
+- Prefer `shadcn/ui` primitives/components before introducing custom UI primitives.
 
 ### Formatting & Naming
 - **Formatting:** Follow Prettier defaults (if present) or standard TypeScript formatting.
 - **Naming:**
-  - **Files:** `kebab-case` (e.g., `user-profile.tsx`, `schema.ts`).
-  - **Variables/Functions:** `camelCase`.
-  - **Components:** `PascalCase`.
-  - **Constants:** `UPPER_SNAKE_CASE` or `camelCase` depending on usage.
-  - **Database Schemas:** Define schemas in `packages/db/src/schema/` and export them.
+  - Files: `kebab-case`
+  - Variables/Functions: `camelCase`
+  - Components: `PascalCase`
+  - Constants: `UPPER_SNAKE_CASE` or `camelCase` depending on usage
+  - Database schemas: define in `packages/db/src/schema/` and export them
 
 ### TypeScript
-- **Strict Mode:** Enabled (`"strict": true`). No `any` unless absolutely necessary.
+- **Strict Mode:** Enabled (`"strict": true`); avoid `any` unless absolutely necessary.
 - **Type Safety:** Use Zod for runtime validation, especially for API contracts (`@orpc/zod`).
-- **Interfaces vs Types:** Use `interface` for object definitions that might be extended, `type` for unions/intersections.
+- **Interfaces vs Types:** Use `interface` for extendable object definitions, `type` for unions/intersections.
 
 ### Database (Drizzle ORM)
-- **Schema Definition:** located in `packages/db/src/schema/`.
-- **Tables:** Use `pgTable`.
-- **Keys:** Use `serial` or `uuid` for primary keys.
-- **Migrations:** Always generate migrations after schema changes (`bun run db:generate`).
+- Schema definition lives in `packages/db/src/schema/`.
+- Use `pgTable`.
+- Use `serial` or `uuid` for primary keys.
 
 ### API (ORPC & Hono)
-- **Contracts:** Define API contracts in `@sme-suite/api` or `apps/server` using ORPC.
-- **Implementation:** Implement handlers in `apps/server`.
-- **Client:** Consume via `@orpc/client` in `apps/web`.
+- Define contracts in `@sme-suite/api` or `packages/api`.
+- Implement handlers in `apps/server`.
+- Consume from the web app via `@orpc/client`.
 
 ### Error Handling
-- **Backend:** Use Hono's error handling middleware. Throw specific errors that can be mapped to HTTP status codes.
-- **Frontend:** Use Error Boundaries (React) and TanStack Query's `isError` / `error` states.
+- **Backend:** Use Hono error handling middleware; throw specific errors mappable to HTTP status codes.
+- **Frontend:** Use React Error Boundaries and TanStack Query `isError` / `error` states.
 
 ### Common Patterns
-- **React Components:** Functional components with hooks. Avoid class components.
-- **State Management:** TanStack Query for server state, Zustand/Context for global client state.
-- **Routing:** TanStack Router with file-based routing or code-based configuration (see `apps/web/src/routeTree.gen.ts`).
+- Use functional React components with hooks (avoid class components).
+- Use TanStack Query for server state; Zustand/Context for global client state.
+- Use TanStack Router (see `apps/web/src/routeTree.gen.ts`).
+
+## Delivery Practice
+- Keep changes small and type-safe.
+- Update docs when behavior or scope changes.
+- **Always commit changes**; do not leave uncommitted work after meaningful updates.
 
 ## 3. Cursor / Copilot Rules
 *(No specific Cursor or Copilot rules were found in `.cursor/rules/`, `.cursorrules`, or `.github/copilot-instructions.md`.)*
 
 ---
-*Updated by opencode on Wed Jan 07 2026*
+*Updated by opencode on Wed Jan 07 2026; merged and deduplicated with `AGENTS copy.md`.*

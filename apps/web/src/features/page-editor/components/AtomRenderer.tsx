@@ -25,9 +25,9 @@ const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
     // Fetch signed URL if mediaId is provided
     const { data: urlData } = useQuery({
         ...orpc.media.requestMediaUrl.queryOptions({
-            input: { 
+            input: {
                 id: mediaId as any,
-                options: { width: 800, resizeType: 'fit' } // Optimize for editor view
+                options: { width: 1920, resizeType: 'fit' } // Optimize for editor view
             },
         }),
         enabled: !!mediaId,

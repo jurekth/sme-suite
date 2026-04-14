@@ -9,6 +9,7 @@ import {
     ZoomIn,
     ZoomOut,
     Loader2,
+    ArrowLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -19,7 +20,8 @@ import { PageCanvas } from "./PageCanvas";
 import { FloatingMenu } from "./FloatingMenu";
 import { usePagePersistence } from "../hooks/usePagePersistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
-import { Toolbar } from "./toolbar";
+import { MiddleToolbar, RightToolbar, Toolbar } from "./toolbar";
+import { Link } from "@tanstack/react-router";
 
 // Viewport mode type
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
@@ -52,9 +54,7 @@ export const PageEditorRoute = () => {
 
     return (
         <>
-            <SiteHeader title="Page Editor">
-                <Toolbar saveStatus={saveStatus} />
-            </SiteHeader>
+            <SiteHeader title="Page Editor" middle={<MiddleToolbar />} right={<RightToolbar />} />
 
             <SidebarNavProvider>
                 <div className="flex flex-col h-screen overflow-hidden bg-background">
@@ -64,41 +64,36 @@ export const PageEditorRoute = () => {
                         {/* Left Sidebar: Settings & Pages */}
                         <PageEditorSidebar />
 
-                        {/* Center: Canvas Area */}
-                        <div className="flex-1 flex flex-col min-w-0 bg-muted/30 relative">
-
-
-
-                            {/* The Actual Canvas Scroller */}
+                        {/* The Actual Canvas Scroller */}
+                        <div
+                            className="flex-1 overflow-auto  flex justify-center canvas-background rounded-2xl"
+                            onClick={() => selectNode(null)}
+                        >
+                            {/* The "Page" Frame - now with dynamic viewport width */}
                             <div
-                                className="flex-1 overflow-auto p-6 flex justify-center canvas-background"
-                                onClick={() => selectNode(null)}
+                                className="rounded-2xl bg-background  shadow-sm  min-h-[800px] relative transition-all"
+                                style={{
+                                    width: VIEWPORT_WIDTHS[viewportMode],
+                                    maxWidth: '100%',
+                                }}
                             >
-                                {/* The "Page" Frame - now with dynamic viewport width */}
-                                <div
-                                    className="bg-background shadow-sm border min-h-[800px] relative animate-in fade-in duration-300 ring-1 ring-border/50 transition-all duration-300 overflow-visible"
-                                    style={{
-                                        width: VIEWPORT_WIDTHS[viewportMode],
-                                        maxWidth: '100%',
-                                    }}
-                                >
-                                    {/* Content Overlay/Helper */}
-                                    <div className="absolute inset-0 pointer-events-none border-2 border-primary/0 hover:border-primary/10 transition-colors" />
+                                {/* Content Overlay/Helper */}
+                                <div className="absolute inset-0 pointer-events-none  transition-colors" />
 
-                                    {/* Viewport indicator */}
-                                    {viewportMode !== 'desktop' && (
-                                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded-sm border">
-                                            {VIEWPORT_WIDTHS[viewportMode]}
-                                        </div>
-                                    )}
+                                {/* Viewport indicator */}
+                                {viewportMode !== 'desktop' && (
+                                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded-sm">
+                                        {VIEWPORT_WIDTHS[viewportMode]}
+                                    </div>
+                                )}
 
-                                    {/* PageCanvas applies brand CSS variables and base theme */}
-                                    <PageCanvas viewportMode={viewportMode}>
-                                        <PageRenderer />
-                                    </PageCanvas>
-                                </div>
+                                {/* PageCanvas applies brand CSS variables and base theme */}
+                                <PageCanvas viewportMode={viewportMode}>
+                                    <PageRenderer />
+                                </PageCanvas>
                             </div>
                         </div>
+
 
                         {/* Right Sidebar: Properties - Hidden for now, using FloatingMenu instead */}
                         {/* <RightSidebar /> */}
@@ -112,65 +107,45 @@ export const PageEditorRoute = () => {
     );
 }
 
-// ------------------------------------------------------------------
-// Sub-Components
-// ------------------------------------------------------------------
 
-interface CanvasToolbarProps {
-    viewportMode: ViewportMode;
-    onViewportChange: (mode: ViewportMode) => void;
-}
+export const OSXWindow = ({ children, width }: { children: React.ReactNode, width?: number }) => {
+    const page = usePagePersistence();
 
-function CanvasToolbar({ viewportMode, onViewportChange }: CanvasToolbarProps) {
     return (
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-background/90 backdrop-blur-md border shadow-sm px-3 py-1.5 rounded-full transition-all hover:shadow-md hover:bg-background">
-            {/* Viewport Toggles */}
-            <ToggleGroup
-                type="single"
-                value={viewportMode}
-                onValueChange={(value) => value && onViewportChange(value as ViewportMode)}
-                className="gap-1"
-            >
-                <ToggleGroupItem value="desktop" size="sm" className="h-7 w-7 rounded-full data-[state=on]:bg-muted data-[state=on]:text-foreground">
-                    <Monitor className="h-3.5 w-3.5" />
-                </ToggleGroupItem>
-                <ToggleGroupItem value="tablet" size="sm" className="h-7 w-7 rounded-full data-[state=on]:bg-muted data-[state=on]:text-foreground">
-                    <Tablet className="h-3.5 w-3.5" />
-                </ToggleGroupItem>
-                <ToggleGroupItem value="mobile" size="sm" className="h-7 w-7 rounded-full data-[state=on]:bg-muted data-[state=on]:text-foreground">
-                    <Smartphone className="h-3.5 w-3.5" />
-                </ToggleGroupItem>
-            </ToggleGroup>
+        <div className="flex flex-col rounded-lg shadow-xl border border-gray-300 w-full overflow-hidden h-full" style={{ width }}>
 
-            {/* Separator */}
-            <div className="w-px h-4 bg-border" />
+            <div className="h-8 bg-gradient-to-b bg-neutral-100 border-b border-neutral-300 flex items-center px-3">
 
-            {/* Zoom Controls */}
-            <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground">
-                    <ZoomOut className="h-3.5 w-3.5" />
-                </Button>
-                <span className="text-xs font-medium w-9 text-center tabular-nums">100%</span>
-                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground">
-                    <ZoomIn className="h-3.5 w-3.5" />
-                </Button>
-            </div>
-        </div>
-    )
-}
+                <div className="flex space-x-2">
+                    <div
+                        className="w-3 h-3 rounded-full bg-neutral-300 flex items-center justify-center"
+                    >
 
-function RightSidebar() {
-    return (
-        <div className="w-72 border-l bg-background flex flex-col h-full z-10">
-            <div className="h-12 border-b flex items-center px-4 font-semibold text-sm">
-                Properties
-            </div>
+                    </div>
+                    <div
+                        className="w-3 h-3 rounded-full bg-neutral-300 flex items-center justify-center"
+                    >
 
-            <ScrollArea className="flex-1">
-                <div className="p-4">
-                    <PropertiesPanel />
+                    </div>
+                    <div
+                        className="w-3 h-3 rounded-full bg-neutral-300 flex items-center justify-center"
+                    >
+
+                    </div>
+
                 </div>
-            </ScrollArea>
+
+                {/* Window Title */}
+                <div className="flex-grow text-center py-0.5 text-sm font-medium text-gray-700 select-none">{page.pageData?.name}</div>
+
+                {/* Placeholder for right side controls */}
+                <div className="w-12"></div>
+            </div>
+
+            {/* Window Content */}
+            <div className={`overflow-y-scroll flex-grow`} id="x-viewport">
+                {children}
+            </div>
         </div>
-    )
+    );
 }

@@ -85,14 +85,14 @@ function RouteComponent() {
                             {/* Tabs implemented with standard Button variants */}
                             <Tabs>
                                 <TabsList className=''>
-                                    <TabsTrigger 
+                                    <TabsTrigger
                                         onClick={() => setActiveTab('active')}
                                         className="h-8 text-xs flex-1 leading-none px-2"
                                         value='active'
                                     >
                                         Active
                                     </TabsTrigger>
-                                    <TabsTrigger 
+                                    <TabsTrigger
                                         onClick={() => setActiveTab('active')}
                                         className="h-8 text-xs flex-1 leading-none px-2"
                                         value='archive'
@@ -192,28 +192,28 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
                         </div>
                     )}
 
-                    <img className='w-full h-full' src='/images/landing-hero-splash2.png'></img>
+
 
                     <button
                         onClick={handleCardClick}
                         disabled={isNavigating}
                         className="absolute inset-0 z-10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring rounded-xl cursor-pointer"
                     />
-                    {/*image.png
 
-                <div className="w-full h-full bg-background relative flex flex-col">
-                   <div className="h-8 w-full border-b bg-muted/20 flex items-center px-3 gap-1.5">
-                        <div className="w-2 h-2 rounded-full bg-muted-foreground/30"></div>
-                        <div className="w-2 h-2 rounded-full bg-muted-foreground/30"></div>
-                   </div>
-                   
-                   <div className="flex-1 p-6 flex flex-col items-center justify-center gap-2 opacity-20 group-hover:opacity-40 transition-opacity">
-                        <Layout className="h-12 w-12 text-muted-foreground" strokeWidth={1} />
-                        <div className="w-1/2 h-2 bg-muted-foreground/20 rounded-full"></div>
-                        <div className="w-1/3 h-2 bg-muted-foreground/20 rounded-full"></div>
-                   </div>
-                </div>
-                */}
+
+                    < div className="w-full h-full bg-background relative flex flex-col">
+                        <div className="h-8 w-full border-b bg-muted/20 flex items-center px-3 gap-1.5">
+                            <div className="w-2 h-2 rounded-full bg-muted-foreground/30"></div>
+                            <div className="w-2 h-2 rounded-full bg-muted-foreground/30"></div>
+                        </div>
+
+                        <div className="flex-1 p-6 flex flex-col items-center justify-center gap-2 opacity-20 transition-opacity">
+                            <Layout className="h-12 w-12 text-muted-foreground" strokeWidth={1} />
+                            <div className="w-1/2 h-2 bg-muted-foreground/20 rounded-full"></div>
+                            <div className="w-1/3 h-2 bg-muted-foreground/20 rounded-full"></div>
+                        </div>
+                    </div>
+
                 </div>
 
                 {/* 2. Footer Area (Title + Actions) */}
@@ -266,10 +266,10 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
-            </div>
+            </div >
 
             {/* Delete Confirmation */}
-            <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+            < AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen} >
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>Delete Page</AlertDialogTitle>
@@ -289,7 +289,7 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
-            </AlertDialog>
+            </AlertDialog >
         </>
     )
 }

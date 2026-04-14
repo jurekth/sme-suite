@@ -2,10 +2,11 @@
 # SME Suite Caddy Configuration
 # =============================================================================
 #
-# Local Development URLs (using nip.io for wildcard DNS):
-# - http://app.127.0.0.1.nip.io       → Web app (Vite dev server)
-# - http://api.127.0.0.1.nip.io       → API server
-# - http://{slug}.127.0.0.1.nip.io    → Project sites (renderer)
+# Local Development URLs (using localhost):
+# - http://localhost                  → Web app (Vite dev server via Caddy)
+# - http://app.localhost              → Web app (Vite dev server via Caddy)
+# - http://api.localhost              → API server
+# - http://{slug}.localhost           → Project sites (renderer)
 #
 # Production URLs (configure DNS + uncomment):
 # - https://app.jrth.dev              → Web app
@@ -24,26 +25,27 @@
 }
 
 # =============================================================================
-# LOCAL DEVELOPMENT CONFIGURATION (using nip.io)
+# LOCAL DEVELOPMENT CONFIGURATION (using localhost)
 # =============================================================================
 #
-# nip.io is a free wildcard DNS service. Any subdomain of 127.0.0.1.nip.io
-# automatically resolves to 127.0.0.1. No hosts file editing needed!
+# `*.localhost` resolves to loopback, so wildcard local subdomains work
+# without hosts file edits.
 #
 # Start everything:
 #    bun run dev:infra   # Starts Caddy, ClickHouse, imgproxy
 #    bun run dev         # Starts web app + server + renderer
 #
 # Visit:
-#    http://app.127.0.0.1.nip.io           # Main app
-#    http://my-business.127.0.0.1.nip.io   # Project site (any slug works!)
+#    http://localhost                       # Main app
+#    http://app.localhost                   # Main app
+#    http://my-business.localhost           # Project site (any slug works!)
 #
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# Web App (app.127.0.0.1.nip.io)
+# Web App (localhost + app.localhost)
 # -----------------------------------------------------------------------------
-http://app.127.0.0.1.nip.io {
+http://localhost, http://app.localhost {
     reverse_proxy host.docker.internal:3001 {
         # Vite HMR websocket support
         header_up Host {host}
@@ -53,24 +55,23 @@ http://app.127.0.0.1.nip.io {
 }
 
 # -----------------------------------------------------------------------------
-# API Server (api.127.0.0.1.nip.io)
+# API Server (api.localhost)
 # -----------------------------------------------------------------------------
-http://api.127.0.0.1.nip.io {
+http://api.localhost {
     reverse_proxy host.docker.internal:3000
 }
 
 # -----------------------------------------------------------------------------
-# Project Sites (*.127.0.0.1.nip.io) - Wildcard catch-all
+# Project Sites (*.localhost) - Wildcard catch-all
 # -----------------------------------------------------------------------------
 # Any subdomain that isn't "app" or "api" goes to the renderer.
-# For "my-business.127.0.0.1.nip.io":
-# labels.0 = "io", labels.1 = "nip", labels.2 = "1", labels.3 = "0", 
-# labels.4 = "0", labels.5 = "127", labels.6 = "my-business"
-http://*.127.0.0.1.nip.io {
-    # Set the project slug header from the subdomain (labels.6)
+# For "my-business.localhost":
+# labels.0 = "localhost", labels.1 = "my-business"
+http://*.localhost {
+    # Set the project slug header from the subdomain (labels.1)
     encode zstd gzip
 
-    request_header X-Project-Slug {labels.6}
+    request_header X-Project-Slug {labels.1}
 
     header {
         Cache-Control "public, max-age=1209600, stale-while-revalidate=5, stale-if-error=86400"

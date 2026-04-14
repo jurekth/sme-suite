@@ -6,7 +6,7 @@ services:
     container_name: imgproxy
     restart: unless-stopped
     ports:
-      - "8081:8080"
+      - "127.0.0.1:9000:8080"
     environment:
       # Security - URL signing (required for obscurity)
       # These get their values from the env_file in the root docker-compose.yml
@@ -23,6 +23,7 @@ services:
       # Required for Cloudflare R2 and other S3-compatible services
       # This tells imgproxy to use path-style URLs (bucket in path, not subdomain)
       AWS_S3_ADDRESSING_STYLE: path
+      IMGPROXY_S3_ENDPOINT_USE_PATH_STYLE: "true"
       
       # Performance tuning
       IMGPROXY_WORKERS: 4

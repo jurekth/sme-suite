@@ -34,11 +34,11 @@ interface PresetTheme {
 
 const PRESET_THEMES: PresetTheme[] = [
   {
-    id: 'modern-purple',
-    name: 'Modern Purple',
+    id: 'clean',
+    name: 'Clean',
     branding: {
-      colors: { primary: '#7c3aed', secondary: '#64748b', accent: '#f59e0b', background: '#ffffff', foreground: '#0f172a' },
-      typography: { headingFont: 'Instrument Sans', bodyFont: 'Inter', baseSize: 16, typeScale: 'classic' },
+      colors: { primary: '#000000', secondary: '#000000', accent: '#000000', background: '#ffffff', foreground: '#000000' },
+      typography: { headingFont: 'Inter', bodyFont: 'Inter', baseSize: 16, typeScale: 'classic' },
       borderRadius: '0.5rem',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },

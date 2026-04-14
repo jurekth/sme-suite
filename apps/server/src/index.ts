@@ -10,6 +10,7 @@ import { env } from "@sme-suite/env/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { polarApp } from "./polar";
 
 const app = new Hono();
 
@@ -25,6 +26,9 @@ app.use(
 );
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+// Mount Polar.sh routes (checkout, portal, webhooks)
+app.route("/", polarApp);
 
 export const apiHandler = new OpenAPIHandler(appRouter, {
   plugins: [
@@ -43,8 +47,8 @@ export const rpcHandler = new RPCHandler(appRouter, {
   interceptors: [
     onError((error) => {
       console.error(error);
-      
-      
+
+
     }),
 
   ],

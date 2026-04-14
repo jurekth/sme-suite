@@ -3,16 +3,17 @@ import { publicProcedure } from "./auth";
 import { createProject, getAllProjects, getOneProject, updateProject, publishProject } from "./project";
 import { createPage, deletePage, getAllPages, getOnePage, updatePage, getPageBySlug } from "./page";
 import { trackEvent, getDashboardStats } from "./analytics";
-import { 
+import {
     requestMediaUrl,
-    requestUploadUrl, 
-    confirmUpload, 
-    getAllMedia, 
-    getOneMedia, 
-    updateMedia, 
+    requestUploadUrl,
+    confirmUpload,
+    getAllMedia,
+    getOneMedia,
+    updateMedia,
     deleteMedia
 } from "./media";
 import { createBlogPost, deleteBlogPost, getAllBlogPosts, getOneBlogPost, updateBlogPost } from "./blog";
+import { getActiveSubscription, getCheckoutUrl, getPortalUrl } from "./subscription";
 
 export const appRouter = publicProcedure.router({
     project: {
@@ -49,6 +50,11 @@ export const appRouter = publicProcedure.router({
         getOne: getOneBlogPost,
         update: updateBlogPost,
         delete: deleteBlogPost,
+    },
+    subscription: {
+        getActive: getActiveSubscription,
+        getCheckoutUrl: getCheckoutUrl,
+        getPortalUrl: getPortalUrl,
     }
 })
 

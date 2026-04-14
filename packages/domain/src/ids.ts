@@ -24,3 +24,6 @@ export type FormFieldId = z.infer<typeof FormFieldIdSchema>;
 
 export const SubmissionIdSchema = z.uuid().brand("SubmissionId");
 export type SubmissionId = z.infer<typeof SubmissionIdSchema>;
+
+export const SubscriptionIdSchema = z.uuid().brand("SubscriptionId");
+export type SubscriptionId = z.infer<typeof SubscriptionIdSchema>;

@@ -9,10 +9,12 @@ export const env = createEnv({
     BETTER_AUTH_URL: z.url(),
     POLAR_ACCESS_TOKEN: z.string().min(1),
     POLAR_SUCCESS_URL: z.url(),
+    POLAR_WEBHOOK_SECRET: z.string().min(1),
+    POLAR_SERVER: z.enum(["sandbox", "production"]).default("sandbox"),
     CORS_ORIGIN: z.url(),
     CLICKHOUSE_USER: z.string().min(1),
     CLICKHOUSE_PASSWORD: z.string().min(1),
-    CLICKHOUSE_HOST: z.string().min(1).default("http://localhost:8123"),
+    CLICKHOUSE_HOST: z.string().min(1).default("http://localhost:18123"),
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
     // S3 Configuration
     S3_BUCKET: z.string().min(1),

@@ -6,7 +6,8 @@ import {
   IconWorld,
   IconBrowser,
   IconUsers,
-  IconChartBar
+  IconChartBar,
+  IconCreditCard
 } from "@tabler/icons-react"
 import { Compass, Sparkles } from "lucide-react"
 import { useParams } from "@tanstack/react-router"
@@ -40,7 +41,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: "Pages",
       url: `/project/${projectId}/pages`,
       icon: IconBrowser,
-    },    
+    },
     {
       title: "Analytics",
       url: `/project/${projectId}/analytics`,
@@ -62,9 +63,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       icon: IconFileDescription,
     },
     {
-        title: "Team",
-        url: `/project/${projectId}/team`,
-        icon: IconUsers,
+      title: "Billing",
+      url: `/project/${projectId}/billing`,
+      icon: IconCreditCard,
+    },
+    {
+      title: "Team",
+      url: `/project/${projectId}/team`,
+      icon: IconUsers,
     },
     {
       title: "Settings",
@@ -75,18 +81,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   if (isPending) {
     return (
-      // 2. Change offcanvas to icon here too for consistency
       <Sidebar collapsible="icon" {...props}
         className=""
       >
-          <SidebarHeader>
-             <Skeleton className="h-12 w-full" />
-          </SidebarHeader>
-          <SidebarContent className="p-4">
-             <Skeleton className="h-8 w-full mb-2" />
-             <Skeleton className="h-8 w-full mb-2" />
-             <Skeleton className="h-8 w-full mb-2" />
-          </SidebarContent>
+        <SidebarHeader>
+          <Skeleton className="h-12 w-full" />
+        </SidebarHeader>
+        <SidebarContent className="p-4">
+          <Skeleton className="h-8 w-full mb-2" />
+          <Skeleton className="h-8 w-full mb-2" />
+          <Skeleton className="h-8 w-full mb-2" />
+        </SidebarContent>
       </Sidebar>
     );
   }
@@ -97,11 +102,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <ProjectSwitcher />
       </SidebarHeader>
-      
+
       <SidebarContent>
         <NavMain items={navMain} />
       </SidebarContent>
-      
+
       <SidebarFooter>
         {!session ? <p>invalid session</p> : <UserMenu user={session.user} />}
       </SidebarFooter>

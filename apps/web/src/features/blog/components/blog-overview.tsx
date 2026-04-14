@@ -1,28 +1,18 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  AreaChart,
-  Area,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import {
-  ArrowRight,
-  BookOpenText,
-  CalendarClock,
-  Eye,
-  FilePenLine,
-  MoreHorizontal,
-  PenSquare,
+  FileText,
   Plus,
-  Rocket,
-  Search,
+  PenSquare,
   Trash2,
+  ExternalLink,
+  BookOpenText,
+  Clock,
+  Rocket,
+  MoreHorizontal,
+  ArrowRight
 } from "lucide-react";
-import { useMemo, useState, type ComponentType, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { SiteWrapper } from "@/components/site-wrapper";
@@ -32,7 +22,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -51,12 +40,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { queryClient, orpc } from "@/utils/orpc";
-import { cn } from "@/lib/utils";
 import {
-  createExcerpt,
   estimateReadingMinutes,
   formatRelativeDate,
   slugifyBlogTitle,
@@ -81,7 +76,6 @@ type BlogPost = {
 
 export function BlogOverview({ projectId }: BlogOverviewProps) {
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const { data: posts, isLoading, error } = useQuery(
@@ -89,22 +83,6 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
       input: { projectId },
     }),
   );
-
-  const filteredPosts = useMemo(() => {
-    const items = posts ?? [];
-
-    if (!query.trim()) {
-      return items;
-    }
-
-    const term = query.toLowerCase();
-    return items.filter((post) => {
-      return [post.title, post.slug, post.excerpt, post.content]
-        .join(" ")
-        .toLowerCase()
-        .includes(term);
-    });
-  }, [posts, query]);
 
   const stats = useMemo(() => {
     const items = posts ?? [];
@@ -123,46 +101,10 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
     };
   }, [posts]);
 
-  const chartData = useMemo(() => {
-    const items = posts ?? [];
-    const today = new Date();
-    const buckets = Array.from({ length: 7 }, (_, index) => {
-      const day = new Date(today);
-      day.setDate(today.getDate() - (6 - index));
-      const key = day.toISOString().slice(0, 10);
-
-      return {
-        date: key,
-        label: day.toLocaleDateString("en-US", { weekday: "short" }),
-        drafts: 0,
-        published: 0,
-      };
-    });
-
-    const bucketMap = new Map(buckets.map((entry) => [entry.date, entry]));
-
-    for (const post of items) {
-      const key = new Date(post.updatedAt).toISOString().slice(0, 10);
-      const bucket = bucketMap.get(key);
-
-      if (!bucket) {
-        continue;
-      }
-
-      if (post.status === "published") {
-        bucket.published += 1;
-      } else {
-        bucket.drafts += 1;
-      }
-    }
-
-    return buckets;
-  }, [posts]);
-
   if (isLoading) {
     return (
       <SiteWrapper title="Blog">
-        <div className="flex h-full items-center justify-center p-6 text-muted-foreground">
+        <div className="flex h-[80vh] items-center justify-center p-6 text-muted-foreground">
           Loading blog posts...
         </div>
       </SiteWrapper>
@@ -172,7 +114,7 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
   if (error) {
     return (
       <SiteWrapper title="Blog">
-        <div className="flex h-full items-center justify-center p-6 text-destructive">
+        <div className="flex h-[80vh] items-center justify-center p-6 text-destructive">
           Error loading blog posts.
         </div>
       </SiteWrapper>
@@ -181,263 +123,175 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
 
   return (
     <SiteWrapper title="Blog">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
-        <section className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
-          <Card className="overflow-hidden border bg-gradient-to-br from-slate-950 via-slate-900 to-orange-950 text-slate-50">
-            <CardHeader className="gap-4">
-              <div className="flex items-center justify-between gap-3">
-                <Badge className="bg-white/12 text-white hover:bg-white/12">
-                  Editorial Hub
-                </Badge>
-                <Badge
-                  variant="outline"
-                  className="border-white/20 bg-white/8 text-white"
-                >
-                  {stats.total} posts
-                </Badge>
-              </div>
-              <div className="space-y-2">
-                <CardTitle className="text-3xl tracking-tight">
-                  Blog overview built for writing momentum
-                </CardTitle>
-                <CardDescription className="max-w-2xl text-slate-300">
-                  Draft, refine, and publish from one place. The overview keeps
-                  recent changes, output, and publishing balance visible without
-                  burying post actions.
-                </CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-3">
-              <MetricPill
-                label="Published"
-                value={stats.published.toString()}
-                tone="light"
-              />
-              <MetricPill
-                label="Drafts"
-                value={stats.drafts.toString()}
-                tone="light"
-              />
-              <MetricPill
-                label="Words"
-                value={stats.totalWords.toLocaleString()}
-                tone="light"
-              />
-            </CardContent>
-            <CardFooter className="flex flex-wrap items-center gap-3">
-              <Button onClick={() => setIsCreateOpen(true)} size="sm">
-                <Plus className="mr-2 h-4 w-4" />
-                New post
-              </Button>
-              {stats.latest ? (
-                <Button
-                  asChild
-                  size="sm"
-                  variant="secondary"
-                  className="bg-white/10 text-white hover:bg-white/15"
-                >
-                  <Link
-                    to="/project/$projectId/blog/$postId"
-                    params={{ projectId, postId: stats.latest.id }}
-                  >
-                    Continue latest
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              ) : null}
-            </CardFooter>
-          </Card>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6 animate-in fade-in duration-500">
+        
+        {/* Header Actions */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">Blog Overview</h2>
+            <p className="text-muted-foreground">
+              Manage your posts, drafts, and editorial cadence.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={() => setIsCreateOpen(true)} className="h-9">
+              <Plus className="mr-2 h-4 w-4" />
+              New Post
+            </Button>
+          </div>
+        </div>
 
-          <Card className="border">
+        {/* KPI Stats Row */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Posts</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.total}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Across all statuses
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Published</CardTitle>
+              <Rocket className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.published}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Live on your site
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Drafts</CardTitle>
+              <PenSquare className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.drafts}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Works in progress
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Words</CardTitle>
+              <BookOpenText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalWords.toLocaleString()}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                Written content
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Main Content Grid */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+          
+          {/* Posts Table */}
+          <Card className="col-span-4 lg:col-span-5">
             <CardHeader>
-              <CardTitle className="text-base">Recent output</CardTitle>
+              <CardTitle>All Posts</CardTitle>
               <CardDescription>
-                Updated activity over the last seven days.
+                A list of all your published articles and drafts.
               </CardDescription>
             </CardHeader>
-            <CardContent className="h-[220px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData}>
-                  <defs>
-                    <linearGradient id="blogPublished" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#fb923c" stopOpacity={0.85} />
-                      <stop offset="95%" stopColor="#fb923c" stopOpacity={0.08} />
-                    </linearGradient>
-                    <linearGradient id="blogDrafts" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#64748b" stopOpacity={0.7} />
-                      <stop offset="95%" stopColor="#64748b" stopOpacity={0.05} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                  <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-                  <Tooltip />
-                  <Area
-                    type="monotone"
-                    dataKey="published"
-                    stroke="#fb923c"
-                    fill="url(#blogPublished)"
-                    strokeWidth={2}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="drafts"
-                    stroke="#64748b"
-                    fill="url(#blogDrafts)"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </section>
-
-        <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-          <Card className="border">
-            <CardHeader className="gap-4">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <CardTitle className="text-xl">All posts</CardTitle>
-                  <CardDescription>
-                    Search, scan, and jump directly into editing.
-                  </CardDescription>
-                </div>
-                <div className="relative w-full md:w-72">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search posts"
-                    className="pl-9"
-                  />
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              {filteredPosts.map((post, index) => (
-                <BlogPostCard
-                  key={post.id}
-                  projectId={projectId}
-                  post={post}
-                  featured={index === 0}
-                  onEdit={() => {
-                    navigate({
-                      to: "/project/$projectId/blog/$postId",
-                      params: { projectId, postId: post.id },
-                    });
-                  }}
-                />
-              ))}
-              <button
-                type="button"
-                onClick={() => setIsCreateOpen(true)}
-                className={cn(
-                  "flex min-h-64 flex-col items-start justify-between rounded-2xl border border-dashed border-border bg-muted/30 p-6 text-left transition hover:border-primary/40 hover:bg-muted/60",
-                  filteredPosts.length === 0 ? "md:col-span-2" : "",
-                )}
-              >
-                <div className="rounded-full border bg-background p-3">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <div className="space-y-2">
-                  <p className="text-lg font-semibold">Start a new story</p>
-                  <p className="max-w-sm text-sm text-muted-foreground">
-                    Create a fresh post and open the text editor immediately.
+            <CardContent>
+              {posts && posts.length > 0 ? (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Title</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Read Time</TableHead>
+                      <TableHead>Last Updated</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {posts.map((post) => (
+                      <BlogPostRow 
+                        key={post.id} 
+                        post={post} 
+                        projectId={projectId}
+                        onEdit={() => {
+                          navigate({
+                            to: "/project/$projectId/blog/$postId",
+                            params: { projectId, postId: post.id },
+                          });
+                        }}
+                      />
+                    ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-48 text-center border rounded-md border-dashed bg-muted/20">
+                  <div className="rounded-full bg-muted p-3 mb-3">
+                    <FileText className="h-6 w-6 text-muted-foreground" />
+                  </div>
+                  <h3 className="font-semibold text-lg">No posts yet</h3>
+                  <p className="text-muted-foreground text-sm max-w-sm mt-1 mb-4">
+                    Create your first blog post to start building your audience and improving your SEO.
                   </p>
+                  <Button onClick={() => setIsCreateOpen(true)} size="sm">
+                    <Plus className="mr-2 h-4 w-4" />
+                    New Post
+                  </Button>
                 </div>
-              </button>
+              )}
             </CardContent>
           </Card>
 
-          <div className="grid gap-4">
-            <Card className="border">
-              <CardHeader>
-                <CardTitle className="text-base">Editorial cadence</CardTitle>
-                <CardDescription>
-                  Quick view of the current publishing mix.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-3">
-                <CompactStat
-                  icon={Rocket}
-                  label="Published"
-                  value={`${stats.published}`}
-                  hint="Visible on the live site when rendering is added"
-                />
-                <CompactStat
-                  icon={FilePenLine}
-                  label="Drafts"
-                  value={`${stats.drafts}`}
-                  hint="Ready for review and revision"
-                />
-                <CompactStat
-                  icon={BookOpenText}
-                  label="Avg. reading time"
-                  value={
-                    stats.total > 0
-                      ? `${Math.max(
-                          1,
-                          Math.round(
-                            (posts ?? []).reduce((sum, post) => {
-                              return sum + estimateReadingMinutes(post.content);
-                            }, 0) / stats.total,
-                          ),
-                        )} min`
-                      : "0 min"
-                  }
-                  hint="Estimated from current text content"
-                />
-              </CardContent>
-            </Card>
-
-            <Card className="border">
-              <CardHeader>
-                <CardTitle className="text-base">Latest change</CardTitle>
-                <CardDescription>
-                  Keep momentum on the most recently edited post.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
+          {/* Quick Actions */}
+          <Card className="col-span-4 md:col-span-2 lg:col-span-2 border-dashed bg-muted/20">
+             <CardHeader>
+                <CardTitle>Latest Activity</CardTitle>
+             </CardHeader>
+             <CardContent className="grid gap-4">
                 {stats.latest ? (
-                  <div className="space-y-4 rounded-2xl bg-muted/40 p-5">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant={
-                            stats.latest.status === "published"
-                              ? "default"
-                              : "secondary"
-                          }
-                        >
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Clock className="h-4 w-4" />
+                      Last edited {formatRelativeDate(stats.latest.updatedAt)}
+                    </div>
+                    <div className="rounded-md bg-background border p-4 shadow-sm">
+                      <p className="font-medium line-clamp-1">{stats.latest.title}</p>
+                      <div className="mt-3 flex items-center justify-between">
+                        <Badge variant={stats.latest.status === "published" ? "default" : "secondary"} className="text-xs font-normal">
                           {stats.latest.status}
                         </Badge>
-                        <span className="text-xs text-muted-foreground">
-                          Updated {formatRelativeDate(stats.latest.updatedAt)}
-                        </span>
+                        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => {
+                          navigate({
+                            to: "/project/$projectId/blog/$postId",
+                            params: { projectId, postId: stats.latest!.id },
+                          });
+                        }}>
+                          Continue <ArrowRight className="ml-1 h-3 w-3" />
+                        </Button>
                       </div>
-                      <p className="text-lg font-semibold">{stats.latest.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {createExcerpt(stats.latest.excerpt || stats.latest.content)}
-                      </p>
                     </div>
-                    <Button asChild className="w-full">
-                      <Link
-                        to="/project/$projectId/blog/$postId"
-                        params={{ projectId, postId: stats.latest.id }}
-                      >
-                        Edit latest post
-                      </Link>
-                    </Button>
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">
-                    No posts yet. Create the first one from this page.
-                  </div>
+                  <p className="text-sm text-muted-foreground">No recent activity.</p>
                 )}
-              </CardContent>
-            </Card>
-          </div>
-        </section>
+                
+                <div className="h-px bg-border my-2" />
+                
+                <Button variant="outline" className="justify-start h-10 w-full" onClick={() => setIsCreateOpen(true)}>
+                    <Plus className="mr-2 h-4 w-4 bg-primary text-primary-foreground rounded-full p-0.5" />
+                    Start new draft
+                </Button>
+             </CardContent>
+           </Card>
+        </div>
       </div>
 
       <CreateBlogPostDialog
@@ -449,71 +303,13 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
   );
 }
 
-function MetricPill({
-  label,
-  value,
-  tone = "default",
-}: {
-  label: string;
-  value: string;
-  tone?: "default" | "light";
-}) {
-  return (
-    <div
-      className={cn(
-        "rounded-2xl border px-4 py-3",
-        tone === "light"
-          ? "border-white/10 bg-white/6"
-          : "border-border bg-background",
-      )}
-    >
-      <p
-        className={cn(
-          "text-xs uppercase tracking-[0.2em]",
-          tone === "light" ? "text-slate-300" : "text-muted-foreground",
-        )}
-      >
-        {label}
-      </p>
-      <p className="mt-2 text-2xl font-semibold">{value}</p>
-    </div>
-  );
-}
-
-function CompactStat({
-  icon: Icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: ComponentType<{ className?: string }>;
-  label: string;
-  value: string;
-  hint: string;
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl bg-muted/35 p-4">
-      <div className="rounded-xl border bg-background p-3">
-        <Icon className="h-4 w-4" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-sm font-medium">{label}</p>
-        <p className="text-xl font-semibold">{value}</p>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-      </div>
-    </div>
-  );
-}
-
-function BlogPostCard({
+function BlogPostRow({
   projectId,
   post,
-  featured,
   onEdit,
 }: {
   projectId: string;
   post: BlogPost;
-  featured: boolean;
   onEdit: () => void;
 }) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -534,31 +330,43 @@ function BlogPostCard({
   );
 
   return (
-    <Card
-      className={cn(
-        "overflow-hidden border transition hover:-translate-y-0.5 hover:shadow-md",
-        featured ? "bg-gradient-to-br from-orange-50 via-background to-slate-50" : "",
-      )}
-    >
-      <CardHeader className="gap-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Badge variant={post.status === "published" ? "default" : "secondary"}>
-              {post.status}
-            </Badge>
-            <span className="text-xs text-muted-foreground">/{post.slug}</span>
+    <>
+      <TableRow>
+        <TableCell className="font-medium">
+          <div className="flex flex-col">
+            <span>{post.title}</span>
+            <span className="text-xs text-muted-foreground font-normal">/{post.slug}</span>
           </div>
+        </TableCell>
+        <TableCell>
+          <Badge variant={post.status === "published" ? "default" : "secondary"} className="font-normal">
+            {post.status}
+          </Badge>
+        </TableCell>
+        <TableCell className="text-muted-foreground text-sm">
+          {estimateReadingMinutes(post.content)} min
+        </TableCell>
+        <TableCell className="text-muted-foreground text-sm">
+          {formatRelativeDate(post.updatedAt)}
+        </TableCell>
+        <TableCell className="text-right">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="-mr-2 h-8 w-8">
+              <Button variant="ghost" size="icon" className="h-8 w-8">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onEdit}>
                 <PenSquare className="mr-2 h-4 w-4" />
-                Edit post
+                Edit
               </DropdownMenuItem>
+              {post.status === 'published' && (
+                <DropdownMenuItem disabled>
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  View Live
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
@@ -569,46 +377,15 @@ function BlogPostCard({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
-        <div className="space-y-2">
-          <CardTitle className="text-xl leading-tight">{post.title}</CardTitle>
-          <CardDescription>
-            {createExcerpt(post.excerpt || post.content)}
-          </CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        <div className="grid grid-cols-2 gap-3">
-          <MetricPill
-            label="Read time"
-            value={`${estimateReadingMinutes(post.content)} min`}
-          />
-          <MetricPill
-            label="Updated"
-            value={formatRelativeDate(post.updatedAt)}
-          />
-        </div>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CalendarClock className="h-4 w-4" />
-          Created {new Date(post.createdAt).toLocaleDateString()}
-        </div>
-      </CardContent>
-      <CardFooter className="justify-between">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Eye className="h-4 w-4" />
-          Text-only editor with future rich text UI shell
-        </div>
-        <Button size="sm" onClick={onEdit}>
-          Edit
-        </Button>
-      </CardFooter>
+        </TableCell>
+      </TableRow>
 
       <Dialog open={isDeleting} onOpenChange={setIsDeleting}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete blog post</DialogTitle>
             <DialogDescription>
-              This removes <span className="font-medium text-foreground">{post.title}</span>.
+              Are you sure you want to delete <span className="font-medium text-foreground">{post.title}</span>? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -625,7 +402,7 @@ function BlogPostCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Card>
+    </>
   );
 }
 
@@ -699,7 +476,7 @@ function CreateBlogPostDialog({
               id="blog-title"
               value={title}
               onChange={(event) => handleTitleChange(event.target.value)}
-              placeholder="Spring menu updates"
+              placeholder="e.g. Spring Menu Updates"
               required
             />
           </div>
@@ -709,7 +486,7 @@ function CreateBlogPostDialog({
               id="blog-slug"
               value={slug}
               onChange={(event) => setSlug(slugifyBlogTitle(event.target.value))}
-              placeholder="spring-menu-updates"
+              placeholder="e.g. spring-menu-updates"
               required
             />
           </div>

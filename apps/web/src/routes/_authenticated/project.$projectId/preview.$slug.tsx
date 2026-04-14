@@ -4,14 +4,14 @@ import { orpc } from '@/utils/orpc'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import Loader from '@/components/loader'
 import { type BuilderState } from '@/features/page-editor/lib/types'
-import { authClient } from '@/lib/auth-client'
 import { useEffect } from 'react'
+import { getCachedSession } from '@/lib/session-cache'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/preview/$slug')({
   component: RouteComponent,
-  beforeLoad: async () => {
-    const session = await authClient.getSession()
-    if (!session.data) {
+  beforeLoad: async ({ context }) => {
+    const session = await getCachedSession(context.queryClient)
+    if (!session) {
       throw redirect({ to: "/login" })
     }
   }

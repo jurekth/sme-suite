@@ -1,13 +1,13 @@
 services:
-  caddy:
-    extends:
-      file: ./infra/caddy/docker-compose.yml
-      service: caddy
-    depends_on:
-      - clickhouse
-      - imgproxy
-    env_file:
-      - apps/server/.env
+  #caddy:
+  #  extends:
+  #    file: ./infra/caddy/docker-compose.yml
+  #    service: caddy
+  #  depends_on:
+  #    - clickhouse
+  #    - imgproxy
+  #  env_file:
+  #    - apps/server/.env
 
   clickhouse:
     extends:
