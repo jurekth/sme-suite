@@ -96,11 +96,14 @@ export const EditableText: React.FC<EditableTextProps> = ({
 
     // Only update if content actually changed
     if (newContent !== content) {
+      const shouldPromoteToLocalized =
+        currentLocale !== defaultLocale ||
+        (typeof rawContent !== 'string' && typeof rawContent !== 'undefined');
+
       useBuilderStore.getState().updateSettings(nodeId, {
-        content:
-          typeof rawContent === 'string' || typeof rawContent === 'undefined'
-            ? newContent
-            : setLocalizedValue(rawContent, currentLocale, newContent, defaultLocale),
+        content: shouldPromoteToLocalized
+          ? setLocalizedValue(rawContent, currentLocale, newContent, defaultLocale)
+          : newContent,
       });
     }
 
