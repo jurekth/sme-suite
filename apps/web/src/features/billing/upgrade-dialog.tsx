@@ -1,8 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Check, Sparkles } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -28,7 +26,7 @@ interface UpgradeDialogProps {
 }
 
 export function UpgradeDialog({
-  featureName = "this Pro feature",
+  featureName: _featureName = "this Pro feature",
   hideWhenSubscribed = false,
   onSubscribedClick,
   children,
@@ -92,53 +90,144 @@ export function UpgradeDialog({
       })}
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="w-[460px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border-0 p-0 shadow-2xl">
-          <div className="px-6 pb-6 pt-7">
-            <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Sparkles className="h-5 w-5" />
-            </div>
+        <DialogContent
+          showCloseButton={false}
+          className="h-[720px] max-h-[calc(100vh-14px)] w-[842px] max-w-[calc(100vw-14px)] overflow-hidden rounded-[24px] border-0 bg-white p-0 text-[#333] shadow-2xl sm:max-w-[calc(100vw-14px)]"
+        >
+          <DialogTitle className="sr-only">Upgrade to Launch</DialogTitle>
+          <DialogDescription className="sr-only">
+            Upgrade to unlock premium business website features.
+          </DialogDescription>
 
-            <DialogTitle className="text-2xl font-bold tracking-tight">
-              Upgrade to Pro
-            </DialogTitle>
-            <DialogDescription className="mt-2 text-base leading-6">
-              {featureName} is available on Pro. Upgrade to unlock premium tools for growing your business online.
-            </DialogDescription>
-
-            <div className="mt-6 rounded-xl border bg-muted/30 p-4">
-              <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-extrabold">$15</span>
-                <span className="text-sm font-medium text-muted-foreground">/mo</span>
-              </div>
-
-              <ul className="mt-4 space-y-3 text-sm">
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-primary" />
-                  Unlimited websites
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-primary" />
-                  Custom domains
-                </li>
-                <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-primary" />
-                  Basic analytics
-                </li>
-              </ul>
-            </div>
-
-            <div className="mt-6 flex gap-3">
-              <Button
-                className="flex-1"
-                onClick={() => checkout.mutate({ productId: PRO_PRODUCT_ID })}
-                disabled={checkout.isPending}
+          <div className="grid h-full grid-cols-[400px_minmax(0,1fr)] bg-white max-md:grid-cols-1">
+            <section className="flex min-h-0 flex-col px-[49px] pb-[24px] pt-[56px] max-md:hidden">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 92 33"
+                className="mb-[27px] h-[31px] w-[92px] fill-none stroke-black stroke-[2.7]"
               >
-                {checkout.isPending ? "Loading..." : "Upgrade to Pro"}
-              </Button>
-              <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
-                Not now
-              </Button>
-            </div>
+                <path d="M13 11.5 5.5 9.5M13 11.5l7.8-4.5M13 11.5 10.5 24M13 11.5l3.5 12.5M13 11.5 14.5 4" />
+                <path d="M46 11 38.5 8.5M46 11l7.6-4.8M46 11 42.8 24.5M46 11l4 13M46 11 46.8 3.2" />
+                <path d="M75 15.5 68 14M75 15.5l6.7-3.2M75 15.5 72.2 25M75 15.5l5.5 8M75 15.5l2-7" />
+              </svg>
+
+              <h2 className="max-w-[280px] text-[25px] font-bold leading-[31px] tracking-[-0.01em] text-[#333]">
+                Everything you need to build your business.
+              </h2>
+
+              <div className="mt-auto">
+                <div className="mb-[16px] flex items-center gap-[7px] text-[14px] font-semibold text-[#696969]">
+                  <div className="flex gap-[6px] text-[18px] leading-none text-[#00a96b]">
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                    <span>★</span>
+                  </div>
+                  <span>4.8 Stars on Trustpilot</span>
+                </div>
+                <p className="text-[14px] font-semibold text-[#696969]">
+                  Over 3m businesses built on Durable
+                </p>
+              </div>
+            </section>
+
+            <section className="min-h-0 overflow-y-auto bg-[#f7f7f7] px-[18px] py-[24px]">
+              <div className="rounded-[14px] bg-white px-[31px] pb-[31px] pt-[20px]">
+                <div className="flex items-start justify-between">
+                  <h3 className="text-[21px] font-bold leading-[27px] text-[#333]">Launch</h3>
+                  <div className="text-[21px] font-bold leading-[27px] text-[#333]">$22/m</div>
+                </div>
+
+                <div className="mt-[21px] flex items-center gap-[14px] text-[14px] font-bold">
+                  <div className="flex h-[26px] w-[148px] items-center rounded-full bg-[#f1f1f1] p-[2px] text-[#565656]">
+                    <button
+                      type="button"
+                      className="h-[22px] w-[68px] rounded-full bg-white text-center leading-[22px] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                    >
+                      Yearly
+                    </button>
+                    <button
+                      type="button"
+                      className="h-[22px] w-[74px] rounded-full text-center leading-[22px]"
+                    >
+                      Monthly
+                    </button>
+                  </div>
+                  <span className="text-[#333]">Save 15%</span>
+                </div>
+
+                <div className="mt-[24px] h-px bg-[#ededed]" />
+
+                <ul className="mt-[25px] space-y-[16px]">
+                  <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-[15px]">
+                    <span className="pt-[1px] text-[18px] leading-none text-[#333]">✓</span>
+                    <div>
+                      <div className="text-[15px] font-bold leading-[19px] text-[#333]">Optimized Website</div>
+                      <p className="text-[15px] font-medium leading-[20px] text-[#6d6d6d]">
+                        SEO, secure hosting, unlimited traffic, google analytics
+                      </p>
+                    </div>
+                  </li>
+                  <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-[15px]">
+                    <span className="pt-[1px] text-[18px] leading-none text-[#333]">✓</span>
+                    <div>
+                      <div className="text-[15px] font-bold leading-[19px] text-[#333]">Free custom domain</div>
+                      <p className="text-[15px] font-medium leading-[20px] text-[#6d6d6d]">Up to $20 value</p>
+                    </div>
+                  </li>
+                  <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-[15px]">
+                    <span className="pt-[1px] text-[18px] leading-none text-[#333]">✓</span>
+                    <div>
+                      <div className="text-[15px] font-bold leading-[19px] text-[#333]">Advanced GEO</div>
+                      <p className="text-[15px] font-medium leading-[20px] text-[#6d6d6d]">
+                        Get found on ChatGPT and AI search
+                      </p>
+                    </div>
+                  </li>
+                  <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-[15px]">
+                    <span className="pt-[1px] text-[18px] leading-none text-[#333]">✓</span>
+                    <div>
+                      <div className="text-[15px] font-bold leading-[19px] text-[#333]">Accept payments</div>
+                      <p className="text-[15px] font-medium leading-[20px] text-[#6d6d6d]">Send unlimited invoices</p>
+                    </div>
+                  </li>
+                  <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-[15px]">
+                    <span className="pt-[1px] text-[18px] leading-none text-[#333]">✓</span>
+                    <div>
+                      <div className="text-[15px] font-bold leading-[19px] text-[#333]">Bookings</div>
+                      <p className="text-[15px] font-medium leading-[20px] text-[#6d6d6d]">
+                        Get booked directly from your website
+                      </p>
+                    </div>
+                  </li>
+                  <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-[15px]">
+                    <span className="pt-[1px] text-[18px] leading-none text-[#333]">✓</span>
+                    <div>
+                      <div className="text-[15px] font-bold leading-[19px] text-[#333]">
+                        AI images for ads, social posts and logos
+                      </div>
+                      <p className="text-[15px] font-medium leading-[20px] text-[#6d6d6d]">50 images per month</p>
+                    </div>
+                  </li>
+                  <li className="grid grid-cols-[18px_minmax(0,1fr)] gap-[15px]">
+                    <span className="pt-[1px] text-[18px] leading-none text-[#333]">✓</span>
+                    <div className="text-[15px] font-bold leading-[19px] text-[#333]">
+                      CRM, AI Partner, priority support and more
+                    </div>
+                  </li>
+                </ul>
+
+                <button
+                  type="button"
+                  onClick={() => checkout.mutate({ productId: PRO_PRODUCT_ID })}
+                  disabled={checkout.isPending}
+                  className="mt-[32px] h-[48px] w-full rounded-[11px] bg-[#654fdd] text-[17px] font-bold text-white shadow-[0_6px_14px_rgba(101,79,221,0.2)] transition-colors hover:bg-[#5945c8] disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {checkout.isPending ? "Loading..." : "Upgrade"}
+                </button>
+              </div>
+            </section>
           </div>
         </DialogContent>
       </Dialog>
