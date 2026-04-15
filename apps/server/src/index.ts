@@ -11,6 +11,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { polarApp } from "./polar";
+import { inspect } from "node:util";
 
 const app = new Hono();
 
@@ -37,18 +38,16 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
     }),
   ],
   interceptors: [
-    onError((error) => {
-      console.error(error);
+    onError((event) => {
+      console.error("OpenAPI error:", inspect(event, { depth: 8, colors: true }));
     }),
   ],
 });
 
 export const rpcHandler = new RPCHandler(appRouter, {
   interceptors: [
-    onError((error) => {
-      console.error(error);
-
-
+    onError((event) => {
+      console.error("RPC error:", inspect(event, { depth: 8, colors: true }));
     }),
 
   ],

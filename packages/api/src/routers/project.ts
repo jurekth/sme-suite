@@ -7,7 +7,7 @@ const projectSelectSchema = z.object({
     id: ProjectIdSchema,
     name: z.string(),
     userOwnerId: UserIdSchema,
-    settings: z.any().optional(), // Using any for jsonb, can be refined
+    settings: z.unknown().nullable().optional(),
     subdomain: z.string().nullable().optional(),
     isPublished: z.boolean(),
     publishedAt: z.date().nullable().optional(),
