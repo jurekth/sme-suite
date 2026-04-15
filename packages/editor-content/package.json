@@ -16,7 +16,7 @@
     }
   },
   "scripts": {
-    "check-types": "tsc -b"
+    "check-types": "tsc --noEmit"
   },
   "peerDependencies": {
     "react": ">=18",

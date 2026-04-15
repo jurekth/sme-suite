@@ -1,1 +1,0 @@
-export { NavbarSimple } from './NavbarSimple';
