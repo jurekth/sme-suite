@@ -22,7 +22,7 @@ export const createPage = protectedProcedure.page.create
         const values = await db.insert(page).values(input).returning()
 
         if (!values[0]) {
-            throw errors.FAILED_TO_CREATE
+            throw errors.FAILED_TO_CREATE()
         }
 
         return values[0]
@@ -38,7 +38,7 @@ export const getOnePage = protectedProcedure.page.getOne
         })
 
         if (!foundPage) {
-            throw errors.NOT_FOUND
+            throw errors.NOT_FOUND()
         }
 
         await wait(1000)
@@ -62,7 +62,7 @@ export const getPageBySlug = protectedProcedure.page.getBySlug
         const foundPage = foundPages[0]
 
         if (!foundPage) {
-            throw errors.NOT_FOUND
+            throw errors.NOT_FOUND()
         }
 
         return foundPage
@@ -81,7 +81,7 @@ export const updatePage = protectedProcedure.page.update
             .returning()
 
         if (!updated[0]) {
-            throw errors.NOT_FOUND
+            throw errors.NOT_FOUND()
         }
 
         return updated[0]
@@ -96,7 +96,7 @@ export const deletePage = protectedProcedure.page.delete
             .returning()
 
         if (deleted.length === 0) {
-            throw errors.NOT_FOUND
+            throw errors.NOT_FOUND()
         }
 
         return { success: true }

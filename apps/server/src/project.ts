@@ -71,7 +71,7 @@ export const getOneProject = protectedProcedure.project.getOne
         })
 
         if (!foundProject) {
-            throw errors.NOT_FOUND
+            throw errors.NOT_FOUND()
         }
 
         return foundProject
@@ -92,7 +92,7 @@ export const updateProject = protectedProcedure.project.update
             .returning()
 
         if (!updatedProject) {
-            throw errors.NOT_FOUND
+            throw errors.NOT_FOUND()
         }
 
         return updatedProject
@@ -115,9 +115,8 @@ export const publishProject = protectedProcedure.project.publish
             .returning()
 
         if (!updatedProject) {
-            throw errors.NOT_FOUND
+            throw errors.NOT_FOUND()
         }
 
         return updatedProject
     })
-

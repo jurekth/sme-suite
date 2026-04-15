@@ -19,7 +19,7 @@ export const getOneBlogPost = protectedProcedure.blog.getOne
         });
 
         if (!foundPost) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         return foundPost;
@@ -37,7 +37,7 @@ export const createBlogPost = protectedProcedure.blog.create
         }).returning();
 
         if (!created[0]) {
-            throw errors.FAILED_TO_CREATE;
+            throw errors.FAILED_TO_CREATE();
         }
 
         return created[0];
@@ -64,7 +64,7 @@ export const updateBlogPost = protectedProcedure.blog.update
             .returning();
 
         if (!updated[0]) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         return updated[0];
@@ -77,7 +77,7 @@ export const deleteBlogPost = protectedProcedure.blog.delete
             .returning();
 
         if (!deleted[0]) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         return { success: true };

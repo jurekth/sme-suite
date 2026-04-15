@@ -52,7 +52,7 @@ export const requestMediaUrl = protectedProcedure.media.requestMediaUrl
         });
 
         if (!existingMedia) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         // Generate signed imgproxy URL
@@ -77,9 +77,9 @@ export const requestUploadUrl = protectedProcedure.media.requestUploadUrl
         const validation = validateFile(mimeType, size);
         if (!validation.valid) {
             if (validation.error.includes("type")) {
-                throw errors.INVALID_FILE_TYPE;
+                throw errors.INVALID_FILE_TYPE();
             }
-            throw errors.FILE_TOO_LARGE;
+            throw errors.FILE_TOO_LARGE();
         }
 
         // Generate S3 key
@@ -134,7 +134,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload
         });
 
         if (!existingMedia) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         // Verify file exists in S3
@@ -144,7 +144,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload
             await db.update(media)
                 .set({ status: "failed", updatedAt: new Date() })
                 .where(eq(media.id, mediaId));
-            throw errors.UPLOAD_NOT_FOUND;
+            throw errors.UPLOAD_NOT_FOUND();
         }
 
         // Update media record to uploaded
@@ -160,7 +160,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload
             .returning();
 
         if (!updatedMedia) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         return transformMediaResponse(updatedMedia);
@@ -217,7 +217,7 @@ export const getOneMedia = protectedProcedure.media.getOne
         });
 
         if (!foundMedia) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         return transformMediaResponse(foundMedia);
@@ -240,7 +240,7 @@ export const updateMedia = protectedProcedure.media.update
             .returning();
 
         if (!updatedMedia) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         return transformMediaResponse(updatedMedia);
@@ -260,7 +260,7 @@ export const deleteMedia = protectedProcedure.media.delete
         });
 
         if (!existingMedia) {
-            throw errors.NOT_FOUND;
+            throw errors.NOT_FOUND();
         }
 
         // Delete from S3
@@ -276,4 +276,3 @@ export const deleteMedia = protectedProcedure.media.delete
 
         return { success: true };
     });
-
