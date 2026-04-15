@@ -4,7 +4,18 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { useParams } from "@tanstack/react-router"
 import { toast } from "sonner"
-import { LayoutDashboard, Phone, Globe, Rocket, CreditCard, Languages, type LucideIcon, Loader2, ExternalLink, Plus, X } from "lucide-react"
+import {
+  Building2,
+  CircleUserRound,
+  CreditCard,
+  FileText,
+  LogOut,
+  Loader2,
+  UsersRound,
+  WalletCards,
+  X,
+  type LucideIcon,
+} from "lucide-react"
 
 // UI Components
 import { Button } from "@/components/ui/button"
@@ -13,50 +24,77 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { cn } from "@/lib/utils"
-import { orpc, queryClient } from "@/utils/orpc"
-import { env } from "@sme-suite/env/web"
+import { orpc } from "@/utils/orpc"
 import { BillingScreen } from "@/features/billing/billing-screen"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 
 // --- IMPORT FROM DB PACKAGE ---
 import {
-  SETTINGS_CONFIG,
   settingsFormSchema,
   type SettingsFormValues,
-  type IconName
 } from "@sme-suite/db/schema/settings"
 import { useProject } from "@/hooks/use-project"
-import { Sidebar, SidebarContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
+import { cn } from "@/lib/utils"
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { useSettingsStore } from "@/features/settings/store"
 
-// 1. Icon Mapping (Frontend Only)
-const ICON_MAP: Record<IconName, LucideIcon> = {
-  dashboard: LayoutDashboard,
-  phone: Phone,
-  globe: Globe,
-  rocket: Rocket,
-  creditCard: CreditCard,
-  languages: Languages,
+type SettingsTab = "profile" | "business" | "team" | "invoicing" | "payments" | "billing"
+type SettingsJson = Partial<SettingsFormValues> & Record<string, unknown>
+
+const SETTINGS_NAV: Array<{
+  id: SettingsTab
+  label: string
+  icon: LucideIcon
+}> = [
+    { id: "profile", label: "Profile", icon: CircleUserRound },
+    { id: "business", label: "Business details", icon: Building2 },
+    { id: "team", label: "Team", icon: UsersRound },
+    { id: "invoicing", label: "Invoicing", icon: FileText },
+    { id: "payments", label: "payments", icon: WalletCards },
+    { id: "billing", label: "Billing", icon: CreditCard },
+  ]
+
+const mutedSectionText = "text-[15px] leading-5 text-[#666]"
+const formInputClass =
+  "h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+const formTextareaClass =
+  "min-h-[58px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+
+function PlaceholderPanel({ title }: { title: string }) {
+  return (
+    <div className="pt-2">
+      <h1 className="text-[26px] font-bold leading-none text-[#111]">{title}</h1>
+      <div className="mt-10 rounded-[18px] border border-[#e5e5e5] bg-white p-6">
+        <p className={mutedSectionText}>
+          This settings area will use the same dialog frame. Business details are available now.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function getSettingsJson(settings: unknown): SettingsJson {
+  if (settings && typeof settings === "object" && !Array.isArray(settings)) {
+    return settings as SettingsJson
+  }
+
+  return {}
 }
 
 export function ProjectSettings() {
-  const { projectId } = useParams({ from: '/_authenticated/project/$projectId/settings' })
-  const [activeTab, setActiveTab] = useState<keyof typeof SETTINGS_CONFIG>("general")
-  const [newLocale, setNewLocale] = useState("")
+  const params = useParams({ strict: false })
+  const projectId = useSettingsStore((state) => state.projectId) ?? params.projectId
+  const isOpen = useSettingsStore((state) => state.isOpen)
+  const closeSettings = useSettingsStore((state) => state.closeSettings)
+  const [activeTab, setActiveTab] = useState<SettingsTab>("business")
 
   const { data: project, refetch: refetchProject, isLoading: isProjectLoading } = useProject();
 
@@ -70,19 +108,6 @@ export function ProjectSettings() {
     })
   )
 
-  const publishProject = useMutation(
-    orpc.project.publish.mutationOptions({
-      onSuccess: (data) => {
-        toast.success(data.isPublished ? "Site published successfully!" : "Site unpublished")
-        refetchProject()
-        // Invalidate project queries
-        queryClient.invalidateQueries({ queryKey: ['project'] })
-      },
-      onError: (error) => toast.error(error.message)
-    })
-  )
-
-  // 2. Use the Inferred Schema & Type
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
@@ -97,470 +122,257 @@ export function ProjectSettings() {
   // 3. Sync Data from DB to Form
   useEffect(() => {
     if (project) {
+      const projectSettings = getSettingsJson(project.settings)
+
       form.reset({
         name: project.name,
         subdomain: project.subdomain || "",
-        // @ts-ignore: Assuming 'description' is in your DB settings JSON
-        description: project.settings?.description || "",
-        // @ts-ignore: Assuming 'contact' is in your DB settings JSON
-        contact: project.settings?.contact || { email: "", phone: "", address: "" },
+        description: projectSettings.description || "",
+        contact: projectSettings.contact || { email: "", phone: "", address: "" },
         i18n: {
-          defaultLocale: project.settings?.i18n?.defaultLocale || "en",
+          defaultLocale: projectSettings.i18n?.defaultLocale || "en",
           locales:
-            project.settings?.i18n?.locales?.filter((locale: unknown): locale is string => typeof locale === "string" && locale.length > 0) || ["en"],
+            projectSettings.i18n?.locales?.filter((locale: unknown): locale is string => typeof locale === "string" && locale.length > 0) || ["en"],
         },
       })
     }
   }, [project, form])
 
-  const locales = form.watch("i18n.locales") || ["en"]
-  const defaultLocale = form.watch("i18n.defaultLocale") || locales[0] || "en"
-
-  function normalizeLocaleCode(value: string) {
-    return value.trim().toLowerCase().replace(/_/g, "-")
-  }
-
-  function addLocale() {
-    const normalized = normalizeLocaleCode(newLocale)
-
-    if (!normalized) {
-      return
-    }
-
-    if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(normalized)) {
-      toast.error("Use a valid locale code like en, de, or en-us")
-      return
-    }
-
-    if (locales.includes(normalized)) {
-      toast.error("Locale already added")
-      return
-    }
-
-    const nextLocales = [...locales, normalized]
-    form.setValue("i18n.locales", nextLocales, { shouldDirty: true, shouldValidate: true })
-
-    if (!defaultLocale) {
-      form.setValue("i18n.defaultLocale", normalized, { shouldDirty: true, shouldValidate: true })
-    }
-
-    setNewLocale("")
-  }
-
-  function removeLocale(localeToRemove: string) {
-    if (locales.length === 1) {
-      toast.error("At least one locale is required")
-      return
-    }
-
-    const nextLocales = locales.filter((locale) => locale !== localeToRemove)
-    form.setValue("i18n.locales", nextLocales, { shouldDirty: true, shouldValidate: true })
-
-    if (defaultLocale === localeToRemove) {
-      form.setValue("i18n.defaultLocale", nextLocales[0], { shouldDirty: true, shouldValidate: true })
-    }
-  }
-
   function onSubmit(data: SettingsFormValues) {
     // Separate 'name' and 'subdomain' (root columns) from 'settings' (jsonb column)
     const { name, subdomain, ...settings } = data
+    const projectSettings = getSettingsJson(project?.settings)
+
+    if (!projectId) {
+      return
+    }
 
     updateProject.mutate({
       id: projectId,
       name,
       subdomain: subdomain || null,
       settings: {
-        ...project?.settings,
+        ...projectSettings,
         ...settings,
       },
     })
   }
 
-  function handlePublish() {
-    publishProject.mutate({
-      id: projectId,
-      publish: true,
-    })
+  if (!projectId) {
+    return null
   }
-
-  function handleUnpublish() {
-    publishProject.mutate({
-      id: projectId,
-      publish: false,
-    })
-  }
-
-  if (isProjectLoading) return <div>Loading...</div>
-
-  const activeSection = SETTINGS_CONFIG[activeTab]
-  const isPublished = project?.isPublished ?? false
-  const publicDomain = env.VITE_PUBLIC_DOMAIN
-  const siteUrl = project?.subdomain ? `http://${project.subdomain}.${publicDomain}` : null
 
   return (
-    <div className="flex h-screen w-full bg-background">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && closeSettings()}>
+      <DialogContent
+        showCloseButton={false}
+        overlayClassName="bg-black/35"
+        className="h-[640px] max-h-[calc(100vh-8px)] w-[960px] max-w-[calc(100vw-8px)] overflow-hidden rounded-[24px] border-0 bg-white p-0 shadow-2xl sm:max-w-[calc(100vw-8px)]"
+      >
+        <DialogTitle className="sr-only">Settings</DialogTitle>
+        <div className="grid h-full grid-cols-[220px_minmax(0,1fr)] bg-white">
+          <aside className="flex min-h-0 flex-col bg-[#f2f2f2] border-r border-sidebar-border px-[14px] pb-[18px] pt-[26px]">
+            <div className="mb-[22px] px-3 text-[14px] font-bold leading-none text-[#111]">
+              {project?.name || "Business"}
+            </div>
 
-      {/* SIDEBAR TABS */}
-      <aside className="w-[250px] border-r bg-muted/10 p-4 flex flex-col gap-2">
-        <h2 className="px-2 mb-2 text-lg font-semibold tracking-tight">Settings</h2>
+            <nav className="space-y-[2px]" aria-label="Settings sections">
+              {SETTINGS_NAV.map((item) => {
+                const Icon = item.icon
+                const isActive = activeTab === item.id
 
-
-        <Sidebar collapsible="none" className="w-100 border-r h-full bg-background overflow-hidden">
-
-
-          <SidebarContent className="relative overflow-hidden">
-            <SidebarMenu className="px-2">
-              {Object.entries(SETTINGS_CONFIG).map(([key, section]) => {
-                const uniqueKey = key
-                const Icon = ICON_MAP[section.icon]
                 return (
-                  <SidebarMenuItem key={uniqueKey}>
-                    <SidebarMenuButton
-                      tooltip={section.title}
-                      onClick={() => setActiveTab(key as keyof typeof SETTINGS_CONFIG)}
-                      className="group/menu-btn justify-between flex items-center gap-2"
-                    >
-                      <div className="flex items-center gap-2">
-                        {section.icon && <Icon className="w-[20px]" />}
-                        <span className="transition-transform duration-200 group-hover/menu-btn:translate-x-1">
-                          {section.title}
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={cn(
+                      "flex h-[31px] w-[152px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] transition-colors",
+                      isActive ? "bg-[#e5e5e5] text-[#111]" : "hover:bg-[#eaeaea] hover:text-[#333]"
+                    )}
+                  >
+                    <Icon className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
+                    <span>{item.label}</span>
+                  </button>
                 )
               })}
-            </SidebarMenu>
-          </SidebarContent>
-        </Sidebar>
+            </nav>
 
-        {Object.entries(SETTINGS_CONFIG).map(([key, section]) => {
-          // Resolve Icon from Map
-          const Icon = ICON_MAP[section.icon]
-          const isActive = activeTab === key
-
-          return (
             <button
-              key={key}
               type="button"
-              onClick={() => setActiveTab(key as keyof typeof SETTINGS_CONFIG)}
-              className={cn(
-                "group flex w-full items-center gap-2 rounded-md p-2 text-sm font-medium transition-all duration-200 outline-none",
-                "hover:bg-accent hover:text-accent-foreground text-muted-foreground",
-                isActive ? "bg-accent text-accent-foreground shadow-sm" : "bg-transparent"
-              )}
+              className="mt-auto flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="transition-transform duration-200 group-hover:translate-x-1">
-                {section.title}
-              </span>
+              <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
+              <span>Logout</span>
             </button>
-          )
-        })}
-      </aside>
+          </aside>
 
-      {/* FORM CONTENT */}
-      <main className="flex-1 p-8 overflow-y-auto">
-        <div className="max-w-2xl mx-auto">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <main className="relative min-h-0 overflow-y-auto px-[56px] pb-10 pt-[64px]">
+            <button
+              type="button"
+              aria-label="Close settings"
+              onClick={closeSettings}
+              className="absolute right-[15px] top-[15px] flex h-8 w-8 items-center justify-center rounded-full bg-[#f2f2f2] text-[#777] transition-colors hover:bg-[#e7e7e7] hover:text-[#111]"
+            >
+              <X className="h-[16px] w-[16px]" />
+            </button>
 
-              <div className="mb-6">
-                <h1 className="text-2xl font-bold">{activeSection.title}</h1>
-                <p className="text-muted-foreground">{activeSection.description}</p>
+            {isProjectLoading ? (
+              <div className="flex h-full items-center justify-center text-sm font-medium text-[#666]">
+                Loading...
               </div>
+            ) : activeTab === "business" ? (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
+                  <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
+                    Business details
+                  </h1>
 
-              {/* Billing Section */}
-              {activeTab === "billing" ? (
-                <div className="-mt-12">
-                  <BillingScreen hideHeader />
-                </div>
-              ) : activeTab === "publishing" ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      Site Status
-                      <Badge variant={isPublished ? "default" : "secondary"}>
-                        {isPublished ? "Published" : "Private"}
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription>
-                      {isPublished
-                        ? "Your site is live and accessible to the public."
-                        : "Your site is private. Only you can see it."}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {isPublished && siteUrl && (
-                      <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-                        <Globe className="h-4 w-4 text-muted-foreground" />
-                        <a
-                          href={siteUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-primary hover:underline flex items-center gap-1"
-                        >
-                          {siteUrl}
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
-                    )}
-
-                    {!project?.subdomain && (
-                      <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-                        <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                          Set up a subdomain in the Domain section before publishing your site.
-                        </p>
-                      </div>
-                    )}
-
-                    {project?.publishedAt && isPublished && (
-                      <p className="text-sm text-muted-foreground">
-                        Published on {new Date(project.publishedAt).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </p>
-                    )}
-                  </CardContent>
-                  <CardFooter className="flex gap-2">
-                    {isPublished ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={handleUnpublish}
-                        disabled={publishProject.isPending}
-                      >
-                        {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Unpublish Site
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        onClick={handlePublish}
-                        disabled={publishProject.isPending || !project?.subdomain}
-                      >
-                        {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Publish Site
-                      </Button>
-                    )}
-                  </CardFooter>
-                </Card>
-              ) : activeTab === "domain" ? (
-                /* Domain Section - Subdomain Input */
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{activeSection.title}</CardTitle>
-                    <CardDescription>{activeSection.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
+                  <div className="space-y-[22px]">
                     <FormField
                       control={form.control}
-                      name="subdomain"
+                      name="name"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Subdomain</FormLabel>
+                        <FormItem className="space-y-[8px]">
+                          <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                            Business name
+                          </FormLabel>
                           <FormControl>
-                            <div className="flex">
+                            <Input className={formInputClass} {...field} value={field.value ?? ""} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem className="space-y-[8px]">
+                          <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                            Business description
+                          </FormLabel>
+                          <FormControl>
+                            <Textarea
+                              className={formTextareaClass}
+                              {...field}
+                              value={field.value ?? ""}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="my-[46px] h-px bg-[#e0e0e0]" />
+
+                  <section>
+                    <h2 className="text-[15px] font-bold leading-none text-[#111]">Business contact</h2>
+                    <p className={cn(mutedSectionText, "mt-[5px] font-semibold")}>
+                      The primary contact information for your business.
+                    </p>
+
+                    <div className="mt-[28px] grid grid-cols-2 gap-[16px]">
+                      <FormField
+                        control={form.control}
+                        name="contact.email"
+                        render={({ field }) => (
+                          <FormItem className="space-y-[8px]">
+                            <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                              Business email
+                            </FormLabel>
+                            <FormControl>
                               <Input
-                                placeholder="mysite"
-                                className="rounded-r-none border-r-0"
+                                type="email"
+                                className={formInputClass}
                                 {...field}
                                 value={field.value ?? ""}
-                                onChange={(e) => {
-                                  // Auto-lowercase and remove invalid characters
-                                  const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
-                                  field.onChange(value)
-                                }}
                               />
-                              <div className="flex items-center px-3 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground">
-                                .{publicDomain}
-                              </div>
-                            </div>
-                          </FormControl>
-                          <FormDescription>
-                            Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-                    {form.watch("subdomain") && (
-                      <div className="p-3 bg-muted rounded-lg">
-                        <p className="text-sm">
-                          Your site will be available at:{" "}
-                          <span className="font-medium text-primary">
-                            https://{form.watch("subdomain")}.{publicDomain}
-                          </span>
-                        </p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ) : activeTab === "languages" ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{activeSection.title}</CardTitle>
-                    <CardDescription>{activeSection.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div className="space-y-3">
-                      <FormLabel>Supported Languages</FormLabel>
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="e.g. en, de, fr"
-                          value={newLocale}
-                          onChange={(e) => setNewLocale(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault()
-                              addLocale()
-                            }
-                          }}
-                        />
-                        <Button type="button" variant="outline" onClick={addLocale}>
-                          <Plus className="h-4 w-4" />
-                          Add
-                        </Button>
-                      </div>
-                      <FormDescription>
-                        Add locale codes like <code>en</code>, <code>de</code>, or <code>en-us</code>.
-                      </FormDescription>
+                      <FormField
+                        control={form.control}
+                        name="contact.phone"
+                        render={({ field }) => (
+                          <FormItem className="space-y-[8px]">
+                            <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                              Business phone number
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                type="tel"
+                                placeholder="(555) 123 - 4567"
+                                className={formInputClass}
+                                {...field}
+                                value={field.value ?? ""}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </div>
+                  </section>
 
-                    <div className="space-y-3">
-                      <FormLabel>Configured Languages</FormLabel>
-                      <div className="flex flex-wrap gap-2">
-                        {locales.map((locale) => (
-                          <Badge
-                            key={locale}
-                            variant={locale === defaultLocale ? "default" : "secondary"}
-                            className="flex items-center gap-2 px-3 py-1"
-                          >
-                            <span className="uppercase">{locale}</span>
-                            {locale === defaultLocale ? (
-                              <span className="text-[10px] uppercase opacity-80">Default</span>
-                            ) : null}
-                            <button
-                              type="button"
-                              className="rounded-sm opacity-80 hover:opacity-100"
-                              onClick={() => removeLocale(locale)}
-                              aria-label={`Remove ${locale}`}
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
+                  <div className="my-[38px] h-px bg-[#e0e0e0]" />
+
+                  <section>
+                    <h2 className="text-[15px] font-bold leading-none text-[#111]">Business address</h2>
+                    <p className={cn(mutedSectionText, "mt-[5px] max-w-[620px] font-semibold")}>
+                      We'll use this information for any address information you wish to share across your website,
+                      invoicing, etc.
+                    </p>
 
                     <FormField
                       control={form.control}
-                      name="i18n.defaultLocale"
+                      name="contact.address"
                       render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Default Language</FormLabel>
-                          <Select
-                            value={field.value || locales[0]}
-                            onValueChange={(value) => field.onChange(value)}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select a default language" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {locales.map((locale) => (
-                                <SelectItem key={locale} value={locale}>
-                                  {locale.toUpperCase()}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormDescription>
-                            Missing translations will fall back to this language.
-                          </FormDescription>
+                        <FormItem className="mt-[24px] space-y-[8px]">
+                          <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                            Business address
+                          </FormLabel>
+                          <FormControl>
+                            <Textarea
+                              className={cn(formTextareaClass, "min-h-[86px]")}
+                              {...field}
+                              value={field.value ?? ""}
+                            />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                  </CardContent>
-                </Card>
-              ) : (
-                /* Standard Fields Card */
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{activeSection.title}</CardTitle>
-                    <CardDescription>{activeSection.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
+                  </section>
 
-                    {/* Dynamic Fields Loop */}
-                    {Object.entries(activeSection.fields).map(([fieldKey, fieldConfig]) => {
-
-                      // Logic to handle Field Names correctly for Nested Objects
-                      // If we are in 'contact' tab, fieldName is 'contact.email'
-                      // If in 'general', fieldName is 'name' (root) or 'description' (root)
-                      const fieldName = activeTab === "contact"
-                        ? `${activeTab}.${fieldKey}`
-                        : fieldKey
-
-                      return (
-                        <FormField
-                          key={fieldKey}
-                          control={form.control}
-                          // @ts-ignore - TS has trouble with dynamic path strings, but this is type-safe via Zod
-                          name={fieldName}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>{fieldConfig.label}</FormLabel>
-                              <FormControl>
-                                {fieldConfig.type === "textarea" ? (
-                                  <Textarea
-                                    placeholder={fieldConfig.placeholder}
-                                    className="resize-none min-h-[100px]"
-                                    {...field}
-                                    value={field.value as string ?? ""}
-                                  />
-                                ) : (
-                                  <Input
-                                    type={fieldConfig.type === "subdomain" ? "text" : fieldConfig.type}
-                                    placeholder={fieldConfig.placeholder}
-                                    {...field}
-                                    value={field.value as string ?? ""}
-                                  />
-                                )}
-                              </FormControl>
-                              {fieldConfig.description && (
-                                <FormDescription>{fieldConfig.description}</FormDescription>
-                              )}
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      )
-                    })}
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Save Button - Only show for non-publishing and non-billing tabs */}
-              {activeTab !== "publishing" && activeTab !== "billing" && (
-                <div className="flex justify-end sticky bottom-6 bg-background/80 backdrop-blur-sm p-4 border rounded-lg shadow-sm">
-                  <Button type="submit" disabled={updateProject.isPending}>
-                    {updateProject.isPending ? "Saving..." : "Save Changes"}
-                  </Button>
-                </div>
-              )}
-
-            </form>
-          </Form>
+                  <div className="mt-8 flex justify-end">
+                    <Button
+                      type="submit"
+                      disabled={updateProject.isPending}
+                      className="h-9 rounded-full px-5"
+                    >
+                      {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {updateProject.isPending ? "Saving..." : "Save changes"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            ) : activeTab === "billing" ? (
+              <div className="max-w-[628px]">
+                <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Billing</h1>
+                <BillingScreen hideHeader />
+              </div>
+            ) : (
+              <PlaceholderPanel title={SETTINGS_NAV.find((item) => item.id === activeTab)?.label ?? "Settings"} />
+            )}
+          </main>
         </div>
-      </main>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -51,6 +51,8 @@ import {
   Monitor
 } from 'lucide-react'
 import { env } from "@sme-suite/env/web"
+import { useSettingsStore } from "@/features/settings/store"
+import { UpgradeDialog } from "@/features/billing/upgrade-dialog"
 
 // --- Helper Functions ---
 
@@ -98,6 +100,7 @@ function RouteComponent() {
   const { projectId } = Route.useParams()
   const { data: project, isLoading, error } = useProject()
   const { hasVisited: hasVisitedBranding, markVisited: markBrandingVisited } = useBrandingVisited(projectId)
+  const openSettings = useSettingsStore((state) => state.openSettings)
 
   // Fetch real analytics data for the last 7 days
   const { from, to } = useMemo(() => {
@@ -400,17 +403,23 @@ function RouteComponent() {
                              </Button>
                         )}
                         {!step.completed && step.id === 4 && (
-                             <Button size="sm" variant="secondary" className="ml-auto h-6 text-xs" asChild>
-                                <Link to="/project/$projectId/settings" params={{ projectId }}>
-                                    Go
-                                </Link>
+                             <Button
+                               size="sm"
+                               variant="secondary"
+                               className="ml-auto h-6 text-xs"
+                               onClick={() => openSettings(projectId)}
+                             >
+                                Go
                              </Button>
                         )}
                         {!step.completed && step.id === 5 && (
-                             <Button size="sm" variant="secondary" className="ml-auto h-6 text-xs" asChild>
-                                <Link to="/project/$projectId/settings" params={{ projectId }}>
-                                    Go
-                                </Link>
+                             <Button
+                               size="sm"
+                               variant="secondary"
+                               className="ml-auto h-6 text-xs"
+                               onClick={() => openSettings(projectId)}
+                             >
+                                Go
                              </Button>
                         )}
                     </div>
@@ -470,12 +479,22 @@ function RouteComponent() {
                         Create New Page
                     </Link>
                 </Button>
-                <Button variant="outline" className="justify-start h-12" asChild>
-                    <Link to="/project/$projectId/settings" params={{ projectId }}>
+                <UpgradeDialog
+                  featureName="Custom domains"
+                  onSubscribedClick={() => openSettings(projectId)}
+                >
+                  {({ onClick, disabled }) => (
+                    <Button
+                      variant="outline"
+                      className="justify-start h-12"
+                      onClick={onClick}
+                      disabled={disabled}
+                    >
                         <Globe className="mr-2 h-4 w-4" />
                         Connect Custom Domain
-                    </Link>
-                </Button>
+                    </Button>
+                  )}
+                </UpgradeDialog>
                 <Button variant="outline" className="justify-start h-12" asChild>
                     <Link to="/project/$projectId/discoverability" params={{ projectId }}>
                         <BarChart2 className="mr-2 h-4 w-4" />

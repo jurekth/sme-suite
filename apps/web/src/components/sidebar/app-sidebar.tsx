@@ -2,18 +2,14 @@ import * as React from "react"
 import {
   IconDashboard,
   IconFileDescription,
-  IconSettings,
   IconWorld,
   IconBrowser,
-  IconUsers,
-  IconChartBar,
-  IconCreditCard
+  IconChartBar
 } from "@tabler/icons-react"
-import { Compass, Sparkles } from "lucide-react"
+import { Compass } from "lucide-react"
 import { useParams } from "@tanstack/react-router"
 
 import { NavMain } from "@/components/nav-main"
-import { UserMenu } from "@/components/sidebar/user-menu"
 import { ProjectSwitcher } from "@/features/projects/project-switcher"
 import { authClient } from "@/lib/auth-client"
 import { Skeleton } from "../ui/skeleton"
@@ -25,6 +21,7 @@ import {
   SidebarHeader,
   SidebarRail, // 1. Import this
 } from "@/components/ui/sidebar"
+import { NavFooter } from "./NavFooter"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { projectId } = useParams({ strict: false })
@@ -62,21 +59,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       url: `/project/${projectId}/blog`,
       icon: IconFileDescription,
     },
-    {
-      title: "Billing",
-      url: `/project/${projectId}/billing`,
-      icon: IconCreditCard,
-    },
-    {
-      title: "Team",
-      url: `/project/${projectId}/team`,
-      icon: IconUsers,
-    },
-    {
-      title: "Settings",
-      url: `/project/${projectId}/settings`,
-      icon: IconSettings,
-    },
+
   ], [projectId])
 
   if (isPending) {
@@ -108,7 +91,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
 
       <SidebarFooter>
-        {!session ? <p>invalid session</p> : <UserMenu user={session.user} />}
+        {!session ? <p>invalid session</p> : <NavFooter user={session.user} />}
       </SidebarFooter>
 
       {/* 4. ADD THE RAIL (Handles the resize/collapse interaction) */}

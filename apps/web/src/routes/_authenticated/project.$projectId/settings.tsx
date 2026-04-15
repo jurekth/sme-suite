@@ -1,6 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { ProjectSettings } from '@/features/settings/project-settings'
-import { SiteWrapper } from '@/components/site-wrapper'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { useSettingsStore } from '@/features/settings/store'
 
 export const Route = createFileRoute(
   '/_authenticated/project/$projectId/settings',
@@ -9,7 +9,14 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
-  return <SiteWrapper title='Settings'>
-    <ProjectSettings></ProjectSettings>
-  </SiteWrapper>
+  const { projectId } = Route.useParams()
+  const navigate = useNavigate()
+  const openSettings = useSettingsStore((state) => state.openSettings)
+
+  useEffect(() => {
+    openSettings(projectId)
+    navigate({ to: '/project/$projectId', params: { projectId }, replace: true })
+  }, [navigate, openSettings, projectId])
+
+  return null
 }
