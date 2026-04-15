@@ -18,8 +18,8 @@ export const pageSelectSchema = z.object({
     projectId: ProjectIdSchema,
     name: z.string(),
     slug: z.string(),
-    content: z.any().optional(), // Using any for jsonb, can be refined
-    updatedAt: z.date().optional(),
+    content: z.unknown().nullable().optional(),
+    updatedAt: z.date().nullable().optional(),
 });
 
 
@@ -97,7 +97,7 @@ const getOneProject = authorizedContractBase
         id: ProjectIdSchema
     }))
     .output(projectSelectSchema.extend({
-        pages: z.array(pageSelectSchema.strict())
+        pages: z.array(pageSelectSchema)
     }))
 
 const publishProject = authorizedContractBase
