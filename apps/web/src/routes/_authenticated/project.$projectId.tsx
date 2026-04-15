@@ -28,8 +28,11 @@ function WorkInProgress() {
 
 function RouteComponent() {
   const location = useLocation()
+  const isPreviewRoute =
+    location.pathname.includes('/preview') &&
+    !location.pathname.includes('/preview-builder')
   
-  if (location.pathname.includes('/preview/')) {
+  if (isPreviewRoute) {
     return <Outlet />
   }
 
