@@ -1,373 +1,451 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState } from 'react'
-import { 
-  ArrowLeft, 
-  ChevronRight, 
-  ChevronLeft,
-  Check, 
-  Palette, 
-  Type, 
-  MousePointerClick, 
-  FormInput,
-  Save
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { 
-  Sheet, 
-  SheetContent, 
-  SheetDescription, 
-  SheetHeader, 
-  SheetTitle, 
-  SheetTrigger 
-} from '@/components/ui/sheet'
-import { SiteWrapper } from '@/components/site-wrapper'
-import { cn } from '@/lib/utils'
+import { createFileRoute } from "@tanstack/react-router"
+import { useState } from "react"
+import {
+  Brush,
+  Check,
+  Circle,
+  Palette,
+  Sparkles,
+  SwatchBook,
+  Type,
+} from "lucide-react"
 
-// --- Types & Mock Data ---
+import { SiteWrapper } from "@/components/site-wrapper"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Separator } from "@/components/ui/separator"
+import { Textarea } from "@/components/ui/textarea"
+import { useProject } from "@/hooks/use-project"
 
-type ThemeColors = {
-  background: string
-  foreground: string // text color
-  primary: string    // button/accent color
-  primaryFg: string  // text on primary button
-  secondary: string
+export const Route = createFileRoute("/_authenticated/project/$projectId/branding")({
+  component: BrandingPage,
+})
+
+type FontChoice = {
+  label: string
+  value: string
+  stack: string
 }
 
-type Theme = {
+type BrandPreset = {
   id: string
   name: string
-  font: string
-  radius: string // CSS value
-  colors: ThemeColors
+  mood: string
+  primary: string
+  secondary: string
+  accent: string
+  background: string
+  foreground: string
 }
 
-// Mock Themes matching the visual reference (Light, Dark, Colorful)
-const THEMES: Theme[] = [
+const fontChoices: FontChoice[] = [
+  { label: "Satoshi", value: "Satoshi", stack: "Satoshi, system-ui, sans-serif" },
+  { label: "DM Sans", value: "DM Sans", stack: "\"DM Sans\", system-ui, sans-serif" },
+  { label: "Outfit", value: "Outfit", stack: "Outfit, system-ui, sans-serif" },
+  { label: "Playfair", value: "Playfair Display", stack: "\"Playfair Display\", Georgia, serif" },
+  { label: "Space Mono", value: "Space Mono", stack: "\"Space Mono\", monospace" },
+]
+
+const brandPresets: BrandPreset[] = [
   {
-    id: '1',
-    name: 'Modern Purple',
-    font: 'Satoshi',
-    radius: '2rem', // High rounding
-    colors: { background: '#ffffff', foreground: '#0f172a', primary: '#7c3aed', primaryFg: '#fff', secondary: '#f3f4f6' }
+    id: "meridian",
+    name: "Meridian",
+    mood: "Clean, polished, modern",
+    primary: "#1635ff",
+    secondary: "#dbe5ff",
+    accent: "#ff7a59",
+    background: "#f6f8ff",
+    foreground: "#111827",
   },
   {
-    id: '2',
-    name: 'Classic Red',
-    font: 'Inter',
-    radius: '0.5rem',
-    colors: { background: '#ffffff', foreground: '#1c1917', primary: '#ef4444', primaryFg: '#fff', secondary: '#fee2e2' }
+    id: "atelier",
+    name: "Atelier",
+    mood: "Editorial, premium, calm",
+    primary: "#6b3f2a",
+    secondary: "#efe4d6",
+    accent: "#c9864a",
+    background: "#fbf6ef",
+    foreground: "#24170f",
   },
   {
-    id: '3',
-    name: 'Ocean Blue',
-    font: 'DM Sans',
-    radius: '0.3rem',
-    colors: { background: '#ffffff', foreground: '#0f172a', primary: '#0ea5e9', primaryFg: '#fff', secondary: '#e0f2fe' }
+    id: "northstar",
+    name: "Northstar",
+    mood: "Bold, direct, high-contrast",
+    primary: "#111111",
+    secondary: "#d9d9d9",
+    accent: "#08b2a5",
+    background: "#f5f5f5",
+    foreground: "#111111",
   },
   {
-    id: '4',
-    name: 'Teal Dark',
-    font: 'Outfit',
-    radius: '0px',
-    colors: { background: '#ffffff', foreground: '#0f172a', primary: '#0d9488', primaryFg: '#fff', secondary: '#ccfbf1' }
-  },
-  {
-    id: '5',
-    name: 'Elegant Serif',
-    font: 'Playfair Display',
-    radius: '0.25rem',
-    colors: { background: '#ffffff', foreground: '#292524', primary: '#ca8a04', primaryFg: '#fff', secondary: '#fef9c3' }
-  },
-  {
-    id: '6',
-    name: 'Salmon',
-    font: 'Lato',
-    radius: '0.75rem',
-    colors: { background: '#ffffff', foreground: '#1e293b', primary: '#f43f5e', primaryFg: '#fff', secondary: '#ffe4e6' }
-  },
-  {
-    id: '7',
-    name: 'Midnight Bold',
-    font: 'Oswald',
-    radius: '0px',
-    colors: { background: '#0f172a', foreground: '#f8fafc', primary: '#38bdf8', primaryFg: '#000', secondary: '#1e293b' }
-  },
-  {
-    id: '8',
-    name: 'Vibrant Dark',
-    font: 'Poppins',
-    radius: '1.5rem',
-    colors: { background: '#020617', foreground: '#fff', primary: '#db2777', primaryFg: '#fff', secondary: '#334155' }
-  },
-  {
-    id: '9',
-    name: 'Forest',
-    font: 'Satoshi',
-    radius: '0.5rem',
-    colors: { background: '#ffffff', foreground: '#052e16', primary: '#16a34a', primaryFg: '#fff', secondary: '#dcfce7' }
-  },
-  {
-    id: '10',
-    name: 'Deep Blue',
-    font: 'Inter',
-    radius: '999px', // Pill
-    colors: { background: '#172554', foreground: '#eff6ff', primary: '#60a5fa', primaryFg: '#000', secondary: '#1e3a8a' }
-  },
-  {
-    id: '11',
-    name: 'Sunset Dark',
-    font: 'DM Sans',
-    radius: '0.5rem',
-    colors: { background: '#18181b', foreground: '#fafafa', primary: '#f97316', primaryFg: '#fff', secondary: '#3f3f46' }
-  },
-  {
-    id: '12',
-    name: 'Neon Night',
-    font: 'Courier Prime',
-    radius: '0px',
-    colors: { background: '#09090b', foreground: '#22c55e', primary: '#f59e0b', primaryFg: '#000', secondary: '#27272a' }
+    id: "meadow",
+    name: "Meadow",
+    mood: "Warm, local, approachable",
+    primary: "#1f6d3c",
+    secondary: "#dcefdc",
+    accent: "#e3a63d",
+    background: "#f7fbf4",
+    foreground: "#163020",
   },
 ]
 
-// --- Route Configuration ---
-
-export const Route = createFileRoute('/_authenticated/project/$projectId/branding')({
-  component: BrandingComponent,
-})
-
-// --- Reusable Components (Mimicking Shadcn/UI) ---
-
-// --- Design Tokens & Constants ---
-// In a real app, these might come from a CMS or a global constant file.
-// We normalize the data structure so the UI doesn't care if it's "dark" or "light".
-
-const PRESET_THEMES = [
-  // ... Light Themes
-  { id: 'blue-std', fontSample: 'Aa', fontFamily: 'font-sans', btnColor: '#3b82f6', palette: ['#111827', '#3b82f6', '#f3f4f6'], isDark: false },
-  { id: 'orange-warm', fontSample: 'Aa', fontFamily: 'font-sans', btnColor: '#f97316', palette: ['#0f172a', '#f97316', '#fef3c7'], isDark: false },
-  { id: 'pink-bold', fontSample: 'Aa', fontFamily: 'font-sans font-bold', btnColor: '#ec4899', palette: ['#0f172a', '#db2777', '#facc15'], isDark: false },
-  { id: 'serif-teal', fontSample: 'Aa', fontFamily: 'font-serif font-black', btnColor: '#0f766e', palette: ['#270000', '#0f766e', '#ffedd5'], isDark: false },
-  { id: 'mono-green', fontSample: 'Aa', fontFamily: 'font-mono font-bold', btnColor: '#10b981', palette: ['#000000', '#34d399', '#818cf8'], isDark: false },
-  
-  // ... Dark Themes (Normalized to match the schema)
-  { id: 'dark-magenta', fontSample: 'Aa', fontFamily: 'font-serif', btnColor: '#d946ef', palette: ['#fff', '#d946ef', '#10b981'], isDark: true, bgClass: 'bg-blue-900' },
-  { id: 'dark-rose', fontSample: 'Aa', fontFamily: 'font-sans font-black', btnColor: '#f43f5e', palette: ['#fff', '#fda4af', '#fecdd3'], isDark: true, bgClass: 'bg-red-900' },
-  { id: 'dark-slate', fontSample: 'Aa', fontFamily: 'font-sans', btnColor: '#8b5cf6', palette: ['#fff', '#a78bfa', '#10b981'], isDark: true, bgClass: 'bg-slate-900' },
-];
-
-// --- Atoms (The building blocks) ---
-
-/**
- * Surface: A consistent container for UI elements.
- * Centralizes border radii, border colors, and background styles.
- */
-interface SurfaceProps extends React.HTMLAttributes<HTMLElement> {
-  children: React.ReactNode;
-  className?: string;
-  as?: React.ElementType;
-}
-
-const Surface = ({ children, className = "", as: Component = "div", ...props }: SurfaceProps) => (
-  <Component 
-    className={`rounded-3xl border border-gray-100 bg-gray-50/50 p-5 overflow-hidden relative ${className}`}
-    {...props}
-  >
-    {children}
-  </Component>
-);
-
-/**
- * ColorStack: Visual representation of a palette.
- */
-interface ColorStackProps {
-  colors: string[];
-}
-
-const ColorStack = ({ colors }: ColorStackProps) => (
-  <div className="flex -space-x-3 isolate">
-    {colors.map((color, i) => (
-      <div 
-        key={i} 
-        className="w-8 h-8 rounded-full border-2 border-white dark:border-slate-800 ring-1 ring-black/5" 
-        style={{ backgroundColor: color, zIndex: colors.length - i }}
-      />
-    ))}
-  </div>
-);
-
-// --- Molecules (Composable UI units) ---
-
-/**
- * ActionRow: A standard navigational list item.
- * Uses <button> for accessibility instead of <div>.
- */
-interface ActionRowProps {
-  title: string;
-  onClick?: () => void;
-  className?: string;
-}
-
-const ActionRow = ({ title, onClick, className = "" }: ActionRowProps) => (
-  <button 
-    onClick={onClick}
-    className={`flex items-center justify-between w-full mb-2 group text-left ${className}`}
-  >
-    <h3 className="text-gray-700 font-medium group-hover:text-gray-900 transition-colors">
-      {title}
-    </h3>
-    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors" />
-  </button>
-);
-
-/**
- * ThemePreviewCard: Handles both Light and Dark variations dynamically.
- * Removed inline logic in the main file in favor of props.
- */
-interface ThemePreviewCardProps {
-  theme: {
-    id: string;
-    fontSample: string;
-    fontFamily: string;
-    btnColor: string;
-    palette: string[];
-    isDark: boolean;
-    bgClass?: string;
-  };
-}
-
-const ThemePreviewCard = ({ theme }: ThemePreviewCardProps) => {
-  // Base classes for the card container
-  const baseClasses = "flex items-center justify-between p-4 rounded-2xl border transition-transform active:scale-95 cursor-pointer";
-  
-  // Dynamic variant styles
-  const variantClasses = theme.isDark
-    ? `${theme.bgClass || 'bg-slate-900'} border-transparent text-white`
-    : "bg-white border-gray-100 text-gray-900 shadow-sm hover:border-gray-200";
-
+function colorChip(label: string, value: string) {
   return (
-    <div className={`${baseClasses} ${variantClasses}`}>
-      
-      {/* 1. Typography Sample */}
-      <span className={`text-2xl w-8 shrink-0 ${theme.fontFamily}`}>
-        {theme.fontSample}
-      </span>
-
-      {/* 2. Button Sample */}
-      <div 
-        className="px-3 py-1.5 rounded-full text-xs font-semibold text-white shadow-sm mx-2"
-        style={{ backgroundColor: theme.btnColor }}
-      >
-        Button
+    <div className="rounded-2xl border border-border/70 bg-background/70 p-3">
+      <div className="flex items-center gap-3">
+        <span
+          className="size-10 rounded-xl border border-black/10"
+          style={{ backgroundColor: value }}
+        />
+        <div className="min-w-0">
+          <p className="text-sm font-medium">{label}</p>
+          <p className="text-xs text-muted-foreground uppercase tracking-[0.12em]">{value}</p>
+        </div>
       </div>
-
-      {/* 3. Palette Sample */}
-      <ColorStack colors={theme.palette} />
     </div>
-  );
-};
+  )
+}
 
-// --- Organisms (Complex Sections) ---
+function BrandingPage() {
+  const { data: project } = useProject()
 
-const CategoryGrid = () => (
-  <div className="grid grid-cols-2 gap-4 mb-8">
-    
-    {/* Colors */}
-    <Surface className="flex flex-col h-40 group hover:bg-gray-100/80 transition-colors cursor-pointer">
-      <ActionRow title="Colors" />
-      <div className="flex-1 flex items-center justify-center">
-        <div className="flex -space-x-4 isolate scale-110">
-           {['#0f172a', '#7c3aed', '#f3f4f6', '#ffffff'].map((c, i) => (
-             <div key={c} className="w-10 h-10 rounded-full border border-gray-100 shadow-sm" style={{ backgroundColor: c, zIndex: 4-i }} />
-           ))}
-        </div>
-      </div>
-    </Surface>
+  const [selectedPresetId, setSelectedPresetId] = useState(brandPresets[0].id)
+  const [brandName, setBrandName] = useState(project.name || "Studio North")
+  const [tagline, setTagline] = useState("Designing a sharper first impression for every customer.")
+  const [voice, setVoice] = useState("Clear, confident, local-first, and a little bold.")
+  const [mission, setMission] = useState(
+    "We help small businesses look established, memorable, and ready to earn trust online.",
+  )
+  const [headlineFont, setHeadlineFont] = useState(fontChoices[0].value)
+  const [bodyFont, setBodyFont] = useState(fontChoices[1].value)
+  const [shape, setShape] = useState<"soft" | "balanced" | "sharp">("balanced")
 
-    {/* Fonts */}
-    <Surface className="flex flex-col h-40 group hover:bg-gray-100/80 transition-colors cursor-pointer">
-      <ActionRow title="Fonts" />
-      <div className="flex-1 flex flex-col justify-center gap-0.5">
-        <span className="text-2xl font-bold text-gray-900">Satoshi</span>
-        <span className="text-sm text-gray-500">Regular</span>
-      </div>
-    </Surface>
+  const selectedPreset =
+    brandPresets.find((preset) => preset.id === selectedPresetId) ?? brandPresets[0]
+  const headlineFontStack =
+    fontChoices.find((font) => font.value === headlineFont)?.stack ?? fontChoices[0].stack
+  const bodyFontStack =
+    fontChoices.find((font) => font.value === bodyFont)?.stack ?? fontChoices[1].stack
+  const radiusClass =
+    shape === "soft" ? "rounded-[2rem]" : shape === "sharp" ? "rounded-sm" : "rounded-2xl"
 
-    {/* Buttons */}
-    <Surface className="flex flex-col h-40 group hover:bg-gray-100/80 transition-colors cursor-pointer">
-      <ActionRow title="Buttons" />
-      <div className="flex-1 flex items-center justify-center">
-        <button className="bg-violet-600 text-white font-bold py-2 px-6 rounded-full shadow-lg shadow-violet-200 hover:bg-violet-700 transition-all text-sm">
-          Button
-        </button>
-      </div>
-    </Surface>
-
-    {/* Forms */}
-    <Surface className="flex flex-col h-40 group hover:bg-gray-100/80 transition-colors cursor-pointer">
-      <ActionRow title="Forms" />
-      <div className="flex-1 flex items-center justify-center w-full px-2">
-        <div className="w-full border border-gray-200 rounded-lg p-2.5 bg-white shadow-sm text-sm text-gray-300 select-none">
-           Input...
-        </div>
-      </div>
-    </Surface>
-  </div>
-);
-
-// --- Main Page Component ---
-
-export default function DesignSettings() {
   return (
-    <div className="min-h-screen bg-white text-gray-900 font-sans selection:bg-gray-100">
-      <div className="max-w-xl mx-auto p-6 md:p-8">
-        
-        
-        
+    <SiteWrapper title="Branding">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
+        <section className="overflow-hidden rounded-[2rem] border border-border bg-[linear-gradient(135deg,#fff_0%,#f7f7f2_48%,#f3f0ea_100%)]">
+          <div className="grid gap-6 p-6 lg:grid-cols-[1.3fr_0.9fr] lg:p-8">
+            <div className="space-y-5">
+              <Badge variant="outline" className="rounded-full px-3 py-1 text-[11px] tracking-[0.18em] uppercase">
+                Brand Direction
+              </Badge>
+              <div className="space-y-3">
+                <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
+                  Give {project.name || "your project"} a brand system that feels intentional.
+                </h1>
+                <p className="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+                  Shape your tone, colors, typography, and visual rhythm in one place.
+                  This page is set up as a practical branding workspace, not a demo gallery.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5">
+                  <Palette className="size-4 text-muted-foreground" />
+                  {selectedPreset.name}
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5">
+                  <Type className="size-4 text-muted-foreground" />
+                  {headlineFont}
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5">
+                  <Brush className="size-4 text-muted-foreground" />
+                  {shape === "soft" ? "Soft edges" : shape === "sharp" ? "Sharp edges" : "Balanced edges"}
+                </div>
+              </div>
+            </div>
 
-        {/* Top-Level Categories */}
-        <CategoryGrid />
-
-        {/* Theme Gallery */}
-        <section>
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-medium">Themes</h2>
-            <span className="text-sm text-gray-400">{PRESET_THEMES.length} presets</span>
-          </div>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-12">
-            {PRESET_THEMES.map((theme) => (
-              <ThemePreviewCard key={theme.id} theme={theme} />
-            ))}
+            <div className={`border border-black/8 bg-white/90 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.08)] ${radiusClass}`}>
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Live preview</p>
+                  <p className="text-sm font-medium">{selectedPreset.mood}</p>
+                </div>
+                <div className="flex gap-2">
+                  <span className="size-3 rounded-full" style={{ backgroundColor: selectedPreset.primary }} />
+                  <span className="size-3 rounded-full" style={{ backgroundColor: selectedPreset.accent }} />
+                  <span className="size-3 rounded-full" style={{ backgroundColor: selectedPreset.secondary }} />
+                </div>
+              </div>
+              <Separator className="my-5" />
+              <div
+                className={`space-y-4 border border-black/6 p-5 ${radiusClass}`}
+                style={{
+                  backgroundColor: selectedPreset.background,
+                  color: selectedPreset.foreground,
+                }}
+              >
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs shadow-sm">
+                  <Sparkles className="size-3.5" />
+                  Brand snapshot
+                </div>
+                <div className="space-y-3">
+                  <h2
+                    className="text-3xl leading-tight font-semibold"
+                    style={{ fontFamily: headlineFontStack }}
+                  >
+                    {brandName}
+                  </h2>
+                  <p className="max-w-md text-sm leading-6 opacity-80" style={{ fontFamily: bodyFontStack }}>
+                    {tagline}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <button
+                    type="button"
+                    className={`px-4 py-2 text-sm font-medium shadow-sm ${radiusClass}`}
+                    style={{
+                      backgroundColor: selectedPreset.primary,
+                      color: "#ffffff",
+                    }}
+                  >
+                    Book a call
+                  </button>
+                  <button
+                    type="button"
+                    className={`border px-4 py-2 text-sm font-medium ${radiusClass}`}
+                    style={{
+                      borderColor: selectedPreset.primary,
+                      color: selectedPreset.foreground,
+                    }}
+                  >
+                    See our work
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-      </div>
-    </div>
-  );
-}
+        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-6">
+            <Card className="border border-border/80 bg-white">
+              <CardHeader>
+                <CardTitle>Brand Basics</CardTitle>
+                <CardDescription>
+                  Start with the identity your customers should remember.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2 sm:col-span-2">
+                  <label className="text-sm font-medium">Brand Name</label>
+                  <Input value={brandName} onChange={(event) => setBrandName(event.target.value)} />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <label className="text-sm font-medium">Tagline</label>
+                  <Input value={tagline} onChange={(event) => setTagline(event.target.value)} />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <label className="text-sm font-medium">Brand Voice</label>
+                  <Textarea value={voice} onChange={(event) => setVoice(event.target.value)} />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <label className="text-sm font-medium">Positioning Statement</label>
+                  <Textarea value={mission} onChange={(event) => setMission(event.target.value)} />
+                </div>
+              </CardContent>
+            </Card>
 
-function BrandingComponent() {
-  const { projectId } = Route.useParams()
-  // const { data: project } = useProject() // Hook integration
-  
-  // State
-  const [activeTheme, setActiveTheme] = useState<Theme>(THEMES[0])
-  const [isSaving, setIsSaving] = useState(false)
+            <Card className="border border-border/80 bg-white">
+              <CardHeader>
+                <CardTitle>Visual System</CardTitle>
+                <CardDescription>
+                  Choose the way your typography and surfaces should feel.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium">Headline Font</p>
+                    <div className="grid gap-2">
+                      {fontChoices.map((font) => (
+                        <button
+                          key={`headline-${font.value}`}
+                          type="button"
+                          onClick={() => setHeadlineFont(font.value)}
+                          className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
+                            headlineFont === font.value
+                              ? "border-foreground bg-foreground text-background"
+                              : "border-border hover:border-foreground/30"
+                          }`}
+                        >
+                          <span style={{ fontFamily: font.stack }}>{font.label}</span>
+                          {headlineFont === font.value && <Check className="size-4" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-  const handleSave = () => {
-    setIsSaving(true)
-    setTimeout(() => setIsSaving(false), 1000)
-  }
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium">Body Font</p>
+                    <div className="grid gap-2">
+                      {fontChoices.map((font) => (
+                        <button
+                          key={`body-${font.value}`}
+                          type="button"
+                          onClick={() => setBodyFont(font.value)}
+                          className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
+                            bodyFont === font.value
+                              ? "border-foreground bg-foreground text-background"
+                              : "border-border hover:border-foreground/30"
+                          }`}
+                        >
+                          <span style={{ fontFamily: font.stack }}>{font.label}</span>
+                          {bodyFont === font.value && <Check className="size-4" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
 
+                <Separator />
 
+                <div className="space-y-3">
+                  <p className="text-sm font-medium">Shape Language</p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {[
+                      { value: "soft" as const, title: "Soft", note: "Friendly, rounded, welcoming" },
+                      { value: "balanced" as const, title: "Balanced", note: "Modern, flexible, steady" },
+                      { value: "sharp" as const, title: "Sharp", note: "Editorial, direct, structured" },
+                    ].map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setShape(option.value)}
+                        className={`rounded-2xl border p-4 text-left transition-colors ${
+                          shape === option.value
+                            ? "border-foreground bg-muted"
+                            : "border-border hover:border-foreground/30"
+                        }`}
+                      >
+                        <div className="mb-3 flex items-center justify-between">
+                          <p className="font-medium">{option.title}</p>
+                          {shape === option.value ? <Check className="size-4" /> : <Circle className="size-4 text-muted-foreground" />}
+                        </div>
+                        <p className="text-sm text-muted-foreground">{option.note}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
-  return (
-    <SiteWrapper title="Design">
-      <div className="flex flex-col gap-8 p-6 max-w-5xl mx-auto w-full animate-in fade-in duration-500">
-        
-      <DesignSettings/>
+          <div className="space-y-6">
+            <Card className="border border-border/80 bg-white">
+              <CardHeader>
+                <CardTitle>Palette Directions</CardTitle>
+                <CardDescription>
+                  Pick a starting point, then refine it later in your actual theme controls.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {brandPresets.map((preset) => {
+                  const isActive = preset.id === selectedPresetId
 
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setSelectedPresetId(preset.id)}
+                      className={`w-full rounded-[1.5rem] border p-4 text-left transition-colors ${
+                        isActive ? "border-foreground bg-muted" : "border-border hover:border-foreground/30"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <p className="font-medium">{preset.name}</p>
+                          <p className="mt-1 text-sm text-muted-foreground">{preset.mood}</p>
+                        </div>
+                        {isActive && <Check className="mt-0.5 size-4 shrink-0" />}
+                      </div>
+                      <div className="mt-4 grid grid-cols-4 gap-2">
+                        {[preset.primary, preset.secondary, preset.accent, preset.background].map((color) => (
+                          <span
+                            key={`${preset.id}-${color}`}
+                            className="h-11 rounded-xl border border-black/8"
+                            style={{ backgroundColor: color }}
+                          />
+                        ))}
+                      </div>
+                    </button>
+                  )
+                })}
+              </CardContent>
+            </Card>
+
+            <Card className="border border-border/80 bg-white">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <SwatchBook className="size-4" />
+                  Current Palette
+                </CardTitle>
+                <CardDescription>
+                  The selected direction for your current brand preview.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-3">
+                {colorChip("Primary", selectedPreset.primary)}
+                {colorChip("Secondary", selectedPreset.secondary)}
+                {colorChip("Accent", selectedPreset.accent)}
+                {colorChip("Canvas", selectedPreset.background)}
+              </CardContent>
+            </Card>
+
+            <Card
+              className={`overflow-hidden border-none text-white shadow-[0_18px_60px_rgba(0,0,0,0.16)] ${radiusClass}`}
+              style={{
+                background: `linear-gradient(135deg, ${selectedPreset.primary} 0%, ${selectedPreset.accent} 100%)`,
+              }}
+            >
+              <CardHeader>
+                <CardTitle>Brand Readiness</CardTitle>
+                <CardDescription className="text-white/80">
+                  You have the ingredients for a stronger first impression.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="grid gap-3 text-sm">
+                  <div className="flex items-center justify-between rounded-2xl bg-white/12 px-4 py-3">
+                    <span>Name + tagline</span>
+                    <Check className="size-4" />
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl bg-white/12 px-4 py-3">
+                    <span>Palette direction</span>
+                    <Check className="size-4" />
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl bg-white/12 px-4 py-3">
+                    <span>Typography pairing</span>
+                    <Check className="size-4" />
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  className="w-full rounded-2xl bg-white text-black hover:bg-white/90"
+                >
+                  Apply This Direction
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </SiteWrapper>
   )

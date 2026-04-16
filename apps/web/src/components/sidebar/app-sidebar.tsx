@@ -4,7 +4,8 @@ import {
   IconFileDescription,
   IconWorld,
   IconBrowser,
-  IconChartBar
+  IconChartBar,
+  IconPalette
 } from "@tabler/icons-react"
 import { Compass } from "lucide-react"
 import { useParams } from "@tanstack/react-router"
@@ -58,6 +59,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: "Blog",
       url: `/project/${projectId}/blog`,
       icon: IconFileDescription,
+    },
+    {
+      title: "Branding",
+      url: `/project/${projectId}/branding`,
+      icon: IconPalette,
     },
 
   ], [projectId])
