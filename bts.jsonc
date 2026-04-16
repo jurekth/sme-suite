@@ -19,7 +19,7 @@
     "todo"
   ],
   "auth": "better-auth",
-  "payments": "polar",
+  "payments": "stripe",
   "packageManager": "bun",
   "dbSetup": "neon",
   "api": "orpc",

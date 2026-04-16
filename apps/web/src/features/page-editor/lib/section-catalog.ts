@@ -256,7 +256,7 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
         description: 'Simple rich text content area',
         implemented: isVariantImplemented('content-text'),
         defaultSettings: {
-          maxWidth: 'prose',
+          maxWidth: 'md',
         },
         defaultSlots: {
           body: [],
@@ -1376,17 +1376,20 @@ export function createDefaultComponents(
       },
     });
     components.push({
-      id: generateId('text'),
+      id: generateId('video'),
       type: 'COMPONENT',
       parentId: sectionId,
       slotName: 'video',
-      componentType: 'text',
+      componentType: 'video',
       props: {
-        content: 'Add a video embed, thumbnail, or product walkthrough here.',
-        as: 'paragraph',
-        size: 'Base',
-        align: 'center',
-        color: 'muted',
+        videoSrc: '',
+        videoProvider: 'self-hosted',
+        autoplay: false,
+        muted: false,
+        loop: false,
+        controls: true,
+        aspectRatio: '16/9',
+        rounded: 'md',
       },
     });
   } else if (variantId.startsWith('comparison')) {
@@ -1441,60 +1444,6 @@ export function createDefaultComponents(
         as: 'paragraph',
         size: 'Base',
         color: 'muted',
-      },
-    });
-
-    if (variantId === 'blog-featured') {
-      components.push({
-        id: generateId('blog'),
-        type: 'COMPONENT',
-        parentId: sectionId,
-        slotName: 'featured',
-        componentType: 'blog-post-card',
-        props: {
-          title: 'How service businesses can turn one landing page into steady bookings',
-          excerpt: 'A practical breakdown of what to publish first, what to skip, and how to turn visitors into enquiries.',
-          category: 'Guide',
-          date: 'Apr 14, 2026',
-          readTime: '7 min read',
-          author: 'SME Editorial',
-          href: '#',
-          src: 'https://via.placeholder.com/1200x800',
-          alt: 'Featured blog post image',
-        },
-      });
-    }
-
-    components.push({
-      id: generateId('blog'),
-      type: 'COMPONENT',
-      parentId: sectionId,
-      slotName: 'items',
-      componentType: 'blog-post-card',
-      props: {
-        title: 'What small businesses should publish on their homepage first',
-        excerpt: 'A lean content structure that helps customers understand your offer in seconds.',
-        category: 'Strategy',
-        date: 'Apr 10, 2026',
-        readTime: '4 min read',
-        author: 'SME Editorial',
-        href: '#',
-      },
-    });
-    components.push({
-      id: generateId('blog'),
-      type: 'COMPONENT',
-      parentId: sectionId,
-      slotName: 'items',
-      componentType: 'blog-post-card',
-      props: {
-        title: 'A simple editorial calendar for local businesses',
-        excerpt: 'Use recurring themes to stay consistent without spending your week planning content.',
-        category: 'Operations',
-        date: 'Apr 06, 2026',
-        readTime: '5 min read',
-        author: 'SME Editorial',
-        href: '#',
       },
     });
   }

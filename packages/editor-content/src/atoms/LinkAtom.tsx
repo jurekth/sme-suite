@@ -1,8 +1,7 @@
 /**
  * LinkAtom - Themed Link Component
  *
- * Uses Tailwind classes with theme-* color utilities.
- * NO inline styles for colors - everything via CSS variables.
+ * Uses theme CSS variables for richer states while staying brand-driven.
  */
 
 import { cn } from '../utils/cn';
@@ -33,15 +32,30 @@ const SIZE_CLASSES = {
   lg: 'text-lg',
 } as const;
 
-/**
- * Variant class mappings using theme-* theme colors
- */
-const VARIANT_CLASSES = {
-  default: 'text-theme-foreground hover:underline hover:opacity-80',
-  muted: 'text-theme-muted-foreground hover:underline hover:opacity-80',
-  primary: 'text-theme-primary hover:underline hover:opacity-80',
-  underline: 'text-theme-foreground underline underline-offset-2 hover:opacity-80',
-} as const;
+function getVariantStyle(variant: NonNullable<LinkAtomProps['variant']>): React.CSSProperties {
+  switch (variant) {
+    case 'muted':
+      return {
+        background: 'transparent',
+        color: 'var(--color-theme-muted-foreground-raw)',
+      };
+    case 'primary':
+      return {
+        color: 'var(--color-theme-primary-raw)',
+      };
+    case 'underline':
+      return {
+        background: 'transparent',
+        color: 'var(--color-theme-foreground-raw)',
+      };
+    case 'default':
+    default:
+      return {
+        background: 'transparent',
+        color: 'var(--color-theme-foreground-raw)',
+      };
+  }
+}
 
 /**
  * LinkAtom Component
@@ -61,19 +75,19 @@ export const LinkAtom: React.FC<LinkAtomProps> = ({
       target={openInNewTab ? '_blank' : undefined}
       rel={openInNewTab ? 'noopener noreferrer' : undefined}
       className={cn(
-        // Base styles
         'inline-flex items-center gap-1',
         'font-medium',
         'transition-all duration-150',
         'cursor-pointer',
-        // Size classes
+        variant === 'underline'
+          ? 'underline underline-offset-2 hover:opacity-80'
+          : 'hover:underline hover:opacity-80',
         SIZE_CLASSES[size],
-        // Variant classes
-        VARIANT_CLASSES[variant],
         className
       )}
       style={{
         fontFamily: 'var(--font-theme-body)',
+        ...getVariantStyle(variant),
       }}
       data-atom="link"
       data-variant={variant}

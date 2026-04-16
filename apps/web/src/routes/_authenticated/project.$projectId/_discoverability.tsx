@@ -77,7 +77,7 @@ function SquareTerminal(props: React.SVGProps<SVGSVGElement>) {
 
 // --- Route ---
 
-export const Route = createFileRoute('/_authenticated/project/$projectId/discoverability')({
+export const Route = createFileRoute('/_authenticated/project/$projectId/_discoverability')({
   component: RouteComponent,
 })
 

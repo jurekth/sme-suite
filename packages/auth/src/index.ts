@@ -53,6 +53,21 @@ export const auth = betterAuth({
             },
           },
         ],
+        getCheckoutSessionParams: async (_ctx, request) => {
+          const origin = request ? new URL(request.url).origin : ""
+          const callbackUrl = request?.headers.get("x-return-url") || `${origin}/`
+          const returnUrl = `${origin}/api/auth/subscription/success?callbackURL=${encodeURIComponent(callbackUrl)}&checkoutSessionId={CHECKOUT_SESSION_ID}`
+
+          return {
+            params: {
+              ui_mode: "embedded_page",
+              redirect_on_completion: "if_required",
+              return_url: returnUrl,
+              success_url: undefined,
+              cancel_url: undefined,
+            },
+          }
+        },
       },
     }),
   ],

@@ -74,11 +74,12 @@ page-editor/
 │       ├── divider-strategy.tsx   # Divider atom editor behavior
 │       ├── icon-strategy.tsx      # Icon atom editor behavior
 │       ├── image-strategy.tsx     # Image atom editor behavior
+│       ├── video-strategy.tsx     # Video atom editor behavior
 │       ├── link-strategy.tsx      # Link atom editor behavior
 │       └── text-strategy.tsx      # Text atom editor behavior
 ```
 
-### Editor Content (`apps/web/src/editor-content/`)
+### Editor Content (`packages/editor-content/`)
 
 ```
 editor-content/
@@ -90,6 +91,7 @@ editor-content/
 │   ├── LinkAtom.tsx
 │   ├── TextAtom.tsx
 │   ├── ImageAtom.tsx
+│   ├── VideoAtom.tsx
 │   ├── IconAtom.tsx
 │   └── DividerAtom.tsx
 └── sections/
@@ -256,7 +258,7 @@ interface ComponentNode extends BaseNode {
 **Component Variants:**
 
 **UI Components:**
-`button | link | icon | badge | image | text | divider`
+`button | link | icon | badge | image | video | text | divider`
 
 **Form Fields:**
 `field-text | field-email | field-phone | field-textarea | field-select | field-checkbox | field-radio | submit-button`
@@ -279,6 +281,16 @@ interface ComponentProps {
   src?: string;
   alt?: string;
   mediaId?: string;              // For S3/media library integration
+  
+  // Video
+  videoSrc?: string;
+  videoProvider?: 'youtube' | 'vimeo' | 'self-hosted';
+  videoId?: string;
+  poster?: string;
+  autoplay?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  controls?: boolean;
   
   // Icon
   iconName?: string;
@@ -396,6 +408,7 @@ export const ATOM_REGISTRY = {
   link: LinkAtom,
   text: TextAtom,
   image: ImageAtom,
+  video: VideoAtom,
   icon: IconAtom,
   divider: DividerAtom,
 } as const;
@@ -482,6 +495,7 @@ export const ATOM_STRATEGY_REGISTRY = {
 | **LinkAtom** | `label, href, variant, size, openInNewTab` | Styled hyperlink |
 | **TextAtom** | `content, as, weight, align, color` | Semantic text (heading/paragraph/eyebrow) with auto-sizing |
 | **ImageAtom** | `src, alt, aspectRatio, objectFit, rounded, mediaId` | Responsive image with S3 integration |
+| **VideoAtom** | `videoSrc, videoProvider, videoId, poster, autoplay, muted, loop, controls, aspectRatio, rounded` | Video player supporting YouTube, Vimeo, and self-hosted videos |
 | **IconAtom** | `name, size, color, strokeWidth` | Lucide icon |
 | **DividerAtom** | `orientation, variant, thickness, color` | Horizontal/vertical divider |
 

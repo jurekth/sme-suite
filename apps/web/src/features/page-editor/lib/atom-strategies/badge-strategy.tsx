@@ -5,7 +5,11 @@
  */
 
 import { Tag } from 'lucide-react';
-import { BadgeAtom, type BadgeAtomProps } from '@sme-suite/editor-content';
+import {
+  BadgeAtom,
+  mapBadgeProps as mapSharedBadgeProps,
+  type BadgeAtomProps,
+} from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
 import type { ComponentProps } from '../types';
 import { useNode } from '../store';
@@ -15,14 +19,7 @@ import { isComponentNode } from '../types';
  * Maps store ComponentProps to BadgeAtomProps.
  */
 function mapBadgeProps(props: ComponentProps): BadgeAtomProps {
-  const badgeSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-  
-  return {
-    label: (props.label as string) || 'Badge',
-    variant: props.variant === 'secondary' ? 'secondary' :
-             props.variant === 'outline' ? 'outline' : 'primary',
-    size: badgeSize,
-  };
+  return mapSharedBadgeProps(props);
 }
 
 /**

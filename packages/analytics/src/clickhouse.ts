@@ -80,18 +80,41 @@ export async function getTrafficData(projectId: string, from: Date, to: Date) {
     const resultSet = await clickhouse.query({
         query: `
             SELECT
-                toDate(ts) as date,
+                formatDateTime(bucket, '%Y-%m-%d %H:00:00') as date,
                 uniq(session_id) as visitors,
                 countIf(event_type = 'pageview') as sessions
-            FROM analytics.events
-            WHERE project_id = {projectId:UUID} AND ts BETWEEN {from:DateTime64} AND {to:DateTime64}
-            GROUP BY date
-            ORDER BY date
+            FROM (
+                SELECT
+                    toStartOfInterval(ts, INTERVAL 6 HOUR) as bucket,
+                    session_id,
+                    event_type
+                FROM analytics.events
+                WHERE project_id = {projectId:UUID} AND ts BETWEEN {from:DateTime64} AND {to:DateTime64}
+            )
+            GROUP BY bucket
+            ORDER BY bucket
         `,
         query_params: { projectId, from: formatDate(from), to: formatDate(to) },
         format: "JSON"
     });
     return (await resultSet.json<{ date: string, visitors: number, sessions: number }>()).data;
+}
+
+export async function getHourlyActivity(projectId: string, from: Date, to: Date) {
+    const resultSet = await clickhouse.query({
+        query: `
+            SELECT
+                toUnixTimestamp(toStartOfFifteenMinutes(ts)) % 86400 / 900 as slot,
+                uniq(session_id) as sessions
+            FROM analytics.events
+            WHERE project_id = {projectId:UUID} AND ts BETWEEN {from:DateTime64} AND {to:DateTime64}
+            GROUP BY slot
+            ORDER BY slot
+        `,
+        query_params: { projectId, from: formatDate(from), to: formatDate(to) },
+        format: "JSON"
+    });
+    return (await resultSet.json<{ slot: number, sessions: number }>()).data;
 }
 
 export async function getSources(projectId: string, from: Date, to: Date) {
@@ -141,6 +164,24 @@ export async function getTopPages(projectId: string, from: Date, to: Date) {
                 count() as value
             FROM analytics.events
             WHERE project_id = {projectId:UUID} AND ts BETWEEN {from:DateTime64} AND {to:DateTime64} AND event_type = 'pageview'
+            GROUP BY name
+            ORDER BY value DESC
+            LIMIT 10
+        `,
+        query_params: { projectId, from: formatDate(from), to: formatDate(to) },
+        format: "JSON"
+    });
+    return (await resultSet.json<{ name: string, value: number }>()).data;
+}
+
+export async function getCountries(projectId: string, from: Date, to: Date) {
+    const resultSet = await clickhouse.query({
+        query: `
+            SELECT
+                country_code as name,
+                uniq(session_id) as value
+            FROM analytics.events
+            WHERE project_id = {projectId:UUID} AND ts BETWEEN {from:DateTime64} AND {to:DateTime64} AND country_code != ''
             GROUP BY name
             ORDER BY value DESC
             LIMIT 10

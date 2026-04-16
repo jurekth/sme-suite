@@ -14,6 +14,7 @@ import { badgeStrategy } from './badge-strategy';
 import { linkStrategy } from './link-strategy';
 import { textStrategy } from './text-strategy';
 import { imageStrategy } from './image-strategy';
+import { videoStrategy } from './video-strategy';
 import { iconStrategy } from './icon-strategy';
 import { dividerStrategy } from './divider-strategy';
 import { blogPostCardStrategy } from './blog-post-card-strategy';
@@ -33,6 +34,7 @@ export const ATOM_STRATEGY_REGISTRY: AtomStrategyRegistry = {
   link: linkStrategy,
   text: textStrategy,
   image: imageStrategy,
+  video: videoStrategy,
   icon: iconStrategy,
   divider: dividerStrategy,
   'blog-post-card': blogPostCardStrategy,

@@ -93,7 +93,7 @@ export const SECTION_REGISTRY = {
   'logos-cloud': LogoCloud,
   // Navbar variants
   'navbar-simple': NavbarSimple,
-  
+
   // New variants
   'pricing-cards': PricingCards,
   'faq-accordion': FAQAccordion,

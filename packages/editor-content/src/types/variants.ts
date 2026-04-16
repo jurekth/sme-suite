@@ -18,6 +18,7 @@ export type ComponentVariant =
   | 'icon'
   | 'badge'
   | 'image'
+  | 'video'
   | 'text'
   | 'divider'
   | 'blog-post-card'

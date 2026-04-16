@@ -21,6 +21,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useSidebarNav } from '@f/page-editor/lib/sidebar-nav-context';
+import { ThemeWrapper } from './ThemeWrapper';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
 
 // =============================================================================
 // PREDEFINED THEMES
@@ -117,7 +120,7 @@ const PRESET_THEMES: PresetTheme[] = [
     id: 'sunset-dark',
     name: 'Sunset Dark',
     branding: {
-      colors: { primary: '#f97316', secondary: '#525252', accent: '#facc15', background: '#18181b', foreground: '#fafafa' },
+      colors: { primary: '#f97316', secondary: '#525252', accent: '#facc15', background: '#18181b', foreground: '#f2f2f2' },
       typography: { headingFont: 'Bricolage Grotesque', bodyFont: 'DM Sans', baseSize: 16, typeScale: 'distinct' },
       borderRadius: '0.5rem',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
@@ -251,17 +254,25 @@ const ColorsBentoCard = memo<{ onClick: () => void }>(({ onClick }) => {
     useBuilderStore.subscribe,
     () => getBranding().colors.secondary
   );
+  const accent = useSyncExternalStore(
+    useBuilderStore.subscribe,
+    () => getBranding().colors.accent
+  );
 
   return (
     <BentoCard title="Colors" onClick={onClick}>
       <div className="flex -space-x-3">
         <div
-          className="w-12 h-12 rounded-full border-4 border-background shadow-md"
+          className="w-12 h-12 rounded-full border-4 border-background"
           style={{ backgroundColor: primary }}
         />
         <div
-          className="w-12 h-12 rounded-full border-4 border-background shadow-md"
+          className="w-12 h-12 rounded-full border-4 border-background"
           style={{ backgroundColor: secondary }}
+        />
+        <div
+          className="w-12 h-12 rounded-full border-4 border-background"
+          style={{ backgroundColor: accent }}
         />
       </div>
     </BentoCard>
@@ -955,47 +966,49 @@ const ThemeCard = memo<ThemeCardProps>(({ theme }) => {
   }, [theme.branding]);
 
   return (
-    <button
-      onClick={handleSelect}
-      className={cn(
-        'relative bg-muted flex flex-col gap-2 p-4 rounded-2xl w-full',
-        isActive
-          ? 'border-primary ring-2 ring-primary/20'
-          : 'border-border hover:border-primary/50',
-        isDark ? 'bg-muted/50' : 'bg-background'
-      )}
-    >
-      <div className="flex items-center justify-between w-full">
-        <div className="flex -space-x-1.5">
-          {[colors.primary, colors.secondary, colors.accent].map((color, i) => (
-            <div
-              key={i}
-              className="w-5 h-5 rounded-full border-2 shadow-sm"
-              style={{
-                backgroundColor: color,
-                zIndex: 3 - i,
-                borderColor: isDark ? colors.foreground + '20' : colors.background
-              }}
-            />
-          ))}
-        </div>
-        {isActive && (
-          <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-            <Check className="w-2.5 h-2.5 text-primary-foreground" />
-          </div>
+    <ThemeWrapper theme={theme.branding}>
+      <button
+        onClick={handleSelect}
+        className={cn(
+          'relative bg-muted flex items-justify justify-center flex-col gap-2 p-4 rounded-2xl w-full shadow-[0_0_10px_-1px_rgba(0,0,0,0.1)]',
+
+
         )}
-      </div>
-      <span className="text-sm font-medium truncate">{theme.name}</span>
-      <div className="flex items-baseline gap-1.5 text-xs text-muted-foreground truncate">
-        <span style={{ fontFamily: typography.headingFont }} className="font-medium">
-          {typography.headingFont}
-        </span>
-        <span className="text-muted-foreground/50">/</span>
-        <span style={{ fontFamily: typography.bodyFont }}>
-          {typography.bodyFont}
-        </span>
-      </div>
-    </button>
+
+        style={{
+          backgroundColor: colors.background
+        }}
+      >
+        <div className="flex items-center justify-between w-full">
+          <div className="flex -space-x-1.5">
+            {[colors.primary, colors.secondary, colors.accent].map((color, i) => (
+              <div
+                key={i}
+                className="w-7 h-7 rounded-full border-2 border-white"
+                style={{
+                  backgroundColor: color,
+                  zIndex: 3 - i,
+                  borderColor: colors.background,
+                }}
+              />
+            ))}
+          </div>
+          {isActive && (
+            <div className="w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+              <Check className="w-2.5 h-2.5 text-primary-foreground" />
+            </div>
+          )}
+        </div>
+        <div className='flex flex-col gap-0'>
+          <span className="text-3xl font-medium truncate text-start leading-none" style={{ fontFamily: typography.headingFont, color: colors.primary }}>Aa</span>
+          <span className="text-base truncate text-start leading-none" style={{ fontFamily: typography.bodyFont, color: colors.foreground + 'dd' }}>Body</span>
+        </div>
+
+        <div className="flex items-baseline gap-1.5 text-xs text-muted-foreground truncate">
+
+        </div>
+      </button>
+    </ThemeWrapper>
   );
 });
 

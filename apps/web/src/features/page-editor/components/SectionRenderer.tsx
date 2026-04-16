@@ -9,63 +9,39 @@
  * - Passes resolved slots as props to the variant component
  */
 
-import React, { type ReactNode, useMemo, useState, useCallback, createContext, useContext } from 'react';
+import React, { type ReactNode, useMemo, useState, createContext, useContext } from 'react';
 import { Plus, Settings, Trash2, ArrowUp, ArrowDown, Copy, RotateCcw } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { useParams } from '@tanstack/react-router';
 import { orpc } from '@/utils/orpc';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { useBuilderStore, useNode, useSlotChildIds, useBranding } from '@f/page-editor/lib/store';
+import { useBuilderStore, useNode, useSlotChildIds } from '@f/page-editor/lib/store';
 import {
   type SectionNode,
-  type ComponentNode,
   isSectionNode,
   isComponentNode,
 } from '@f/page-editor/lib/types';
 
 // Import the component registries from editor-content
 import {
-  ATOM_REGISTRY,
   SECTION_REGISTRY,
   getSlotOrientation,
   getSlotPropName,
-  type ButtonAtomProps,
-  type BadgeAtomProps,
-  type LinkAtomProps,
-  type TextAtomProps,
-  type ImageAtomProps,
-  type IconAtomProps,
-  type DividerAtomProps,
+  BlogPostCardAtom,
   type SlotOrientation,
 } from '@sme-suite/editor-content';
 
 import { SectionPickerPopover } from './SectionPickerPopover';
-import { EditableText } from './EditableText';
 import { ComponentPicker } from './ComponentPicker';
-import { SectionPropertiesPanel } from './editor-panels';
 import { AtomRenderer } from './AtomRenderer';
-
-// =============================================================================
-// HELPERS
-// =============================================================================
-
-/** Determine if a hex color is light (for choosing contrasting text) */
-function isLightColor(hex: string): boolean {
-  if (!hex || hex.length < 7) return true;
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.5;
-}
+import { SectionPropertiesPanel } from './editor-panels';
+import { buildBlogSectionCards, type BlogSectionPost } from '../lib/blog-section-data';
 
 // =============================================================================
 // SECTION SETTINGS CONTEXT
@@ -78,12 +54,30 @@ interface SectionSettingsContextValue {
 }
 
 const SectionSettingsContext = createContext<SectionSettingsContextValue | null>(null);
+const BlogPostsContext = createContext<BlogSectionPost[]>([]);
 
 export function useSectionSettings() {
   return useContext(SectionSettingsContext);
 }
 
 export { SectionSettingsContext };
+
+function useBlogSectionPosts() {
+  return useContext(BlogPostsContext);
+}
+
+function BlogSectionEmptyState({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={cn(
+        'rounded-[calc(var(--radius-theme)*2)] border border-dashed border-theme-border/60 bg-theme-muted/20 px-5 py-6 text-theme-muted-foreground',
+        compact ? 'text-sm' : 'min-h-40 text-sm'
+      )}
+    >
+      No blog posts yet.
+    </div>
+  );
+}
 
 // =============================================================================
 // 2. SLOT RENDERER
@@ -189,7 +183,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
   const reorderRootSections = useBuilderStore((state) => state.reorderRootSections);
   const swapSectionVariant = useBuilderStore((state) => state.swapSectionVariant);
   const addNode = useBuilderStore((state) => state.addNode);
-  const branding = useBranding();
+  const blogPosts = useBlogSectionPosts();
 
   // Hover state for visual feedback
   const [isHovered, setIsHovered] = useState(false);
@@ -217,47 +211,8 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
     selectNode(nodeId);
   };
 
-  const handleDelete = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    removeNode(nodeId);
-    setShowDeleteConfirm(false);
-  };
-
-  const handleMoveUp = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (index > 0) {
-      const newOrder = [...rootOrder];
-      [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
-      reorderRootSections(newOrder);
-    }
-  };
-
-  const handleMoveDown = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (index < totalSections - 1) {
-      const newOrder = [...rootOrder];
-      [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
-      reorderRootSections(newOrder);
-    }
-  };
-
   const duplicateSection = useBuilderStore((state) => state.duplicateSection);
   const resetSection = useBuilderStore((state) => state.resetSection);
-
-  const handleDuplicate = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    duplicateSection(nodeId);
-  };
-
-  const handleReset = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    resetSection(nodeId);
-  };
-
-  const handleSettingChange = (key: string, value: unknown) => {
-    updateSettings(nodeId, { [key]: value });
-  };
 
   // Get slot names for this section
   const slotNames = Object.keys(section.slots);
@@ -278,17 +233,47 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
     return slots;
   }, [nodeId, slotNames.join(',')]);
 
+  const sectionSlots = useMemo(() => {
+    if (section.sectionType !== 'blog') {
+      return resolvedSlots;
+    }
+
+    const cards = buildBlogSectionCards(blogPosts, {
+      includeDrafts: true,
+      showStatus: true,
+      variantId: section.variantId,
+    });
+
+    const nextSlots = { ...resolvedSlots };
+
+    if (section.variantId === 'blog-featured') {
+      nextSlots.featured = cards.featured ? (
+        <div className="w-full">
+          <BlogPostCardAtom {...cards.featured} />
+        </div>
+      ) : (
+        <BlogSectionEmptyState />
+      );
+    }
+
+    nextSlots.items =
+      cards.items.length > 0 ? (
+        <>
+          {cards.items.map((card, index) => (
+            <div key={`${card.href ?? card.title}-${index}`} className="w-full">
+              <BlogPostCardAtom {...card} />
+            </div>
+          ))}
+        </>
+      ) : section.variantId === 'blog-featured' && cards.featured ? null : (
+        <BlogSectionEmptyState compact={section.variantId === 'blog-featured'} />
+      );
+
+    return nextSlots;
+  }, [blogPosts, resolvedSlots, section.sectionType, section.variantId]);
+
   // Try to get the section variant from the registry
   const SectionComponent = SECTION_REGISTRY[section.variantId as keyof typeof SECTION_REGISTRY];
-
-  // Color options for section
-  const colorOptions = [
-    { value: 'none', color: '#ffffff', label: 'A' },
-    { value: 'foreground', color: branding.colors.foreground, label: 'A' },
-    { value: 'primary', color: branding.colors.primary, label: 'A' },
-    { value: 'secondary', color: branding.colors.secondary, label: 'A' },
-    { value: 'accent', color: branding.colors.accent, label: 'A' },
-  ];
 
   return (
     <div
@@ -336,9 +321,9 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
               </Button>
             </PopoverTrigger>
             <PopoverContent
-              className="w-80 p-4"
+              className="w-[min(32rem,calc(100vw-1rem))] overflow-hidden rounded-[1.75rem] border-border/70 p-0 shadow-[0_28px_80px_-36px_rgba(15,23,42,0.5)]"
               align="end"
-              sideOffset={8}
+              sideOffset={10}
               onClick={(e) => e.stopPropagation()}
             >
               <SectionPropertiesPanel
@@ -354,7 +339,14 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            onClick={handleMoveUp}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isFirst) {
+                const newOrder = [...rootOrder];
+                [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
+                reorderRootSections(newOrder);
+              }
+            }}
             disabled={isFirst}
             title="Move up"
           >
@@ -364,7 +356,14 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            onClick={handleMoveDown}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isLast) {
+                const newOrder = [...rootOrder];
+                [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
+                reorderRootSections(newOrder);
+              }
+            }}
             disabled={isLast}
             title="Move down"
           >
@@ -374,7 +373,10 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            onClick={handleDuplicate}
+            onClick={(e) => {
+              e.stopPropagation();
+              duplicateSection(nodeId);
+            }}
             title="Duplicate section"
           >
             <Copy className="h-4 w-4" />
@@ -383,7 +385,10 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            onClick={handleReset}
+            onClick={(e) => {
+              e.stopPropagation();
+              resetSection(nodeId);
+            }}
             title="Reset section"
           >
             <RotateCcw className="h-4 w-4" />
@@ -427,7 +432,9 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
                     size="sm"
                     onClick={(e) => {
                       e.preventDefault();
-                      handleDelete(e as any);
+                      e.stopPropagation();
+                      removeNode(nodeId);
+                      setShowDeleteConfirm(false);
                     }}
                   >
                     Delete
@@ -443,7 +450,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
       {SectionComponent ? (
         <SectionComponent
           {...Object.fromEntries(
-            Object.entries(resolvedSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
+            Object.entries(sectionSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
           )}
           {...section.settings}
         />
@@ -457,7 +464,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
               </p>
               {/* Render all slots */}
               <div className="mt-6 space-y-4">
-                {Object.entries(resolvedSlots).map(([name, slot]) => (
+                {Object.entries(sectionSlots).map(([name, slot]) => (
                   <div key={name}>
                     <p className="text-xs text-muted-foreground mb-1">Slot: {name}</p>
                     {slot}
@@ -532,6 +539,15 @@ const AddSectionButton: React.FC<AddSectionButtonProps> = ({ insertIndex }) => {
 export const PageRenderer: React.FC = () => {
   const rootOrder = useBuilderStore((state) => state.page.rootOrder);
   const selectNode = useBuilderStore((state) => state.selectNode);
+  const projectId = useParams({
+    from: '/_authenticated/project/$projectId/page/$pageId',
+    select: (params) => params.projectId,
+  });
+  const { data: blogPosts = [] } = useQuery(
+    orpc.blog.getAll.queryOptions({
+      input: { projectId },
+    })
+  );
 
   const handleCanvasClick = () => {
     selectNode(null);
@@ -548,16 +564,18 @@ export const PageRenderer: React.FC = () => {
   }
 
   return (
-    <div onClick={handleCanvasClick} className="min-h-full pb-8">
-      {rootOrder.map((sectionId, index) => (
-        <SectionRenderer
-          key={sectionId}
-          nodeId={sectionId}
-          index={index}
-          totalSections={rootOrder.length}
-        />
-      ))}
-    </div>
+    <BlogPostsContext.Provider value={blogPosts}>
+      <div onClick={handleCanvasClick} className="min-h-full pb-8">
+        {rootOrder.map((sectionId, index) => (
+          <SectionRenderer
+            key={sectionId}
+            nodeId={sectionId}
+            index={index}
+            totalSections={rootOrder.length}
+          />
+        ))}
+      </div>
+    </BlogPostsContext.Provider>
   );
 };
 

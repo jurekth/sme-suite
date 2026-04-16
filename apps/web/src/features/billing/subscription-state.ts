@@ -1,41 +1,49 @@
+import { env } from "@sme-suite/env/web"
+
 export interface BillingSubscription {
   id: string
+  plan: string
   status: "active" | "trialing" | "canceled" | "incomplete" | "incomplete_expired" | "past_due" | "paused" | "unpaid"
+  stripeCustomerId?: string | null
   stripeSubscriptionId?: string | null
-  periodEnd?: string | Date | null
-  trialEnd?: string | Date | null
+  periodStart?: string | null
+  periodEnd?: string | null
+  trialStart?: string | null
+  trialEnd?: string | null
   cancelAtPeriodEnd?: boolean | null
+  cancelAt?: string | null
+  canceledAt?: string | null
+  endedAt?: string | null
+  billingInterval?: "day" | "week" | "month" | "year" | null
+  productName?: string | null
+  priceId?: string | null
 }
 
-const statusPriority: Record<BillingSubscription["status"], number> = {
-  active: 5,
-  trialing: 4,
-  past_due: 3,
-  unpaid: 2,
-  paused: 1,
-  incomplete: 0,
-  incomplete_expired: 0,
-  canceled: 0,
+export async function fetchCurrentSubscription(): Promise<BillingSubscription | null> {
+  const res = await fetch(`${env.VITE_SERVER_URL}/api/stripe/subscription`, {
+    credentials: "include",
+  })
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch current subscription")
+  }
+
+  return res.json()
 }
 
-function toTimestamp(value?: string | Date | null): number {
-  if (!value) return 0
-  const timestamp = new Date(value).getTime()
-  return Number.isFinite(timestamp) ? timestamp : 0
-}
+export async function createBillingPortalSession(returnUrl: string): Promise<{ url: string }> {
+  const res = await fetch(`${env.VITE_SERVER_URL}/api/stripe/billing-portal`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ returnUrl }),
+  })
 
-export function getCurrentSubscription(
-  subscriptions: BillingSubscription[] | null | undefined,
-): BillingSubscription | undefined {
-  if (!subscriptions?.length) return undefined
+  if (!res.ok) {
+    throw new Error("Failed to create billing portal session")
+  }
 
-  return [...subscriptions].sort((left, right) => {
-    const statusDiff = statusPriority[right.status] - statusPriority[left.status]
-    if (statusDiff !== 0) return statusDiff
-
-    const periodEndDiff = toTimestamp(right.periodEnd) - toTimestamp(left.periodEnd)
-    if (periodEndDiff !== 0) return periodEndDiff
-
-    return toTimestamp(right.trialEnd) - toTimestamp(left.trialEnd)
-  })[0]
+  return res.json()
 }

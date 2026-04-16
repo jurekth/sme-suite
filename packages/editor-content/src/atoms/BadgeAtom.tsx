@@ -1,8 +1,7 @@
 /**
  * BadgeAtom - Themed Badge Component
  *
- * Uses Tailwind classes with theme-* color utilities.
- * NO inline styles for colors - everything via CSS variables.
+ * Uses theme CSS variables for a polished, brand-driven surface treatment.
  */
 
 import { cn } from '../utils/cn';
@@ -27,15 +26,32 @@ const SIZE_CLASSES = {
   lg: 'px-4 py-1.5 text-base',
 } as const;
 
-/**
- * Variant class mappings using theme-* theme colors
- */
-const VARIANT_CLASSES = {
-  primary: 'bg-theme-primary text-theme-primary-foreground',
-  secondary: 'bg-theme-secondary text-theme-secondary-foreground',
-  accent: 'bg-theme-accent text-theme-accent-foreground',
-  outline: 'bg-transparent text-theme-foreground border border-theme-border',
-} as const;
+function getVariantStyle(variant: NonNullable<BadgeAtomProps['variant']>): React.CSSProperties {
+  switch (variant) {
+    case 'secondary':
+      return {
+        background: 'var(--color-theme-secondary-raw)',
+        color: 'var(--color-theme-secondary-foreground-raw)',
+      };
+    case 'accent':
+      return {
+        background: 'var(--color-theme-accent-raw)',
+        color: 'var(--color-theme-accent-foreground-raw)',
+      };
+    case 'outline':
+      return {
+        background: 'transparent',
+        borderColor: 'var(--color-theme-border-raw)',
+        color: 'var(--color-theme-foreground-raw)',
+      };
+    case 'primary':
+    default:
+      return {
+        background: 'var(--color-theme-primary-raw)',
+        color: 'var(--color-theme-primary-foreground-raw)',
+      };
+  }
+}
 
 /**
  * BadgeAtom Component
@@ -49,19 +65,17 @@ export const BadgeAtom: React.FC<BadgeAtomProps> = ({
   return (
     <span
       className={cn(
-        // Base styles
         'inline-flex items-center justify-center',
         'font-medium leading-tight',
         'rounded-[var(--radius-theme)]',
         'whitespace-nowrap select-none',
-        // Size classes
+        variant === 'outline' && 'border',
         SIZE_CLASSES[size],
-        // Variant classes
-        VARIANT_CLASSES[variant],
         className
       )}
       style={{
         fontFamily: 'var(--font-theme-body)',
+        ...getVariantStyle(variant),
       }}
       data-atom="badge"
       data-variant={variant}

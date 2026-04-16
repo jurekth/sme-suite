@@ -2,6 +2,9 @@ import React, { useCallback, useState } from "react";
 import { useBuilderStore, useNode } from "../lib/store";
 import {
     ATOM_REGISTRY,
+    mapBadgeProps as mapSharedBadgeProps,
+    mapButtonProps as mapSharedButtonProps,
+    mapLinkProps as mapSharedLinkProps,
     resolveLocale,
     type LocalizedPropValue,
     type TextAtomProps,
@@ -10,6 +13,7 @@ import {
     type DividerAtomProps,
     type IconAtomProps,
     type ImageAtomProps,
+    type VideoAtomProps,
     type LinkAtomProps,
     type BlogPostCardAtomProps,
     type BlogPostMetaAtomProps,
@@ -36,23 +40,43 @@ const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
     src,
     ...rest
 }) => {
-    // Fetch signed URL if mediaId is provided
     const { data: urlData } = useQuery({
         ...orpc.media.requestMediaUrl.queryOptions({
             input: {
                 id: mediaId as any,
-                options: { width: 1920, resizeType: 'fit' } // Optimize for editor view
+                options: { width: 1920, resizeType: 'fit' }
             },
         }),
         enabled: !!mediaId,
-        staleTime: 1000 * 60 * 60, // 1 hour
+        staleTime: 1000 * 60 * 60,
     });
 
-    // Use signed URL if available, otherwise fall back to static src
     const imageSrc = urlData?.url ?? src;
 
     const ImageAtom = ATOM_REGISTRY.image;
     return <ImageAtom src={imageSrc} {...rest} />;
+};
+
+interface VideoWithPresignedUrlProps extends VideoAtomProps {
+    mediaId?: string;
+}
+
+const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
+    mediaId,
+    videoSrc,
+    ...rest
+}) => {
+    const { data: urlData } = useQuery({
+        ...orpc.media.requestMediaUrl.queryOptions({
+            input: { id: mediaId as any },
+        }),
+        enabled: !!mediaId,
+        staleTime: 1000 * 60 * 60,
+    });
+
+    const resolvedSrc = urlData?.url ?? videoSrc;
+    const VideoAtom = ATOM_REGISTRY.video;
+    return <VideoAtom videoSrc={resolvedSrc} {...rest} />;
 };
 
 /**
@@ -140,8 +164,9 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientat
                     pretty={atomProps.pretty as boolean | undefined}
                 />
             ) : node.componentType === 'image' ? (
-                // Image components need special handling for presigned URLs
                 <ImageWithPresignedUrl {...(atomProps as unknown as ImageWithPresignedUrlProps)} />
+            ) : node.componentType === 'video' ? (
+                <VideoWithPresignedUrl {...(atomProps as unknown as VideoWithPresignedUrlProps)} />
             ) : AtomComponent ? (
                 React.createElement(
                     AtomComponent as React.ComponentType<Record<string, unknown>>,
@@ -174,33 +199,25 @@ function mapPropsToAtom(
 
     switch (componentType) {
         case 'button': {
-            const buttonVariant = props.variant as ButtonAtomProps['variant'];
-            const buttonSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-            return {
+            return mapSharedButtonProps({
+                ...props,
                 label: getLocalizedText(props.label, 'Button'),
-                variant: buttonVariant || 'primary',
-                size: buttonSize,
-            } satisfies ButtonAtomProps;
+            }) as unknown as Record<string, unknown>;
         }
 
         case 'badge': {
-            const badgeSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-            return {
+            return mapSharedBadgeProps({
+                ...props,
                 label: getLocalizedText(props.label, 'Badge'),
-                variant: props.variant === 'secondary' ? 'secondary' :
-                    props.variant === 'outline' ? 'outline' : 'primary',
-                size: badgeSize,
-            } satisfies BadgeAtomProps;
+            }) as unknown as Record<string, unknown>;
         }
 
         case 'link': {
-            const linkSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-            return {
+            return mapSharedLinkProps({
+                ...props,
                 label: getLocalizedText(props.label, 'Link'),
                 href: props.href || '#',
-                variant: props.variant === 'primary' ? 'primary' : 'default',
-                size: linkSize,
-            } satisfies LinkAtomProps;
+            }) as unknown as Record<string, unknown>;
         }
 
         case 'text':
@@ -221,6 +238,21 @@ function mapPropsToAtom(
                 rounded: (props.rounded as ImageAtomProps['rounded']) || 'md',
                 mediaId: props.mediaId, // Pass through for presigned URL fetching
             } satisfies ImageAtomProps & { mediaId?: unknown };
+
+        case 'video':
+            return {
+                videoSrc: (props.videoSrc as string) || '',
+                videoProvider: (props.videoProvider as VideoAtomProps['videoProvider']) || 'self-hosted',
+                videoId: (props.videoId as string) || undefined,
+                poster: (props.poster as string) || undefined,
+                autoplay: (props.autoplay as boolean) || false,
+                muted: (props.muted as boolean) || false,
+                loop: (props.loop as boolean) || false,
+                showControls: (props.controls as boolean) ?? true,
+                aspectRatio: (props.aspectRatio as VideoAtomProps['aspectRatio']) || '16/9',
+                rounded: (props.rounded as VideoAtomProps['rounded']) || 'md',
+                mediaId: props.mediaId as string | undefined,
+            } satisfies VideoAtomProps;
 
         case 'icon':
             return {

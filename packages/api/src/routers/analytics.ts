@@ -38,6 +38,10 @@ const getDashboardStats = authorizedContractBase
             visitors: z.number(),
             sessions: z.number()
         })),
+        activity: z.array(z.object({
+            slot: z.number(),
+            sessions: z.number()
+        })),
         sources: z.array(z.object({
             name: z.string(),
             value: z.number()
@@ -47,6 +51,10 @@ const getDashboardStats = authorizedContractBase
             value: z.number()
         })),
         devices: z.array(z.object({
+            name: z.string(),
+            value: z.number()
+        })),
+        countries: z.array(z.object({
             name: z.string(),
             value: z.number()
         }))

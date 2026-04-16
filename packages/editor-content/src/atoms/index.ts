@@ -20,6 +20,7 @@ export { BadgeAtom, type BadgeAtomProps } from './BadgeAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
 export { TextAtom, type TextAtomProps, type HeadingSize, type ParagraphSize, type EyebrowSize } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';
+export { VideoAtom, type VideoAtomProps } from './VideoAtom';
 export { IconAtom, type IconAtomProps } from './IconAtom';
 export { DividerAtom, type DividerAtomProps } from './DividerAtom';
 export { BlogPostCardAtom, type BlogPostCardAtomProps } from './BlogPostCardAtom';
@@ -30,6 +31,7 @@ import { BadgeAtom } from './BadgeAtom';
 import { LinkAtom } from './LinkAtom';
 import { TextAtom } from './TextAtom';
 import { ImageAtom } from './ImageAtom';
+import { VideoAtom } from './VideoAtom';
 import { IconAtom } from './IconAtom';
 import { DividerAtom } from './DividerAtom';
 import { BlogPostCardAtom } from './BlogPostCardAtom';
@@ -45,6 +47,7 @@ export const ATOM_REGISTRY = {
   link: LinkAtom,
   text: TextAtom,
   image: ImageAtom,
+  video: VideoAtom,
   icon: IconAtom,
   divider: DividerAtom,
   'blog-post-card': BlogPostCardAtom,

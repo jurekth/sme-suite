@@ -124,7 +124,7 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
   return (
     <SiteWrapper title="Blog">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6 animate-in fade-in duration-500">
-        
+
         {/* Header Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -195,7 +195,7 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
 
         {/* Main Content Grid */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-          
+
           {/* Posts Table */}
           <Card className="col-span-4 lg:col-span-5">
             <CardHeader>
@@ -218,9 +218,9 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
                   </TableHeader>
                   <TableBody>
                     {posts.map((post) => (
-                      <BlogPostRow 
-                        key={post.id} 
-                        post={post} 
+                      <BlogPostRow
+                        key={post.id}
+                        post={post}
                         projectId={projectId}
                         onEdit={() => {
                           navigate({
@@ -252,45 +252,45 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
 
           {/* Quick Actions */}
           <Card className="col-span-4 md:col-span-2 lg:col-span-2 border-dashed bg-muted/20">
-             <CardHeader>
-                <CardTitle>Latest Activity</CardTitle>
-             </CardHeader>
-             <CardContent className="grid gap-4">
-                {stats.latest ? (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Clock className="h-4 w-4" />
-                      Last edited {formatRelativeDate(stats.latest.updatedAt)}
-                    </div>
-                    <div className="rounded-md bg-background border p-4 shadow-sm">
-                      <p className="font-medium line-clamp-1">{stats.latest.title}</p>
-                      <div className="mt-3 flex items-center justify-between">
-                        <Badge variant={stats.latest.status === "published" ? "default" : "secondary"} className="text-xs font-normal">
-                          {stats.latest.status}
-                        </Badge>
-                        <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => {
-                          navigate({
-                            to: "/project/$projectId/blog/$postId",
-                            params: { projectId, postId: stats.latest!.id },
-                          });
-                        }}>
-                          Continue <ArrowRight className="ml-1 h-3 w-3" />
-                        </Button>
-                      </div>
+            <CardHeader>
+              <CardTitle>Latest Activity</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              {stats.latest ? (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Clock className="h-4 w-4" />
+                    Last edited {formatRelativeDate(stats.latest.updatedAt)}
+                  </div>
+                  <div className="rounded-md bg-background border p-4">
+                    <p className="font-medium line-clamp-1">{stats.latest.title}</p>
+                    <div className="mt-3 flex items-center justify-between">
+                      <Badge variant={stats.latest.status === "published" ? "default" : "secondary"} className="text-xs font-normal">
+                        {stats.latest.status}
+                      </Badge>
+                      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => {
+                        navigate({
+                          to: "/project/$projectId/blog/$postId",
+                          params: { projectId, postId: stats.latest!.id },
+                        });
+                      }}>
+                        Continue <ArrowRight className="ml-1 h-3 w-3" />
+                      </Button>
                     </div>
                   </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">No recent activity.</p>
-                )}
-                
-                <div className="h-px bg-border my-2" />
-                
-                <Button variant="outline" className="justify-start h-10 w-full" onClick={() => setIsCreateOpen(true)}>
-                    <Plus className="mr-2 h-4 w-4 bg-primary text-primary-foreground rounded-full p-0.5" />
-                    Start new draft
-                </Button>
-             </CardContent>
-           </Card>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">No recent activity.</p>
+              )}
+
+              <div className="h-px bg-border my-2" />
+
+              <Button variant="outline" className="justify-start h-10 w-full" onClick={() => setIsCreateOpen(true)}>
+                <Plus className="mr-2 h-4 w-4 bg-primary text-primary-foreground rounded-full p-0.5" />
+                Start new draft
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </div>
 

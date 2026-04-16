@@ -8,7 +8,6 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useState } from "react";
 
 import { AuthUIProvider } from "@daveyplate/better-auth-ui"
-import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { link, orpc } from "@/utils/orpc";
 
@@ -53,17 +52,10 @@ function RootComponent() {
   return (
     <>
       <HeadContent />
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="dark"
-        disableTransitionOnChange
-        storageKey="vite-ui-theme"
-      >
-        <div className="overflow-x-hidden bg-white flex flex-col h-screen">
-          <Outlet />
-        </div>
-        <Toaster />
-      </ThemeProvider>
+      <div className="overflow-x-hidden bg-white flex flex-col h-screen">
+        <Outlet />
+      </div>
+      <Toaster />
       <TanStackRouterDevtools position="bottom-right" />
       <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
     </>

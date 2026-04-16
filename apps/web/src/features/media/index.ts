@@ -1,9 +1,15 @@
 // Media feature components
 export {
-  ImagePickerDialog,
-  type ImagePickerDialogProps,
+  ImagePickerPopover,
+  type ImagePickerPopoverProps,
   type MediaImage,
-} from './components/image-picker-dialog'
+} from './components/image-picker-popover'
+
+export {
+  VideoQuickSelect,
+  type VideoPickerPopoverProps,
+  type VideoPickerResult,
+} from './components/VideoQuickSelect'
 
 export {
   ImageField,

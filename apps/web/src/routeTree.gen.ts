@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SuccessRouteImport } from './routes/success'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -16,19 +17,24 @@ import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedProjectProjectIdRouteImport } from './routes/_authenticated/project.$projectId'
 import { Route as AuthenticatedProjectProjectIdIndexRouteImport } from './routes/_authenticated/project.$projectId/index'
 import { Route as AuthenticatedProjectProjectIdWebsiteRouteImport } from './routes/_authenticated/project.$projectId/website'
+import { Route as AuthenticatedProjectProjectIdSuccessRouteImport } from './routes/_authenticated/project.$projectId/success'
 import { Route as AuthenticatedProjectProjectIdSettingsRouteImport } from './routes/_authenticated/project.$projectId/settings'
 import { Route as AuthenticatedProjectProjectIdPagesRouteImport } from './routes/_authenticated/project.$projectId/pages'
 import { Route as AuthenticatedProjectProjectIdMediaRouteImport } from './routes/_authenticated/project.$projectId/media'
-import { Route as AuthenticatedProjectProjectIdDiscoverabilityRouteImport } from './routes/_authenticated/project.$projectId/discoverability'
 import { Route as AuthenticatedProjectProjectIdBrandingRouteImport } from './routes/_authenticated/project.$projectId/branding'
-import { Route as AuthenticatedProjectProjectIdBillingRouteImport } from './routes/_authenticated/project.$projectId/billing'
 import { Route as AuthenticatedProjectProjectIdAnalyticsRouteImport } from './routes/_authenticated/project.$projectId/analytics'
+import { Route as AuthenticatedProjectProjectIdDiscoverabilityRouteImport } from './routes/_authenticated/project.$projectId/_discoverability'
 import { Route as AuthenticatedProjectProjectIdPreviewIndexRouteImport } from './routes/_authenticated/project.$projectId/preview.index'
 import { Route as AuthenticatedProjectProjectIdBlogIndexRouteImport } from './routes/_authenticated/project.$projectId/blog.index'
 import { Route as AuthenticatedProjectProjectIdPreviewSlugRouteImport } from './routes/_authenticated/project.$projectId/preview.$slug'
 import { Route as AuthenticatedProjectProjectIdPagePageIdRouteImport } from './routes/_authenticated/project.$projectId/page.$pageId'
 import { Route as AuthenticatedProjectProjectIdBlogPostIdRouteImport } from './routes/_authenticated/project.$projectId/blog.$postId'
 
+const SuccessRoute = SuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -66,6 +72,12 @@ const AuthenticatedProjectProjectIdWebsiteRoute =
     path: '/website',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
+const AuthenticatedProjectProjectIdSuccessRoute =
+  AuthenticatedProjectProjectIdSuccessRouteImport.update({
+    id: '/success',
+    path: '/success',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
 const AuthenticatedProjectProjectIdSettingsRoute =
   AuthenticatedProjectProjectIdSettingsRouteImport.update({
     id: '/settings',
@@ -84,28 +96,21 @@ const AuthenticatedProjectProjectIdMediaRoute =
     path: '/media',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
-const AuthenticatedProjectProjectIdDiscoverabilityRoute =
-  AuthenticatedProjectProjectIdDiscoverabilityRouteImport.update({
-    id: '/discoverability',
-    path: '/discoverability',
-    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
-  } as any)
 const AuthenticatedProjectProjectIdBrandingRoute =
   AuthenticatedProjectProjectIdBrandingRouteImport.update({
     id: '/branding',
     path: '/branding',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
-const AuthenticatedProjectProjectIdBillingRoute =
-  AuthenticatedProjectProjectIdBillingRouteImport.update({
-    id: '/billing',
-    path: '/billing',
-    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
-  } as any)
 const AuthenticatedProjectProjectIdAnalyticsRoute =
   AuthenticatedProjectProjectIdAnalyticsRouteImport.update({
     id: '/analytics',
     path: '/analytics',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdDiscoverabilityRoute =
+  AuthenticatedProjectProjectIdDiscoverabilityRouteImport.update({
+    id: '/_discoverability',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
 const AuthenticatedProjectProjectIdPreviewIndexRoute =
@@ -142,36 +147,36 @@ const AuthenticatedProjectProjectIdBlogPostIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/success': typeof SuccessRoute
   '/projects': typeof AuthenticatedProjectsRoute
-  '/project/$projectId': typeof AuthenticatedProjectProjectIdRouteWithChildren
+  '/project/$projectId': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
-  '/project/$projectId/billing': typeof AuthenticatedProjectProjectIdBillingRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
-  '/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
   '/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
+  '/project/$projectId/success': typeof AuthenticatedProjectProjectIdSuccessRoute
   '/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
   '/project/$projectId/': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/blog/$postId': typeof AuthenticatedProjectProjectIdBlogPostIdRoute
   '/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
   '/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
-  '/project/$projectId/blog': typeof AuthenticatedProjectProjectIdBlogIndexRoute
-  '/project/$projectId/preview': typeof AuthenticatedProjectProjectIdPreviewIndexRoute
+  '/project/$projectId/blog/': typeof AuthenticatedProjectProjectIdBlogIndexRoute
+  '/project/$projectId/preview/': typeof AuthenticatedProjectProjectIdPreviewIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/success': typeof SuccessRoute
   '/projects': typeof AuthenticatedProjectsRoute
+  '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
-  '/project/$projectId/billing': typeof AuthenticatedProjectProjectIdBillingRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
-  '/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
   '/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
+  '/project/$projectId/success': typeof AuthenticatedProjectProjectIdSuccessRoute
   '/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
-  '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/blog/$postId': typeof AuthenticatedProjectProjectIdBlogPostIdRoute
   '/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
   '/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
@@ -183,15 +188,16 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
+  '/success': typeof SuccessRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/project/$projectId': typeof AuthenticatedProjectProjectIdRouteWithChildren
+  '/_authenticated/project/$projectId/_discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/_authenticated/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
-  '/_authenticated/project/$projectId/billing': typeof AuthenticatedProjectProjectIdBillingRoute
   '/_authenticated/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
-  '/_authenticated/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/_authenticated/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/_authenticated/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
   '/_authenticated/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
+  '/_authenticated/project/$projectId/success': typeof AuthenticatedProjectProjectIdSuccessRoute
   '/_authenticated/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
   '/_authenticated/project/$projectId/': typeof AuthenticatedProjectProjectIdIndexRoute
   '/_authenticated/project/$projectId/blog/$postId': typeof AuthenticatedProjectProjectIdBlogPostIdRoute
@@ -205,36 +211,36 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/success'
     | '/projects'
     | '/project/$projectId'
     | '/project/$projectId/analytics'
-    | '/project/$projectId/billing'
     | '/project/$projectId/branding'
-    | '/project/$projectId/discoverability'
     | '/project/$projectId/media'
     | '/project/$projectId/pages'
     | '/project/$projectId/settings'
+    | '/project/$projectId/success'
     | '/project/$projectId/website'
     | '/project/$projectId/'
     | '/project/$projectId/blog/$postId'
     | '/project/$projectId/page/$pageId'
     | '/project/$projectId/preview/$slug'
-    | '/project/$projectId/blog'
-    | '/project/$projectId/preview'
+    | '/project/$projectId/blog/'
+    | '/project/$projectId/preview/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
+    | '/success'
     | '/projects'
+    | '/project/$projectId'
     | '/project/$projectId/analytics'
-    | '/project/$projectId/billing'
     | '/project/$projectId/branding'
-    | '/project/$projectId/discoverability'
     | '/project/$projectId/media'
     | '/project/$projectId/pages'
     | '/project/$projectId/settings'
+    | '/project/$projectId/success'
     | '/project/$projectId/website'
-    | '/project/$projectId'
     | '/project/$projectId/blog/$postId'
     | '/project/$projectId/page/$pageId'
     | '/project/$projectId/preview/$slug'
@@ -245,15 +251,16 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/login'
+    | '/success'
     | '/_authenticated/projects'
     | '/_authenticated/project/$projectId'
+    | '/_authenticated/project/$projectId/_discoverability'
     | '/_authenticated/project/$projectId/analytics'
-    | '/_authenticated/project/$projectId/billing'
     | '/_authenticated/project/$projectId/branding'
-    | '/_authenticated/project/$projectId/discoverability'
     | '/_authenticated/project/$projectId/media'
     | '/_authenticated/project/$projectId/pages'
     | '/_authenticated/project/$projectId/settings'
+    | '/_authenticated/project/$projectId/success'
     | '/_authenticated/project/$projectId/website'
     | '/_authenticated/project/$projectId/'
     | '/_authenticated/project/$projectId/blog/$postId'
@@ -267,10 +274,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
+  SuccessRoute: typeof SuccessRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/success': {
+      id: '/success'
+      path: '/success'
+      fullPath: '/success'
+      preLoaderRoute: typeof SuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -281,7 +296,7 @@ declare module '@tanstack/react-router' {
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -320,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectProjectIdWebsiteRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
+    '/_authenticated/project/$projectId/success': {
+      id: '/_authenticated/project/$projectId/success'
+      path: '/success'
+      fullPath: '/project/$projectId/success'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdSuccessRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
     '/_authenticated/project/$projectId/settings': {
       id: '/_authenticated/project/$projectId/settings'
       path: '/settings'
@@ -341,25 +363,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectProjectIdMediaRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
-    '/_authenticated/project/$projectId/discoverability': {
-      id: '/_authenticated/project/$projectId/discoverability'
-      path: '/discoverability'
-      fullPath: '/project/$projectId/discoverability'
-      preLoaderRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRouteImport
-      parentRoute: typeof AuthenticatedProjectProjectIdRoute
-    }
     '/_authenticated/project/$projectId/branding': {
       id: '/_authenticated/project/$projectId/branding'
       path: '/branding'
       fullPath: '/project/$projectId/branding'
       preLoaderRoute: typeof AuthenticatedProjectProjectIdBrandingRouteImport
-      parentRoute: typeof AuthenticatedProjectProjectIdRoute
-    }
-    '/_authenticated/project/$projectId/billing': {
-      id: '/_authenticated/project/$projectId/billing'
-      path: '/billing'
-      fullPath: '/project/$projectId/billing'
-      preLoaderRoute: typeof AuthenticatedProjectProjectIdBillingRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
     '/_authenticated/project/$projectId/analytics': {
@@ -369,17 +377,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectProjectIdAnalyticsRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
+    '/_authenticated/project/$projectId/_discoverability': {
+      id: '/_authenticated/project/$projectId/_discoverability'
+      path: ''
+      fullPath: '/project/$projectId'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
     '/_authenticated/project/$projectId/preview/': {
       id: '/_authenticated/project/$projectId/preview/'
       path: '/preview'
-      fullPath: '/project/$projectId/preview'
+      fullPath: '/project/$projectId/preview/'
       preLoaderRoute: typeof AuthenticatedProjectProjectIdPreviewIndexRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
     '/_authenticated/project/$projectId/blog/': {
       id: '/_authenticated/project/$projectId/blog/'
       path: '/blog'
-      fullPath: '/project/$projectId/blog'
+      fullPath: '/project/$projectId/blog/'
       preLoaderRoute: typeof AuthenticatedProjectProjectIdBlogIndexRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
@@ -408,13 +423,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedProjectProjectIdRouteChildren {
-  AuthenticatedProjectProjectIdAnalyticsRoute: typeof AuthenticatedProjectProjectIdAnalyticsRoute
-  AuthenticatedProjectProjectIdBillingRoute: typeof AuthenticatedProjectProjectIdBillingRoute
-  AuthenticatedProjectProjectIdBrandingRoute: typeof AuthenticatedProjectProjectIdBrandingRoute
   AuthenticatedProjectProjectIdDiscoverabilityRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
+  AuthenticatedProjectProjectIdAnalyticsRoute: typeof AuthenticatedProjectProjectIdAnalyticsRoute
+  AuthenticatedProjectProjectIdBrandingRoute: typeof AuthenticatedProjectProjectIdBrandingRoute
   AuthenticatedProjectProjectIdMediaRoute: typeof AuthenticatedProjectProjectIdMediaRoute
   AuthenticatedProjectProjectIdPagesRoute: typeof AuthenticatedProjectProjectIdPagesRoute
   AuthenticatedProjectProjectIdSettingsRoute: typeof AuthenticatedProjectProjectIdSettingsRoute
+  AuthenticatedProjectProjectIdSuccessRoute: typeof AuthenticatedProjectProjectIdSuccessRoute
   AuthenticatedProjectProjectIdWebsiteRoute: typeof AuthenticatedProjectProjectIdWebsiteRoute
   AuthenticatedProjectProjectIdIndexRoute: typeof AuthenticatedProjectProjectIdIndexRoute
   AuthenticatedProjectProjectIdBlogPostIdRoute: typeof AuthenticatedProjectProjectIdBlogPostIdRoute
@@ -426,20 +441,20 @@ interface AuthenticatedProjectProjectIdRouteChildren {
 
 const AuthenticatedProjectProjectIdRouteChildren: AuthenticatedProjectProjectIdRouteChildren =
   {
-    AuthenticatedProjectProjectIdAnalyticsRoute:
-      AuthenticatedProjectProjectIdAnalyticsRoute,
-    AuthenticatedProjectProjectIdBillingRoute:
-      AuthenticatedProjectProjectIdBillingRoute,
-    AuthenticatedProjectProjectIdBrandingRoute:
-      AuthenticatedProjectProjectIdBrandingRoute,
     AuthenticatedProjectProjectIdDiscoverabilityRoute:
       AuthenticatedProjectProjectIdDiscoverabilityRoute,
+    AuthenticatedProjectProjectIdAnalyticsRoute:
+      AuthenticatedProjectProjectIdAnalyticsRoute,
+    AuthenticatedProjectProjectIdBrandingRoute:
+      AuthenticatedProjectProjectIdBrandingRoute,
     AuthenticatedProjectProjectIdMediaRoute:
       AuthenticatedProjectProjectIdMediaRoute,
     AuthenticatedProjectProjectIdPagesRoute:
       AuthenticatedProjectProjectIdPagesRoute,
     AuthenticatedProjectProjectIdSettingsRoute:
       AuthenticatedProjectProjectIdSettingsRoute,
+    AuthenticatedProjectProjectIdSuccessRoute:
+      AuthenticatedProjectProjectIdSuccessRoute,
     AuthenticatedProjectProjectIdWebsiteRoute:
       AuthenticatedProjectProjectIdWebsiteRoute,
     AuthenticatedProjectProjectIdIndexRoute:
@@ -480,6 +495,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
+  SuccessRoute: SuccessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

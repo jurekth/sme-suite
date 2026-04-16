@@ -27,6 +27,7 @@ import { LoaderLink } from "@/components/loader-link"
 import { BrandingPanel } from "./BrandingPanel"
 import { SectionsPanel } from "./SectionsPanel"
 import { useSidebarNav } from "@f/page-editor/lib/sidebar-nav-context"
+import { Separator } from "@/components/ui/separator"
 
 // =============================================================================
 // TYPES
@@ -98,10 +99,6 @@ function PagesPanel() {
   )
 }
 
-// =============================================================================
-// SIDEBAR COMPONENT
-// =============================================================================
-
 export function PageEditorSidebar() {
   // Get navigation from context (provided by SidebarNavProvider in page-editor-route)
   const { push, pop, stack, direction } = useSidebarNav()
@@ -145,10 +142,11 @@ export function PageEditorSidebar() {
 
   return (
     <div className="flex flex-col bg-sidebar h-full">
-      <Sidebar collapsible="none" className="w-100 border-r h-full bg-background overflow-hidden">
+
+      <Sidebar collapsible="none" className={`${stack[0]?.id == "branding" ? "w-100" : "w-64"} animate-in slide-in-from-left-100 duration-300 ease-in-out border-r h-full bg-background overflow-hidden`}>
 
         {/* HEADER */}
-        <SidebarHeader className="px-5 pt-4 overflow-hidden relative h-14">
+        <SidebarHeader className="px-5 overflow-hidden relative h-14  ">
           <AnimatePresence mode="popLayout" initial={false} custom={direction}>
             <motion.div
               key={stackKey + "-header"}
@@ -158,7 +156,7 @@ export function PageEditorSidebar() {
               animate="center"
               exit="exit"
               transition={snappyTransition}
-              className="flex items-center gap-2 w-full h-full absolute inset-0 px-5 pt-4"
+              className="flex items-center gap-2 w-full h-full absolute inset-0 px-5 rounded-br-2xl border-b border-border"
             >
               {canGoBack ? (
                 <Button

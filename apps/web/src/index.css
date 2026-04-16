@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@daveyplate/better-auth-ui/css";
+@import "flag-icons/css/flag-icons.min.css";
 @source "../../../packages/editor-content/src";
 
 @custom-variant dark (&:is(.dark *));

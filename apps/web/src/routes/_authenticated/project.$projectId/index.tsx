@@ -1,21 +1,21 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { 
-  Card, 
-  CardContent, 
-  CardHeader, 
-  CardTitle, 
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
   CardDescription,
   CardFooter
 } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import Loader from '@/components/loader'
@@ -24,25 +24,25 @@ import { useProject } from '@/hooks/use-project'
 import { orpc } from '@/utils/orpc'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useEffect, useState } from 'react'
-import { 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { 
-  FileText, 
-  ArrowRight, 
-  Activity, 
-  Plus, 
-  BarChart2, 
-  Globe, 
-  Users, 
-  MousePointerClick, 
-  CheckCircle2, 
+import {
+  FileText,
+  ArrowRight,
+  Activity,
+  Plus,
+  BarChart2,
+  Globe,
+  Users,
+  MousePointerClick,
+  CheckCircle2,
   Circle,
   ExternalLink,
   Zap,
@@ -64,7 +64,7 @@ function formatRelativeTime(date: Date | string | null | undefined): string {
   const diffMins = Math.floor(diffMs / 60000)
   const diffHours = Math.floor(diffMs / 3600000)
   const diffDays = Math.floor(diffMs / 86400000)
-  
+
   if (diffMins < 1) return 'Just now'
   if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`
   if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
@@ -74,19 +74,19 @@ function formatRelativeTime(date: Date | string | null | undefined): string {
 
 function useBrandingVisited(projectId: string) {
   const [hasVisited, setHasVisited] = useState(false)
-  
+
   useEffect(() => {
     const key = `branding_visited_${projectId}`
     const visited = localStorage.getItem(key) === 'true'
     setHasVisited(visited)
   }, [projectId])
-  
+
   const markVisited = () => {
     const key = `branding_visited_${projectId}`
     localStorage.setItem(key, 'true')
     setHasVisited(true)
   }
-  
+
   return { hasVisited, markVisited }
 }
 
@@ -107,19 +107,19 @@ function RouteComponent() {
     const today = new Date()
     const startDate = new Date()
     startDate.setDate(today.getDate() - 7)
-    return { 
-      from: startDate.toISOString(), 
+    return {
+      from: startDate.toISOString(),
       to: today.toISOString()
     }
   }, [])
 
   const { data: analyticsData, isLoading: isAnalyticsLoading } = useQuery(
-    orpc.analytics.getDashboardStats.queryOptions({ 
-      input: { 
+    orpc.analytics.getDashboardStats.queryOptions({
+      input: {
         projectId,
         from,
         to
-      } 
+      }
     })
   )
 
@@ -134,7 +134,7 @@ function RouteComponent() {
     { id: 4, label: "Connect a custom domain", completed: !!project.subdomain },
     { id: 5, label: "Publish your site", completed: project.isPublished },
   ]
-  
+
   const completedSteps = onboardingSteps.filter(s => s.completed).length
   const progressPercentage = (completedSteps / onboardingSteps.length) * 100
 
@@ -151,7 +151,7 @@ function RouteComponent() {
   // Format analytics data for the chart
   const trafficData = useMemo(() => {
     if (!analyticsData?.traffic) return []
-    
+
     // Generate array of last 7 days
     const dates = []
     for (let i = 6; i >= 0; i--) {
@@ -159,14 +159,14 @@ function RouteComponent() {
       d.setDate(d.getDate() - i)
       dates.push(d.toISOString().split('T')[0])
     }
-    
+
     const dataMap = new Map(analyticsData.traffic.map(d => [d.date, d]))
-    
+
     return dates.map(dateStr => {
       const entry = dataMap.get(dateStr)
       const dateObj = new Date(dateStr)
       const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' })
-      
+
       return {
         name: dayName,
         visits: entry?.visitors || 0,
@@ -176,12 +176,12 @@ function RouteComponent() {
   }, [analyticsData])
 
   // Analytics stats
-  const stats = analyticsData?.kpi || { 
-    visitors: 0, 
-    pageviews: 0, 
-    bounceRate: 0, 
-    avgDuration: 0, 
-    activeNow: 0 
+  const stats = analyticsData?.kpi || {
+    visitors: 0,
+    pageviews: 0,
+    bounceRate: 0,
+    avgDuration: 0,
+    activeNow: 0
   }
 
   const formatDuration = (seconds: number) => {
@@ -193,7 +193,7 @@ function RouteComponent() {
   return (
     <SiteWrapper title="Overview">
       <div className="space-y-6 p-6 max-w-7xl mx-auto w-full animate-in fade-in duration-500">
-        
+
         {/* --- Header Actions --- */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -204,14 +204,14 @@ function RouteComponent() {
             {project.isPublished && project.subdomain && (
               <Button asChild variant="secondary" className="h-9">
                 <a href={`https://${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}`} target="_blank" rel="noreferrer">
-                  <ExternalLink className="mr-2 h-4 w-4" />
+                  <ExternalLink className="h-4 w-4" />
                   View Live Site
                 </a>
               </Button>
             )}
             <Button asChild className="h-9">
               <Link to="/project/$projectId/pages" params={{ projectId }}>
-                 Edit Website <ArrowRight className="ml-2 h-4 w-4" />
+                Edit Website <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </div>
@@ -239,7 +239,7 @@ function RouteComponent() {
             <CardContent>
               <div className="text-2xl font-bold">{project.pages.length}</div>
               <p className="text-xs text-muted-foreground mt-1">
-                {mostRecentPage?.updatedAt 
+                {mostRecentPage?.updatedAt
                   ? `Last updated ${formatRelativeTime(mostRecentPage.updatedAt)}`
                   : 'No updates yet'}
               </p>
@@ -273,7 +273,7 @@ function RouteComponent() {
                     Live
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {project.subdomain 
+                    {project.subdomain
                       ? `Live at ${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}`
                       : "Your site is online and reachable."}
                   </p>
@@ -295,7 +295,7 @@ function RouteComponent() {
 
         {/* --- Main Content Grid --- */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-          
+
           {/* Main Chart (Visitors) */}
           <Card className="col-span-4 lg:col-span-4">
             <CardHeader>
@@ -315,34 +315,35 @@ function RouteComponent() {
                     <AreaChart data={trafficData}>
                       <defs>
                         <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#8884d8" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#8884d8" stopOpacity={0}/>
+                          <stop offset="5%" stopColor="#8884d8" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#8884d8" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                      <XAxis 
-                        dataKey="name" 
-                        stroke="#888888" 
-                        fontSize={12} 
-                        tickLine={false} 
+                      <XAxis
+                        dataKey="name"
+                        stroke="#888888"
+                        fontSize={12}
+                        tickLine={false}
                         axisLine={false}
                       />
-                      <YAxis 
-                        stroke="#888888" 
-                        fontSize={12} 
-                        tickLine={false} 
-                        axisLine={false} 
+                      <YAxis
+                        stroke="#888888"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
                         tickFormatter={(value) => `${value}`}
                       />
-                      <Tooltip 
-                          contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
+                      <Tooltip
+                        contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
+                        labelFormatter={((label) => "Visits")}
                       />
-                      <Area 
-                        type="monotone" 
-                        dataKey="visits" 
-                        stroke="#8884d8" 
-                        fillOpacity={1} 
-                        fill="url(#colorVisits)" 
+                      <Area
+                        type="monotone"
+                        dataKey="visits"
+                        stroke="#8884d8"
+                        fillOpacity={1}
+                        fill="url(#colorVisits)"
                         strokeWidth={2}
                       />
                     </AreaChart>
@@ -358,10 +359,10 @@ function RouteComponent() {
 
           {/* Getting Started / Onboarding Card */}
           <Card className="col-span-4 md:col-span-2 lg:col-span-3 flex flex-col py-0 gap-0 overflow-hidden">
-  
+
             <CardHeader className="pt-6">
               <CardTitle className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-yellow-500 fill-yellow-500" /> 
+                <Zap className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                 Getting Started
               </CardTitle>
               <CardDescription>
@@ -372,72 +373,72 @@ function RouteComponent() {
             <CardContent className="flex-1 pb-6">
               <div className="mb-6 space-y-2">
                 <div className="flex justify-between text-sm font-medium">
-                    <span>Progress</span>
-                    <span>{Math.round(progressPercentage)}%</span>
+                  <span>Progress</span>
+                  <span>{Math.round(progressPercentage)}%</span>
                 </div>
                 <Progress value={progressPercentage} className="h-2" />
               </div>
 
               <div className="space-y-4">
                 {onboardingSteps.map((step) => (
-                    <div key={step.id} className="flex items-center gap-3">
-                        {step.completed ? (
-                            <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                        ) : (
-                            <Circle className="h-5 w-5 text-muted-foreground mt-0.5" />
-                        )}
-                        <div className={`space-y-1 ${step.completed ? 'opacity-50 line-through' : ''}`}>
-                            <p className="text-sm font-medium leading-none">{step.label}</p>
-                        </div>
-                        {!step.completed && step.id === 3 && (
-                             <Button 
-                               size="sm" 
-                               variant="secondary" 
-                               className="ml-auto h-6 text-xs" 
-                               asChild
-                               onClick={markBrandingVisited}
-                             >
-                                <Link to="/project/$projectId/branding" params={{ projectId }}>
-                                    Go
-                                </Link>
-                             </Button>
-                        )}
-                        {!step.completed && step.id === 4 && (
-                             <Button
-                               size="sm"
-                               variant="secondary"
-                               className="ml-auto h-6 text-xs"
-                               onClick={() => openSettings(projectId)}
-                             >
-                                Go
-                             </Button>
-                        )}
-                        {!step.completed && step.id === 5 && (
-                             <Button
-                               size="sm"
-                               variant="secondary"
-                               className="ml-auto h-6 text-xs"
-                               onClick={() => openSettings(projectId)}
-                             >
-                                Go
-                             </Button>
-                        )}
+                  <div key={step.id} className="flex items-center gap-3">
+                    {step.completed ? (
+                      <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
+                    ) : (
+                      <Circle className="h-5 w-5 text-muted-foreground mt-0.5" />
+                    )}
+                    <div className={`space-y-1 ${step.completed ? 'opacity-50 line-through' : ''}`}>
+                      <p className="text-sm font-medium leading-none">{step.label}</p>
                     </div>
+                    {!step.completed && step.id === 3 && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="ml-auto h-6 text-xs"
+                        asChild
+                        onClick={markBrandingVisited}
+                      >
+                        <Link to="/project/$projectId/branding" params={{ projectId }}>
+                          Go
+                        </Link>
+                      </Button>
+                    )}
+                    {!step.completed && step.id === 4 && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="ml-auto h-6 text-xs"
+                        onClick={() => openSettings(projectId)}
+                      >
+                        Go
+                      </Button>
+                    )}
+                    {!step.completed && step.id === 5 && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="ml-auto h-6 text-xs"
+                        onClick={() => openSettings(projectId)}
+                      >
+                        Go
+                      </Button>
+                    )}
+                  </div>
                 ))}
               </div>
             </CardContent>
 
             <CardFooter className="bg-muted/50 p-6 border-t">
-                 <p className="text-xs text-muted-foreground">Need help? <a href="#" className="underline">Contact Support</a></p>
+              <p className="text-xs text-muted-foreground">Need help? <a href="#" className="underline">Contact Support</a></p>
             </CardFooter>
           </Card>
         </div>
 
         {/* --- Bottom Row: Quick Actions & Leads --- */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-          
-           {/* Recent Leads / Activity */}
-           <Card className="col-span-4">
+
+          {/* Recent Leads / Activity */}
+          <Card className="col-span-4">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Recent Leads</CardTitle>
@@ -457,52 +458,52 @@ function RouteComponent() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                    <TableRow>
-                        <TableCell colSpan={3} className="text-center h-24 text-muted-foreground">
-                            Form submissions coming soon. Share your site to get started!
-                        </TableCell>
-                    </TableRow>
+                  <TableRow>
+                    <TableCell colSpan={3} className="text-center h-24 text-muted-foreground">
+                      Form submissions coming soon. Share your site to get started!
+                    </TableCell>
+                  </TableRow>
                 </TableBody>
               </Table>
             </CardContent>
           </Card>
 
-           {/* Quick Actions / Upsell */}
-           <Card className="col-span-4 lg:col-span-3 border-dashed bg-muted/20">
-             <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-             </CardHeader>
-             <CardContent className="grid gap-3">
-                <Button variant="outline" className="justify-start h-12" asChild>
-                    <Link to="/project/$projectId/pages" params={{ projectId }}>
-                        <Plus className="mr-2 h-4 w-4 bg-primary text-primary-foreground rounded-full p-0.5" />
-                        Create New Page
-                    </Link>
-                </Button>
-                <UpgradeDialog
-                  featureName="Custom domains"
-                  onSubscribedClick={() => openSettings(projectId)}
-                >
-                  {({ onClick, disabled }) => (
-                    <Button
-                      variant="outline"
-                      className="justify-start h-12"
-                      onClick={onClick}
-                      disabled={disabled}
-                    >
-                        <Globe className="mr-2 h-4 w-4" />
-                        Connect Custom Domain
-                    </Button>
-                  )}
-                </UpgradeDialog>
-                <Button variant="outline" className="justify-start h-12" asChild>
-                    <Link to="/project/$projectId/discoverability" params={{ projectId }}>
-                        <BarChart2 className="mr-2 h-4 w-4" />
-                        Configure SEO Settings
-                    </Link>
-                </Button>
-             </CardContent>
-           </Card>
+          {/* Quick Actions / Upsell */}
+          <Card className="col-span-4 lg:col-span-3 border-dashed bg-muted/20">
+            <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3">
+              <Button variant="outline" className="justify-start h-12" asChild>
+                <Link to="/project/$projectId/pages" params={{ projectId }}>
+                  <Plus className="mr-2 h-4 w-4 bg-primary text-primary-foreground rounded-full p-0.5" />
+                  Create New Page
+                </Link>
+              </Button>
+              <UpgradeDialog
+                featureName="Custom domains"
+                onSubscribedClick={() => openSettings(projectId)}
+              >
+                {({ onClick, disabled }) => (
+                  <Button
+                    variant="outline"
+                    className="justify-start h-12"
+                    onClick={onClick}
+                    disabled={disabled}
+                  >
+                    <Globe className="mr-2 h-4 w-4" />
+                    Connect Custom Domain
+                  </Button>
+                )}
+              </UpgradeDialog>
+              <Button variant="outline" className="justify-start h-12" asChild>
+                <Link to="/project/$projectId/discoverability" params={{ projectId }}>
+                  <BarChart2 className="mr-2 h-4 w-4" />
+                  Configure SEO Settings
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
 
         </div>
       </div>

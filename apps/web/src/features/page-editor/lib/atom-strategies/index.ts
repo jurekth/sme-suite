@@ -24,6 +24,7 @@ export { badgeStrategy } from './badge-strategy';
 export { linkStrategy } from './link-strategy';
 export { textStrategy } from './text-strategy';
 export { imageStrategy } from './image-strategy';
+export { videoStrategy } from './video-strategy';
 export { iconStrategy } from './icon-strategy';
 export { dividerStrategy } from './divider-strategy';
 export { blogPostCardStrategy } from './blog-post-card-strategy';

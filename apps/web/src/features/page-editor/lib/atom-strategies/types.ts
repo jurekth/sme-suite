@@ -94,7 +94,7 @@ export type AnyAtomStrategy = AtomStrategy<any>;
  * A registry mapping component variants to their strategies.
  */
 export type AtomStrategyRegistry = {
-  [K in ComponentVariant]: AnyAtomStrategy;
+  [K in ComponentVariant]?: AnyAtomStrategy;
 };
 
 /**

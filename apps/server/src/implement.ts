@@ -13,7 +13,6 @@ import {
     deleteMedia
 } from "./media";
 import { createBlogPost, deleteBlogPost, getAllBlogPosts, getOneBlogPost, updateBlogPost } from "./blog";
-import { getActiveSubscription, getCheckoutUrl, getPortalUrl } from "./subscription";
 
 export const appRouter = publicProcedure.router({
     project: {
@@ -51,11 +50,6 @@ export const appRouter = publicProcedure.router({
         update: updateBlogPost,
         delete: deleteBlogPost,
     },
-    subscription: {
-        getActive: getActiveSubscription,
-        getCheckoutUrl: getCheckoutUrl,
-        getPortalUrl: getPortalUrl,
-    }
 })
 
 export type AppRouter = typeof appRouter;

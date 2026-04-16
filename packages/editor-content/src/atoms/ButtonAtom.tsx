@@ -38,16 +38,39 @@ const SIZE_CLASSES = {
   lg: 'h-12 px-6 text-base',
 } as const;
 
-/**
- * Variant class mappings using theme-* theme colors
- * Note: Primary variant background is handled via inline style for OKLCH gradient
- */
-const VARIANT_CLASSES = {
-  primary: 'text-theme-primary-foreground hover:brightness-105',
-  secondary: 'bg-theme-secondary text-theme-secondary-foreground hover:opacity-90',
-  outline: 'bg-transparent text-theme-primary border-2 border-theme-primary hover:bg-theme-primary/10',
-  ghost: 'bg-transparent text-theme-foreground hover:bg-theme-muted',
-} as const;
+function getVariantStyle(variant: NonNullable<ButtonAtomProps['variant']>): React.CSSProperties {
+  switch (variant) {
+    case 'secondary':
+      return {
+        background: 'var(--color-theme-secondary-raw)',
+        color: 'var(--color-theme-secondary-foreground-raw)',
+      };
+    case 'outline':
+      return {
+        background: 'transparent',
+        borderColor: 'var(--color-theme-primary-raw)',
+        color: 'var(--color-theme-primary-raw)',
+        borderWidth: '2px',
+        borderStyle: 'solid',
+      };
+    case 'ghost':
+      return {
+        background: 'transparent',
+        borderColor: 'transparent',
+        color: 'var(--color-theme-foreground-raw)',
+      };
+    case 'primary':
+    default:
+      return {
+        background: `linear-gradient(
+          to bottom,
+          oklch(from var(--color-theme-primary-raw) calc(l + 0.04) c h),
+          var(--color-theme-primary-raw)
+        )`,
+        color: 'var(--color-theme-primary-foreground-raw)',
+      };
+  }
+}
 
 /**
  * ButtonAtom Component
@@ -64,20 +87,10 @@ export const ButtonAtom: React.FC<ButtonAtomProps> = ({
   className,
   disabled = false,
 }) => {
-  // Build style object - primary variant gets OKLCH gradient
   const style: React.CSSProperties = {
     fontFamily: 'var(--font-theme-body)',
+    ...getVariantStyle(variant),
   };
-
-  if (variant === 'primary') {
-    // Use CSS relative color syntax to create gradient
-    // Top: primary with +10% lightness, Bottom: primary color
-    style.background = `linear-gradient(
-      to bottom,
-      oklch(from var(--color-theme-primary-raw) calc(l + 0.04) c h),
-      var(--color-theme-primary-raw)
-    )`;
-  }
 
   return (
     <button
@@ -85,7 +98,6 @@ export const ButtonAtom: React.FC<ButtonAtomProps> = ({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        // Base styles
         'inline-flex items-center justify-center gap-2',
         'leading-none',
         'rounded-[var(--radius-theme)]',
@@ -93,13 +105,13 @@ export const ButtonAtom: React.FC<ButtonAtomProps> = ({
         'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-theme-primary',
         'active:scale-[0.98]',
         'select-none',
-        // Disabled state
         disabled && 'opacity-50 cursor-not-allowed',
         !disabled && 'cursor-pointer',
-        // Size classes
+        variant === 'primary' && 'hover:brightness-105',
+        variant === 'secondary' && 'hover:opacity-90',
+        variant === 'outline' && 'hover:bg-theme-primary/10',
+        variant === 'ghost' && 'hover:bg-theme-muted',
         SIZE_CLASSES[size],
-        // Variant classes
-        VARIANT_CLASSES[variant],
         className
       )}
       style={style}

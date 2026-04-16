@@ -74,7 +74,7 @@ interface SectionNode extends BaseNode {
 ```typescript
 interface ComponentNode extends BaseNode {
   type: 'COMPONENT';
-  componentType: ComponentVariant;   // 'button', 'text', 'image'
+  componentType: ComponentVariant;   // 'button', 'text', 'image', 'video'
   props: ComponentProps;             // Component-specific data
 }
 ```
@@ -129,6 +129,7 @@ export const ATOM_REGISTRY = {
   badge: BadgeAtom,
   text: TextAtom,
   image: ImageAtom,
+  video: VideoAtom,
   // ...
 } as const;
 ```
@@ -641,6 +642,7 @@ features/page-editor/
 │       ├── divider-strategy.tsx
 │       ├── icon-strategy.tsx
 │       ├── image-strategy.tsx
+│       ├── video-strategy.tsx
 │       ├── link-strategy.tsx
 │       └── text-strategy.tsx
 ├── components/
@@ -661,6 +663,7 @@ editor-content/
 │   ├── TextAtom.tsx          # Leaf text component
 │   ├── ButtonAtom.tsx        # Leaf button component
 │   ├── ImageAtom.tsx         # Image with S3 integration
+│   ├── VideoAtom.tsx         # Video player (YouTube, Vimeo, self-hosted)
 │   └── ...
 └── sections/
     ├── hero/

@@ -57,6 +57,7 @@ export const SLOT_ORIENTATIONS: Record<string, SlotOrientation> = {
   body: 'vertical',
   header: 'vertical',
   media: 'vertical',
+  video: 'vertical',
   items: 'vertical',
   testimonial: 'vertical',
   stats: 'vertical',
@@ -117,7 +118,8 @@ export const SLOT_ALLOWED_COMPONENTS: Record<string, string[] | 'all'> = {
   cta: ['button', 'link'],
   
   // Media slots
-  media: ['image', 'icon'],
+  media: ['image', 'video', 'icon'],
+  video: ['video', 'image'],
   logo: ['image', 'icon', 'text'],
   
   // Navigation slots

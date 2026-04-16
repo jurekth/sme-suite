@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { Plus, Type, MousePointer2, Image, Minus, Newspaper, Rows3 } from 'lucide-react';
+import { Plus, Type, MousePointer2, Image, Video, Minus, Newspaper, Rows3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -68,6 +68,29 @@ const SLOT_COMPONENTS: Record<string, ComponentOption[]> = {
     },
   ],
   media: [
+    {
+      type: 'image',
+      label: 'Image',
+      icon: <Image className="h-4 w-4" />,
+      description: 'Photo or graphic',
+      defaultProps: { src: 'https://via.placeholder.com/400x300', alt: 'Image', aspectRatio: '16/9', rounded: 'md' },
+    },
+    {
+      type: 'video',
+      label: 'Video',
+      icon: <Video className="h-4 w-4" />,
+      description: 'YouTube, Vimeo, or self-hosted video',
+      defaultProps: { videoSrc: '', videoProvider: 'self-hosted', autoplay: false, muted: false, loop: false, controls: true, aspectRatio: '16/9', rounded: 'md' },
+    },
+  ],
+  video: [
+    {
+      type: 'video',
+      label: 'Video',
+      icon: <Video className="h-4 w-4" />,
+      description: 'YouTube, Vimeo, or self-hosted video',
+      defaultProps: { videoSrc: '', videoProvider: 'self-hosted', autoplay: false, muted: false, loop: false, controls: true, aspectRatio: '16/9', rounded: 'md' },
+    },
     {
       type: 'image',
       label: 'Image',
@@ -141,6 +164,13 @@ const SLOT_COMPONENTS: Record<string, ComponentOption[]> = {
       icon: <Image className="h-4 w-4" />,
       description: 'Photo or graphic',
       defaultProps: { src: 'https://via.placeholder.com/400x300', alt: 'Image', aspectRatio: '16/9', rounded: 'md' },
+    },
+    {
+      type: 'video',
+      label: 'Video',
+      icon: <Video className="h-4 w-4" />,
+      description: 'YouTube, Vimeo, or self-hosted video',
+      defaultProps: { videoSrc: '', videoProvider: 'self-hosted', autoplay: false, muted: false, loop: false, controls: true, aspectRatio: '16/9', rounded: 'md' },
     },
     {
       type: 'blog-post-card',

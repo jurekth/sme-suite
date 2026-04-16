@@ -5,7 +5,11 @@
  */
 
 import { Link2 } from 'lucide-react';
-import { LinkAtom, type LinkAtomProps } from '@sme-suite/editor-content';
+import {
+  LinkAtom,
+  mapLinkProps as mapSharedLinkProps,
+  type LinkAtomProps,
+} from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
 import type { ComponentProps } from '../types';
 import { useNode } from '../store';
@@ -15,14 +19,7 @@ import { isComponentNode } from '../types';
  * Maps store ComponentProps to LinkAtomProps.
  */
 function mapLinkProps(props: ComponentProps): LinkAtomProps {
-  const linkSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-  
-  return {
-    label: (props.label as string) || 'Link',
-    href: (props.href as string) || '#',
-    variant: props.variant === 'primary' ? 'primary' : 'default',
-    size: linkSize,
-  };
+  return mapSharedLinkProps(props);
 }
 
 /**

@@ -3,9 +3,9 @@ import { PublicPageRenderer } from '@/features/page-editor/components/PublicRend
 import { orpc } from '@/utils/orpc'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import Loader from '@/components/loader'
-import { type BuilderState } from '@/features/page-editor/lib/types'
 import { useEffect } from 'react'
 import { getCachedSession } from '@/lib/session-cache'
+import { getProjectContentLocales, parsePageContent } from '@/features/page-editor/lib/localized-page-content'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/preview/$slug')({
   component: RouteComponent,
@@ -59,16 +59,14 @@ function RouteComponent() {
     return <div className="h-screen flex items-center justify-center text-red-500">Page not found</div>
   }
 
-  // Parse content safely
-  const content = (page.content as any) || {}
-  
-  // Handle both structure variations (nested page object or flat)
-  const pageNodes = content.page?.nodes || content.nodes || {}
-  const pageRootOrder = content.page?.rootOrder || content.rootOrder || []
+  const content = parsePageContent(page.content)
+  const { defaultLocale } = getProjectContentLocales(project.settings)
+  const pageNodes = content?.page.nodes || {}
+  const pageRootOrder = content?.page.rootOrder || []
 
   // Resolve branding: 1. Page override (if any) 2. Project settings 3. Default
   const projectBranding = (project.settings as any)?.branding;
-  const contentBranding = content.branding;
+  const contentBranding = content?.branding;
   
   const branding = contentBranding || projectBranding || {
       colors: {
@@ -92,6 +90,9 @@ function RouteComponent() {
 
   return (
     <PublicPageRenderer 
+        projectId={projectId}
+        locale={defaultLocale}
+        fallbackLocale={defaultLocale}
         content={{
             rootOrder: pageRootOrder,
             nodes: pageNodes

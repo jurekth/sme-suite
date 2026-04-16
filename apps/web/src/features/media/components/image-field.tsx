@@ -46,7 +46,7 @@ import { Slider } from '@/components/ui/slider'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
-import { ImagePickerDialog, type MediaImage } from './image-picker-dialog'
+import { ImagePickerPopover, type MediaImage } from './image-picker-popover'
 
 // =============================================================================
 // TYPES
@@ -143,9 +143,9 @@ export function ImageField({
   // Fetch signed URL for the selected image
   const { data: urlData } = useQuery({
     ...orpc.media.requestMediaUrl.queryOptions({
-      input: { 
-          id: value.mediaId as any,
-          options: { width: 400, resizeType: 'fit' }
+      input: {
+        id: value.mediaId as any,
+        options: { width: 400, resizeType: 'fit' }
       },
     }),
     enabled: !!value.mediaId,
@@ -205,7 +205,7 @@ export function ImageField({
               src={imageUrl}
               alt={value.alt || 'Selected image'}
               className="w-full h-full"
-              style={{ 
+              style={{
                 objectFit: value.objectFit,
                 opacity: value.opacity / 100,
               }}
@@ -346,7 +346,7 @@ export function ImageField({
       </div>
 
       {/* Image Picker Dialog */}
-      <ImagePickerDialog
+      <ImagePickerPopover
         projectId={projectId}
         open={pickerOpen}
         onOpenChange={setPickerOpen}

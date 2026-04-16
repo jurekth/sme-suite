@@ -18,19 +18,44 @@ import type {
   BlogPostMetaAtomProps,
 } from '../atoms';
 
+const BUTTON_VARIANTS = new Set<NonNullable<ButtonAtomProps['variant']>>([
+  'primary',
+  'secondary',
+  'outline',
+  'ghost',
+]);
+
+const BADGE_VARIANTS = new Set<NonNullable<BadgeAtomProps['variant']>>([
+  'primary',
+  'secondary',
+  'accent',
+  'outline',
+]);
+
+const LINK_VARIANTS = new Set<NonNullable<LinkAtomProps['variant']>>([
+  'default',
+  'muted',
+  'primary',
+  'underline',
+]);
+
 /**
  * Maps generic ComponentProps to ButtonAtomProps.
  */
 export function mapButtonProps(props: ComponentProps): ButtonAtomProps {
-  const buttonVariant = props.variant as ButtonAtomProps['variant'];
+  const buttonVariant = BUTTON_VARIANTS.has(props.variant as NonNullable<ButtonAtomProps['variant']>)
+    ? (props.variant as NonNullable<ButtonAtomProps['variant']>)
+    : 'primary';
   const buttonSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') 
     ? props.size 
     : 'md';
+  const label = typeof props.label === 'string' ? props.label : 'Button';
   
   return {
-    label: (props.label as string) || 'Button',
-    variant: buttonVariant || 'primary',
+    label,
+    variant: buttonVariant,
     size: buttonSize,
+    disabled: props.disabled === true,
   };
 }
 
@@ -41,11 +66,14 @@ export function mapBadgeProps(props: ComponentProps): BadgeAtomProps {
   const badgeSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') 
     ? props.size 
     : 'md';
+  const badgeVariant = BADGE_VARIANTS.has(props.variant as NonNullable<BadgeAtomProps['variant']>)
+    ? (props.variant as NonNullable<BadgeAtomProps['variant']>)
+    : 'primary';
+  const label = typeof props.label === 'string' ? props.label : 'Badge';
   
   return {
-    label: (props.label as string) || 'Badge',
-    variant: props.variant === 'secondary' ? 'secondary' :
-             props.variant === 'outline' ? 'outline' : 'primary',
+    label,
+    variant: badgeVariant,
     size: badgeSize,
   };
 }
@@ -57,12 +85,18 @@ export function mapLinkProps(props: ComponentProps): LinkAtomProps {
   const linkSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') 
     ? props.size 
     : 'md';
+  const linkVariant = LINK_VARIANTS.has(props.variant as NonNullable<LinkAtomProps['variant']>)
+    ? (props.variant as NonNullable<LinkAtomProps['variant']>)
+    : 'default';
+  const label = typeof props.label === 'string' ? props.label : 'Link';
+  const href = typeof props.href === 'string' && props.href.length > 0 ? props.href : '#';
   
   return {
-    label: (props.label as string) || 'Link',
-    href: (props.href as string) || '#',
-    variant: props.variant === 'primary' ? 'primary' : 'default',
+    label,
+    href,
+    variant: linkVariant,
     size: linkSize,
+    openInNewTab: props.openInNewTab === true,
   };
 }
 

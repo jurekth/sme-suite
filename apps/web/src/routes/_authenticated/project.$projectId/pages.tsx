@@ -118,7 +118,7 @@ function RouteComponent() {
                             </div>
 
                             <Button onClick={() => setIsCreateOpen(true)}>
-                                <Plus className="mr-2 h-4 w-4" /> Create Page
+                                <Plus className="h-4 w-4" /> Create Page
                             </Button>
                         </div>
                     </div>

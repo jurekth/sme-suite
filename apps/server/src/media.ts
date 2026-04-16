@@ -17,6 +17,7 @@ import { MediaIdSchema, ProjectIdSchema } from "@sme-suite/domain";
 import {
     generateS3Key,
     generatePresignedUploadUrl,
+    generatePresignedDownloadUrl,
     validateFile,
     getMediaType,
     checkFileExists,
@@ -55,7 +56,13 @@ export const requestMediaUrl = protectedProcedure.media.requestMediaUrl
             throw errors.NOT_FOUND();
         }
 
-        // Generate signed imgproxy URL
+        // Non-image types (video, document, other) go directly to S3
+        if (existingMedia.type !== 'image') {
+            const url = await generatePresignedDownloadUrl({ s3Key: existingMedia.s3Key });
+            return { url };
+        }
+
+        // Images go through imgproxy for optimization
         const url = getOptimizedImageUrl(existingMedia.s3Key, options);
         
         if (!url) {

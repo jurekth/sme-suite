@@ -3,11 +3,10 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useQuery, useMutation } from "@tanstack/react-query"
-import { authClient } from "@/lib/auth-client"
 import { env } from "@sme-suite/env/web"
 import { Check, CreditCard, Sparkles, ExternalLink } from "lucide-react"
 import { UpgradeDialog } from "@/features/billing/upgrade-dialog"
-import { getCurrentSubscription, type BillingSubscription } from "@/features/billing/subscription-state"
+import { createBillingPortalSession, fetchCurrentSubscription } from "@/features/billing/subscription-state"
 
 interface PriceInfo {
   unitAmount: number | null
@@ -37,9 +36,9 @@ function formatInterval(price: PriceInfo): string {
 }
 
 export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) {
-    const { data: subscriptions, isLoading } = useQuery({
-        queryKey: ["subscription", "list"],
-        queryFn: () => authClient.subscription.list(),
+    const { data: activeSubscription, isLoading } = useQuery({
+        queryKey: ["stripe", "subscription"],
+        queryFn: fetchCurrentSubscription,
     })
 
     const { data: priceInfo } = useQuery<PriceInfo>({
@@ -52,11 +51,9 @@ export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) 
     })
 
     const portal = useMutation({
-        mutationFn: () => authClient.subscription.billingPortal({
-            returnUrl: window.location.origin,
-        }),
+        mutationFn: () => createBillingPortalSession(window.location.origin),
         onSuccess: (data) => {
-            if (data?.data?.url) window.location.href = data.data.url
+            if (data?.url) window.location.href = data.url
         },
     })
 
@@ -72,9 +69,6 @@ export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) 
         )
     }
 
-    const activeSubscription = getCurrentSubscription(
-        subscriptions?.data as BillingSubscription[] | undefined,
-    )
     const hasActiveSubscription = !!activeSubscription
     const displayName = priceInfo?.productName || "Pro"
     const displayPrice = priceInfo ? formatPrice(priceInfo) : "$15"

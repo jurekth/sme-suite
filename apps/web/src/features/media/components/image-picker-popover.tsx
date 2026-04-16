@@ -1,8 +1,8 @@
 /**
- * ImagePickerDialog - Modal dialog for selecting images from the media library
+ * ImagePickerPopover - Modal dialog for selecting images from the media library
  * 
  * Usage:
- * <ImagePickerDialog
+ * <ImagePickerPopover
  *   projectId={projectId}
  *   open={open}
  *   onOpenChange={setOpen}
@@ -61,7 +61,7 @@ interface MediaListItem {
   height: number | null
 }
 
-export interface ImagePickerDialogProps {
+export interface ImagePickerPopoverProps {
   projectId: ProjectId
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -74,13 +74,13 @@ export interface ImagePickerDialogProps {
 // COMPONENT
 // =============================================================================
 
-export function ImagePickerDialog({
+export function ImagePickerPopover({
   projectId,
   open,
   onOpenChange,
   onSelect,
   selectedId,
-}: ImagePickerDialogProps) {
+}: ImagePickerPopoverProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -188,7 +188,7 @@ export function ImagePickerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent 
+      <DialogContent
         className="sm:max-w-[700px] max-h-[85vh] flex flex-col z-[200]"
         overlayClassName="z-[200]"
       >
@@ -328,9 +328,9 @@ function ImageGridItem({ item, isSelected, onSelect }: ImageGridItemProps) {
   // Fetch signed URL for viewing (using thumbnail preset)
   const { data: viewUrlData } = useQuery({
     ...orpc.media.requestMediaUrl.queryOptions({
-      input: { 
-          id: item.id as any,
-          options: { width: 300, resizeType: 'fit' }
+      input: {
+        id: item.id as any,
+        options: { width: 300, resizeType: 'fit' }
       },
     }),
     staleTime: 1000 * 60 * 60, // 1 hour
@@ -387,4 +387,4 @@ function ImageGridItem({ item, isSelected, onSelect }: ImageGridItemProps) {
   )
 }
 
-export default ImagePickerDialog
+export default ImagePickerPopover

@@ -187,6 +187,7 @@ export type ComponentVariant =
   | 'icon'
   | 'badge'
   | 'image'
+  | 'video'
   | 'text'
   | 'divider'
   | 'blog-post-card'
@@ -242,13 +243,25 @@ export interface ComponentProps {
   // Button/Link props
   label?: LocalizedPropValue;
   href?: string;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'default' | 'muted' | 'underline';
+  variant?: 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'default' | 'muted' | 'underline';
   /** Size for buttons/links/icons (sm, md, lg) */
   size?: 'sm' | 'md' | 'lg' | 'L' | 'XL' | '2XL' | '3XL' | 'SM' | 'Base' | 'LG';
+  disabled?: boolean;
+  openInNewTab?: boolean;
   
   // Image props
   src?: string;
   alt?: LocalizedPropValue;
+  
+  // Video props
+  videoSrc?: string;
+  videoProvider?: 'youtube' | 'vimeo' | 'self-hosted';
+  videoId?: string;
+  poster?: string;
+  autoplay?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  controls?: boolean;
   
   // Icon props
   iconName?: string;

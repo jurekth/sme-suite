@@ -58,11 +58,7 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
       data-section="hero"
       data-variant="split"
     >
-      {/* Subtle background texture line */}
-      <div
-        className="absolute inset-y-0 left-1/2 w-px bg-gradient-to-b from-transparent via-theme-border/60 to-transparent hidden lg:block"
-        aria-hidden="true"
-      />
+
 
       <div className="relative z-10 container mx-auto px-5 md:px-6 lg:px-8">
         <div
@@ -101,11 +97,7 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
             className={cn(
               // Aspect ratio + sizing
               'relative w-full aspect-[4/3] lg:aspect-square',
-              // Rounded + subtle ring
-              'rounded-2xl overflow-hidden',
-              'ring-1 ring-theme-border/50',
-              // Fallback bg
-              'bg-theme-muted/30',
+
               'flex items-center justify-center',
               mediaPosition === 'left' ? 'lg:order-1' : 'lg:order-2'
             )}

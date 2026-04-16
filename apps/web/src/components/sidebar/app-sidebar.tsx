@@ -7,7 +7,6 @@ import {
   IconChartBar,
   IconPalette
 } from "@tabler/icons-react"
-import { Compass } from "lucide-react"
 import { useParams } from "@tanstack/react-router"
 
 import { NavMain } from "@/components/nav-main"
@@ -20,7 +19,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail, // 1. Import this
+  SidebarRail,
 } from "@/components/ui/sidebar"
 import { NavFooter } from "./NavFooter"
 
@@ -44,11 +43,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       title: "Analytics",
       url: `/project/${projectId}/analytics`,
       icon: IconChartBar,
-    },
-    {
-      title: "Discoverability",
-      url: `/project/${projectId}/discoverability`,
-      icon: Compass,
     },
     {
       title: "Media",

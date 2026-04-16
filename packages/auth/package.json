@@ -9,19 +9,18 @@
       "default": "./src/*.ts"
     }
   },
-  "scripts": {
-  },
+  "scripts": {},
   "devDependencies": {
-    "typescript": "catalog:",
-    "@sme-suite/config": "workspace:*"
+    "@sme-suite/config": "workspace:*",
+    "stripe": "^22.0.0",
+    "typescript": "catalog:"
   },
   "dependencies": {
-    "better-auth": "catalog:",
-    "@polar-sh/better-auth": "catalog:",
-    "@polar-sh/sdk": "^0.34.16",
-    "dotenv": "catalog:",
-    "zod": "catalog:",
+    "@better-auth/stripe": "^1.6.4",
+    "@sme-suite/db": "workspace:*",
     "@sme-suite/env": "workspace:*",
-    "@sme-suite/db": "workspace:*"
+    "better-auth": "catalog:",
+    "dotenv": "catalog:",
+    "zod": "catalog:"
   }
 }

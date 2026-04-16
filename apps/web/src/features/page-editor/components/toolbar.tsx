@@ -34,13 +34,14 @@ import {
 import { usePage } from "@/hooks/use-page";
 import { useProject } from "@/hooks/use-project";
 import { Link, useParams } from "@tanstack/react-router";
-import type { SaveStatus } from "../hooks/usePagePersistence";
+import { usePagePersistence, type SaveStatus } from "../hooks/usePagePersistence";
 import { useMutation } from "@tanstack/react-query";
 import { orpc, queryClient } from "@/utils/orpc";
 import { toast } from "sonner";
 import { env } from "@sme-suite/env/web";
 import { useState } from "react";
 import { useContentLocale } from "../lib/content-locale-context";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface ToolbarProps {
   saveStatus: SaveStatus;
@@ -57,12 +58,13 @@ export const MiddleToolbar = ({ }) => {
 
   return <div className="flex">
     <div className="flex items-center gap-2">
+
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 rounded-md text-muted-foreground hover:text-foreground"
+            className="h-8 w-10 rounded-md text-muted-foreground hover:text-foreground bg-neutral-100"
             onClick={() => undo()}
             disabled={!canUndo}
           >
@@ -72,14 +74,15 @@ export const MiddleToolbar = ({ }) => {
         <TooltipContent side="bottom">Undo</TooltipContent>
       </Tooltip>
 
-      <h3>{page?.name}</h3>
-
+      <div className="px-2 h-8 rounded-md flex items-center">
+        <h3 className="font-medium tracking-tight">{page?.name}</h3>
+      </div>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="h-7 w-7 rounded-md text-muted-foreground hover:text-foreground"
+            className="h-8 w-10 rounded-md text-muted-foreground hover:text-foreground bg-neutral-100 px-6"
             onClick={() => redo()}
             disabled={!canRedo}
           >
@@ -96,8 +99,14 @@ export const RightToolbar = ({ }) => {
   const rootOrder = useBuilderStore((state) => state.page.rootOrder);
   const nodes = useBuilderStore((state) => state.page.nodes);
   const branding = useBuilderStore((state) => state.branding);
+  const { data: page } = usePage();
+  const { data: project } = useProject();
+  const { isSaving, saveStatus } = usePagePersistence();
   const [copied, setCopied] = useState(false);
   const { currentLocale, defaultLocale, locales, setCurrentLocale } = useContentLocale();
+  const previewTo = page.slug
+    ? '/project/$projectId/preview/$slug'
+    : '/project/$projectId/preview';
 
   const handleCopyState = async () => {
     const content = {
@@ -120,24 +129,49 @@ export const RightToolbar = ({ }) => {
 
   return (
     <div className="flex items-center gap-2">
-      <Select value={currentLocale} onValueChange={setCurrentLocale}>
-        <SelectTrigger className="h-8 w-[140px] gap-2">
-          <Globe className="h-4 w-4 text-muted-foreground" />
-          <SelectValue placeholder="Language" />
+      <SaveStatusIndicator status={saveStatus} />
+
+      <Select value={currentLocale} onValueChange={(value) => setCurrentLocale(value)}>
+        <SelectTrigger size="sm" className="w-[100px]">
+          <SelectValue placeholder={currentLocale} />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent align="start">
           {locales.map((locale) => (
             <SelectItem key={locale} value={locale}>
               <div className="flex items-center gap-2">
                 <span className="uppercase">{locale}</span>
-                {locale === defaultLocale ? (
-                  <span className="text-xs text-muted-foreground">Default</span>
-                ) : null}
               </div>
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button asChild variant="outline" size="sm" className="h-8 gap-2">
+            {page.slug ? (
+              <Link
+                to={previewTo}
+                params={{ projectId: project.id, slug: page.slug }}
+                target="_blank"
+              >
+                <Eye className="h-4 w-4" />
+                <span className="hidden sm:inline">Preview</span>
+              </Link>
+            ) : (
+              <Link
+                to={previewTo}
+                params={{ projectId: project.id }}
+                target="_blank"
+              >
+                <Eye className="h-4 w-4" />
+                <span className="hidden sm:inline">Preview</span>
+              </Link>
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Open preview</TooltipContent>
+      </Tooltip>
 
       <Tooltip>
         <TooltipTrigger asChild>
@@ -157,102 +191,6 @@ export const RightToolbar = ({ }) => {
   )
 }
 
-export const Toolbar = ({ saveStatus }: ToolbarProps) => {
-
-  const { projectId } = useParams({
-    from: "/_authenticated/project/$projectId/page/$pageId",
-  });
-
-  // Undo/Redo from temporal store
-
-
-  const publishProject = useMutation(
-    orpc.project.publish.mutationOptions({
-      onSuccess: (data) => {
-        toast.success(data.isPublished ? "Site published!" : "Site unpublished");
-        refetchProject();
-        queryClient.invalidateQueries({ queryKey: ['project'] });
-      },
-      onError: (error) => toast.error(error.message)
-    })
-  );
-
-  const isPublished = project?.isPublished ?? false;
-
-  const handlePublishToggle = () => {
-    publishProject.mutate({
-      id: projectId,
-      publish: !isPublished,
-    });
-  };
-
-  return (
-    <div className="flex items-center justify-between w-full px-2">
-      {/* Left: Page Info & Navigation */}
-      <div className="flex items-center gap-2">
-        {/* Page Selector */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8 gap-1.5 px-2 font-medium text-sm hover:bg-muted"
-            >
-              <Layout className="h-4 w-4 text-muted-foreground" />
-              <span className="truncate max-w-[120px] hidden sm:inline">
-                {page?.name || "Untitled"}
-              </span>
-              <ChevronDown className="h-3 w-3 text-muted-foreground" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">Switch page</TooltipContent>
-        </Tooltip>
-
-        <Separator orientation="vertical" className="h-4" />
-
-        {/* Undo/Redo */}
-
-      </div>
-
-      {/* Center: Save Status (minimal) */}
-      <div className="flex items-center">
-        <SaveStatusIndicator status={saveStatus} />
-      </div>
-
-      {/* Right: Preview & Publish */}
-      <div className="flex items-center gap-2">
-        {/* Combined Preview/Status Button */}
-
-
-        <Separator orientation="vertical" className="h-4" />
-
-
-        <Button
-          variant={isPublished ? "outline" : "default"}
-          size="sm"
-          className="h-8 gap-1.5 px-3"
-          onClick={handlePublishToggle}
-          disabled={publishProject.isPending}
-        >
-          {publishProject.isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : isPublished ? (
-            <>
-              <Globe className="h-4 w-4" />
-              <span className="hidden sm:inline">Unpublish</span>
-            </>
-          ) : (
-            <>
-              <Rocket className="h-4 w-4" />
-              <span className="hidden sm:inline">Publish</span>
-            </>
-          )}
-        </Button>
-
-      </div>
-    </div>
-  );
-};
 
 function SaveStatusIndicator({ status }: { status: SaveStatus }) {
   switch (status) {

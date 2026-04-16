@@ -20,7 +20,7 @@ import { PageCanvas } from "./PageCanvas";
 import { FloatingMenu } from "./FloatingMenu";
 import { usePagePersistence } from "../hooks/usePagePersistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
-import { MiddleToolbar, RightToolbar, Toolbar } from "./toolbar";
+import { MiddleToolbar, RightToolbar } from "./toolbar";
 import { Link } from "@tanstack/react-router";
 import { useProject } from "@/hooks/use-project";
 import { getProjectContentLocales } from "../lib/localized-page-content";

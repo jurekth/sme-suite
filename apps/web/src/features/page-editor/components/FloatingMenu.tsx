@@ -23,6 +23,8 @@ import {
   LayoutGrid,
   Maximize2,
   Loader2,
+  Video,
+  Play,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -40,7 +42,8 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { ImagePickerDialog, type MediaImage } from '@f/media';
+import { ImagePickerPopover, type MediaImage } from '@f/media';
+import { VideoQuickSelect, type VideoPickerResult } from '@f/media';
 import type { ProjectId, MediaId } from '@sme-suite/domain';
 import { useBuilderStore, useSelectedNode } from '@f/page-editor/lib/store';
 import {
@@ -52,6 +55,8 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { motion } from 'motion/react';
 import { Switch } from '@/components/ui/switch';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ImageQuickSelect } from '@/features/media/components/ImageQuickSelect';
 
 // =============================================================================
 // TYPES
@@ -407,6 +412,8 @@ const ComponentControls: React.FC<ComponentControlsProps> = ({
       return <BadgeControls component={component} onUpdate={onUpdate} />;
     case 'image':
       return <ImageControls component={component} onUpdate={onUpdate} />;
+    case 'video':
+      return <VideoControls component={component} onUpdate={onUpdate} />;
     default:
       return (
         <p className="text-xs text-muted-foreground italic">
@@ -428,14 +435,14 @@ interface TextControlsProps {
 const TextControls: React.FC<TextControlsProps> = ({ component, onUpdate }) => {
   const props = component.props;
   const textType = (props.as as 'heading' | 'paragraph' | 'eyebrow') || 'paragraph';
-  
+
   // Get available sizes based on text type
   const getSizes = () => {
     if (textType === 'heading') return ['L', 'XL', '2XL', '3XL'];
     if (textType === 'eyebrow') return ['SM', 'Base'];
     return ['SM', 'Base', 'LG'];
   };
-  
+
   const sizes = getSizes();
   const defaultSize = textType === 'heading' ? 'XL' : textType === 'eyebrow' ? 'SM' : 'Base';
   const currentSize = (props.size as string) || defaultSize;
@@ -477,7 +484,7 @@ const TextControls: React.FC<TextControlsProps> = ({ component, onUpdate }) => {
         />
       </div>
     </div>
-    
+
   );
 };
 
@@ -604,9 +611,9 @@ const ImageControls: React.FC<ImageControlsProps> = ({ component, onUpdate }) =>
   // Fetch signed URL for displaying the current image
   const { data: urlData, isLoading: isLoadingUrl } = useQuery({
     ...orpc.media.requestMediaUrl.queryOptions({
-      input: { 
-          id: mediaId as any,
-          options: { width: 400, resizeType: 'fit' }
+      input: {
+        id: mediaId as any,
+        options: { width: 400, resizeType: 'fit' }
       },
     }),
     enabled: !!mediaId,
@@ -626,38 +633,52 @@ const ImageControls: React.FC<ImageControlsProps> = ({ component, onUpdate }) =>
       {/* Image Preview with Select Button */}
       <div className="space-y-2">
         <Label className="text-xs text-muted-foreground">Image</Label>
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted border group cursor-pointer"
-        >
-          {imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={props.alt as string || 'Selected image'}
-              className="w-full h-full object-cover"
-            />
-          ) : isLoadingUrl && mediaId ? (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            </div>
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center text-muted-foreground">
-                <LayoutGrid className="h-6 w-6 mx-auto mb-1 opacity-50" />
-                <p className="text-[10px]">No image</p>
-              </div>
-            </div>
-          )}
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted border group cursor-pointer"
+            >
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt={props.alt as string || 'Selected image'}
+                  className="w-full h-full object-cover"
+                />
+              ) : isLoadingUrl && mediaId ? (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                </div>
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="text-center text-muted-foreground">
+                    <LayoutGrid className="h-6 w-6 mx-auto mb-1 opacity-50" />
+                    <p className="text-[10px]">No image</p>
+                  </div>
+                </div>
+              )}
 
-          {/* Hover overlay with Select button */}
-          <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border shadow-sm text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Select
-            </span>
-          </div>
-        </button>
+              {/* Hover overlay with Select button */}
+              <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
+                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border shadow-sm text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  Select
+                </span>
+              </div>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent side='left' sideOffset={16} className='z-[300]' align='start'>
+
+            <ImageQuickSelect
+              projectId={projectId as ProjectId}
+              open={pickerOpen}
+              onOpenChange={setPickerOpen}
+              onSelect={handleImageSelect}
+              selectedId={mediaId as MediaId | undefined}
+            />
+
+          </PopoverContent>
+        </Popover>
       </div>
 
       {/* Object Fit */}
@@ -698,13 +719,199 @@ const ImageControls: React.FC<ImageControlsProps> = ({ component, onUpdate }) =>
         onChange={(v) => onUpdate('rounded', v)}
       />
 
-      {/* Image Picker Dialog */}
-      <ImagePickerDialog
-        projectId={projectId as ProjectId}
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        onSelect={handleImageSelect}
-        selectedId={mediaId as MediaId | undefined}
+    </div>
+  );
+};
+
+// =============================================================================
+// VIDEO CONTROLS
+// =============================================================================
+
+interface VideoControlsProps {
+  component: ComponentNode;
+  onUpdate: (key: string, value: unknown) => void;
+}
+
+const VideoControls: React.FC<VideoControlsProps> = ({ component, onUpdate }) => {
+  const props = component.props;
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const { projectId } = useParams({ from: '/_authenticated/project/$projectId/page/$pageId' });
+
+  const mediaId = props.mediaId as string | undefined;
+
+  const { data: urlData, isLoading: isLoadingUrl } = useQuery({
+    ...orpc.media.requestMediaUrl.queryOptions({
+      input: { id: mediaId as any },
+    }),
+    enabled: !!mediaId,
+    staleTime: 1000 * 60 * 60,
+  });
+
+  const handleVideoSelect = (video: VideoPickerResult) => {
+    onUpdate('mediaId', video.id);
+  };
+
+  const hasVideo = mediaId || (props.videoSrc as string);
+  const isYouTubeOrVimeo = props.videoProvider === 'youtube' || props.videoProvider === 'vimeo';
+
+  return (
+    <div className="space-y-4">
+      {/* Video source tabs (self-hosted vs embed) */}
+      <div className="space-y-2">
+        <Label className="text-xs text-muted-foreground">Source</Label>
+        <div className="grid grid-cols-3 gap-1">
+          {(['self-hosted', 'youtube', 'vimeo'] as const).map((provider) => (
+            <button
+              key={provider}
+              type="button"
+              className={cn(
+                'px-2 py-1.5 text-xs rounded-md border transition-colors',
+                (props.videoProvider as string || 'self-hosted') === provider
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'bg-background hover:bg-muted border-input'
+              )}
+              onClick={() => onUpdate('videoProvider', provider)}
+            >
+              {provider === 'self-hosted' ? 'Upload' : provider === 'youtube' ? 'YouTube' : 'Vimeo'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Self-hosted: media picker */}
+      {!isYouTubeOrVimeo && (
+        <div className="space-y-2">
+          <Label className="text-xs text-muted-foreground">Video</Label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted border group cursor-pointer"
+              >
+                {hasVideo ? (
+                  isLoadingUrl && mediaId ? (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : urlData?.url ? (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/5">
+                      <Play className="h-8 w-8 text-muted-foreground/50" />
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Play className="h-8 w-8 text-muted-foreground/50" />
+                    </div>
+                  )
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-center text-muted-foreground">
+                      <Video className="h-6 w-6 mx-auto mb-1 opacity-50" />
+                      <p className="text-[10px]">No video</p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors">
+                  <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border shadow-sm text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                    Select
+                  </span>
+                </div>
+              </button>
+            </PopoverTrigger>
+            <PopoverContent side='left' sideOffset={16} className='z-[300]' align='start'>
+              <VideoQuickSelect
+                projectId={projectId as ProjectId}
+                open={pickerOpen}
+                onOpenChange={setPickerOpen}
+                onSelect={handleVideoSelect}
+                selectedId={mediaId as MediaId | undefined}
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
+      )}
+
+      {/* YouTube / Vimeo: video ID input */}
+      {isYouTubeOrVimeo && (
+        <div className="space-y-2">
+          <Label className="text-xs text-muted-foreground">
+            {props.videoProvider === 'youtube' ? 'YouTube Video ID or URL' : 'Vimeo Video ID or URL'}
+          </Label>
+          <input
+            type="text"
+            value={(props.videoId as string) || ''}
+            onChange={(e) => {
+              const val = e.target.value;
+              let id = val;
+              if (props.videoProvider === 'youtube') {
+                const match = val.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/);
+                if (match) id = match[1];
+              } else if (props.videoProvider === 'vimeo') {
+                const match = val.match(/vimeo\.com\/(\d+)/);
+                if (match) id = match[1];
+              }
+              onUpdate('videoId', id);
+            }}
+            placeholder={props.videoProvider === 'youtube' ? 'dQw4w9WgXcQ' : '123456789'}
+            className="w-full px-3 py-2 text-xs border rounded-md bg-background"
+          />
+        </div>
+      )}
+
+      {/* Autoplay / Muted / Loop toggles */}
+      <div className="space-y-2">
+        <Label className="text-xs text-muted-foreground">Playback</Label>
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+            <Switch
+              checked={(props.autoplay as boolean) || false}
+              onCheckedChange={(v) => onUpdate('autoplay', v)}
+            />
+            Autoplay
+          </label>
+          <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+            <Switch
+              checked={(props.muted as boolean) || false}
+              onCheckedChange={(v) => onUpdate('muted', v)}
+            />
+            Muted
+          </label>
+          <label className="flex items-center gap-1.5 text-xs cursor-pointer">
+            <Switch
+              checked={(props.loop as boolean) || false}
+              onCheckedChange={(v) => onUpdate('loop', v)}
+            />
+            Loop
+          </label>
+        </div>
+      </div>
+
+      {/* Aspect Ratio */}
+      <ToggleButtonGroup
+        label="Aspect"
+        value={props.aspectRatio as string || '16/9'}
+        options={[
+          { value: 'auto', label: 'Auto' },
+          { value: '16/9', label: '16:9' },
+          { value: '4/3', label: '4:3' },
+          { value: '1/1', label: '1:1' },
+        ]}
+        onChange={(v) => onUpdate('aspectRatio', v)}
+      />
+
+      {/* Corners */}
+      <ToggleButtonGroup
+        label="Corners"
+        value={props.rounded as string || 'md'}
+        options={[
+          { value: 'none', label: 'None' },
+          { value: 'sm', label: 'S' },
+          { value: 'md', label: 'M' },
+          { value: 'lg', label: 'L' },
+        ]}
+        onChange={(v) => onUpdate('rounded', v)}
       />
     </div>
   );

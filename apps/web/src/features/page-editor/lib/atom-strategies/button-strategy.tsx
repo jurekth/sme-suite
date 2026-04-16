@@ -5,7 +5,11 @@
  */
 
 import { MousePointerClick } from 'lucide-react';
-import { ButtonAtom, type ButtonAtomProps } from '@sme-suite/editor-content';
+import {
+  ButtonAtom,
+  mapButtonProps as mapSharedButtonProps,
+  type ButtonAtomProps,
+} from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
 import type { ComponentProps } from '../types';
 import { useNode } from '../store';
@@ -15,14 +19,7 @@ import { isComponentNode } from '../types';
  * Maps store ComponentProps to ButtonAtomProps.
  */
 function mapButtonProps(props: ComponentProps): ButtonAtomProps {
-  const buttonVariant = props.variant as ButtonAtomProps['variant'];
-  const buttonSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-  
-  return {
-    label: (props.label as string) || 'Button',
-    variant: buttonVariant || 'primary',
-    size: buttonSize,
-  };
+  return mapSharedButtonProps(props);
 }
 
 /**

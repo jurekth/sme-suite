@@ -21,7 +21,6 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
-    "@polar-sh/hono": "^0.5.5",
     "@sme-suite/analytics": "workspace:*",
     "@sme-suite/api": "workspace:*",
     "@sme-suite/auth": "workspace:*",
@@ -33,6 +32,7 @@
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
+    "stripe": "^22.0.0",
     "zod": "catalog:"
   },
   "devDependencies": {

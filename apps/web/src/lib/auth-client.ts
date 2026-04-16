@@ -1,9 +1,14 @@
 import { env } from "@sme-suite/env/web";
 import { createAuthClient } from "better-auth/react";
+import { stripeClient } from "@better-auth/stripe/client";
 
 export const authClient = createAuthClient({
   baseURL: env.VITE_SERVER_URL,
-  plugins: [],
+  plugins: [
+    stripeClient({
+      subscription: true,
+    }),
+  ],
   fetchOptions: {
     cache: "reload",
   },

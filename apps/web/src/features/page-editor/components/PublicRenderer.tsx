@@ -1,9 +1,7 @@
 import React, { useMemo } from 'react';
-import { cn } from '@/lib/utils';
 import {
   type BuilderNode,
   type SectionNode,
-  type ComponentNode,
   type Branding,
   type TypeScaleRatio,
   isSectionNode,
@@ -13,16 +11,25 @@ import {
   ATOM_REGISTRY,
   SECTION_REGISTRY,
   getSlotPropName,
+  mapBadgeProps as mapSharedBadgeProps,
+  mapButtonProps as mapSharedButtonProps,
+  mapLinkProps as mapSharedLinkProps,
+  resolveLocale,
+  type LocalizedPropValue,
   type BadgeAtomProps,
   type ButtonAtomProps,
   type DividerAtomProps,
   type IconAtomProps,
   type ImageAtomProps,
+  type VideoAtomProps,
   type LinkAtomProps,
   type TextAtomProps,
+  BlogPostCardAtom,
   type BlogPostCardAtomProps,
   type BlogPostMetaAtomProps,
 } from '@sme-suite/editor-content';
+import { buildBlogSectionCards, type BlogSectionPost } from '../lib/blog-section-data';
+import { resolvePageNodesForLocale } from '../lib/localized-page-content';
 
 import { useQuery } from '@tanstack/react-query';
 import { orpc } from '@/utils/orpc';
@@ -95,6 +102,7 @@ function deriveBorderColor(bgHex: string): string {
 const PublicRenderContext = React.createContext<{
   nodes: Record<string, BuilderNode>;
   childrenMap: Record<string, Record<string, string[]>>;
+  blogPosts: BlogSectionPost[];
 } | null>(null);
 
 function usePublicNode(nodeId: string) {
@@ -109,46 +117,47 @@ function usePublicSlotChildren(parentId: string, slotName: string) {
   return ctx.childrenMap[parentId]?.[slotName] || [];
 }
 
-// =============================================================================
-// HELPER: Map Props
-// =============================================================================
+function usePublicBlogPosts() {
+  const ctx = React.useContext(PublicRenderContext);
+  if (!ctx) throw new Error("usePublicBlogPosts must be used within PublicPageRenderer");
+  return ctx.blogPosts;
+}
 
-function mapPropsToAtom(
-  componentType: ComponentNode['componentType'],
-  props: ComponentNode['props']
+function mapResolvedPropsToAtom(
+  componentType: string,
+  props: Record<string, unknown>
 ): Record<string, unknown> {
-  // Reuse the logic from SectionRenderer, simplified (copied here for independence)
+  const getLocalizedText = (value: LocalizedPropValue | undefined, fallback: string) => {
+    const resolved = resolveLocale(value, 'en', 'en');
+    return resolved || fallback;
+  };
+
   switch (componentType) {
     case 'button': {
-      const buttonVariant = props.variant as ButtonAtomProps['variant'];
-      const buttonSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-      return {
-        label: props.label || 'Button',
-        variant: buttonVariant || 'primary',
-        size: buttonSize,
-      } satisfies ButtonAtomProps;
+      return mapSharedButtonProps({
+        ...props,
+        label: getLocalizedText(props.label as LocalizedPropValue | undefined, 'Button'),
+      }) as unknown as Record<string, unknown>;
     }
     case 'badge': {
-      const badgeSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-      return {
-        label: props.label || 'Badge',
-        variant: props.variant === 'secondary' ? 'secondary' :
-          props.variant === 'outline' ? 'outline' : 'primary',
-        size: badgeSize,
-      } satisfies BadgeAtomProps;
+      return mapSharedBadgeProps({
+        ...props,
+        label: getLocalizedText(props.label as LocalizedPropValue | undefined, 'Badge'),
+      }) as unknown as Record<string, unknown>;
     }
     case 'link': {
-      const linkSize = (props.size === 'sm' || props.size === 'md' || props.size === 'lg') ? props.size : 'md';
-      return {
-        label: props.label || 'Link',
-        href: props.href || '#',
-        variant: props.variant === 'primary' ? 'primary' : 'default',
-        size: linkSize,
-      } satisfies LinkAtomProps;
+      return mapSharedLinkProps({
+        ...props,
+        label: getLocalizedText(props.label as LocalizedPropValue | undefined, 'Link'),
+        href: (props.href as string) || '#',
+      }) as unknown as Record<string, unknown>;
     }
     case 'text':
       return {
-        content: (props.label as string) || (props.content as string) || 'Text content',
+        content: getLocalizedText(
+          props.label as LocalizedPropValue | undefined,
+          getLocalizedText(props.content as LocalizedPropValue | undefined, 'Text content')
+        ),
         as: (props.as as TextAtomProps['as']) || 'paragraph',
         size: props.size as TextAtomProps['size'],
         align: props.align as TextAtomProps['align'],
@@ -156,16 +165,30 @@ function mapPropsToAtom(
       } satisfies TextAtomProps;
     case 'image':
       return {
-        src: props.src || 'https://via.placeholder.com/400x300',
-        alt: props.alt || 'Image',
+        src: (props.src as string) || 'https://via.placeholder.com/400x300',
+        alt: getLocalizedText(props.alt as LocalizedPropValue | undefined, 'Image'),
         aspectRatio: (props.aspectRatio as ImageAtomProps['aspectRatio']) || '16/9',
         objectFit: (props.objectFit as ImageAtomProps['objectFit']) || 'cover',
         rounded: (props.rounded as ImageAtomProps['rounded']) || 'md',
-        mediaId: props.mediaId,
-      } satisfies ImageAtomProps & { mediaId?: unknown };
+      mediaId: props.mediaId,
+    } satisfies ImageAtomProps & { mediaId?: unknown };
+    case 'video':
+      return {
+        videoSrc: (props.videoSrc as string) || '',
+        videoProvider: (props.videoProvider as VideoAtomProps['videoProvider']) || 'self-hosted',
+        videoId: (props.videoId as string) || undefined,
+        poster: (props.poster as string) || undefined,
+        autoplay: (props.autoplay as boolean) || false,
+        muted: (props.muted as boolean) || false,
+        loop: (props.loop as boolean) || false,
+        showControls: (props.controls as boolean) ?? true,
+        aspectRatio: (props.aspectRatio as VideoAtomProps['aspectRatio']) || '16/9',
+        rounded: (props.rounded as VideoAtomProps['rounded']) || 'md',
+        mediaId: props.mediaId as string | undefined,
+      } satisfies VideoAtomProps & { mediaId?: string };
     case 'icon':
       return {
-        name: props.iconName || 'Star',
+        name: (props.iconName as string) || 'Star',
         size: (props.size as IconAtomProps['size']) || 'md',
         color: (props.color as IconAtomProps['color']) || 'default',
       } satisfies IconAtomProps;
@@ -177,15 +200,21 @@ function mapPropsToAtom(
       } satisfies DividerAtomProps;
     case 'blog-post-card':
       return {
-        title: (props.title as string) || (props.label as string) || 'Blog post title',
-        excerpt: (props.excerpt as string) || (props.content as string) || 'Short article summary.',
+        title: getLocalizedText(
+          props.title as LocalizedPropValue | undefined,
+          getLocalizedText(props.label as LocalizedPropValue | undefined, 'Blog post title')
+        ),
+        excerpt: getLocalizedText(
+          props.excerpt as LocalizedPropValue | undefined,
+          getLocalizedText(props.content as LocalizedPropValue | undefined, 'Short article summary.')
+        ),
         category: (props.category as string) || 'News',
         date: (props.date as string) || 'Apr 14, 2026',
         readTime: (props.readTime as string) || '5 min read',
         author: (props.author as string) || 'Editorial Team',
         href: (props.href as string) || '#',
         src: (props.src as string) || '',
-        alt: (props.alt as string) || 'Blog post image',
+        alt: getLocalizedText(props.alt as LocalizedPropValue | undefined, 'Blog post image'),
       } satisfies BlogPostCardAtomProps;
     case 'blog-post-meta':
       return {
@@ -212,16 +241,38 @@ const PublicImageAtom: React.FC<ImageAtomProps & { mediaId?: string }> = ({
     ...orpc.media.requestMediaUrl.queryOptions({
       input: {
         id: mediaId as any,
-        options: { width: 1920 } // Load high quality for public view
+        options: { width: 1920 }
       },
     }),
     enabled: !!mediaId,
-    staleTime: 1000 * 60 * 60, // 1 hour
+    staleTime: 1000 * 60 * 60,
   });
 
   const imageSrc = urlData?.url ?? src;
   const ImageAtom = ATOM_REGISTRY.image;
   return <ImageAtom src={imageSrc} {...rest} />;
+};
+
+// =============================================================================
+// VIDEO COMPONENT (Presigned URL support)
+// =============================================================================
+
+const PublicVideoAtom: React.FC<VideoAtomProps & { mediaId?: string }> = ({
+  mediaId,
+  videoSrc,
+  ...rest
+}) => {
+  const { data: urlData } = useQuery({
+    ...orpc.media.requestMediaUrl.queryOptions({
+      input: { id: mediaId as any },
+    }),
+    enabled: !!mediaId,
+    staleTime: 1000 * 60 * 60,
+  });
+
+  const resolvedSrc = urlData?.url ?? videoSrc;
+  const VideoAtom = ATOM_REGISTRY.video;
+  return <VideoAtom videoSrc={resolvedSrc} {...rest} />;
 };
 
 // =============================================================================
@@ -239,12 +290,20 @@ const PublicAtomRenderer: React.FC<PublicAtomRendererProps> = ({ nodeId, slotOri
   if (!node || !isComponentNode(node)) return null;
 
   const AtomComponent = ATOM_REGISTRY[node.componentType as keyof typeof ATOM_REGISTRY];
-  const atomProps = mapPropsToAtom(node.componentType, node.props);
+  const atomProps = mapResolvedPropsToAtom(node.componentType, node.props as Record<string, unknown>);
 
   if (node.componentType === 'image') {
     return (
       <div className={slotOrientation === 'vertical' ? 'w-full' : 'inline-block'}>
         <PublicImageAtom {...(atomProps as any)} />
+      </div>
+    )
+  }
+
+  if (node.componentType === 'video') {
+    return (
+      <div className={slotOrientation === 'vertical' ? 'w-full' : 'inline-block'}>
+        <PublicVideoAtom {...(atomProps as any)} />
       </div>
     )
   }
@@ -255,7 +314,7 @@ const PublicAtomRenderer: React.FC<PublicAtomRendererProps> = ({ nodeId, slotOri
     <div className={slotOrientation === 'vertical' ? 'w-full' : 'inline-block'}>
       {React.createElement(
         AtomComponent as React.ComponentType<Record<string, unknown>>,
-        atomProps
+        atomProps as Record<string, unknown>
       )}
     </div>
   );
@@ -321,6 +380,7 @@ const PublicNodeRenderer: React.FC<{ nodeId: string; slotOrientation: 'vertical'
 
 const PublicSectionRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
   const node = usePublicNode(nodeId);
+  const blogPosts = usePublicBlogPosts();
 
   if (!node || !isSectionNode(node)) return null;
   const section = node as SectionNode;
@@ -338,11 +398,52 @@ const PublicSectionRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
     );
   }
 
+  const sectionSlots = section.sectionType === 'blog'
+    ? (() => {
+        const cards = buildBlogSectionCards(blogPosts, {
+          includeDrafts: false,
+          showStatus: false,
+          variantId: section.variantId,
+        });
+
+        const nextSlots = { ...resolvedSlots };
+
+        if (section.variantId === 'blog-featured') {
+          nextSlots.featured = cards.featured ? (
+            <div className="w-full">
+              <BlogPostCardAtom {...cards.featured} />
+            </div>
+          ) : (
+            <div className="rounded-[calc(var(--radius-theme)*2)] border border-dashed border-theme-border/60 bg-theme-muted/20 px-5 py-6 text-sm text-theme-muted-foreground">
+              No blog posts yet.
+            </div>
+          );
+        }
+
+        nextSlots.items =
+          cards.items.length > 0 ? (
+            <>
+              {cards.items.map((card, index) => (
+                <div key={`${card.href ?? card.title}-${index}`} className="w-full">
+                  <BlogPostCardAtom {...card} />
+                </div>
+              ))}
+            </>
+          ) : section.variantId === 'blog-featured' && cards.featured ? null : (
+            <div className="rounded-[calc(var(--radius-theme)*2)] border border-dashed border-theme-border/60 bg-theme-muted/20 px-5 py-6 text-sm text-theme-muted-foreground">
+              No blog posts yet.
+            </div>
+          );
+
+        return nextSlots;
+      })()
+    : resolvedSlots;
+
   return (
     <div id={section.settings.htmlId as string | undefined}>
       <SectionComponent
         {...Object.fromEntries(
-          Object.entries(resolvedSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
+          Object.entries(sectionSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
         )}
         {...section.settings}
       />
@@ -355,6 +456,9 @@ const PublicSectionRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
 // =============================================================================
 
 export interface PublicPageRendererProps {
+  projectId: string;
+  locale?: string;
+  fallbackLocale?: string;
   content: {
     rootOrder: string[];
     nodes: Record<string, BuilderNode>;
@@ -362,8 +466,23 @@ export interface PublicPageRendererProps {
   branding: Branding;
 }
 
-export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({ content, branding }) => {
-  const { rootOrder, nodes } = content;
+export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
+  projectId,
+  locale = 'en',
+  fallbackLocale = 'en',
+  content,
+  branding,
+}) => {
+  const rootOrder = content.rootOrder;
+  const nodes = useMemo(
+    () => resolvePageNodesForLocale(content.nodes, locale, fallbackLocale),
+    [content.nodes, locale, fallbackLocale]
+  );
+  const { data: blogPosts = [] } = useQuery(
+    orpc.blog.getAll.queryOptions({
+      input: { projectId },
+    })
+  );
 
   // Pre-compute children map for O(1) slot lookups
   const childrenMap = useMemo(() => {
@@ -430,7 +549,7 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({ content,
   }, [branding]);
 
   return (
-    <PublicRenderContext.Provider value={{ nodes, childrenMap }}>
+    <PublicRenderContext.Provider value={{ nodes, childrenMap, blogPosts }}>
       <div
         className="min-h-screen bg-[var(--color-theme-background-raw)] text-[var(--color-theme-foreground-raw)] font-sans"
         style={style}
