@@ -4,8 +4,8 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import Loader from '@/components/loader'
 import {
-    Loader,
     Loader2,
     Plus,
     Trash2,
@@ -67,7 +67,7 @@ function RouteComponent() {
         input: { projectId }
     }))
 
-    if (isLoading) return <div className="h-full flex items-center justify-center"><Loader className="animate-spin text-muted-foreground" /></div>
+    if (isLoading) return <div className="h-full flex items-center justify-center"><Loader message="Loading..." /></div>
     if (error) return <div className="p-8 text-center text-red-500">Error loading pages</div>
 
     return (

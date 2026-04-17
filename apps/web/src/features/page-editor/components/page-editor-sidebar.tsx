@@ -6,6 +6,7 @@ import {
   Home,
   Palette,
   LayoutGrid,
+  Plus,
   type LucideIcon
 } from "lucide-react"
 import { IconBrowser } from "@tabler/icons-react"
@@ -26,6 +27,7 @@ import { useProject } from "@/hooks/use-project"
 import { LoaderLink } from "@/components/loader-link"
 import { BrandingPanel } from "./BrandingPanel"
 import { SectionsPanel } from "./SectionsPanel"
+import { AddSectionPanel } from "./AddSectionPanel"
 import { useSidebarNav } from "@f/page-editor/lib/sidebar-nav-context"
 import { Separator } from "@/components/ui/separator"
 
@@ -40,6 +42,7 @@ type SidebarMenuItemType = {
 }
 
 const menu: SidebarMenuItemType[] = [
+  { id: "add-section", title: "Add Section", icon: Plus },
   { id: "sections", title: "Sections", icon: LayoutGrid },
   { id: "pages", title: "Pages", icon: IconBrowser },
   { id: "branding", title: "Branding", icon: Palette },
@@ -112,6 +115,10 @@ export function PageEditorSidebar() {
     let title = ""
 
     switch (id) {
+      case "add-section":
+        component = <AddSectionPanel />
+        title = "Add Section"
+        break
       case "sections":
         component = <SectionsPanel />
         title = "Sections"

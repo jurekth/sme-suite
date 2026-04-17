@@ -89,7 +89,13 @@ export function mapLinkProps(props: ComponentProps): LinkAtomProps {
     ? (props.variant as NonNullable<LinkAtomProps['variant']>)
     : 'default';
   const label = typeof props.label === 'string' ? props.label : 'Link';
-  const href = typeof props.href === 'string' && props.href.length > 0 ? props.href : '#';
+
+  let href: string;
+  if (props.linkType === 'page' && typeof props.pageSlug === 'string' && props.pageSlug.length > 0) {
+    href = props.pageSlug === '' ? '/' : `/${props.pageSlug}`;
+  } else {
+    href = typeof props.href === 'string' && props.href.length > 0 ? props.href : '#';
+  }
   
   return {
     label,

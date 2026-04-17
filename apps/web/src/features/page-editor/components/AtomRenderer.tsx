@@ -213,10 +213,14 @@ function mapPropsToAtom(
         }
 
         case 'link': {
+            let href = props.href || '#';
+            if (props.linkType === 'page' && typeof props.pageSlug === 'string' && props.pageSlug.length > 0) {
+                href = props.pageSlug === '' ? '/' : `/${props.pageSlug}`;
+            }
             return mapSharedLinkProps({
                 ...props,
                 label: getLocalizedText(props.label, 'Link'),
-                href: props.href || '#',
+                href,
             }) as unknown as Record<string, unknown>;
         }
 

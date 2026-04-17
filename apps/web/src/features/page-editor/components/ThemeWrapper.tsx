@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { Branding, TypeScaleRatio } from "../lib/types";
+import type { Branding, TypeScaleRatio, ButtonStyle } from "../lib/types";
 
 const TYPE_SCALE_RATIOS: Record<TypeScaleRatio, number> = {
     'compact': 1.125,
@@ -22,6 +22,7 @@ export const THEME_VARS = {
     mutedForeground: '--color-theme-muted-foreground-raw',
     border: '--color-theme-border-raw',
     radius: '--radius-theme',
+    buttonStyle: '--button-style-theme',
     fontHeading: '--font-theme-heading',
     fontBody: '--font-theme-body',
     containerPadding: '--spacing-theme-container',
@@ -116,7 +117,7 @@ function deriveBorderColor(bgHex: string): string {
  * This is a pure DOM mutation - no React state involved.
  */
 function applyBrandingToElement(element: HTMLElement, branding: Branding): void {
-    const { colors, typography, borderRadius, spacing } = branding;
+    const { colors, typography, borderRadius, buttonStyle, spacing } = branding;
 
     // Derive additional colors
     const primaryFg = deriveForegroundColor(colors.primary);
@@ -143,6 +144,9 @@ function applyBrandingToElement(element: HTMLElement, branding: Branding): void 
     s.setProperty('--color-theme-muted-foreground-raw', mutedForeground);
     s.setProperty('--color-theme-border-raw', border);
     s.setProperty('--radius-theme', borderRadius);
+    s.setProperty('--button-style-theme', buttonStyle);
+
+    element.setAttribute('data-button-style', buttonStyle);
     s.setProperty('--font-theme-heading', `"${typography.headingFont}", system-ui, sans-serif`);
     s.setProperty('--font-theme-body', `"${typography.bodyFont}", system-ui, sans-serif`);
     s.setProperty('--spacing-theme-container', spacing.containerPadding);

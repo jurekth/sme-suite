@@ -21,7 +21,7 @@ services:
       file: ./infra/imgproxy/docker-compose.yml
       service: imgproxy
     env_file:
-      - apps/server/.env
+      - .env
 
 volumes:
   caddy_data:

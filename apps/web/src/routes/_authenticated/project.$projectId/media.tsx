@@ -50,6 +50,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { SiteWrapper } from '@/components/site-wrapper'
+import Loader from '@/components/loader'
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
@@ -159,7 +160,7 @@ function RouteComponent() {
           {/* Loading State */}
           {isLoading && (
             <div className="py-20 flex justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <Loader message="Loading media..." />
             </div>
           )}
 

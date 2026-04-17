@@ -90,7 +90,7 @@ function RouteComponent() {
   const progressPercentage = (completedCount / CHECKLIST_ITEMS.length) * 100
   const currentScore = 15 // Example generic score derived from data
 
-  if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader /></div>
+  if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader message="Loading..." /></div>
   if (error || !project) return <div className="p-8 text-center text-destructive">Unable to load project data.</div>
 
   return (

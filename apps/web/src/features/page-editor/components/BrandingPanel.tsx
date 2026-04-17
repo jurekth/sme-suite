@@ -7,7 +7,7 @@
 
 import React, { memo, useSyncExternalStore, useCallback } from 'react';
 import { useBuilderStore } from '@f/page-editor/lib/store';
-import type { Branding, TypeScaleRatio } from '@f/page-editor/lib/types';
+import type { Branding, TypeScaleRatio, ButtonStyle } from '@f/page-editor/lib/types';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
@@ -43,6 +43,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#000000', secondary: '#000000', accent: '#000000', background: '#ffffff', foreground: '#000000' },
       typography: { headingFont: 'Inter', bodyFont: 'Inter', baseSize: 16, typeScale: 'classic' },
       borderRadius: '0.5rem',
+      buttonStyle: 'flat',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -53,6 +54,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#3b82f6', secondary: '#64748b', accent: '#f59e0b', background: '#ffffff', foreground: '#0f172a' },
       typography: { headingFont: 'Space Grotesk', bodyFont: 'Inter', baseSize: 16, typeScale: 'distinct' },
       borderRadius: '0.5rem',
+      buttonStyle: 'gradient',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -63,6 +65,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#0d9488', secondary: '#64748b', accent: '#f97316', background: '#ffffff', foreground: '#0f172a' },
       typography: { headingFont: 'Bricolage Grotesque', bodyFont: 'DM Sans', baseSize: 16, typeScale: 'balanced' },
       borderRadius: '0.75rem',
+      buttonStyle: 'gradient',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -73,6 +76,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#f97316', secondary: '#78716c', accent: '#eab308', background: '#ffffff', foreground: '#1c1917' },
       typography: { headingFont: 'Syne', bodyFont: 'Poppins', baseSize: 16, typeScale: 'bold' },
       borderRadius: '1rem',
+      buttonStyle: 'pill',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -83,6 +87,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#f43f5e', secondary: '#64748b', accent: '#a855f7', background: '#ffffff', foreground: '#0f172a' },
       typography: { headingFont: 'Instrument Sans', bodyFont: 'Outfit', baseSize: 16, typeScale: 'classic' },
       borderRadius: '0.75rem',
+      buttonStyle: 'gradient',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -93,6 +98,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#16a34a', secondary: '#64748b', accent: '#eab308', background: '#ffffff', foreground: '#052e16' },
       typography: { headingFont: 'Space Grotesk', bodyFont: 'Lato', baseSize: 16, typeScale: 'compact' },
       borderRadius: '0.5rem',
+      buttonStyle: 'flat',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -103,6 +109,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#38bdf8', secondary: '#475569', accent: '#f59e0b', background: '#0f172a', foreground: '#f8fafc' },
       typography: { headingFont: 'Instrument Sans', bodyFont: 'Inter', baseSize: 16, typeScale: 'distinct' },
       borderRadius: '0.5rem',
+      buttonStyle: 'gradient',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -113,6 +120,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#db2777', secondary: '#475569', accent: '#a855f7', background: '#020617', foreground: '#ffffff' },
       typography: { headingFont: 'Syne', bodyFont: 'Plus Jakarta Sans', baseSize: 16, typeScale: 'bold' },
       borderRadius: '1rem',
+      buttonStyle: 'pill',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -123,6 +131,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#f97316', secondary: '#525252', accent: '#facc15', background: '#18181b', foreground: '#f2f2f2' },
       typography: { headingFont: 'Bricolage Grotesque', bodyFont: 'DM Sans', baseSize: 16, typeScale: 'distinct' },
       borderRadius: '0.5rem',
+      buttonStyle: 'skeuomorphic',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -133,6 +142,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#ca8a04', secondary: '#78716c', accent: '#b45309', background: '#ffffff', foreground: '#292524' },
       typography: { headingFont: 'Playfair Display', bodyFont: 'Lato', baseSize: 16, typeScale: 'bold' },
       borderRadius: '0.25rem',
+      buttonStyle: 'outline',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -143,6 +153,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#60a5fa', secondary: '#475569', accent: '#fbbf24', background: '#172554', foreground: '#eff6ff' },
       typography: { headingFont: 'Space Grotesk', bodyFont: 'Inter', baseSize: 16, typeScale: 'distinct' },
       borderRadius: '2rem',
+      buttonStyle: 'pill',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -153,6 +164,7 @@ const PRESET_THEMES: PresetTheme[] = [
       colors: { primary: '#22c55e', secondary: '#52525b', accent: '#f59e0b', background: '#09090b', foreground: '#22c55e' },
       typography: { headingFont: 'Oswald', bodyFont: 'Source Sans 3', baseSize: 16, typeScale: 'bold' },
       borderRadius: '0',
+      buttonStyle: 'flat',
       spacing: { containerPadding: '2rem', sectionGap: '4rem' },
     },
   },
@@ -330,17 +342,63 @@ const ButtonsBentoCard = memo<{ onClick: () => void }>(({ onClick }) => {
     useBuilderStore.subscribe,
     () => getBranding().borderRadius
   );
+  const buttonStyle = useSyncExternalStore(
+    useBuilderStore.subscribe,
+    () => getBranding().buttonStyle
+  );
+
+  const previewStyle: React.CSSProperties = {
+    fontFamily: 'var(--font-theme-body)',
+  };
+
+  if (buttonStyle === 'outline') {
+    Object.assign(previewStyle, {
+      background: 'transparent',
+      borderColor: primary,
+      color: primary,
+      borderWidth: '2px',
+      borderStyle: 'solid',
+      borderRadius: borderRadius,
+    });
+  } else if (buttonStyle === 'skeuomorphic') {
+    Object.assign(previewStyle, {
+      background: primary,
+      color: '#fff',
+      borderTop: '1px solid oklch(from ' + primary + ' calc(l + 0.15) c h)',
+      borderBottom: '2px solid oklch(from ' + primary + ' calc(l - 0.10) c h)',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)',
+      borderRadius: borderRadius,
+    });
+  } else if (buttonStyle === 'pill') {
+    Object.assign(previewStyle, {
+      background: primary,
+      color: '#fff',
+      borderRadius: '9999px',
+    });
+  } else if (buttonStyle === 'flat') {
+    Object.assign(previewStyle, {
+      background: primary,
+      color: '#fff',
+      borderRadius: borderRadius,
+    });
+  } else {
+    Object.assign(previewStyle, {
+      background: `linear-gradient(to bottom, oklch(from ${primary} calc(l + 0.08) c h), ${primary})`,
+      color: '#fff',
+      borderRadius: borderRadius,
+      boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+    });
+  }
 
   return (
     <BentoCard title="Buttons" onClick={onClick}>
-      <div
-        className="px-5 py-2.5 text-sm font-medium text-white shadow-sm"
-        style={{
-          background: `linear-gradient(to bottom, oklch(from ${primary} calc(l + 0.08) c h), ${primary})`,
-          borderRadius
-        }}
-      >
-        Button
+      <div className="flex flex-col items-center gap-1.5">
+        <div
+          className="px-5 py-2 text-sm font-medium shadow-sm"
+          style={previewStyle}
+        >
+          Button
+        </div>
       </div>
     </BentoCard>
   );
@@ -861,30 +919,134 @@ const RadiusButtonGroup = memo(() => {
 
 RadiusButtonGroup.displayName = 'RadiusButtonGroup';
 
+const BUTTON_STYLE_OPTIONS: { value: ButtonStyle; label: string; description: string }[] = [
+  { value: 'gradient', label: 'Gradient', description: 'OKLCH gradient with subtle depth' },
+  { value: 'flat', label: 'Flat', description: 'Clean solid fill, no effects' },
+  { value: 'skeuomorphic', label: 'Skeuomorphic', description: '3D beveled with highlight & shadow' },
+  { value: 'outline', label: 'Outline', description: 'Border only, transparent fill' },
+  { value: 'pill', label: 'Pill', description: 'Full-width rounded capsule' },
+];
+
+const ButtonStyleGroup = memo(() => {
+  const value = useSyncExternalStore(
+    useBuilderStore.subscribe,
+    () => getBranding().buttonStyle
+  );
+
+  const handleChange = useCallback((newValue: ButtonStyle) => {
+    setBranding({ buttonStyle: newValue });
+  }, []);
+
+  return (
+    <div className="space-y-3">
+      <Label className="text-xs text-muted-foreground">Button Style</Label>
+      <div className="grid grid-cols-5 gap-2">
+        {BUTTON_STYLE_OPTIONS.map((opt) => (
+          <button
+            key={opt.value}
+            onClick={() => handleChange(opt.value)}
+            className={cn(
+              'flex flex-col items-center justify-center gap-2 p-3 border-2 transition-all rounded-lg',
+              value === opt.value
+                ? 'border-primary bg-primary/10 text-primary'
+                : 'border-border bg-background text-muted-foreground hover:border-primary/50 hover:text-foreground'
+            )}
+          >
+            <span className="text-[10px] font-medium leading-tight text-center">{opt.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+ButtonStyleGroup.displayName = 'ButtonStyleGroup';
+
 export const ButtonsEditor = memo(() => {
   const primary = useSyncExternalStore(
     useBuilderStore.subscribe,
     () => getBranding().colors.primary
   );
+  const foreground = useSyncExternalStore(
+    useBuilderStore.subscribe,
+    () => getBranding().colors.foreground
+  );
   const borderRadius = useSyncExternalStore(
     useBuilderStore.subscribe,
     () => getBranding().borderRadius
   );
+  const buttonStyle = useSyncExternalStore(
+    useBuilderStore.subscribe,
+    () => getBranding().buttonStyle
+  );
+
+  const previewStyle: React.CSSProperties = {
+    fontFamily: 'var(--font-theme-body)',
+  };
+
+  const isLight = (() => {
+    try {
+      const hex = primary.startsWith('#') ? primary.slice(1) : primary;
+      const rgb = parseInt(hex, 16);
+      const r = (rgb >> 16) & 0xff;
+      const g = (rgb >> 8) & 0xff;
+      const b = rgb & 0xff;
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5;
+    } catch { return true; }
+  })();
+  const previewTextColor = isLight ? '#0f172a' : '#ffffff';
+
+  if (buttonStyle === 'outline') {
+    Object.assign(previewStyle, {
+      background: 'transparent',
+      borderColor: primary,
+      color: primary,
+      borderWidth: '2px',
+      borderStyle: 'solid',
+      borderRadius: borderRadius,
+    });
+  } else if (buttonStyle === 'skeuomorphic') {
+    Object.assign(previewStyle, {
+      background: primary,
+      color: previewTextColor,
+      borderTop: '1px solid oklch(from ' + primary + ' calc(l + 0.15) c h)',
+      borderBottom: '2px solid oklch(from ' + primary + ' calc(l - 0.10) c h)',
+      boxShadow: '0 2px 4px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2)',
+      borderRadius: borderRadius,
+    });
+  } else if (buttonStyle === 'pill') {
+    Object.assign(previewStyle, {
+      background: primary,
+      color: previewTextColor,
+      borderRadius: '9999px',
+    });
+  } else if (buttonStyle === 'flat') {
+    Object.assign(previewStyle, {
+      background: primary,
+      color: previewTextColor,
+      borderRadius: borderRadius,
+    });
+  } else {
+    Object.assign(previewStyle, {
+      background: `linear-gradient(to bottom, oklch(from ${primary} calc(l + 0.08) c h), ${primary})`,
+      color: previewTextColor,
+      borderRadius: borderRadius,
+      boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+    });
+  }
 
   return (
     <div className="space-y-6">
       {/* Preview */}
       <div className="flex items-center justify-center py-4">
         <div
-          className="px-6 py-3 text-base font-medium text-white shadow-md"
-          style={{
-            background: `linear-gradient(to bottom, oklch(from ${primary} calc(l + 0.08) c h), ${primary})`,
-            borderRadius
-          }}
+          className="px-6 py-3 text-base font-medium"
+          style={previewStyle}
         >
           Button Preview
         </div>
       </div>
+      <ButtonStyleGroup />
       <RadiusButtonGroup />
     </div>
   );

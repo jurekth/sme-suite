@@ -15,6 +15,7 @@ import {
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import Loader from "@/components/loader";
 import { SiteWrapper } from "@/components/site-wrapper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -104,8 +105,8 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
   if (isLoading) {
     return (
       <SiteWrapper title="Blog">
-        <div className="flex h-[80vh] items-center justify-center p-6 text-muted-foreground">
-          Loading blog posts...
+        <div className="flex h-[80vh] items-center justify-center">
+          <Loader message="Loading blog posts..." />
         </div>
       </SiteWrapper>
     );

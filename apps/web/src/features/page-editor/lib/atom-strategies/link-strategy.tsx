@@ -56,6 +56,7 @@ export const linkStrategy: AtomStrategy<LinkAtomProps> = {
     href: '#',
     variant: 'default',
     size: 'md',
+    openInNewTab: false,
   },
   mapProps: mapLinkProps,
   EditorComponent: EditorLinkAtom,

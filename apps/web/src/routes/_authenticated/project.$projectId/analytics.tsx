@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { SiteWrapper } from '@/components/site-wrapper'
+import Loader from '@/components/loader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -39,7 +40,61 @@ import {
 } from "@/components/ui/select"
 
 const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
-const TRAFFIC_BUCKET_HOURS = 6;
+const TRAFFIC_BUCKET_HOURS_7D = 6;
+
+function getTrafficBucketHours(timeRange: string): number {
+    if (timeRange === "30d") return 12;
+    if (timeRange === "year") return 168;
+    return TRAFFIC_BUCKET_HOURS_7D;
+}
+
+function floorToTrafficBucket(date: Date, bucketHours: number) {
+    if (bucketHours >= 24) {
+        const bucketDays = bucketHours / 24;
+        const bucket = new Date(date)
+        bucket.setUTCHours(0, 0, 0, 0)
+        const dayOfYear = Math.floor((bucket.getTime() - new Date(Date.UTC(bucket.getUTCFullYear(), 0, 0)).getTime()) / 86400000)
+        const alignedDay = Math.floor(dayOfYear / bucketDays) * bucketDays
+        bucket.setUTCDate(1 + alignedDay)
+        return bucket
+    }
+    const bucket = new Date(date)
+    bucket.setUTCMinutes(0, 0, 0)
+    bucket.setUTCHours(Math.floor(bucket.getUTCHours() / bucketHours) * bucketHours)
+    return bucket
+}
+
+function addTrafficBucket(date: Date, bucketHours: number) {
+    const next = new Date(date)
+    next.setUTCHours(next.getUTCHours() + bucketHours)
+    return next
+}
+
+function formatTrafficBucketKey(date: Date, bucketHours: number) {
+    if (bucketHours >= 24) {
+        const year = date.getUTCFullYear()
+        const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+        const day = String(date.getUTCDate()).padStart(2, "0")
+        return `${year}-${month}-${day} 00:00:00`
+    }
+    const year = date.getUTCFullYear()
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+    const day = String(date.getUTCDate()).padStart(2, "0")
+    const hour = String(date.getUTCHours()).padStart(2, "0")
+    return `${year}-${month}-${day} ${hour}:00:00`
+}
+
+function formatTrafficBucketLabel(date: Date, timeRange: string) {
+    if (timeRange === "7d") {
+        return date.toLocaleDateString('en-US', { weekday: 'short' }) + " " + formatHour(date.getHours())
+    }
+
+    if (timeRange === "30d") {
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    }
+
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
 const ACTIVITY_SLOTS_PER_HOUR = 4;
 const ACTIVITY_TOTAL_SLOTS = 24 * ACTIVITY_SLOTS_PER_HOUR;
 const ACTIVITY_GRADIENT_SAMPLES = 768;
@@ -164,42 +219,6 @@ function formatHour(hour: number) {
     return hour < 12 ? `${hour} AM` : `${hour - 12} PM`
 }
 
-function floorToTrafficBucket(date: Date) {
-    const bucket = new Date(date)
-    bucket.setUTCMinutes(0, 0, 0)
-    bucket.setUTCHours(Math.floor(bucket.getUTCHours() / TRAFFIC_BUCKET_HOURS) * TRAFFIC_BUCKET_HOURS)
-
-    return bucket
-}
-
-function addTrafficBucket(date: Date) {
-    const next = new Date(date)
-    next.setUTCHours(next.getUTCHours() + TRAFFIC_BUCKET_HOURS)
-
-    return next
-}
-
-function formatTrafficBucketKey(date: Date) {
-    const year = date.getUTCFullYear()
-    const month = String(date.getUTCMonth() + 1).padStart(2, "0")
-    const day = String(date.getUTCDate()).padStart(2, "0")
-    const hour = String(date.getUTCHours()).padStart(2, "0")
-
-    return `${year}-${month}-${day} ${hour}:00:00`
-}
-
-function formatTrafficBucketLabel(date: Date, timeRange: string) {
-    if (timeRange === "7d") {
-        return date.toLocaleDateString('en-US', { weekday: 'short' }) + " " + formatHour(date.getHours())
-    }
-
-    if (timeRange === "30d") {
-        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + " " + formatHour(date.getHours())
-    }
-
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
-
 // Old thermal colorscheme:
 // const stops: [number, [number, number, number]][] = [
 //     [0.00, [55, 20, 110]],  // dark purple
@@ -311,27 +330,29 @@ function RouteComponent() {
         }
     }))
 
-    // Generate 6-hour traffic buckets between from and to.
+    // Generate traffic buckets at 2x resolution of 7d for any time range.
+    // 7d uses 6-hour buckets (28 bars), 30d uses 12-hour (~60 bars), year uses 7-day (~52 bars).
+    const bucketHours = getTrafficBucketHours(timeRange);
+
     const trafficBuckets = useMemo(() => {
         const buckets = [];
-        let currentDate = floorToTrafficBucket(new Date(from));
+        let currentDate = floorToTrafficBucket(new Date(from), bucketHours);
         const endDate = new Date(to);
 
         let safety = 0;
-        // Allow up to a full year at 6-hour resolution + buffer.
         while (currentDate <= endDate && safety < 1500) {
             buckets.push(new Date(currentDate));
-            currentDate = addTrafficBucket(currentDate);
+            currentDate = addTrafficBucket(currentDate, bucketHours);
             safety++;
         }
         return buckets;
-    }, [from, to]);
+    }, [from, to, bucketHours]);
 
     if (isLoading) {
         return (
             <SiteWrapper title="Analytics">
                 <div className="flex h-[50vh] items-center justify-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <Loader message="Loading analytics..." />
                 </div>
             </SiteWrapper>
         )
@@ -339,16 +360,36 @@ function RouteComponent() {
 
     const stats = data?.kpi || { visitors: 0, pageviews: 0, bounceRate: 0, avgDuration: 0, activeNow: 0 }
 
-    // Fill in missing dates
+    // Fill in missing dates and aggregate 6-hour backend data into display buckets.
+    // Backend always returns 6-hour data points; for 30d/year we merge them into larger buckets.
     const trafficDataMap = new Map(data?.traffic.map(d => [d.date, d]));
 
     const trafficData = trafficBuckets.map(bucket => {
-        const entry = trafficDataMap.get(formatTrafficBucketKey(bucket));
+        const bucketHours = getTrafficBucketHours(timeRange);
+        let visitors = 0;
+        let sessions = 0;
+
+        if (bucketHours <= 6) {
+            const entry = trafficDataMap.get(formatTrafficBucketKey(bucket, bucketHours));
+            visitors = entry?.visitors || 0;
+            sessions = entry?.sessions || 0;
+        } else {
+            // Aggregate all 6-hour sub-buckets that fall within this display bucket
+            let current = new Date(bucket);
+            const bucketEnd = new Date(bucket.getTime() + bucketHours * 3600000);
+            while (current < bucketEnd) {
+                const key = `${current.getUTCFullYear()}-${String(current.getUTCMonth() + 1).padStart(2, "0")}-${String(current.getUTCDate()).padStart(2, "0")} ${String(current.getUTCHours()).padStart(2, "0")}:00:00`;
+                const entry = trafficDataMap.get(key);
+                visitors += entry?.visitors || 0;
+                sessions += entry?.sessions || 0;
+                current = new Date(current.getTime() + 6 * 3600000);
+            }
+        }
 
         return {
             date: formatTrafficBucketLabel(bucket, timeRange),
-            visitors: entry?.visitors || 0,
-            sessions: entry?.sessions || 0
+            visitors,
+            sessions,
         };
     });
 
@@ -482,7 +523,7 @@ function RouteComponent() {
                                             fontSize={12}
                                             tickLine={false}
                                             axisLine={false}
-                                            interval={timeRange === "7d" ? 3 : timeRange === "30d" ? 11 : 47}
+                                            interval={timeRange === "7d" ? 3 : timeRange === "30d" ? 7 : 7}
                                         />
                                         <YAxis
                                             stroke="#888888"

@@ -1,7 +1,8 @@
 /**
  * BadgeAtom - Themed Badge Component
  *
- * Uses theme CSS variables for a polished, brand-driven surface treatment.
+ * Surface treatment follows [data-button-style] CSS rules for
+ * consistency with the button system.
  */
 
 import { cn } from '../utils/cn';
@@ -17,66 +18,36 @@ export interface BadgeAtomProps {
   className?: string;
 }
 
-/**
- * Size class mappings
- */
 const SIZE_CLASSES = {
   sm: 'px-2 py-0.5 text-xs',
   md: 'px-3 py-1 text-sm',
   lg: 'px-4 py-1.5 text-base',
 } as const;
 
-function getVariantStyle(variant: NonNullable<BadgeAtomProps['variant']>): React.CSSProperties {
-  switch (variant) {
-    case 'secondary':
-      return {
-        background: 'var(--color-theme-secondary-raw)',
-        color: 'var(--color-theme-secondary-foreground-raw)',
-      };
-    case 'accent':
-      return {
-        background: 'var(--color-theme-accent-raw)',
-        color: 'var(--color-theme-accent-foreground-raw)',
-      };
-    case 'outline':
-      return {
-        background: 'transparent',
-        borderColor: 'var(--color-theme-border-raw)',
-        color: 'var(--color-theme-foreground-raw)',
-      };
-    case 'primary':
-    default:
-      return {
-        background: 'var(--color-theme-primary-raw)',
-        color: 'var(--color-theme-primary-foreground-raw)',
-      };
-  }
-}
-
-/**
- * BadgeAtom Component
- */
 export const BadgeAtom: React.FC<BadgeAtomProps> = ({
   label,
   variant = 'primary',
   size = 'md',
   className,
 }) => {
+  const style: React.CSSProperties = {
+    fontFamily: 'var(--font-theme-body)',
+    background: variant === 'primary' ? 'var(--btn-primary-bg)' : variant === 'secondary' ? 'var(--btn-secondary-bg)' : variant === 'accent' ? 'var(--color-theme-accent-raw)' : 'var(--btn-outline-bg)',
+    color: variant === 'primary' ? 'var(--btn-primary-text)' : variant === 'secondary' ? 'var(--btn-secondary-text)' : variant === 'accent' ? 'var(--color-theme-accent-foreground-raw)' : 'var(--btn-outline-text)',
+    borderColor: variant === 'primary' ? 'var(--btn-primary-border)' : variant === 'secondary' ? 'var(--btn-secondary-border)' : variant === 'accent' ? 'transparent' : 'var(--btn-outline-border)',
+  };
+
   return (
     <span
       className={cn(
         'inline-flex items-center justify-center',
         'font-medium leading-tight',
-        'rounded-[var(--radius-theme)]',
-        'whitespace-nowrap select-none',
-        variant === 'outline' && 'border',
+        'rounded-btn',
+        'whitespace-nowrap select-none border-2 border-solid',
         SIZE_CLASSES[size],
         className
       )}
-      style={{
-        fontFamily: 'var(--font-theme-body)',
-        ...getVariantStyle(variant),
-      }}
+      style={style}
       data-atom="badge"
       data-variant={variant}
       data-size={size}

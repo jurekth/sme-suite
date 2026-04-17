@@ -7,6 +7,7 @@ import { useMediaUpload } from "@/hooks/use-media-upload"
 import { useQuery } from "@tanstack/react-query"
 import { CheckCircle2, VideoIcon, Loader2, Upload, X } from "lucide-react"
 import { useRef, useState, useCallback } from "react"
+import Loader from "@/components/loader"
 import {
   Dialog,
   DialogContent,
@@ -203,7 +204,7 @@ export const VideoQuickSelect = ({
 
       {isLoading ? (
         <div className="py-8 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader />
         </div>
       ) : filteredVideos.length === 0 ? (
         <div className="py-6 text-center text-muted-foreground">
@@ -455,7 +456,7 @@ function VideoPickerDialog({
         <ScrollArea className="flex-1 -mx-6 px-6">
           {isLoading ? (
             <div className="py-20 flex justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <Loader />
             </div>
           ) : filteredVideos.length === 0 ? (
             <div className="py-20 text-center text-muted-foreground">

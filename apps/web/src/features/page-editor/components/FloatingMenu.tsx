@@ -414,6 +414,8 @@ const ComponentControls: React.FC<ComponentControlsProps> = ({
       return <ImageControls component={component} onUpdate={onUpdate} />;
     case 'video':
       return <VideoControls component={component} onUpdate={onUpdate} />;
+    case 'link':
+      return <LinkControls component={component} onUpdate={onUpdate} />;
     default:
       return (
         <p className="text-xs text-muted-foreground italic">
@@ -918,3 +920,125 @@ const VideoControls: React.FC<VideoControlsProps> = ({ component, onUpdate }) =>
 };
 
 export default FloatingMenu;
+
+// =============================================================================
+// LINK CONTROLS
+// =============================================================================
+
+interface LinkControlsProps {
+  component: ComponentNode;
+  onUpdate: (key: string, value: unknown) => void;
+}
+
+const LinkControls: React.FC<LinkControlsProps> = ({ component, onUpdate }) => {
+  const props = component.props;
+  const linkType = (props.linkType as string) || 'url';
+  const { projectId } = useParams({ from: '/_authenticated/project/$projectId/page/$pageId' });
+  const { data: pages = [] } = useQuery(
+    orpc.page.getAll.queryOptions({ input: { projectId } })
+  );
+
+  const handleLinkTypeChange = (type: string) => {
+    if (type === 'page') {
+      onUpdate('linkType', 'page');
+    } else {
+      onUpdate('linkType', 'url');
+      onUpdate('pageId', undefined);
+      onUpdate('pageSlug', undefined);
+    }
+  };
+
+  const handlePageSelect = (pageId: string) => {
+    const page = pages.find((p) => p.id === pageId);
+    if (page) {
+      onUpdate('pageId', page.id);
+      onUpdate('pageSlug', page.slug ?? '');
+      onUpdate('href', page.slug === '' ? '/' : `/${page.slug}`);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Link Type Toggle */}
+      <ToggleButtonGroup
+        label="Link To"
+        value={linkType}
+        options={[
+          { value: 'url', label: 'URL' },
+          { value: 'page', label: 'Page' },
+        ]}
+        onChange={handleLinkTypeChange}
+      />
+
+      {/* URL or Page selector */}
+      {linkType === 'page' ? (
+        <div className="space-y-2">
+          <Label className="text-xs text-muted-foreground">Select Page</Label>
+          <Select
+            value={(props.pageId as string) || ''}
+            onValueChange={handlePageSelect}
+          >
+            <SelectTrigger className="h-8 text-xs bg-background">
+              <SelectValue placeholder="Choose a page..." />
+            </SelectTrigger>
+            <SelectContent className="z-[200]">
+              {pages.map((page) => (
+                <SelectItem key={page.id} value={page.id} className="text-xs">
+                  {page.name}
+                  <span className="ml-2 text-muted-foreground">
+                    /{page.slug || ''}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          <Label className="text-xs text-muted-foreground">URL</Label>
+          <input
+            type="text"
+            value={(props.href as string) || ''}
+            onChange={(e) => onUpdate('href', e.target.value)}
+            placeholder="https://example.com"
+            className="w-full px-3 py-2 text-xs border rounded-md bg-background"
+          />
+        </div>
+      )}
+
+      {/* Variant */}
+      <ToggleButtonGroup
+        label="Style"
+        value={props.variant as string || 'default'}
+        options={[
+          { value: 'default', label: 'Default' },
+          { value: 'primary', label: 'Primary' },
+          { value: 'muted', label: 'Muted' },
+          { value: 'underline', label: 'Underline' },
+        ]}
+        onChange={(v) => onUpdate('variant', v)}
+      />
+
+      {/* Size */}
+      <ToggleButtonGroup
+        label="Size"
+        value={props.size as string || 'md'}
+        options={[
+          { value: 'sm', label: 'S' },
+          { value: 'md', label: 'M' },
+          { value: 'lg', label: 'L' },
+        ]}
+        onChange={(v) => onUpdate('size', v)}
+      />
+
+      {/* Open in new tab */}
+      <div className="flex items-center justify-between">
+        <Label className="text-xs text-muted-foreground">Open in new tab</Label>
+        <Switch
+          checked={!!props.openInNewTab}
+          onCheckedChange={(checked) => onUpdate('openInNewTab', checked)}
+        />
+      </div>
+    </div>
+  );
+};

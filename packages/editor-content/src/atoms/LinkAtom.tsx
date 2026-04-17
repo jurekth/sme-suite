@@ -1,65 +1,27 @@
 /**
  * LinkAtom - Themed Link Component
  *
- * Uses theme CSS variables for richer states while staying brand-driven.
+ * pill/outline styles follow [data-button-style] CSS rules.
  */
 
 import { cn } from '../utils/cn';
 
 export interface LinkAtomProps {
-  /** Link text */
   label: string;
-  /** Target URL */
   href: string;
-  /** Visual variant */
   variant?: 'default' | 'muted' | 'primary' | 'underline';
-  /** Size variant */
   size?: 'sm' | 'md' | 'lg';
-  /** Open in new tab */
   openInNewTab?: boolean;
-  /** Optional icon (renders after label) */
   icon?: React.ReactNode;
-  /** Additional className */
   className?: string;
 }
 
-/**
- * Size class mappings
- */
 const SIZE_CLASSES = {
   sm: 'text-sm',
   md: 'text-base',
   lg: 'text-lg',
 } as const;
 
-function getVariantStyle(variant: NonNullable<LinkAtomProps['variant']>): React.CSSProperties {
-  switch (variant) {
-    case 'muted':
-      return {
-        background: 'transparent',
-        color: 'var(--color-theme-muted-foreground-raw)',
-      };
-    case 'primary':
-      return {
-        color: 'var(--color-theme-primary-raw)',
-      };
-    case 'underline':
-      return {
-        background: 'transparent',
-        color: 'var(--color-theme-foreground-raw)',
-      };
-    case 'default':
-    default:
-      return {
-        background: 'transparent',
-        color: 'var(--color-theme-foreground-raw)',
-      };
-  }
-}
-
-/**
- * LinkAtom Component
- */
 export const LinkAtom: React.FC<LinkAtomProps> = ({
   label,
   href,
@@ -69,6 +31,11 @@ export const LinkAtom: React.FC<LinkAtomProps> = ({
   icon,
   className,
 }) => {
+  const style: React.CSSProperties = {
+    fontFamily: 'var(--font-theme-body)',
+    color: variant === 'muted' ? 'var(--color-theme-muted-foreground-raw)' : variant === 'primary' ? 'var(--color-theme-primary-raw)' : 'var(--color-theme-foreground-raw)',
+  };
+
   return (
     <a
       href={href}
@@ -85,10 +52,7 @@ export const LinkAtom: React.FC<LinkAtomProps> = ({
         SIZE_CLASSES[size],
         className
       )}
-      style={{
-        fontFamily: 'var(--font-theme-body)',
-        ...getVariantStyle(variant),
-      }}
+      style={style}
       data-atom="link"
       data-variant={variant}
       data-size={size}

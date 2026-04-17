@@ -123,6 +123,7 @@ const defaultBranding: Branding = {
     typeScale: 'classic',
   },
   borderRadius: '0.5rem',
+  buttonStyle: 'gradient',
   spacing: {
     containerPadding: '2rem',
     sectionGap: '4rem',

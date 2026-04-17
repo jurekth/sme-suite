@@ -20,6 +20,13 @@ export type TypeScaleRatio =
   | 'distinct'   // 1.333 - Clear hierarchy
   | 'bold';      // 1.414 - Strong contrast
 
+export type ButtonStyle =
+  | 'gradient'        // OKLCH gradient (lighter top, solid bottom)
+  | 'flat'            // Solid flat fill, no gradient
+  | 'skeuomorphic'    // 3D effect with highlight, shadow, and inset border
+  | 'outline'         // Border only with transparent fill
+  | 'pill';           // Full-width rounded pill shape
+
 /**
  * Global branding settings that apply to the entire site.
  * Injected via CSS variables at the root level for consistent theming.
@@ -39,6 +46,7 @@ export interface Branding {
     typeScale: TypeScaleRatio;
   };
   borderRadius: string;
+  buttonStyle: ButtonStyle;
   spacing: {
     containerPadding: string;
     sectionGap: string;

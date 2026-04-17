@@ -9,7 +9,9 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as SuccessRouteImport } from './routes/success'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -30,9 +32,19 @@ import { Route as AuthenticatedProjectProjectIdPreviewSlugRouteImport } from './
 import { Route as AuthenticatedProjectProjectIdPagePageIdRouteImport } from './routes/_authenticated/project.$projectId/page.$pageId'
 import { Route as AuthenticatedProjectProjectIdBlogPostIdRouteImport } from './routes/_authenticated/project.$projectId/blog.$postId'
 
+const TermsOfServiceRoute = TermsOfServiceRouteImport.update({
+  id: '/terms-of-service',
+  path: '/terms-of-service',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SuccessRoute = SuccessRouteImport.update({
   id: '/success',
   path: '/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -147,7 +159,9 @@ const AuthenticatedProjectProjectIdBlogPostIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/success': typeof SuccessRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/project/$projectId': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
@@ -167,7 +181,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/success': typeof SuccessRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/projects': typeof AuthenticatedProjectsRoute
   '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
@@ -188,7 +204,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/success': typeof SuccessRoute
+  '/terms-of-service': typeof TermsOfServiceRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/project/$projectId': typeof AuthenticatedProjectProjectIdRouteWithChildren
   '/_authenticated/project/$projectId/_discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
@@ -211,7 +229,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/refund-policy'
     | '/success'
+    | '/terms-of-service'
     | '/projects'
     | '/project/$projectId'
     | '/project/$projectId/analytics'
@@ -231,7 +251,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/refund-policy'
     | '/success'
+    | '/terms-of-service'
     | '/projects'
     | '/project/$projectId'
     | '/project/$projectId/analytics'
@@ -251,7 +273,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/login'
+    | '/refund-policy'
     | '/success'
+    | '/terms-of-service'
     | '/_authenticated/projects'
     | '/_authenticated/project/$projectId'
     | '/_authenticated/project/$projectId/_discoverability'
@@ -274,16 +298,32 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   SuccessRoute: typeof SuccessRoute
+  TermsOfServiceRoute: typeof TermsOfServiceRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms-of-service': {
+      id: '/terms-of-service'
+      path: '/terms-of-service'
+      fullPath: '/terms-of-service'
+      preLoaderRoute: typeof TermsOfServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/success': {
       id: '/success'
       path: '/success'
       fullPath: '/success'
       preLoaderRoute: typeof SuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -495,7 +535,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   SuccessRoute: SuccessRoute,
+  TermsOfServiceRoute: TermsOfServiceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

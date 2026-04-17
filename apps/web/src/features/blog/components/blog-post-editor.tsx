@@ -19,6 +19,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { queryClient, orpc } from "@/utils/orpc";
 import { SiteWrapper } from "@/components/site-wrapper";
+import Loader from "@/components/loader";
 import { createExcerpt, slugifyBlogTitle } from "../lib/blog";
 
 type BlogPostEditorProps = {
@@ -83,8 +84,8 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-full items-center justify-center p-6 text-muted-foreground">
-        Loading blog post...
+      <div className="flex h-full items-center justify-center">
+        <Loader message="Loading blog post..." />
       </div>
     );
   }

@@ -1,4 +1,20 @@
 import React, { useState, useEffect } from 'react';
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { useBuilderStore, useSelectedNode } from '@f/page-editor/lib/store';
 import { 
   type BuilderNode, 
@@ -24,16 +40,21 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Plus, RefreshCw, MoreHorizontal, AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
+import { GripVertical, Plus, RefreshCw, MoreHorizontal, AlignLeft, AlignCenter, AlignRight, Trash2 } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { getVariantById, getVariantsForSectionType } from '../lib/section-catalog';
+import { useQuery } from '@tanstack/react-query';
+import { orpc } from '@/utils/orpc';
+import { useParams } from '@tanstack/react-router';
+import { resolveLocale, type LocalizedPropValue } from '@sme-suite/editor-content';
+import { useContentLocale } from '../lib/content-locale-context';
 
 // =============================================================================
 // PROPERTY FIELD TYPES
 // =============================================================================
 
-type PropFieldType = 'text' | 'number' | 'boolean' | 'select' | 'button-group' | 'color' | 'slider';
+type PropFieldType = 'text' | 'number' | 'boolean' | 'select' | 'button-group' | 'color' | 'slider' | 'link-type' | 'page-select';
 
 interface BasePropField {
   key: string;
@@ -79,7 +100,15 @@ interface SliderPropField extends BasePropField {
   step?: number;
 }
 
-type PropField = TextPropField | NumberPropField | BooleanPropField | SelectPropField | ButtonGroupPropField | ColorPropField | SliderPropField;
+interface LinkTypePropField extends BasePropField {
+  type: 'link-type';
+}
+
+interface PageSelectPropField extends BasePropField {
+  type: 'page-select';
+}
+
+type PropField = TextPropField | NumberPropField | BooleanPropField | SelectPropField | ButtonGroupPropField | ColorPropField | SliderPropField | LinkTypePropField | PageSelectPropField;
 
 // =============================================================================
 // SECTION PROP SCHEMAS (keyed by variantId)
@@ -459,7 +488,9 @@ const COMPONENT_PROP_SCHEMAS: Partial<Record<ComponentVariant, PropField[]>> = {
 
   link: [
     { key: 'label', label: 'Label', type: 'text', placeholder: 'Link text...' },
+    { key: 'linkType', label: 'Link Type', type: 'link-type' },
     { key: 'href', label: 'URL', type: 'text', placeholder: 'https://...' },
+    { key: 'pageId', label: 'Page', type: 'page-select' },
     { 
       key: 'variant', 
       label: 'Variant', 
@@ -963,6 +994,85 @@ const ButtonGroupInput: React.FC<ButtonGroupInputProps> = ({
   );
 };
 
+interface LinkTypeSwitcherProps {
+  value: string;
+  onChange: (val: string) => void;
+}
+
+const LinkTypeSwitcher: React.FC<LinkTypeSwitcherProps> = ({ value, onChange }) => {
+  const current = value === 'page' ? 'page' : 'url';
+  return (
+    <div className="space-y-1.5 mb-3">
+      <Label className="text-xs font-medium text-muted-foreground">Link Type</Label>
+      <div className="flex gap-1">
+        <Button
+          variant={current === 'url' ? 'default' : 'outline'}
+          size="sm"
+          className="h-7 text-xs flex-1 px-2"
+          onClick={() => onChange('url')}
+        >
+          URL
+        </Button>
+        <Button
+          variant={current === 'page' ? 'default' : 'outline'}
+          size="sm"
+          className="h-7 text-xs flex-1 px-2"
+          onClick={() => onChange('page')}
+        >
+          Page
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+interface PageSelectInputProps {
+  value: string;
+  onChange: (pageId: string, pageSlug: string, pageName: string) => void;
+  label: string;
+}
+
+const PageSelectInput: React.FC<PageSelectInputProps> = ({ value, onChange, label }) => {
+  const { projectId } = useParams({ from: '/_authenticated/project/$projectId/page/$pageId' });
+  const { data: pages = [], isLoading } = useQuery(
+    orpc.page.getAll.queryOptions({ input: { projectId } })
+  );
+  const [selectedPageId, setSelectedPageId] = useState(value || '');
+
+  useEffect(() => {
+    setSelectedPageId(value || '');
+  }, [value]);
+
+  const handleChange = (pageId: string) => {
+    setSelectedPageId(pageId);
+    const page = pages.find((p) => p.id === pageId);
+    if (page) {
+      onChange(page.id, page.slug, page.name);
+    }
+  };
+
+  return (
+    <div className="space-y-1.5 mb-3">
+      <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
+      <Select value={selectedPageId} onValueChange={handleChange}>
+        <SelectTrigger className="h-8 text-xs bg-background">
+          <SelectValue placeholder={isLoading ? 'Loading pages...' : 'Select a page...'} />
+        </SelectTrigger>
+        <SelectContent>
+          {pages.map((page) => (
+            <SelectItem key={page.id} value={page.id} className="text-xs">
+              {page.name}
+              <span className="ml-2 text-muted-foreground">
+                /{page.slug || ''}
+              </span>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+};
+
 // =============================================================================
 // TEXT SIZE SELECTOR - Tabbed size selector with [...] more options
 // =============================================================================
@@ -1064,12 +1174,14 @@ interface PropertyFieldRendererProps {
   field: PropField;
   value: unknown;
   onChange: (val: unknown) => void;
+  onMultiChange?: (data: Record<string, unknown>) => void;
 }
 
 const PropertyFieldRenderer: React.FC<PropertyFieldRendererProps> = ({
   field,
   value,
   onChange,
+  onMultiChange,
 }) => {
   switch (field.type) {
     case 'text':
@@ -1142,6 +1254,34 @@ const PropertyFieldRenderer: React.FC<PropertyFieldRendererProps> = ({
           min={field.min}
           max={field.max}
           step={field.step}
+        />
+      );
+
+    case 'link-type':
+      return (
+        <LinkTypeSwitcher
+          value={(value as string) || 'url'}
+          onChange={(val) => {
+            onChange(val);
+            if (val === 'page' && onMultiChange) {
+              onMultiChange({ linkType: 'page' });
+            } else if (val === 'url' && onMultiChange) {
+              onMultiChange({ linkType: 'url', pageId: undefined, pageSlug: undefined });
+            }
+          }}
+        />
+      );
+
+    case 'page-select':
+      return (
+        <PageSelectInput
+          label={field.label}
+          value={(value as string) || ''}
+          onChange={(pageId, pageSlug, _pageName) => {
+            if (onMultiChange) {
+              onMultiChange({ pageId, pageSlug, href: pageSlug === '' ? '/' : `/${pageSlug}` });
+            }
+          }}
         />
       );
 
@@ -1262,6 +1402,20 @@ function formatSlotLabel(slotName: string): string {
     .join(' ');
 }
 
+function getLocalizedPreview(
+  value: unknown,
+  currentLocale: string,
+  fallbackLocale: string,
+): string {
+  const resolved = resolveLocale(
+    value as LocalizedPropValue | undefined,
+    currentLocale,
+    fallbackLocale,
+  ).trim();
+
+  return resolved;
+}
+
 function getComponentTypeLabel(componentType: ComponentVariant): string {
   switch (componentType) {
     case 'blog-post-card':
@@ -1289,18 +1443,22 @@ function getComponentTypeLabel(componentType: ComponentVariant): string {
   }
 }
 
-function getNodeChipLabel(node: BuilderNode): string {
+function getNodeChipLabel(
+  node: BuilderNode,
+  currentLocale: string,
+  fallbackLocale: string,
+): string {
   if (!isComponentNode(node)) {
     return 'Section';
   }
 
   const content =
-    typeof node.props.content === 'string' ? node.props.content :
-    typeof node.props.label === 'string' ? node.props.label :
-    typeof node.props.title === 'string' ? node.props.title :
-    typeof node.props.alt === 'string' ? node.props.alt :
-    typeof node.props.href === 'string' ? node.props.href :
-    '';
+    getLocalizedPreview(node.props.content, currentLocale, fallbackLocale) ||
+    getLocalizedPreview(node.props.label, currentLocale, fallbackLocale) ||
+    getLocalizedPreview(node.props.title, currentLocale, fallbackLocale) ||
+    getLocalizedPreview(node.props.excerpt, currentLocale, fallbackLocale) ||
+    getLocalizedPreview(node.props.alt, currentLocale, fallbackLocale) ||
+    (typeof node.props.href === 'string' ? node.props.href : '');
 
   if (!content) {
     return getComponentTypeLabel(node.componentType);
@@ -1315,6 +1473,180 @@ function getQuickAddOptions(sectionType: string, slotName: string): ComponentVar
   }
 
   return QUICK_ADD_BY_SLOT[slotName] || QUICK_ADD_BY_SLOT.default;
+}
+
+function getSlotInspectorHint(slotName: string): string {
+  if (slotName === 'items' || slotName === 'featured') {
+    return 'Drag to define the repeating content order for this pattern.';
+  }
+
+  return 'Drag to reorder this slot and select an item to edit its content.';
+}
+
+function SortableSlotItem({
+  node,
+  index,
+  currentLocale,
+  defaultLocale,
+  isSelected,
+  onSelect,
+  onDelete,
+}: {
+  node: BuilderNode;
+  index: number;
+  currentLocale: string;
+  defaultLocale: string;
+  isSelected: boolean;
+  onSelect: () => void;
+  onDelete: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: node.id });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.6 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  const itemLabel = isComponentNode(node)
+    ? getComponentTypeLabel(node.componentType)
+    : 'Section';
+  const preview = getNodeChipLabel(node, currentLocale, defaultLocale);
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      onClick={onSelect}
+      className={cn(
+        'group flex items-center gap-2 rounded-xl border bg-background p-2 text-left transition-colors',
+        'hover:border-primary/30 hover:bg-primary/5',
+        isSelected && 'border-primary/40 bg-primary/5',
+        isDragging && 'shadow-md',
+      )}
+    >
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        className="text-muted-foreground/50 hover:text-muted-foreground cursor-grab active:cursor-grabbing shrink-0"
+        onClick={(event) => event.stopPropagation()}
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+
+      <div className="flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-2 text-[11px] font-medium text-muted-foreground">
+        {index + 1}
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-medium">{itemLabel}</div>
+        <div className="truncate text-xs text-muted-foreground">{preview}</div>
+      </div>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="h-7 w-7 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 hover:text-destructive"
+        onClick={onDelete}
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+}
+
+function SlotInspectorList({
+  sectionId,
+  slotName,
+  slotNodes,
+}: {
+  sectionId: string;
+  slotName: string;
+  slotNodes: BuilderNode[];
+}) {
+  const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
+  const moveNode = useBuilderStore((state) => state.moveNode);
+  const removeNode = useBuilderStore((state) => state.removeNode);
+  const selectNode = useBuilderStore((state) => state.selectNode);
+  const { currentLocale, defaultLocale } = useContentLocale();
+  const itemIds = slotNodes.map((slotNode) => slotNode.id);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleDragEnd = React.useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
+
+      const oldIndex = itemIds.indexOf(String(active.id));
+      const newIndex = itemIds.indexOf(String(over.id));
+      if (oldIndex === -1 || newIndex === -1) return;
+
+      moveNode({
+        nodeId: String(active.id),
+        targetParentId: sectionId,
+        targetSlotName: slotName,
+        targetIndex: newIndex,
+      });
+    },
+    [itemIds, moveNode, sectionId, slotName],
+  );
+
+  if (slotNodes.length === 0) {
+    return (
+      <p className="mt-3 text-xs italic text-muted-foreground">
+        No content in this slot yet.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-3 space-y-2">
+      <p className="text-[11px] text-muted-foreground">
+        {getSlotInspectorHint(slotName)}
+      </p>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+          <div className="space-y-2">
+            {slotNodes.map((slotNode, index) => (
+              <SortableSlotItem
+                key={slotNode.id}
+                node={slotNode}
+                index={index}
+                currentLocale={currentLocale}
+                defaultLocale={defaultLocale}
+                isSelected={selectedNodeId === slotNode.id}
+                onSelect={() => selectNode(slotNode.id)}
+                onDelete={(event) => {
+                  event.stopPropagation();
+                  removeNode(slotNode.id);
+                }}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
+    </div>
+  );
 }
 
 export const SectionPropertiesPanel: React.FC<SectionPropertiesPanelProps> = ({
@@ -1474,31 +1806,11 @@ export const SectionPropertiesPanel: React.FC<SectionPropertiesPanelProps> = ({
                   </span>
                 </div>
 
-                {slotNodes.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {slotNodes.map((slotNode) => (
-                      <button
-                        key={slotNode.id}
-                        type="button"
-                        className="inline-flex max-w-full items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-left text-xs transition-colors hover:border-primary/40 hover:bg-primary/5"
-                        onClick={() => selectNode(slotNode.id)}
-                      >
-                        <span className="font-medium">
-                          {isComponentNode(slotNode)
-                            ? getComponentTypeLabel(slotNode.componentType)
-                            : 'Section'}
-                        </span>
-                        <span className="truncate text-muted-foreground">
-                          {getNodeChipLabel(slotNode)}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-3 text-xs italic text-muted-foreground">
-                    No content in this slot yet.
-                  </p>
-                )}
+                <SlotInspectorList
+                  sectionId={node.id}
+                  slotName={slotName}
+                  slotNodes={slotNodes}
+                />
 
                 <div className="mt-3 flex flex-wrap gap-2">
                   {quickAddOptions.map((componentType) => (
@@ -1572,6 +1884,20 @@ const ComponentPropertiesPanel: React.FC<ComponentPropertiesPanelProps> = ({
   const schema = COMPONENT_PROP_SCHEMAS[node.componentType] || [];
   const isTextComponent = node.componentType === 'text';
   const textType = (node.props.as as 'heading' | 'paragraph' | 'eyebrow') || 'paragraph';
+  const isLinkComponent = node.componentType === 'link';
+  const linkType = (node.props.linkType as string) || 'url';
+
+  const filteredSchema = isLinkComponent
+    ? schema.filter((field) => {
+        if (field.key === 'href' && linkType === 'page') return false;
+        if (field.key === 'pageId' && linkType === 'url') return false;
+        return true;
+      })
+    : schema;
+
+  const handleMultiChange = (data: Record<string, unknown>) => {
+    onUpdateProps(data);
+  };
 
   return (
     <>
@@ -1591,12 +1917,13 @@ const ComponentPropertiesPanel: React.FC<ComponentPropertiesPanelProps> = ({
           Properties
         </Label>
 
-        {schema.map((field) => (
+        {filteredSchema.map((field) => (
           <PropertyFieldRenderer
             key={field.key}
             field={field}
             value={node.props[field.key]}
             onChange={(val) => onUpdateProps({ [field.key]: val })}
+            onMultiChange={isLinkComponent ? handleMultiChange : undefined}
           />
         ))}
 
@@ -1609,7 +1936,7 @@ const ComponentPropertiesPanel: React.FC<ComponentPropertiesPanelProps> = ({
           />
         )}
 
-        {schema.length === 0 && (
+        {filteredSchema.length === 0 && (
           <p className="text-xs text-muted-foreground italic">
             No editable properties
           </p>
@@ -1630,7 +1957,7 @@ function getDefaultPropsForComponent(componentType: ComponentVariant): Record<st
   const defaults: Partial<Record<ComponentVariant, Record<string, unknown>>> = {
     button: { label: 'Click me', variant: 'primary', size: 'md', disabled: false },
     badge: { label: 'New', variant: 'primary', size: 'md' },
-    link: { label: 'Learn more', href: '#', variant: 'default', size: 'md', openInNewTab: false },
+    link: { label: 'Learn more', href: '#', linkType: 'url', variant: 'default', size: 'md', openInNewTab: false },
     icon: { name: 'Star', size: 'md', color: 'default', strokeWidth: 2 },
     image: { src: '', alt: 'Image', aspectRatio: 'auto', objectFit: 'cover', rounded: 'md' },
     video: { videoSrc: '', videoProvider: 'self-hosted', videoId: '', poster: '', autoplay: false, muted: false, loop: false, controls: true, aspectRatio: '16/9', rounded: 'md' },

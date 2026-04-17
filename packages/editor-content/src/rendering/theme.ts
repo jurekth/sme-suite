@@ -119,6 +119,7 @@ export const THEME_CSS_VARS = {
   border: '--color-theme-border-raw',
   // Layout
   radius: '--radius-theme',
+  buttonStyle: '--button-style-theme',
   fontHeading: '--font-theme-heading',
   fontBody: '--font-theme-body',
   containerPadding: '--spacing-theme-container',
@@ -142,7 +143,7 @@ export const THEME_CSS_VARS = {
  * Returns an object suitable for use as React inline styles.
  */
 export function generateThemeVariables(branding: Branding): Record<string, string> {
-  const { colors, typography, borderRadius, spacing } = branding;
+  const { colors, typography, borderRadius, buttonStyle, spacing } = branding;
   
   // Derive additional colors
   const primaryFg = deriveForegroundColor(colors.primary);
@@ -169,6 +170,7 @@ export function generateThemeVariables(branding: Branding): Record<string, strin
     [THEME_CSS_VARS.border]: border,
     // Layout
     [THEME_CSS_VARS.radius]: borderRadius,
+    [THEME_CSS_VARS.buttonStyle]: buttonStyle,
     [THEME_CSS_VARS.fontHeading]: `"${typography.headingFont}", system-ui, sans-serif`,
     [THEME_CSS_VARS.fontBody]: `"${typography.bodyFont}", system-ui, sans-serif`,
     [THEME_CSS_VARS.containerPadding]: spacing.containerPadding,
@@ -243,6 +245,7 @@ export const DEFAULT_BRANDING: Branding = {
     typeScale: 'classic',
   },
   borderRadius: '0.5rem',
+  buttonStyle: 'gradient',
   spacing: {
     containerPadding: '2rem',
     sectionGap: '4rem',

@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { useParams } from "@tanstack/react-router"
 import { toast } from "sonner"
+import Loader from "@/components/loader"
 import {
   Globe,
   LayoutDashboard,
@@ -258,8 +259,8 @@ export function ProjectSettings() {
             </button>
 
             {isProjectLoading ? (
-              <div className="flex h-full items-center justify-center text-sm font-medium text-[#666]">
-                Loading...
+              <div className="flex h-full items-center justify-center">
+                <Loader message="Loading..." />
               </div>
             ) : activeTab === "billing" ? (
               <div className="max-w-[628px]">

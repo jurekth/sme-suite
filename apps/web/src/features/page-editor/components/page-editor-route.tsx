@@ -11,6 +11,7 @@ import {
     Loader2,
     ArrowLeft,
 } from "lucide-react";
+import Loader from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -49,10 +50,7 @@ export const PageEditorRoute = () => {
     if (!isInitialized) {
         return (
             <div className="flex h-screen items-center justify-center bg-background">
-                <div className="flex flex-col items-center gap-4">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground">Loading page...</p>
-                </div>
+                <Loader message="Loading page..." />
             </div>
         );
     }

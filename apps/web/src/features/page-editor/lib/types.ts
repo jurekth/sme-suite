@@ -34,6 +34,7 @@ export interface Branding {
     typeScale: TypeScaleRatio;
   };
   borderRadius: string; // e.g., '0.5rem', '8px'
+  buttonStyle: ButtonStyle;
   spacing: {
     containerPadding: string;
     sectionGap: string;
@@ -51,6 +52,13 @@ export type TypeScaleRatio =
   | 'classic'         // 1.250 - Classic (default)
   | 'distinct'        // 1.333 - Clear hierarchy
   | 'bold';           // 1.414 - Strong contrast
+
+export type ButtonStyle =
+  | 'gradient'        // OKLCH gradient (lighter top, solid bottom) — current default
+  | 'flat'            // Solid flat fill, no gradient
+  | 'skeuomorphic'    // 3D effect with highlight, shadow, and inset border
+  | 'outline'         // Border only with transparent fill
+  | 'pill';           // Full-width rounded pill shape
 
 // =============================================================================
 // 2. NODE TYPE DISCRIMINATORS
@@ -243,6 +251,9 @@ export interface ComponentProps {
   // Button/Link props
   label?: LocalizedPropValue;
   href?: string;
+  linkType?: 'url' | 'page';
+  pageId?: string;
+  pageSlug?: string;
   variant?: 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'default' | 'muted' | 'underline';
   /** Size for buttons/links/icons (sm, md, lg) */
   size?: 'sm' | 'md' | 'lg' | 'L' | 'XL' | '2XL' | '3XL' | 'SM' | 'Base' | 'LG';

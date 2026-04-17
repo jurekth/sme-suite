@@ -99,7 +99,7 @@
 
 @theme inline {
   --font-sans: "Raveo", sans-serif;
-  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-display: "Cal Sans", sans-serif;
 
   /* User theme colors (theme-* prefix for page builder canvas) */
   --color-theme-primary: var(--color-theme-primary-raw);
@@ -113,6 +113,21 @@
   --color-theme-muted: var(--color-theme-muted-raw);
   --color-theme-muted-foreground: var(--color-theme-muted-foreground-raw);
   --color-theme-border: var(--color-theme-border-raw);
+
+  /* Button style compound colors (resolved by [data-button-style] rules) */
+  --color-btn-primary-bg: var(--btn-primary-bg);
+  --color-btn-primary-text: var(--btn-primary-text);
+  --color-btn-primary-border: var(--btn-primary-border);
+  --color-btn-secondary-bg: var(--btn-secondary-bg);
+  --color-btn-secondary-text: var(--btn-secondary-text);
+  --color-btn-secondary-border: var(--btn-secondary-border);
+  --color-btn-outline-bg: var(--btn-outline-bg);
+  --color-btn-outline-text: var(--btn-outline-text);
+  --color-btn-outline-border: var(--btn-outline-border);
+  --color-btn-ghost-bg: var(--btn-ghost-bg);
+  --color-btn-ghost-text: var(--btn-ghost-text);
+  --color-btn-ghost-border: var(--btn-ghost-border);
+  --radius-btn: var(--btn-radius);
 
 
   /* Sidebar colors */
@@ -255,4 +270,214 @@
   /* 61px - ratio^6 */
   --text-theme-7xl: 4.768rem;
   /* 76.3px - ratio^7 */
+}
+
+/* =============================================================================
+ * BUTTON STYLE OVERRIDES
+ *
+ * Scoped to [data-button-style] on the canvas container.
+ * Atoms reference these via Tailwind classes like
+ *   bg-btn-primary, text-btn-primary, border-btn-primary, etc.
+ *
+ * Each button style defines CSS variables for primary/secondary/outline/ghost
+ * variants that resolve to the correct bg, text, border, and shadow.
+ * ============================================================================= */
+
+[data-button-style] {
+  /* Default: gradient */
+  --btn-primary-bg: linear-gradient(to bottom, oklch(from var(--color-theme-primary-raw) calc(l + 0.04) c h), var(--color-theme-primary-raw));
+  --btn-primary-text: var(--color-theme-primary-foreground-raw);
+  --btn-primary-border: transparent;
+  --btn-primary-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  --btn-primary-hover: brightness(105%);
+
+  --btn-secondary-bg: var(--color-theme-secondary-raw);
+  --btn-secondary-text: var(--color-theme-secondary-foreground-raw);
+  --btn-secondary-border: transparent;
+  --btn-secondary-shadow: none;
+  --btn-secondary-hover: opacity(90%);
+
+  --btn-outline-bg: transparent;
+  --btn-outline-text: var(--color-theme-primary-raw);
+  --btn-outline-border: var(--color-theme-primary-raw);
+  --btn-outline-shadow: none;
+  --btn-outline-hover: 0.1;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: var(--color-theme-foreground-raw);
+  --btn-ghost-border: transparent;
+  --btn-ghost-shadow: none;
+  --btn-ghost-hover: 0.08;
+
+  --btn-radius: var(--radius-theme);
+}
+
+[data-button-style="flat"] {
+  --btn-primary-bg: var(--color-theme-primary-raw);
+  --btn-primary-text: var(--color-theme-primary-foreground-raw);
+  --btn-primary-border: transparent;
+  --btn-primary-shadow: none;
+  --btn-primary-hover: opacity(90%);
+
+  --btn-secondary-bg: var(--color-theme-secondary-raw);
+  --btn-secondary-text: var(--color-theme-secondary-foreground-raw);
+  --btn-secondary-border: transparent;
+  --btn-secondary-shadow: none;
+  --btn-secondary-hover: opacity(90%);
+
+  --btn-outline-bg: transparent;
+  --btn-outline-text: var(--color-theme-primary-raw);
+  --btn-outline-border: var(--color-theme-primary-raw);
+  --btn-outline-shadow: none;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: var(--color-theme-foreground-raw);
+  --btn-ghost-border: transparent;
+  --btn-ghost-shadow: none;
+
+  --btn-radius: var(--radius-theme);
+}
+
+[data-button-style="skeuomorphic"] {
+  --btn-primary-bg: var(--color-theme-primary-raw);
+  --btn-primary-text: var(--color-theme-primary-foreground-raw);
+  --btn-primary-border: oklch(from var(--color-theme-primary-raw) calc(l - 0.10) c h);
+  --btn-primary-shadow: 0 2px 4px rgba(0,0,0,0.20), inset 0 1px 0 oklch(from var(--color-theme-primary-raw) calc(l + 0.20) c h / 0.4);
+  --btn-primary-hover: brightness(110%);
+
+  --btn-secondary-bg: var(--color-theme-secondary-raw);
+  --btn-secondary-text: var(--color-theme-secondary-foreground-raw);
+  --btn-secondary-border: oklch(from var(--color-theme-secondary-raw) calc(l - 0.08) c h);
+  --btn-secondary-shadow: 0 2px 4px rgba(0,0,0,0.15), inset 0 1px 0 oklch(from var(--color-theme-secondary-raw) calc(l + 0.15) c h / 0.3);
+  --btn-secondary-hover: brightness(110%);
+
+  --btn-outline-bg: oklch(from var(--color-theme-primary-raw) calc(l + 0.40) c h / 0.10);
+  --btn-outline-text: var(--color-theme-primary-raw);
+  --btn-outline-border: oklch(from var(--color-theme-primary-raw) calc(l - 0.04) c h);
+  --btn-outline-shadow: 0 1px 2px rgba(0,0,0,0.10), inset 0 1px 0 oklch(from var(--color-theme-primary-raw) l c h / 0.15);
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: var(--color-theme-foreground-raw);
+  --btn-ghost-border: transparent;
+  --btn-ghost-shadow: none;
+
+  --btn-radius: var(--radius-theme);
+}
+
+[data-button-style="skeuomorphic"] [data-atom="button"][data-variant="primary"],
+[data-button-style="skeuomorphic"] [data-atom="button"][data-variant="secondary"] {
+  border-top: 1px solid oklch(from var(--color-theme-primary-raw) calc(l + 0.15) c h);
+  border-left: 1px solid oklch(from var(--color-theme-primary-raw) calc(l + 0.08) c h);
+  border-right: 1px solid oklch(from var(--color-theme-primary-raw) calc(l - 0.03) c h);
+}
+
+[data-button-style="skeuomorphic"] [data-atom="button"][data-variant="secondary"] {
+  border-top-color: oklch(from var(--color-theme-secondary-raw) calc(l + 0.15) c h);
+  border-left-color: oklch(from var(--color-theme-secondary-raw) calc(l + 0.08) c h);
+  border-right-color: oklch(from var(--color-theme-secondary-raw) calc(l - 0.03) c h);
+}
+
+[data-button-style="skeuomorphic"] [data-atom="button"][data-variant="outline"] {
+  border-top: 1px solid oklch(from var(--color-theme-primary-raw) calc(l + 0.05) c h);
+  border-left: 1px solid oklch(from var(--color-theme-primary-raw) calc(l + 0.05) c h);
+  border-right: 1px solid oklch(from var(--color-theme-primary-raw) calc(l - 0.02) c h);
+}
+
+[data-button-style="outline"] {
+  --btn-primary-bg: transparent;
+  --btn-primary-text: var(--color-theme-primary-raw);
+  --btn-primary-border: var(--color-theme-primary-raw);
+  --btn-primary-shadow: none;
+  --btn-primary-hover: 0.1;
+
+  --btn-secondary-bg: transparent;
+  --btn-secondary-text: var(--color-theme-secondary-raw);
+  --btn-secondary-border: var(--color-theme-secondary-raw);
+  --btn-secondary-shadow: none;
+  --btn-secondary-hover: 0.1;
+
+  --btn-outline-bg: transparent;
+  --btn-outline-text: var(--color-theme-foreground-raw);
+  --btn-outline-border: var(--color-theme-border-raw);
+  --btn-outline-shadow: none;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: var(--color-theme-foreground-raw);
+  --btn-ghost-border: transparent;
+  --btn-ghost-shadow: none;
+
+  --btn-radius: var(--radius-theme);
+}
+
+[data-button-style="outline"] [data-atom="button"],
+[data-button-style="outline"] [data-atom="badge"] {
+  border-width: 2px;
+  border-style: solid;
+}
+
+[data-button-style="pill"] {
+  --btn-primary-bg: var(--color-theme-primary-raw);
+  --btn-primary-text: var(--color-theme-primary-foreground-raw);
+  --btn-primary-border: transparent;
+  --btn-primary-shadow: none;
+  --btn-primary-hover: opacity(90%);
+
+  --btn-secondary-bg: var(--color-theme-secondary-raw);
+  --btn-secondary-text: var(--color-theme-secondary-foreground-raw);
+  --btn-secondary-border: transparent;
+  --btn-secondary-shadow: none;
+  --btn-secondary-hover: opacity(90%);
+
+  --btn-outline-bg: transparent;
+  --btn-outline-text: var(--color-theme-primary-raw);
+  --btn-outline-border: var(--color-theme-primary-raw);
+  --btn-outline-shadow: none;
+
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: var(--color-theme-foreground-raw);
+  --btn-ghost-border: transparent;
+  --btn-ghost-shadow: none;
+
+  --btn-radius: 9999px;
+}
+
+[data-button-style="pill"] [data-atom="button"],
+[data-button-style="pill"] [data-atom="badge"],
+[data-button-style="pill"] [data-atom="link"] {
+  border-radius: 9999px !important;
+}
+
+[data-button-style="outline"] [data-atom="badge"] {
+  border-width: 2px;
+  border-style: solid;
+}
+
+/* Hover effects per button style */
+[data-button-style] [data-atom="button"][data-variant="primary"]:hover:not(:disabled) {
+  filter: brightness(105%);
+}
+[data-button-style] [data-atom="button"][data-variant="secondary"]:hover:not(:disabled) {
+  opacity: 0.9;
+}
+[data-button-style="flat"] [data-atom="button"][data-variant="primary"]:hover:not(:disabled) {
+  filter: none;
+  opacity: 0.9;
+}
+[data-button-style="skeuomorphic"] [data-atom="button"][data-variant="primary"]:hover:not(:disabled) {
+  filter: brightness(110%);
+}
+[data-button-style="skeuomorphic"] [data-atom="button"][data-variant="secondary"]:hover:not(:disabled) {
+  filter: brightness(110%);
+}
+[data-button-style="pill"] [data-atom="button"][data-variant="primary"]:hover:not(:disabled) {
+  filter: none;
+  opacity: 0.9;
+}
+
+/* Outline & ghost hover: add a subtle bg tint */
+[data-button-style] [data-atom="button"][data-variant="outline"]:hover:not(:disabled) {
+  background: oklch(from var(--color-theme-primary-raw) l c h / 0.1) !important;
+}
+[data-button-style] [data-atom="button"][data-variant="ghost"]:hover:not(:disabled) {
+  background: var(--color-theme-muted-raw) !important;
 }

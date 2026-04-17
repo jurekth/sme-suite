@@ -9,25 +9,21 @@ services:
       - "127.0.0.1:9000:8080"
     environment:
       # Security - URL signing (required for obscurity)
-      # These get their values from the env_file in the root docker-compose.yml
-      IMGPROXY_KEY: ${IMGPROXY_KEY:-}
-      IMGPROXY_SALT: ${IMGPROXY_SALT:-}
+      IMGPROXY_KEY: ${IMGPROXY_KEY}
+      IMGPROXY_SALT: ${IMGPROXY_SALT}
       
-      # S3/R2 Configuration - imgproxy uses AWS_ prefixed vars
+      # S3/R2 Configuration
       IMGPROXY_USE_S3: "true"
-      IMGPROXY_S3_REGION: ${S3_REGION:-auto}
-      IMGPROXY_S3_ENDPOINT: ${S3_ENDPOINT:-}
-      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
-      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      IMGPROXY_S3_REGION: "auto"
+      IMGPROXY_S3_ENDPOINT: ${IMGPROXY_S3_ENDPOINT}
       
       # Required for Cloudflare R2 and other S3-compatible services
-      # This tells imgproxy to use path-style URLs (bucket in path, not subdomain)
-      AWS_S3_ADDRESSING_STYLE: path
-      IMGPROXY_S3_ENDPOINT_USE_PATH_STYLE: "true"
+      # IMGPROXY_S3_USE_PATH_STYLE: "true"      
+      IMGPROXY_DOWNLOAD_TIMEOUT: 30
       
       # Performance tuning
       IMGPROXY_WORKERS: 4
-      IMGPROXY_MAX_SRC_RESOLUTION: 50  # 50 megapixels max source
+      IMGPROXY_MAX_SRC_RESOLUTION: 50
       
       # Auto-format detection (WebP/AVIF based on Accept header)
       IMGPROXY_AUTO_WEBP: "true"
@@ -35,15 +31,14 @@ services:
       IMGPROXY_PREFERRED_FORMATS: "avif,webp,jpeg"
       
       # Quality settings
-      IMGPROXY_QUALITY: 80
-      IMGPROXY_AVIF_SPEED: 5
+      IMGPROXY_QUALITY: 70
+      IMGPROXY_AVIF_SPEED: 8
       
       # Cache headers (for CDN caching)
-      IMGPROXY_TTL: 31536000  # 1 year in seconds
+      IMGPROXY_TTL: 31536000
       
       # Development: allow unsigned URLs if keys not set
-      # Remove this in production!
       IMGPROXY_ALLOW_INSECURE_URLS: ${IMGPROXY_ALLOW_INSECURE:-false}
       
-      # Enable debug logging to troubleshoot issues
+      # Logging
       IMGPROXY_LOG_LEVEL: ${IMGPROXY_LOG_LEVEL:-info}

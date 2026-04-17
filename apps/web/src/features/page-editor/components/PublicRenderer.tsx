@@ -146,10 +146,14 @@ function mapResolvedPropsToAtom(
       }) as unknown as Record<string, unknown>;
     }
     case 'link': {
+      let href = (props.href as string) || '#';
+      if (props.linkType === 'page' && typeof props.pageSlug === 'string' && props.pageSlug.length > 0) {
+        href = props.pageSlug === '' ? '/' : `/${props.pageSlug}`;
+      }
       return mapSharedLinkProps({
         ...props,
         label: getLocalizedText(props.label as LocalizedPropValue | undefined, 'Link'),
-        href: (props.href as string) || '#',
+        href,
       }) as unknown as Record<string, unknown>;
     }
     case 'text':
@@ -528,6 +532,7 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
       '--color-theme-border-raw': border,
 
       '--radius-theme': branding.borderRadius,
+      '--button-style-theme': branding.buttonStyle,
       '--font-theme-heading': `"${branding.typography.headingFont}", system-ui, sans-serif`,
       '--font-theme-body': `"${branding.typography.bodyFont}", system-ui, sans-serif`,
       '--spacing-theme-container': branding.spacing.containerPadding,
@@ -553,6 +558,7 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
       <div
         className="min-h-screen bg-[var(--color-theme-background-raw)] text-[var(--color-theme-foreground-raw)] font-sans"
         style={style}
+        data-button-style={branding.buttonStyle}
       >
         {rootOrder.map(sectionId => (
           <PublicSectionRenderer key={sectionId} nodeId={sectionId} />

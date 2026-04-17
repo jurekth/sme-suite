@@ -123,7 +123,7 @@ function RouteComponent() {
     })
   )
 
-  if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader /></div>
+  if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader message="Loading..." /></div>
   if (error || !project) return <div className="p-8 text-center text-red-500">Error loading project</div>
 
   // Calculate real onboarding progress based on project state
@@ -308,7 +308,7 @@ function RouteComponent() {
               <div className="h-[300px] w-full">
                 {isAnalyticsLoading ? (
                   <div className="h-full flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <Loader />
                   </div>
                 ) : trafficData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">

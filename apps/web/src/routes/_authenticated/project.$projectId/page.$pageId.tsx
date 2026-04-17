@@ -40,7 +40,7 @@ function RouteComponent() {
     }
   }))
 
-  if (isLoading) return <div className="h-full flex items-center justify-center"><Loader className="animate-spin" /></div>
+  if (isLoading) return <div className="h-full flex items-center justify-center"><Loader /></div>
   if (error || !page) return <div className="p-8 text-center text-red-500">Error loading page</div>
 
   const handleSave = () => {

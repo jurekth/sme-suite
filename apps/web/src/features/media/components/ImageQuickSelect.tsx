@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query"
 import { CheckCircle2, ImageIcon, Loader2 } from "lucide-react"
 import { useRef, useState } from "react"
 import ImagePickerPopover from "./image-picker-popover"
+import Loader from "@/components/loader"
 
 export interface ImagePickerPopoverProps {
     projectId: ProjectId
@@ -81,7 +82,7 @@ export const ImageQuickSelect = ({ projectId,
         <ScrollArea className="flex-1 -mx-6 px-6">
             {isLoading ? (
                 <div className="py-20 flex justify-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    <Loader />
                 </div>
             ) : filteredImages.length === 0 ? (
                 <div className="py-20 text-center text-muted-foreground">

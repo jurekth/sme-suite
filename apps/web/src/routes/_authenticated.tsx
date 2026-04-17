@@ -4,6 +4,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { OnboardingFlow } from '@/features/onboarding/onboarding-flow'
 import { useQuery } from '@tanstack/react-query'
 import { getCachedSession } from '@/lib/session-cache'
+import Loader from '@/components/loader'
 
 export const Route = createFileRoute('/_authenticated')({
   component: RouteComponent,
@@ -20,7 +21,7 @@ function RouteComponent() {
   const projects = useQuery(orpc.project.getAll.queryOptions());
 
   if (projects.isPending) {
-    return null
+    return <Loader />
   }
 
   if (!projects.data || projects.data.length === 0) {

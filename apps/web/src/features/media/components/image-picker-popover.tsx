@@ -36,6 +36,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
+import Loader from '@/components/loader'
 
 // =============================================================================
 // TYPES
@@ -269,7 +270,7 @@ export function ImagePickerPopover({
         <ScrollArea className="flex-1 -mx-6 px-6">
           {isLoading ? (
             <div className="py-20 flex justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <Loader />
             </div>
           ) : filteredImages.length === 0 ? (
             <div className="py-20 text-center text-muted-foreground">

@@ -14,6 +14,14 @@
 import { createHmac } from "crypto";
 import { env } from "@sme-suite/env/server";
 
+/**
+ * Encode a string as base64url (URL-safe base64 without padding).
+ * Used for imgproxy base64 addressing mode to obscure S3 bucket paths.
+ */
+function base64UrlEncode(input: string): string {
+  return Buffer.from(input, "utf-8").toString("base64url");
+}
+
 // =============================================================================
 // TYPES
 // =============================================================================
@@ -172,7 +180,7 @@ function buildProcessingOptions(options: ImageResizeOptions): string {
  * @example
  * ```ts
  * const url = getOptimizedImageUrl("projects/abc/media/image.jpg", { width: 300 });
- * // Returns: https://imgproxy.example.com/{signature}/rs:fit:300:0/plain/s3://bucket/projects/abc/media/image.jpg
+ * // Returns: https://imgproxy.example.com/{signature}/rs:fit:300:0/b64:cHJvamVjdHMvYWJjL21lZGlhL2ltYWdlLmpwZw
  * ```
  */
 export function getOptimizedImageUrl(
@@ -189,12 +197,17 @@ export function getOptimizedImageUrl(
   // Build the source URL (s3://bucket/key)
   const sourceUrl = `s3://${bucket}/${s3Key}`;
 
+  // Encode source URL in base64url to avoid leaking S3 bucket structure
+  const encodedSource = base64UrlEncode(sourceUrl);
+
   // Build processing options
   const processingOptions = buildProcessingOptions(options);
 
   // Build the full path (everything after the signature)
-  // Format: /{processing_options}/plain/{source_url}
-  const path = `/${processingOptions}/plain/${sourceUrl}`;
+  // Format: /{processing_options}/{base64url_encoded_source}
+  // Base64 source URLs replace /plain/{url} with just the encoded string,
+  // no prefix needed — this obscures bucket structure without requiring imgproxy Pro
+  const path = `/${processingOptions}/${encodedSource}`;
 
   // Sign the path
   const signature = signPath(path);

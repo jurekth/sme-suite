@@ -52,7 +52,7 @@ function RouteComponent() {
   }, [projectId, slug])
 
   if (isProjectLoading || isPageLoading) {
-    return <div className="h-screen flex items-center justify-center"><Loader /></div>
+    return <div className="h-screen flex items-center justify-center"><Loader message="Loading page..." /></div>
   }
 
   if (!project || !page) {

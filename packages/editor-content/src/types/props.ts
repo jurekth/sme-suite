@@ -28,6 +28,9 @@ export interface ComponentProps {
   // Button/Link props
   label?: LocalizedPropValue;
   href?: string;
+  linkType?: 'url' | 'page';
+  pageId?: string;
+  pageSlug?: string;
   variant?: 'primary' | 'secondary' | 'accent' | 'outline' | 'ghost' | 'default' | 'muted' | 'underline';
   size?: 'sm' | 'md' | 'lg' | 'L' | 'XL' | '2XL' | '3XL' | 'SM' | 'Base' | 'LG';
   disabled?: boolean;

@@ -65,6 +65,14 @@ export const auth = betterAuth({
               return_url: returnUrl,
               success_url: undefined,
               cancel_url: undefined,
+              consent_collection: {
+                terms_of_service: "required",
+              },
+              custom_text: {
+                terms_of_service_acceptance: {
+                  message: "I agree to the [Terms of Service]({origin}/terms-of-service) and [Refund Policy]({origin}/refund-policy)",
+                },
+              },
             },
           }
         },
