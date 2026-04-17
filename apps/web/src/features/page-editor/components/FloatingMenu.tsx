@@ -7,7 +7,7 @@
  * - Advanced: Collapsible section for less common options
  */
 
-import React, { useEffect, useState, useCallback, useRef, useId } from 'react';
+import React, { useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -41,19 +41,16 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { ImagePickerPopover, type MediaImage } from '@f/media';
+import type { MediaImage } from '@f/media';
 import { VideoQuickSelect, type VideoPickerResult } from '@f/media';
 import type { ProjectId, MediaId } from '@sme-suite/domain';
 import { useBuilderStore, useSelectedNode } from '@f/page-editor/lib/store';
 import {
   isSectionNode,
   isComponentNode,
-  type SectionNode,
   type ComponentNode,
 } from '@f/page-editor/lib/types';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { motion } from 'motion/react';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ImageQuickSelect } from '@/features/media/components/ImageQuickSelect';
@@ -91,7 +88,6 @@ interface ToggleButtonGroupProps {
   onChange: (value: string) => void;
 }
 
-
 const ToggleButtonGroup: React.FC<ToggleButtonGroupProps> = ({
   label,
   value,
@@ -126,22 +122,33 @@ const ToggleButtonGroup: React.FC<ToggleButtonGroupProps> = ({
 // FLOATING MENU COMPONENT
 // =============================================================================
 
-export const FloatingMenu: React.FC = () => {
-  const selectedNode = useSelectedNode();
-  const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
-  const prevSelectedNodeId = useRef<string | null>(null);
-  const selectNode = useBuilderStore((state) => state.selectNode);
-  const updateSettings = useBuilderStore((state) => state.updateSettings);
-  const removeNode = useBuilderStore((state) => state.removeNode);
-  const addNode = useBuilderStore((state) => state.addNode);
-  const nodes = useBuilderStore((state) => state.page.nodes);
+export interface FloatingMenuProps {
+  open: boolean;
+  getAnchorElement: () => Element | null;
+  title?: React.ReactNode;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  width?: number;
+  className?: string;
+  contentClassName?: string;
+  resetKey?: string | number | null;
+}
 
+export const FloatingMenu: React.FC<FloatingMenuProps> = ({
+  open,
+  getAnchorElement,
+  title,
+  actions,
+  children,
+  width = 240,
+  className,
+  contentClassName,
+  resetKey,
+}) => {
   const [position, setPosition] = useState<MenuPosition | null>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [hasBeenDragged, setHasBeenDragged] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
 
-  // Refs for direct DOM manipulation during drag
   const menuRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState>({
     isDragging: false,
@@ -152,36 +159,33 @@ export const FloatingMenu: React.FC = () => {
   });
   const positionRef = useRef<{ top: number; left: number }>({ top: 0, left: 0 });
 
-  // Calculate initial position based on selected element
   const calculateInitialPosition = useCallback(() => {
-    if (!selectedNodeId) {
+    if (!open || !menuRef.current) {
       setPosition(null);
       setIsVisible(false);
       return;
     }
 
-    const element = document.querySelector(`[data-node-id="${selectedNodeId}"]`);
-    if (!element) {
+    const anchorElement = getAnchorElement();
+    if (!anchorElement) {
       setPosition(null);
       setIsVisible(false);
       return;
     }
 
-    const rect = element.getBoundingClientRect();
-    const menuWidth = 240;
-    const menuHeight = 240;
+    const rect = anchorElement.getBoundingClientRect();
+    const menuRect = menuRef.current.getBoundingClientRect();
+    const menuWidth = menuRect.width || width;
+    const menuHeight = menuRect.height || 240;
     const gap = 12;
 
-    // Position to the right of the component
     let top = rect.top;
     let left = rect.right + gap;
 
-    // If off-screen to the right, flip to left side
     if (left + menuWidth > window.innerWidth - gap) {
       left = rect.left - menuWidth - gap;
     }
 
-    // If off-screen at bottom, adjust up
     if (top + menuHeight > window.innerHeight - gap) {
       top = window.innerHeight - menuHeight - gap;
     }
@@ -192,23 +196,30 @@ export const FloatingMenu: React.FC = () => {
     positionRef.current = { top, left };
     setPosition({ top, left });
     setIsVisible(true);
-  }, [selectedNodeId, selectedNode]);
+  }, [getAnchorElement, open, width]);
 
-  // Reset and recalculate on selection change
   useEffect(() => {
-    if (selectedNodeId !== prevSelectedNodeId.current) {
-      prevSelectedNodeId.current = selectedNodeId;
-      setHasBeenDragged(false);
-      setAdvancedOpen(false);
-      calculateInitialPosition();
+    dragRef.current.isDragging = false;
+    setHasBeenDragged(false);
+    setIsVisible(false);
+  }, [resetKey]);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setPosition(null);
+      setIsVisible(false);
+      return;
     }
-  }, [selectedNodeId, calculateInitialPosition]);
 
-  // Auto-update position if not dragged
+    const frameId = window.requestAnimationFrame(calculateInitialPosition);
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [calculateInitialPosition, open, resetKey]);
+
   useEffect(() => {
-    if (hasBeenDragged) return;
+    if (!open || hasBeenDragged) return;
 
-    const handleUpdate = () => requestAnimationFrame(calculateInitialPosition);
+    const handleUpdate = () => window.requestAnimationFrame(calculateInitialPosition);
 
     window.addEventListener('scroll', handleUpdate, true);
     window.addEventListener('resize', handleUpdate);
@@ -217,9 +228,43 @@ export const FloatingMenu: React.FC = () => {
       window.removeEventListener('scroll', handleUpdate, true);
       window.removeEventListener('resize', handleUpdate);
     };
-  }, [calculateInitialPosition, hasBeenDragged]);
+  }, [calculateInitialPosition, hasBeenDragged, open]);
 
-  // Drag handlers
+  const handleDragMove = useCallback((e: MouseEvent) => {
+    if (!dragRef.current.isDragging || !menuRef.current) return;
+
+    const deltaX = e.clientX - dragRef.current.startX;
+    const deltaY = e.clientY - dragRef.current.startY;
+    const menuWidth = menuRef.current.offsetWidth || width;
+    const gap = 8;
+
+    let newLeft = dragRef.current.startLeft + deltaX;
+    let newTop = dragRef.current.startTop + deltaY;
+
+    newLeft = Math.max(gap, Math.min(newLeft, window.innerWidth - menuWidth - gap));
+    newTop = Math.max(gap, newTop);
+
+    positionRef.current = { top: newTop, left: newLeft };
+    menuRef.current.style.top = `${newTop}px`;
+    menuRef.current.style.left = `${newLeft}px`;
+  }, [width]);
+
+  const handleDragEnd = useCallback(() => {
+    if (!menuRef.current) return;
+
+    dragRef.current.isDragging = false;
+    menuRef.current.style.willChange = 'auto';
+
+    setPosition({
+      top: positionRef.current.top,
+      left: positionRef.current.left,
+    });
+    setHasBeenDragged(true);
+
+    document.removeEventListener('mousemove', handleDragMove);
+    document.removeEventListener('mouseup', handleDragEnd);
+  }, [handleDragMove]);
+
   const handleDragStart = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     if (!menuRef.current) return;
@@ -240,42 +285,63 @@ export const FloatingMenu: React.FC = () => {
 
     document.addEventListener('mousemove', handleDragMove);
     document.addEventListener('mouseup', handleDragEnd);
-  }, []);
+  }, [handleDragEnd, handleDragMove]);
 
-  const handleDragMove = useCallback((e: MouseEvent) => {
-    if (!dragRef.current.isDragging || !menuRef.current) return;
+  if (!open) return null;
 
-    const deltaX = e.clientX - dragRef.current.startX;
-    const deltaY = e.clientY - dragRef.current.startY;
-    const menuWidth = 240;
-    const gap = 8;
+  const menuContent = (
+    <div
+      ref={menuRef}
+      className={cn(
+        'fixed z-[100] bg-popover border rounded-xl shadow-lg',
+        className,
+      )}
+      style={{
+        top: position?.top ?? 0,
+        left: position?.left ?? 0,
+        width,
+        visibility: isVisible ? 'visible' : 'hidden',
+      }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {(title || actions) && (
+        <>
+          <div
+            className="flex items-center justify-between px-3 py-2.5 cursor-grab active:cursor-grabbing select-none"
+            onMouseDown={handleDragStart}
+          >
+            <div className="min-w-0 flex-1">
+              {title}
+            </div>
+            {actions ? (
+              <div className="ml-2 flex items-center gap-0.5">
+                {actions}
+              </div>
+            ) : null}
+          </div>
 
-    let newLeft = dragRef.current.startLeft + deltaX;
-    let newTop = dragRef.current.startTop + deltaY;
+          <div className="mx-3 h-px bg-border" />
+        </>
+      )}
 
-    newLeft = Math.max(gap, Math.min(newLeft, window.innerWidth - menuWidth - gap));
-    newTop = Math.max(gap, newTop);
+      <div className={cn('p-3 space-y-4', contentClassName)}>
+        {children}
+      </div>
+    </div>
+  );
 
-    positionRef.current = { top: newTop, left: newLeft };
-    menuRef.current.style.top = `${newTop}px`;
-    menuRef.current.style.left = `${newLeft}px`;
-  }, []);
+  return createPortal(menuContent, document.body);
+};
 
-  const handleDragEnd = useCallback(() => {
-    if (!menuRef.current) return;
-
-    dragRef.current.isDragging = false;
-    menuRef.current.style.willChange = 'auto';
-
-    setPosition({
-      top: positionRef.current.top,
-      left: positionRef.current.left
-    });
-    setHasBeenDragged(true);
-
-    document.removeEventListener('mousemove', handleDragMove);
-    document.removeEventListener('mouseup', handleDragEnd);
-  }, [handleDragMove]);
+export const PageEditorFloatingMenu: React.FC = () => {
+  const selectedNode = useSelectedNode();
+  const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
+  const selectNode = useBuilderStore((state) => state.selectNode);
+  const updateSettings = useBuilderStore((state) => state.updateSettings);
+  const removeNode = useBuilderStore((state) => state.removeNode);
+  const addNode = useBuilderStore((state) => state.addNode);
+  const nodes = useBuilderStore((state) => state.page.nodes);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   // Actions
   const handleDelete = () => {
@@ -305,28 +371,26 @@ export const FloatingMenu: React.FC = () => {
     if (selectedNodeId) updateSettings(selectedNodeId, { [key]: value });
   };
 
+  const getAnchorElement = useCallback(() => {
+    if (!selectedNodeId) return null;
+    return document.querySelector(`[data-node-id="${selectedNodeId}"]`);
+  }, [selectedNodeId]);
+
+  useEffect(() => {
+    setAdvancedOpen(false);
+  }, [selectedNodeId]);
+
   // Don't render if no selection or if a section is selected
   // (Sections use the dedicated Add Section buttons at canvas edges instead)
-  if (!selectedNode || !position || !isVisible || isSectionNode(selectedNode)) return null;
+  if (!selectedNode || isSectionNode(selectedNode)) return null;
 
-  const menuContent = (
-    <div
-      ref={menuRef}
-      className={cn(
-        'fixed z-[100] bg-popover border rounded-xl shadow-lg',
-        //'animate-in fade-in-0 zoom-in-95 duration-150',
-        'w-[240px]'
-      )}
-      style={{ top: position.top, left: position.left }}
-      onClick={(e) => e.stopPropagation()}
-    >
-      {/* Header - Draggable */}
-      <div
-        className="flex items-center justify-between px-3 py-2.5 cursor-grab active:cursor-grabbing select-none"
-        onMouseDown={handleDragStart}
-      >
-        {/* Element Type Selector */}
-        {isComponentNode(selectedNode) && selectedNode.componentType === 'text' ? (
+  return (
+    <FloatingMenu
+      open
+      getAnchorElement={getAnchorElement}
+      resetKey={selectedNodeId}
+      title={
+        isComponentNode(selectedNode) && selectedNode.componentType === 'text' ? (
           <Select
             value={selectedNode.props.as as string || 'paragraph'}
             onValueChange={(v) => handleUpdateProp('as', v)}
@@ -345,15 +409,18 @@ export const FloatingMenu: React.FC = () => {
           <span className="text-sm font-medium capitalize">
             {selectedNode.componentType}
           </span>
-        )}
-
-        {/* Action Icons */}
-        <div className="flex items-center gap-0.5">
+        )
+      }
+      actions={
+        <>
           <Button
             variant="ghost"
             size="icon"
             className="h-7 w-7 text-muted-foreground hover:text-foreground"
-            onClick={(e) => { e.stopPropagation(); handleDuplicate(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDuplicate();
+            }}
           >
             <Copy className="h-4 w-4" />
           </Button>
@@ -361,29 +428,24 @@ export const FloatingMenu: React.FC = () => {
             variant="ghost"
             size="icon"
             className="h-7 w-7 text-muted-foreground hover:text-destructive"
-            onClick={(e) => { e.stopPropagation(); handleDelete(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete();
+            }}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
-        </div>
-      </div>
-
-      {/* Divider */}
-      <div className="h-px bg-border mx-3" />
-
-      {/* Content */}
-      <div className="p-3 space-y-4">
-        <ComponentControls
-          component={selectedNode}
-          onUpdate={handleUpdateProp}
-          advancedOpen={advancedOpen}
-          setAdvancedOpen={setAdvancedOpen}
-        />
-      </div>
-    </div>
+        </>
+      }
+    >
+      <ComponentControls
+        component={selectedNode}
+        onUpdate={handleUpdateProp}
+        advancedOpen={advancedOpen}
+        setAdvancedOpen={setAdvancedOpen}
+      />
+    </FloatingMenu>
   );
-
-  return createPortal(menuContent, document.body);
 };
 
 // =============================================================================

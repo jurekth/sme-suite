@@ -18,7 +18,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageEditorSidebar } from "./page-editor-sidebar";
 import { PropertiesPanel } from "./editor-panels";
 import { PageCanvas } from "./PageCanvas";
-import { FloatingMenu } from "./FloatingMenu";
+import { PageEditorFloatingMenu } from "./FloatingMenu";
 import { usePagePersistence } from "../hooks/usePagePersistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar } from "./toolbar";
@@ -103,7 +103,7 @@ export const PageEditorRoute = () => {
                     </div>
 
                     {/* Floating context menu for selected elements */}
-                    <FloatingMenu />
+                    <PageEditorFloatingMenu />
                 </div>
             </SidebarNavProvider>
         </ContentLocaleProvider>
