@@ -40,7 +40,6 @@ import {
 import { SectionPickerPopover } from './SectionPickerPopover';
 import { ComponentPicker } from './ComponentPicker';
 import { AtomRenderer } from './AtomRenderer';
-import { SectionPropertiesPanel } from './editor-panels';
 import { buildBlogSectionCards, type BlogSectionPost } from '../lib/blog-section-data';
 
 // =============================================================================
@@ -177,18 +176,13 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
   const node = useNode(nodeId);
   const selectNode = useBuilderStore((state) => state.selectNode);
   const removeNode = useBuilderStore((state) => state.removeNode);
-  const updateSettings = useBuilderStore((state) => state.updateSettings);
   const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
   const rootOrder = useBuilderStore((state) => state.page.rootOrder);
   const reorderRootSections = useBuilderStore((state) => state.reorderRootSections);
-  const swapSectionVariant = useBuilderStore((state) => state.swapSectionVariant);
-  const addNode = useBuilderStore((state) => state.addNode);
   const blogPosts = useBlogSectionPosts();
 
   // Hover state for visual feedback
   const [isHovered, setIsHovered] = useState(false);
-  // Settings popover state
-  const [settingsOpen, setSettingsOpen] = useState(false);
   // Delete confirmation state
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -308,32 +302,18 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
       {/* Section Toolbar - top right */}
       {(isSelected || isHovered) && (
         <div className="absolute top-2 right-2 z-[60] flex items-center gap-0.5 bg-background border rounded-lg shadow-sm p-1">
-          {/* Settings with Popover */}
-          <Popover open={settingsOpen} onOpenChange={setSettingsOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                title="Section settings"
-              >
-                <Settings className="h-4 w-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              className="w-[min(32rem,calc(100vw-1rem))] overflow-hidden rounded-[1.75rem] border-border/70 p-0 shadow-[0_28px_80px_-36px_rgba(15,23,42,0.5)]"
-              align="end"
-              sideOffset={10}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <SectionPropertiesPanel
-                node={section}
-                onUpdateSettings={(data) => updateSettings(nodeId, data)}
-                onSwapVariant={(variantId) => swapSectionVariant(nodeId, variantId)}
-                onAddNode={(slotName, n) => addNode(nodeId, slotName, n)}
-              />
-            </PopoverContent>
-          </Popover>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            title="Section settings"
+            onClick={(e) => {
+              e.stopPropagation();
+              selectNode(nodeId);
+            }}
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
 
           <Button
             variant="ghost"

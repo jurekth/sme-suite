@@ -19,6 +19,7 @@ import { PageEditorSidebar } from "./page-editor-sidebar";
 import { PropertiesPanel } from "./editor-panels";
 import { PageCanvas } from "./PageCanvas";
 import { PageEditorFloatingMenu } from "./FloatingMenu";
+import { PageEditorSectionInspectorWindow } from "./SectionInspector";
 import { usePagePersistence } from "../hooks/usePagePersistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar } from "./toolbar";
@@ -104,6 +105,7 @@ export const PageEditorRoute = () => {
 
                     {/* Floating context menu for selected elements */}
                     <PageEditorFloatingMenu />
+                    <PageEditorSectionInspectorWindow />
                 </div>
             </SidebarNavProvider>
         </ContentLocaleProvider>
