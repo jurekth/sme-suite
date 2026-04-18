@@ -114,7 +114,7 @@ export const IconSearchInput: React.FC<IconSearchInputProps> = ({
                     </Button>
                 </PopoverTrigger>
 
-                <PopoverContent align="start" className="w-[320px] p-3">
+                <PopoverContent align="start" className="z-[300] w-[320px] p-3">
                     <div className="space-y-3">
                         <div className="space-y-1">
                             <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
