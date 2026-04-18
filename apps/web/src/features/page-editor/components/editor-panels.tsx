@@ -56,6 +56,7 @@ import { BooleanInput } from './PropEditor/BooleanInput';
 import { SelectInput } from './PropEditor/SelectInput';
 import { ButtonGroupInput } from './PropEditor/ButtonGroupInput';
 import { ColorInput } from './PropEditor/ColorInput';
+import { IconSearchInput } from './PropEditor/IconSearchInput';
 import { PageSelectInput } from './PropEditor/PageSelectInput';
 import { SliderInput } from './PropEditor/SliderInput';
 import { LinkTypeSwitcherInput } from './PropEditor/LinkTypeSwitcherInput';
@@ -323,6 +324,15 @@ const PropertyFieldRenderer: React.FC<PropertyFieldRendererProps> = ({
               onMultiChange({ pageId, pageSlug, href: pageSlug === '' ? '/' : `/${pageSlug}` });
             }
           }}
+        />
+      );
+
+    case 'icon-search':
+      return (
+        <IconSearchInput
+          label={field.label}
+          value={(value as string) || ''}
+          onChange={onChange}
         />
       );
 

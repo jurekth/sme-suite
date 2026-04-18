@@ -10,6 +10,7 @@ import {
 } from '@f/page-editor/lib/types';
 import {
   ATOM_REGISTRY,
+  DEFAULT_ICON_NAME,
   SECTION_REGISTRY,
   getSlotPropName,
   mapBadgeProps as mapSharedBadgeProps,
@@ -187,9 +188,10 @@ function mapResolvedPropsToAtom(
       } satisfies VideoAtomProps & { mediaId?: string };
     case 'icon':
       return {
-        name: (props.iconName as string) || 'Star',
+        name: (props.iconName as string) || DEFAULT_ICON_NAME,
         size: (props.size as IconAtomProps['size']) || 'md',
         color: (props.color as IconAtomProps['color']) || 'default',
+        strokeWidth: (props.strokeWidth as number) ?? 2,
       } satisfies IconAtomProps;
     case 'divider':
       return {

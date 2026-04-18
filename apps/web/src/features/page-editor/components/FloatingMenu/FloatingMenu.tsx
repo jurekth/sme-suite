@@ -54,6 +54,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ImageQuickSelect } from '@/features/media/components/ImageQuickSelect';
+import { IconSearchInput } from '../PropEditor/IconSearchInput';
 import { FloatingMenu } from './FloatingMenuBase';
 
 // =============================================================================
@@ -251,6 +252,8 @@ const ComponentControls: React.FC<ComponentControlsProps> = ({
       return <ButtonControls component={component} onUpdate={onUpdate} advancedOpen={advancedOpen} setAdvancedOpen={setAdvancedOpen} />;
     case 'badge':
       return <BadgeControls component={component} onUpdate={onUpdate} />;
+    case 'icon':
+      return <IconControls component={component} onUpdate={onUpdate} />;
     case 'image':
       return <ImageControls component={component} onUpdate={onUpdate} />;
     case 'video':
@@ -428,6 +431,73 @@ const BadgeControls: React.FC<BadgeControlsProps> = ({ component, onUpdate }) =>
         ]}
         onChange={(v) => onUpdate('size', v)}
       />
+    </div>
+  );
+};
+
+// =============================================================================
+// ICON CONTROLS
+// =============================================================================
+
+interface IconControlsProps {
+  component: ComponentNode;
+  onUpdate: (key: string, value: unknown) => void;
+}
+
+const IconControls: React.FC<IconControlsProps> = ({ component, onUpdate }) => {
+  const props = component.props;
+
+  return (
+    <div className="space-y-4">
+      <IconSearchInput
+        label="Icon"
+        value={(props.iconName as string) || ''}
+        onChange={(value) => onUpdate('iconName', value)}
+      />
+
+      <ToggleButtonGroup
+        label="Size"
+        value={(props.size as string) || 'md'}
+        options={[
+          { value: 'sm', label: 'S' },
+          { value: 'md', label: 'M' },
+          { value: 'lg', label: 'L' },
+          { value: 'xl', label: 'XL' },
+        ]}
+        onChange={(value) => onUpdate('size', value)}
+      />
+
+      <div className="space-y-1.5">
+        <Label className="text-xs text-muted-foreground">Color</Label>
+        <Select
+          value={(props.color as string) || 'default'}
+          onValueChange={(value) => onUpdate('color', value)}
+        >
+          <SelectTrigger className="h-9 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="default" className="text-xs">Default</SelectItem>
+            <SelectItem value="muted" className="text-xs">Muted</SelectItem>
+            <SelectItem value="primary" className="text-xs">Primary</SelectItem>
+            <SelectItem value="secondary" className="text-xs">Secondary</SelectItem>
+            <SelectItem value="accent" className="text-xs">Accent</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs text-muted-foreground">Stroke Width</Label>
+        <Input
+          type="number"
+          min={1}
+          max={4}
+          step={0.5}
+          value={String((props.strokeWidth as number) ?? 2)}
+          onChange={(event) => onUpdate('strokeWidth', Number(event.target.value))}
+          className="h-9 text-xs"
+        />
+      </div>
     </div>
   );
 };

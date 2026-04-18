@@ -300,11 +300,12 @@ export interface ComponentProps {
 
   // Icon props
   iconName?: string;
+  strokeWidth?: number;
 
   // Text styling
   weight?: 'normal' | 'medium' | 'semibold' | 'bold';
   align?: 'left' | 'center' | 'right';
-  color?: 'default' | 'muted' | 'primary' | 'accent';
+  color?: 'default' | 'muted' | 'primary' | 'secondary' | 'accent';
 
   // Form field props (shared across field types)
   /** Field name attribute (auto-generated from label if not provided) */
@@ -487,7 +488,7 @@ export interface UpdateNodePayload {
  */
 export type SectionContent = SectionSettings;
 
-type PropFieldType = 'text' | 'number' | 'boolean' | 'select' | 'button-group' | 'color' | 'slider' | 'link-type' | 'page-select';
+type PropFieldType = 'text' | 'number' | 'boolean' | 'select' | 'button-group' | 'color' | 'slider' | 'link-type' | 'page-select' | 'icon-search';
 
 interface BasePropField {
   key: string;
@@ -541,6 +542,10 @@ interface PageSelectPropField extends BasePropField {
   type: 'page-select';
 }
 
-export type { TextPropField, NumberPropField, BooleanPropField, SelectPropField, ButtonGroupPropField, ColorPropField, SliderPropField, LinkTypePropField, PageSelectPropField }
+interface IconSearchPropField extends BasePropField {
+  type: 'icon-search';
+}
 
-export type PropField = TextPropField | NumberPropField | BooleanPropField | SelectPropField | ButtonGroupPropField | ColorPropField | SliderPropField | LinkTypePropField | PageSelectPropField;
+export type { TextPropField, NumberPropField, BooleanPropField, SelectPropField, ButtonGroupPropField, ColorPropField, SliderPropField, LinkTypePropField, PageSelectPropField, IconSearchPropField }
+
+export type PropField = TextPropField | NumberPropField | BooleanPropField | SelectPropField | ButtonGroupPropField | ColorPropField | SliderPropField | LinkTypePropField | PageSelectPropField | IconSearchPropField;

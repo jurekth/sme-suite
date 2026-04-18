@@ -17,6 +17,7 @@ import type {
   BlogPostCardAtomProps,
   BlogPostMetaAtomProps,
 } from '../atoms';
+import { DEFAULT_ICON_NAME } from '../atoms';
 
 const BUTTON_VARIANTS = new Set<NonNullable<ButtonAtomProps['variant']>>([
   'primary',
@@ -138,9 +139,10 @@ export function mapImageProps(props: ComponentProps): ImageAtomProps & { mediaId
  */
 export function mapIconProps(props: ComponentProps): IconAtomProps {
   return {
-    name: (props.iconName as string) || 'Star',
+    name: (props.iconName as string) || DEFAULT_ICON_NAME,
     size: (props.size as IconAtomProps['size']) || 'md',
     color: (props.color as IconAtomProps['color']) || 'default',
+    strokeWidth: (props.strokeWidth as number) ?? 2,
   };
 }
 

@@ -56,11 +56,12 @@ export interface ComponentProps {
   
   // Icon props
   iconName?: string;
+  strokeWidth?: number;
   
   // Text styling
   weight?: 'normal' | 'medium' | 'semibold' | 'bold';
   align?: 'left' | 'center' | 'right';
-  color?: 'default' | 'muted' | 'primary' | 'accent';
+  color?: 'default' | 'muted' | 'primary' | 'secondary' | 'accent';
   pretty?: boolean;
   
   // Divider props

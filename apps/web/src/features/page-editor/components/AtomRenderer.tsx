@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import { useBuilderStore, useNode } from "../lib/store";
 import {
     ATOM_REGISTRY,
+    DEFAULT_ICON_NAME,
     mapBadgeProps as mapSharedBadgeProps,
     mapButtonProps as mapSharedButtonProps,
     mapLinkProps as mapSharedLinkProps,
@@ -251,9 +252,10 @@ function mapPropsToAtom(
 
         case 'icon':
             return {
-                name: props.iconName || 'Star',
+                name: props.iconName || DEFAULT_ICON_NAME,
                 size: (props.size as IconAtomProps['size']) || 'md',
                 color: (props.color as IconAtomProps['color']) || 'default',
+                strokeWidth: (props.strokeWidth as number) ?? 2,
             } satisfies IconAtomProps;
 
         case 'divider':

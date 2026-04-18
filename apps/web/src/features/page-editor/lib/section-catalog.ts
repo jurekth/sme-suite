@@ -219,7 +219,7 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
               {
                 templateKey: 'feature-icon',
                 componentType: 'icon',
-                props: { iconName: 'Sparkles', size: 'lg', color: 'primary' },
+                props: { iconName: 'lucide:sparkles', size: 'lg', color: 'primary', strokeWidth: 2 },
               },
               {
                 templateKey: 'feature-title',
@@ -253,7 +253,7 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
               {
                 templateKey: 'feature-icon',
                 componentType: 'icon',
-                props: { iconName: 'Sparkles', size: 'lg', color: 'primary' },
+                props: { iconName: 'lucide:sparkles', size: 'lg', color: 'primary', strokeWidth: 2 },
               },
               {
                 templateKey: 'feature-title',

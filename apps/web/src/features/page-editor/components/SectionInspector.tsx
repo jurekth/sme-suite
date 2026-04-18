@@ -2,7 +2,8 @@ import { Label } from "@/components/ui/label";
 import { getSlotMode, getVariantById, getVariantsForSectionType } from "../lib/section-catalog";
 import { useBuilderStore, useSelectedNode } from "../lib/store";
 import { isComponentNode, isSectionNode, isSlotItemNode, type BuilderNode, } from "../lib/types";
-import type { TextPropField, NumberPropField, BooleanPropField, SelectPropField, ButtonGroupPropField, ColorPropField, SliderPropField, LinkTypePropField, PageSelectPropField, ComponentVariant } from "../lib/types";
+import type { TextPropField, NumberPropField, BooleanPropField, SelectPropField, ButtonGroupPropField, ColorPropField, SliderPropField, LinkTypePropField, PageSelectPropField, IconSearchPropField, ComponentVariant } from "../lib/types";
+import { DEFAULT_ICON_NAME } from "@sme-suite/editor-content";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { GripVertical, Plus, Trash2, ArrowRightLeft, ChevronRight, X } from "lucide-react";
@@ -22,7 +23,7 @@ export interface SectionPropertiesPanelProps {
     onOpenSlot?: (slotName: string) => void;
 }
 
-type PropField = TextPropField | NumberPropField | BooleanPropField | SelectPropField | ButtonGroupPropField | ColorPropField | SliderPropField | LinkTypePropField | PageSelectPropField;
+type PropField = TextPropField | NumberPropField | BooleanPropField | SelectPropField | ButtonGroupPropField | ColorPropField | SliderPropField | LinkTypePropField | PageSelectPropField | IconSearchPropField;
 
 
 interface SectionFieldGroup {
@@ -500,7 +501,7 @@ function getDefaultPropsForComponent(componentType: ComponentVariant): Record<st
         button: { label: 'Click me', variant: 'primary', size: 'md', disabled: false },
         badge: { label: 'New', variant: 'primary', size: 'md' },
         link: { label: 'Learn more', href: '#', linkType: 'url', variant: 'default', size: 'md', openInNewTab: false },
-        icon: { iconName: 'Star', size: 'md', color: 'default', strokeWidth: 2 },
+        icon: { iconName: DEFAULT_ICON_NAME, size: 'md', color: 'default', strokeWidth: 2 },
         image: { src: '', alt: 'Image', aspectRatio: 'auto', objectFit: 'cover', rounded: 'md' },
         video: { videoSrc: '', videoProvider: 'self-hosted', videoId: '', poster: '', autoplay: false, muted: false, loop: false, controls: true, aspectRatio: '16/9', rounded: 'md' },
         text: { content: 'Text content', as: 'paragraph', size: 'Base', align: 'left' },
