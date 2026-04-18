@@ -22,7 +22,7 @@ export { TextAtom, type TextAtomProps, type HeadingSize, type ParagraphSize, typ
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';
 export { VideoAtom, type VideoAtomProps } from './VideoAtom';
 export { IconAtom, type IconAtomProps } from './IconAtom';
-export { DEFAULT_ICON_NAME, getIconifyJsonUrl, getIconifySvgUrl, normalizeIconName } from './iconify';
+export { DEFAULT_ICON_NAME, getIconifySvgUrl, normalizeIconName } from './iconify';
 export { DividerAtom, type DividerAtomProps } from './DividerAtom';
 export { BlogPostCardAtom, type BlogPostCardAtomProps } from './BlogPostCardAtom';
 export { BlogPostMetaAtom, type BlogPostMetaAtomProps } from './BlogPostMetaAtom';

@@ -51,13 +51,6 @@ export function normalizeIconName(value: string | null | undefined): string {
   return `${parsed.prefix}:${parsed.name}`;
 }
 
-export function getIconifyJsonUrl(value: string): string {
-  const normalized = normalizeIconName(value);
-  const [prefix, name] = normalized.split(':');
-
-  return `${PUBLIC_ICONIFY_API_BASE_URL}/${prefix}/${name}.json`;
-}
-
 export function getIconifySvgUrl(value: string): string {
   const normalized = normalizeIconName(value);
   const [prefix, name] = normalized.split(':');

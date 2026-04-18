@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '../utils/cn';
 import {
   DEFAULT_ICON_NAME,
-  getIconifyJsonUrl,
+  getIconifySvgUrl,
   normalizeIconName,
 } from './iconify';
 
@@ -34,18 +34,26 @@ const COLOR_CLASSES = {
   accent: 'text-theme-accent',
 } as const;
 
-interface IconifyIconData {
+interface IconifySvgData {
   body: string;
-  width?: number;
-  height?: number;
-  left?: number;
-  top?: number;
+  viewBox: string;
 }
 
-const iconDataCache = new Map<string, IconifyIconData>();
-const iconDataRequests = new Map<string, Promise<IconifyIconData>>();
+const iconDataCache = new Map<string, IconifySvgData>();
+const iconDataRequests = new Map<string, Promise<IconifySvgData>>();
 
-async function fetchIconData(name: string): Promise<IconifyIconData> {
+function extractSvgData(svgMarkup: string): IconifySvgData {
+  const trimmedMarkup = svgMarkup.trim();
+  const viewBoxMatch = trimmedMarkup.match(/viewBox="([^"]+)"/i);
+  const bodyMatch = trimmedMarkup.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
+
+  return {
+    body: bodyMatch?.[1]?.trim() ?? '',
+    viewBox: viewBoxMatch?.[1] ?? '0 0 24 24',
+  };
+}
+
+async function fetchIconData(name: string): Promise<IconifySvgData> {
   const normalizedName = normalizeIconName(name);
 
   const cached = iconDataCache.get(normalizedName);
@@ -58,13 +66,13 @@ async function fetchIconData(name: string): Promise<IconifyIconData> {
     return pendingRequest;
   }
 
-  const request = fetch(getIconifyJsonUrl(normalizedName))
+  const request = fetch(getIconifySvgUrl(normalizedName))
     .then(async (response) => {
       if (!response.ok) {
         throw new Error(`Failed to load icon "${normalizedName}"`);
       }
 
-      const data = (await response.json()) as IconifyIconData;
+      const data = extractSvgData(await response.text());
       iconDataCache.set(normalizedName, data);
       return data;
     })
@@ -92,7 +100,7 @@ export const IconAtom: React.FC<IconAtomProps> = ({
   className,
 }) => {
   const normalizedName = React.useMemo(() => normalizeIconName(name), [name]);
-  const [iconData, setIconData] = React.useState<IconifyIconData | null>(
+  const [iconData, setIconData] = React.useState<IconifySvgData | null>(
     () => iconDataCache.get(normalizedName) ?? null
   );
   const pixelSize = SIZE_VALUES[size];
@@ -131,11 +139,7 @@ export const IconAtom: React.FC<IconAtomProps> = ({
   }, [normalizedName]);
 
   const viewBox = React.useMemo(() => {
-    if (!iconData) {
-      return '0 0 24 24';
-    }
-
-    return `${iconData.left ?? 0} ${iconData.top ?? 0} ${iconData.width ?? 24} ${iconData.height ?? 24}`;
+    return iconData?.viewBox ?? '0 0 24 24';
   }, [iconData]);
 
   const svgBody = React.useMemo(() => {

@@ -56,6 +56,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ImageQuickSelect } from '@/features/media/components/ImageQuickSelect';
 import { IconSearchInput } from '../PropEditor/IconSearchInput';
 import { FloatingMenu } from './FloatingMenuBase';
+import { Input } from '@/components/ui/input';
 
 // =============================================================================
 // TYPES
