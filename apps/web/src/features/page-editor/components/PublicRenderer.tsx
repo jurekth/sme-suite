@@ -4,6 +4,7 @@ import {
   type SectionNode,
   type Branding,
   type TypeScaleRatio,
+  isSlotItemNode,
   isSectionNode,
   isComponentNode,
 } from '@f/page-editor/lib/types';
@@ -14,8 +15,6 @@ import {
   mapBadgeProps as mapSharedBadgeProps,
   mapButtonProps as mapSharedButtonProps,
   mapLinkProps as mapSharedLinkProps,
-  resolveLocale,
-  type LocalizedPropValue,
   type BadgeAtomProps,
   type ButtonAtomProps,
   type DividerAtomProps,
@@ -30,6 +29,7 @@ import {
 } from '@sme-suite/editor-content';
 import { buildBlogSectionCards, type BlogSectionPost } from '../lib/blog-section-data';
 import { resolvePageNodesForLocale } from '../lib/localized-page-content';
+import { StructuredSlotItem } from './StructuredSlotItem';
 
 import { useQuery } from '@tanstack/react-query';
 import { orpc } from '@/utils/orpc';
@@ -127,22 +127,20 @@ function mapResolvedPropsToAtom(
   componentType: string,
   props: Record<string, unknown>
 ): Record<string, unknown> {
-  const getLocalizedText = (value: LocalizedPropValue | undefined, fallback: string) => {
-    const resolved = resolveLocale(value, 'en', 'en');
-    return resolved || fallback;
-  };
+  const getText = (value: unknown, fallback: string) =>
+    typeof value === 'string' && value.trim().length > 0 ? value : fallback;
 
   switch (componentType) {
     case 'button': {
       return mapSharedButtonProps({
         ...props,
-        label: getLocalizedText(props.label as LocalizedPropValue | undefined, 'Button'),
+        label: getText(props.label, 'Button'),
       }) as unknown as Record<string, unknown>;
     }
     case 'badge': {
       return mapSharedBadgeProps({
         ...props,
-        label: getLocalizedText(props.label as LocalizedPropValue | undefined, 'Badge'),
+        label: getText(props.label, 'Badge'),
       }) as unknown as Record<string, unknown>;
     }
     case 'link': {
@@ -152,16 +150,13 @@ function mapResolvedPropsToAtom(
       }
       return mapSharedLinkProps({
         ...props,
-        label: getLocalizedText(props.label as LocalizedPropValue | undefined, 'Link'),
+        label: getText(props.label, 'Link'),
         href,
       }) as unknown as Record<string, unknown>;
     }
     case 'text':
       return {
-        content: getLocalizedText(
-          props.label as LocalizedPropValue | undefined,
-          getLocalizedText(props.content as LocalizedPropValue | undefined, 'Text content')
-        ),
+        content: getText(props.label, getText(props.content, 'Text content')),
         as: (props.as as TextAtomProps['as']) || 'paragraph',
         size: props.size as TextAtomProps['size'],
         align: props.align as TextAtomProps['align'],
@@ -170,7 +165,7 @@ function mapResolvedPropsToAtom(
     case 'image':
       return {
         src: (props.src as string) || 'https://via.placeholder.com/400x300',
-        alt: getLocalizedText(props.alt as LocalizedPropValue | undefined, 'Image'),
+        alt: getText(props.alt, 'Image'),
         aspectRatio: (props.aspectRatio as ImageAtomProps['aspectRatio']) || '16/9',
         objectFit: (props.objectFit as ImageAtomProps['objectFit']) || 'cover',
         rounded: (props.rounded as ImageAtomProps['rounded']) || 'md',
@@ -204,21 +199,15 @@ function mapResolvedPropsToAtom(
       } satisfies DividerAtomProps;
     case 'blog-post-card':
       return {
-        title: getLocalizedText(
-          props.title as LocalizedPropValue | undefined,
-          getLocalizedText(props.label as LocalizedPropValue | undefined, 'Blog post title')
-        ),
-        excerpt: getLocalizedText(
-          props.excerpt as LocalizedPropValue | undefined,
-          getLocalizedText(props.content as LocalizedPropValue | undefined, 'Short article summary.')
-        ),
+        title: getText(props.title, getText(props.label, 'Blog post title')),
+        excerpt: getText(props.excerpt, getText(props.content, 'Short article summary.')),
         category: (props.category as string) || 'News',
         date: (props.date as string) || 'Apr 14, 2026',
         readTime: (props.readTime as string) || '5 min read',
         author: (props.author as string) || 'Editorial Team',
         href: (props.href as string) || '#',
         src: (props.src as string) || '',
-        alt: getLocalizedText(props.alt as LocalizedPropValue | undefined, 'Blog post image'),
+        alt: getText(props.alt, 'Blog post image'),
       } satisfies BlogPostCardAtomProps;
     case 'blog-post-meta':
       return {
@@ -371,11 +360,34 @@ const PublicNodeRenderer: React.FC<{ nodeId: string; slotOrientation: 'vertical'
     return <PublicSectionRenderer nodeId={nodeId} />;
   }
 
+  if (isSlotItemNode(node)) {
+    return <PublicSlotItemRenderer nodeId={nodeId} />;
+  }
+
   if (isComponentNode(node)) {
     return <PublicAtomRenderer nodeId={nodeId} slotOrientation={slotOrientation} />;
   }
 
   return null;
+};
+
+const PublicSlotItemRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
+  const node = usePublicNode(nodeId);
+  const parentNode = usePublicNode(node?.parentId ?? '');
+
+  if (!node || !isSlotItemNode(node) || !parentNode || !isSectionNode(parentNode)) {
+    return null;
+  }
+
+  const childIds = node.slots.content ?? [];
+
+  return (
+    <StructuredSlotItem itemType={node.itemType} sectionVariantId={parentNode.variantId}>
+      {childIds.map((childId) => (
+        <PublicNodeRenderer key={childId} nodeId={childId} slotOrientation="vertical" />
+      ))}
+    </StructuredSlotItem>
+  );
 };
 
 // =============================================================================

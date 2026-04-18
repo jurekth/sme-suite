@@ -12,7 +12,15 @@
  * (e.g., 'body' -> bodySlot, 'actions' -> actionsSlot)
  */
 
-import type { SectionCategory, SectionNode, ComponentNode } from './types';
+import type {
+  BuilderNode,
+  ComponentNode,
+  ComponentVariant,
+  SectionCategory,
+  SectionNode,
+  SlotItemNode,
+  StructuredItemType,
+} from './types';
 import type { LucideIcon } from 'lucide-react';
 import {
   Sparkles,
@@ -51,6 +59,20 @@ export interface SectionVariantCatalog {
   defaultSettings: SectionNode['settings'];
   /** Default slots configuration */
   defaultSlots: Record<string, string[]>;
+  /** Opt-in structured slot definitions for this section variant */
+  structuredSlots?: Record<string, StructuredSlotCatalog>;
+}
+
+export interface StructuredSlotTemplateNode {
+  templateKey: string;
+  componentType: ComponentVariant;
+  props: ComponentNode['props'];
+}
+
+export interface StructuredSlotCatalog {
+  itemType: StructuredItemType;
+  defaultItemCount: number;
+  template: StructuredSlotTemplateNode[];
 }
 
 /**
@@ -189,6 +211,29 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
           header: [],
           items: [],
         },
+        structuredSlots: {
+          items: {
+            itemType: 'feature',
+            defaultItemCount: 3,
+            template: [
+              {
+                templateKey: 'feature-icon',
+                componentType: 'icon',
+                props: { iconName: 'Sparkles', size: 'lg', color: 'primary' },
+              },
+              {
+                templateKey: 'feature-title',
+                componentType: 'text',
+                props: { content: 'Feature title', as: 'heading', size: 'L', color: 'default' },
+              },
+              {
+                templateKey: 'feature-body',
+                componentType: 'text',
+                props: { content: 'Short description of the feature.', as: 'paragraph', size: 'Base', color: 'muted' },
+              },
+            ],
+          },
+        },
       },
       {
         id: 'features-list',
@@ -199,6 +244,29 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
         defaultSlots: {
           header: [],
           items: [],
+        },
+        structuredSlots: {
+          items: {
+            itemType: 'feature',
+            defaultItemCount: 3,
+            template: [
+              {
+                templateKey: 'feature-icon',
+                componentType: 'icon',
+                props: { iconName: 'Sparkles', size: 'lg', color: 'primary' },
+              },
+              {
+                templateKey: 'feature-title',
+                componentType: 'text',
+                props: { content: 'Feature title', as: 'heading', size: 'L', color: 'default' },
+              },
+              {
+                templateKey: 'feature-body',
+                componentType: 'text',
+                props: { content: 'Short description of the feature.', as: 'paragraph', size: 'Base', color: 'muted' },
+              },
+            ],
+          },
         },
       },
     ],
@@ -299,6 +367,29 @@ export const SECTION_CATALOG: SectionCategoryCatalog[] = [
         defaultSlots: {
           header: [],
           items: [],
+        },
+        structuredSlots: {
+          items: {
+            itemType: 'testimonial',
+            defaultItemCount: 3,
+            template: [
+              {
+                templateKey: 'testimonial-quote',
+                componentType: 'text',
+                props: { content: '"This product changed our business completely."', as: 'paragraph', size: 'Base', color: 'default' },
+              },
+              {
+                templateKey: 'testimonial-author',
+                componentType: 'text',
+                props: { content: 'Jane Doe', as: 'heading', size: 'L', color: 'default' },
+              },
+              {
+                templateKey: 'testimonial-role',
+                componentType: 'text',
+                props: { content: 'CEO, Acme Co.', as: 'paragraph', size: 'Base', color: 'muted' },
+              },
+            ],
+          },
         },
       },
     ],
@@ -628,6 +719,26 @@ export function getVariantsForSectionType(sectionType: string): Array<{ id: stri
     }));
 }
 
+export function getStructuredSlotDefinition(
+  variantId: string,
+  slotName: string
+): StructuredSlotCatalog | undefined {
+  return getVariantById(variantId)?.structuredSlots?.[slotName];
+}
+
+export function getSlotMode(
+  variantId: string,
+  slotName: string
+): 'basic' | 'structured' {
+  return getStructuredSlotDefinition(variantId, slotName) ? 'structured' : 'basic';
+}
+
+function cloneSlots(slots: Record<string, string[]>): Record<string, string[]> {
+  return Object.fromEntries(
+    Object.entries(slots).map(([slotName, childIds]) => [slotName, [...childIds]])
+  );
+}
+
 /**
  * Generate a unique ID for a new section
  */
@@ -657,22 +768,133 @@ export function createSectionFromVariant(variantId: string): SectionNode | null 
     type: 'SECTION',
     parentId: null,
     slotName: null,
+    templateKey: null,
     sectionType: category.id,
     variantId: variant.id,
     settings: { ...variant.defaultSettings },
-    slots: { ...variant.defaultSlots },
+    slots: cloneSlots(variant.defaultSlots),
+    structuredSlots: variant.structuredSlots ? {} : undefined,
   };
+}
+
+export function createStructuredSlotTemplateNodes(
+  parentId: string,
+  itemType: StructuredItemType,
+  template: StructuredSlotTemplateNode[]
+): { itemNode: SlotItemNode; childNodes: ComponentNode[] } {
+  const itemNodeId = generateId('template');
+  const childNodes: ComponentNode[] = template.map((definition) => ({
+    id: generateId(definition.componentType),
+    type: 'COMPONENT',
+    parentId: itemNodeId,
+    slotName: 'content',
+    templateKey: definition.templateKey,
+    componentType: definition.componentType,
+    props: { ...definition.props },
+  }));
+
+  return {
+    itemNode: {
+      id: itemNodeId,
+      type: 'SLOT_ITEM',
+      parentId,
+      slotName: null,
+      templateKey: null,
+      itemType,
+      slots: {
+        content: childNodes.map((node) => node.id),
+      },
+    },
+    childNodes,
+  };
+}
+
+function appendStructuredSlotDefaults(
+  section: SectionNode,
+  slotName: string,
+  definition: StructuredSlotCatalog,
+  nodes: BuilderNode[]
+) {
+  const templateNodes = createStructuredSlotTemplateNodes(section.id, definition.itemType, definition.template);
+  section.structuredSlots = {
+    ...(section.structuredSlots ?? {}),
+    [slotName]: {
+      templateItemId: templateNodes.itemNode.id,
+      itemType: definition.itemType,
+    },
+  };
+
+  nodes.push(templateNodes.itemNode, ...templateNodes.childNodes);
+
+  const nodeMap = Object.fromEntries(
+    nodes.map((node) => [node.id, node])
+  ) as Record<string, BuilderNode>;
+
+  for (let index = 0; index < definition.defaultItemCount; index += 1) {
+    const itemNodes = createStructuredItemFromTemplate(
+      section.id,
+      slotName,
+      definition.itemType,
+      templateNodes.itemNode,
+      nodeMap
+    );
+
+    const itemNode = itemNodes[0];
+    if (itemNode && itemNode.type === 'SLOT_ITEM') {
+      section.slots[slotName] = [...(section.slots[slotName] ?? []), itemNode.id];
+    }
+
+    nodes.push(...itemNodes);
+    for (const node of itemNodes) {
+      nodeMap[node.id] = node;
+    }
+  }
+}
+
+export function createStructuredItemFromTemplate(
+  sectionId: string,
+  slotName: string,
+  itemType: StructuredItemType,
+  templateNode: SlotItemNode,
+  nodes: Record<string, BuilderNode>
+): BuilderNode[] {
+  const itemId = generateId('item');
+  const childNodes: ComponentNode[] = (templateNode.slots.content ?? [])
+    .map((templateChildId) => nodes[templateChildId])
+    .filter((node): node is ComponentNode => Boolean(node) && node.type === 'COMPONENT')
+    .map((templateChild) => ({
+      id: generateId(templateChild.componentType),
+      type: 'COMPONENT',
+      parentId: itemId,
+      slotName: 'content',
+      templateKey: templateChild.templateKey ?? null,
+      componentType: templateChild.componentType,
+      props: { ...templateChild.props },
+    }));
+
+  const itemNode: SlotItemNode = {
+    id: itemId,
+    type: 'SLOT_ITEM',
+    parentId: sectionId,
+    slotName,
+    templateKey: null,
+    itemType,
+    slots: {
+      content: childNodes.map((node) => node.id),
+    },
+  };
+
+  return [itemNode, ...childNodes];
 }
 
 /**
  * Create default components for a new section's slots
  * Returns an array of ComponentNodes to be added with the section
  */
-export function createDefaultComponents(
-  sectionId: string,
-  variantId: string
-): ComponentNode[] {
-  const components: ComponentNode[] = [];
+export function createDefaultComponents(section: SectionNode): BuilderNode[] {
+  const sectionId = section.id;
+  const variantId = section.variantId;
+  const components: BuilderNode[] = [];
 
   // ---------------------------------------------------------------------------
   // NAVBAR / HEADER SECTIONS
@@ -836,21 +1058,25 @@ export function createDefaultComponents(
       },
     });
 
-    // Add 3 feature items
-    for (let i = 0; i < 3; i++) {
-      components.push({
-        id: generateId('text'),
-        type: 'COMPONENT',
-        parentId: sectionId,
-        slotName: 'items',
-        componentType: 'text',
-        props: {
-          content: `Feature ${i + 1}`,
-          as: 'heading',
-          size: 'L',
-          color: 'default',
-        },
-      });
+    const structuredSlot = getStructuredSlotDefinition(variantId, 'items');
+    if (structuredSlot) {
+      appendStructuredSlotDefaults(section, 'items', structuredSlot, components);
+    } else {
+      for (let i = 0; i < 3; i++) {
+        components.push({
+          id: generateId('text'),
+          type: 'COMPONENT',
+          parentId: sectionId,
+          slotName: 'items',
+          componentType: 'text',
+          props: {
+            content: `Feature ${i + 1}`,
+            as: 'heading',
+            size: 'L',
+            color: 'default',
+          },
+        });
+      }
     }
   }
 
@@ -955,27 +1181,31 @@ export function createDefaultComponents(
       },
     });
 
-    // Add sample testimonials
-    const testimonials = [
-      { quote: '"This product changed our business completely!"', author: 'Jane Doe, CEO' },
-      { quote: '"Outstanding service and support team."', author: 'John Smith, Manager' },
-      { quote: '"Highly recommend to anyone looking to grow."', author: 'Sarah Wilson, Founder' },
-    ];
+    const structuredSlot = getStructuredSlotDefinition(variantId, 'items');
+    if (structuredSlot) {
+      appendStructuredSlotDefaults(section, 'items', structuredSlot, components);
+    } else {
+      const testimonials = [
+        { quote: '"This product changed our business completely!"', author: 'Jane Doe, CEO' },
+        { quote: '"Outstanding service and support team."', author: 'John Smith, Manager' },
+        { quote: '"Highly recommend to anyone looking to grow."', author: 'Sarah Wilson, Founder' },
+      ];
 
-    for (const t of testimonials) {
-      components.push({
-        id: generateId('text'),
-        type: 'COMPONENT',
-        parentId: sectionId,
-        slotName: 'items',
-        componentType: 'text',
-        props: {
-          content: t.quote,
-          as: 'paragraph',
-          size: 'Base',
-          color: 'default',
-        },
-      });
+      for (const t of testimonials) {
+        components.push({
+          id: generateId('text'),
+          type: 'COMPONENT',
+          parentId: sectionId,
+          slotName: 'items',
+          componentType: 'text',
+          props: {
+            content: t.quote,
+            as: 'paragraph',
+            size: 'Base',
+            color: 'default',
+          },
+        });
+      }
     }
   }
 

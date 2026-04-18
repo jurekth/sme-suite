@@ -13,15 +13,32 @@ import { temporal, type TemporalState } from 'zundo';
 import {
   type BuilderState,
   type BuilderNode,
+  type ContainerNode,
   type SectionNode,
   type ComponentNode,
+  type SlotItemNode,
   type Branding,
   type SectionSettings,
   type ComponentProps,
   type MoveNodePayload,
-  isSectionNode,
+  isContainerNode,
   isComponentNode,
+  isSectionNode,
+  isSlotItemNode,
 } from './types';
+import {
+  createDefaultComponents,
+  createStructuredSlotTemplateNodes,
+  createStructuredItemFromTemplate,
+  getStructuredSlotDefinition,
+  getVariantById,
+} from './section-catalog';
+
+function cloneSlots(slots: Record<string, string[]>): Record<string, string[]> {
+  return Object.fromEntries(
+    Object.entries(slots).map(([slotName, childIds]) => [slotName, [...childIds]])
+  );
+}
 
 // =============================================================================
 // 1. ACTION TYPES
@@ -76,6 +93,8 @@ interface BuilderActions {
   // --- Node CRUD ---
   addNode: (parentId: string, slotName: string, node: BuilderNode, index?: number) => void;
   removeNode: (nodeId: string) => void;
+  addStructuredSlotItem: (sectionId: string, slotName: string, index?: number) => void;
+  syncStructuredSlot: (sectionId: string, slotName: string) => void;
 
   // --- Bulk Operations ---
   setPage: (nodes: Record<string, BuilderNode>, rootOrder: string[]) => void;
@@ -263,6 +282,14 @@ function findNodeLocation(
   return { parentId: node.parentId, slotName: node.slotName };
 }
 
+function getContainerNode(
+  nodes: Record<string, BuilderNode>,
+  nodeId: string
+): ContainerNode | null {
+  const node = nodes[nodeId];
+  return node && isContainerNode(node) ? node : null;
+}
+
 /**
  * Recursively collects all descendant node IDs for deletion.
  */
@@ -275,7 +302,7 @@ function collectDescendantIds(
 
   const ids: string[] = [nodeId];
 
-  if (isSectionNode(node)) {
+  if (isContainerNode(node)) {
     // Collect all children from all slots
     for (const slotChildren of Object.values(node.slots)) {
       for (const childId of slotChildren) {
@@ -285,6 +312,120 @@ function collectDescendantIds(
   }
 
   return ids;
+}
+
+function syncStructuredSlotItems(
+  nodes: Record<string, BuilderNode>,
+  section: SectionNode,
+  slotName: string
+) {
+  const structuredState = section.structuredSlots?.[slotName];
+  if (!structuredState) {
+    return;
+  }
+
+  const templateNode = nodes[structuredState.templateItemId];
+  if (!templateNode || !isSlotItemNode(templateNode)) {
+    return;
+  }
+
+  const templateChildren = (templateNode.slots.content ?? [])
+    .map((childId) => nodes[childId])
+    .filter((node): node is ComponentNode => Boolean(node) && isComponentNode(node));
+
+  for (const itemId of section.slots[slotName] ?? []) {
+    const itemNode = nodes[itemId];
+    if (!itemNode || !isSlotItemNode(itemNode)) {
+      continue;
+    }
+
+    const existingChildren = (itemNode.slots.content ?? [])
+      .map((childId) => nodes[childId])
+      .filter((node): node is ComponentNode => Boolean(node) && isComponentNode(node));
+    const existingByKey = new Map(
+      existingChildren
+        .filter((child) => child.templateKey)
+        .map((child) => [child.templateKey as string, child])
+    );
+    const nextContentIds: string[] = [];
+    const retainedIds = new Set<string>();
+
+    for (const templateChild of templateChildren) {
+      const templateKey = templateChild.templateKey;
+      const existingChild = templateKey ? existingByKey.get(templateKey) : undefined;
+
+      if (
+        existingChild &&
+        existingChild.componentType === templateChild.componentType
+      ) {
+        existingChild.parentId = itemNode.id;
+        existingChild.slotName = 'content';
+        nextContentIds.push(existingChild.id);
+        retainedIds.add(existingChild.id);
+        continue;
+      }
+
+      const newChildId = `${templateChild.componentType}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      nodes[newChildId] = {
+        id: newChildId,
+        type: 'COMPONENT',
+        parentId: itemNode.id,
+        slotName: 'content',
+        templateKey: templateKey ?? null,
+        componentType: templateChild.componentType,
+        props: { ...templateChild.props },
+      } satisfies ComponentNode;
+      nextContentIds.push(newChildId);
+      retainedIds.add(newChildId);
+    }
+
+    for (const existingChild of existingChildren) {
+      if (!retainedIds.has(existingChild.id)) {
+        delete nodes[existingChild.id];
+      }
+    }
+
+    itemNode.slots = {
+      content: nextContentIds,
+    };
+  }
+}
+
+function ensureStructuredSlotState(
+  nodes: Record<string, BuilderNode>,
+  section: SectionNode,
+  slotName: string
+) {
+  const existingState = section.structuredSlots?.[slotName];
+  const existingTemplate = existingState ? nodes[existingState.templateItemId] : null;
+  if (existingState && existingTemplate && isSlotItemNode(existingTemplate)) {
+    return existingState;
+  }
+
+  const definition = getStructuredSlotDefinition(section.variantId, slotName);
+  if (!definition) {
+    return null;
+  }
+
+  const templateNodes = createStructuredSlotTemplateNodes(
+    section.id,
+    definition.itemType,
+    definition.template
+  );
+  nodes[templateNodes.itemNode.id] = templateNodes.itemNode;
+  for (const childNode of templateNodes.childNodes) {
+    nodes[childNode.id] = childNode;
+  }
+
+  section.structuredSlots = {
+    ...(section.structuredSlots ?? {}),
+    [slotName]: {
+      templateItemId: templateNodes.itemNode.id,
+      itemType: definition.itemType,
+    },
+  };
+
+  return section.structuredSlots[slotName];
 }
 
 // =============================================================================
@@ -406,8 +547,8 @@ export const useBuilderStore = create<BuilderStore>()(
           }
 
           // Validate target parent exists and is a section
-          const targetParent = state.page.nodes[targetParentId];
-          if (!targetParent || !isSectionNode(targetParent)) {
+          const targetParent = getContainerNode(state.page.nodes, targetParentId);
+          if (!targetParent) {
             console.warn(`[moveNode] Invalid target parent: ${targetParentId}`);
             return;
           }
@@ -423,8 +564,8 @@ export const useBuilderStore = create<BuilderStore>()(
           // --- Step 1: Remove from source ---
           const sourceLocation = findNodeLocation(state.page.nodes, nodeId);
           if (sourceLocation) {
-            const sourceParent = state.page.nodes[sourceLocation.parentId];
-            if (sourceParent && isSectionNode(sourceParent)) {
+            const sourceParent = getContainerNode(state.page.nodes, sourceLocation.parentId);
+            if (sourceParent) {
               const sourceSlot = sourceParent.slots[sourceLocation.slotName];
               if (sourceSlot) {
                 // Remove the nodeId from the source slot array
@@ -461,10 +602,10 @@ export const useBuilderStore = create<BuilderStore>()(
 
       addNode: (parentId, slotName, node, index) =>
         set((state) => {
-          const parent = state.page.nodes[parentId];
+          const parent = getContainerNode(state.page.nodes, parentId);
 
-          // Validate parent exists and is a section
-          if (!parent || !isSectionNode(parent)) {
+          // Validate parent exists and is a container
+          if (!parent) {
             console.warn(`[addNode] Invalid parent: ${parentId}`);
             return;
           }
@@ -507,8 +648,8 @@ export const useBuilderStore = create<BuilderStore>()(
 
           // Remove from parent's slot
           if (node.parentId && node.slotName) {
-            const parent = state.page.nodes[node.parentId];
-            if (parent && isSectionNode(parent)) {
+            const parent = getContainerNode(state.page.nodes, node.parentId);
+            if (parent) {
               const slot = parent.slots[node.slotName];
               if (slot) {
                 const index = slot.indexOf(nodeId);
@@ -536,6 +677,60 @@ export const useBuilderStore = create<BuilderStore>()(
           if (state.page.selectedNodeId && idsToDelete.includes(state.page.selectedNodeId)) {
             state.page.selectedNodeId = null;
           }
+        }),
+
+      addStructuredSlotItem: (sectionId, slotName, index) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[addStructuredSlotItem] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          const structuredState = ensureStructuredSlotState(state.page.nodes, node, slotName);
+          const templateNode = structuredState
+            ? state.page.nodes[structuredState.templateItemId]
+            : null;
+
+          if (!structuredState || !templateNode || !isSlotItemNode(templateNode)) {
+            console.warn(`[addStructuredSlotItem] Missing structured slot template: ${sectionId}:${slotName}`);
+            return;
+          }
+
+          const itemNodes = createStructuredItemFromTemplate(
+            sectionId,
+            slotName,
+            structuredState.itemType,
+            templateNode,
+            state.page.nodes
+          );
+
+          for (const itemNode of itemNodes) {
+            state.page.nodes[itemNode.id] = itemNode;
+          }
+
+          const itemId = itemNodes[0]?.id;
+          if (!itemId) return;
+
+          const slot = node.slots[slotName] ?? [];
+          const insertIndex =
+            index !== undefined
+              ? Math.max(0, Math.min(index, slot.length))
+              : slot.length;
+          slot.splice(insertIndex, 0, itemId);
+          node.slots[slotName] = slot;
+        }),
+
+      syncStructuredSlot: (sectionId, slotName) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[syncStructuredSlot] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          ensureStructuredSlotState(state.page.nodes, node, slotName);
+          syncStructuredSlotItems(state.page.nodes, node, slotName);
         }),
 
       // =========================================================================
@@ -618,12 +813,37 @@ export const useBuilderStore = create<BuilderStore>()(
                 newSlots[slotName] = childIds.map((childId) => idMap[childId] || childId);
               }
 
+              const newStructuredSlots = originalNode.structuredSlots
+                ? Object.fromEntries(
+                    Object.entries(originalNode.structuredSlots).map(([slotName, slotState]) => [
+                      slotName,
+                      {
+                        ...slotState,
+                        templateItemId: idMap[slotState.templateItemId] || slotState.templateItemId,
+                      },
+                    ])
+                  )
+                : undefined;
+
               state.page.nodes[newId] = {
                 ...originalNode,
                 id: newId,
                 parentId: originalNode.parentId ? idMap[originalNode.parentId] || null : null,
                 slots: newSlots,
                 settings: { ...originalNode.settings },
+                structuredSlots: newStructuredSlots,
+              };
+            } else if (isSlotItemNode(originalNode)) {
+              const newSlots: Record<string, string[]> = {};
+              for (const [slotName, childIds] of Object.entries(originalNode.slots)) {
+                newSlots[slotName] = childIds.map((childId) => idMap[childId] || childId);
+              }
+
+              state.page.nodes[newId] = {
+                ...originalNode,
+                id: newId,
+                parentId: originalNode.parentId ? idMap[originalNode.parentId] || originalNode.parentId : null,
+                slots: newSlots,
               };
             } else if (isComponentNode(originalNode)) {
               // Clone component with updated parent reference
@@ -673,23 +893,31 @@ export const useBuilderStore = create<BuilderStore>()(
            * are populated via createDefaultComponents().
            */
 
-          // Collect and remove all child nodes
           for (const slotChildren of Object.values(node.slots)) {
             for (const childId of slotChildren) {
-              const childDescendants = collectDescendantIds(state.page.nodes, childId);
-              for (const id of childDescendants) {
+              for (const id of collectDescendantIds(state.page.nodes, childId)) {
                 delete state.page.nodes[id];
               }
             }
           }
 
-          // Reset slots to empty arrays (keeping the slot structure)
-          for (const slotName of Object.keys(node.slots)) {
-            node.slots[slotName] = [];
+          if (node.structuredSlots) {
+            for (const slotState of Object.values(node.structuredSlots)) {
+              for (const id of collectDescendantIds(state.page.nodes, slotState.templateItemId)) {
+                delete state.page.nodes[id];
+              }
+            }
           }
 
-          // Reset settings to empty (variant-specific defaults would be applied by the UI)
-          node.settings = {};
+          const variant = getVariantById(node.variantId);
+          node.settings = variant ? { ...variant.defaultSettings } : {};
+          node.slots = variant ? cloneSlots(variant.defaultSlots) : {};
+          node.structuredSlots = variant?.structuredSlots ? {} : undefined;
+
+          const defaultNodes = createDefaultComponents(node);
+          for (const defaultNode of defaultNodes) {
+            state.page.nodes[defaultNode.id] = defaultNode;
+          }
         }),
     })),
 
@@ -787,7 +1015,7 @@ export const useBranding = () =>
 export const useSlotChildIds = (parentId: string, slotName: string): readonly string[] =>
   useBuilderStore((state) => {
     const parent = state.page.nodes[parentId];
-    if (!parent || !isSectionNode(parent)) return EMPTY_ARRAY;
+    if (!parent || !isContainerNode(parent)) return EMPTY_ARRAY;
     return parent.slots[slotName] || EMPTY_ARRAY;
   });
 

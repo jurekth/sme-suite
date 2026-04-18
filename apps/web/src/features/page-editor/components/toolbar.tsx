@@ -40,7 +40,6 @@ import { orpc, queryClient } from "@/utils/orpc";
 import { toast } from "sonner";
 import { env } from "@sme-suite/env/web";
 import { useState } from "react";
-import { useContentLocale } from "../lib/content-locale-context";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface ToolbarProps {
@@ -103,7 +102,6 @@ export const RightToolbar = ({ }) => {
   const { data: project } = useProject();
   const { isSaving, saveStatus } = usePagePersistence();
   const [copied, setCopied] = useState(false);
-  const { currentLocale, defaultLocale, locales, setCurrentLocale } = useContentLocale();
   const previewTo = page.slug
     ? '/project/$projectId/preview/$slug'
     : '/project/$projectId/preview';
@@ -130,21 +128,6 @@ export const RightToolbar = ({ }) => {
   return (
     <div className="flex items-center gap-2">
       <SaveStatusIndicator status={saveStatus} />
-
-      <Select value={currentLocale} onValueChange={(value) => setCurrentLocale(value)}>
-        <SelectTrigger size="sm" className="w-[100px]">
-          <SelectValue placeholder={currentLocale} />
-        </SelectTrigger>
-        <SelectContent align="start">
-          {locales.map((locale) => (
-            <SelectItem key={locale} value={locale}>
-              <div className="flex items-center gap-2">
-                <span className="uppercase">{locale}</span>
-              </div>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
 
       <Tooltip>
         <TooltipTrigger asChild>

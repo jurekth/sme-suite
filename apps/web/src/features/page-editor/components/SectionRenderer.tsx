@@ -24,6 +24,7 @@ import {
 import { useBuilderStore, useNode, useSlotChildIds } from '@f/page-editor/lib/store';
 import {
   type SectionNode,
+  isSlotItemNode,
   isSectionNode,
   isComponentNode,
 } from '@f/page-editor/lib/types';
@@ -41,6 +42,7 @@ import { SectionPickerPopover } from './SectionPickerPopover';
 import { ComponentPicker } from './ComponentPicker';
 import { AtomRenderer } from './AtomRenderer';
 import { buildBlogSectionCards, type BlogSectionPost } from '../lib/blog-section-data';
+import { StructuredSlotItem } from './StructuredSlotItem';
 
 // =============================================================================
 // SECTION SETTINGS CONTEXT
@@ -139,11 +141,38 @@ const SlotChildRenderer: React.FC<{ nodeId: string; slotOrientation: SlotOrienta
     return <SectionRenderer nodeId={nodeId} />;
   }
 
+  if (isSlotItemNode(node)) {
+    return <SlotItemRenderer nodeId={nodeId} />;
+  }
+
   if (isComponentNode(node)) {
     return <AtomRenderer nodeId={nodeId} slotOrientation={slotOrientation} />;
   }
 
   return null;
+};
+
+const SlotItemRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
+  const node = useNode(nodeId);
+  const parentNode = useNode(node?.parentId ?? null);
+
+  if (!node || !isSlotItemNode(node) || !parentNode || !isSectionNode(parentNode)) {
+    return null;
+  }
+
+  const childIds = node.slots.content ?? [];
+
+  return (
+    <StructuredSlotItem itemType={node.itemType} sectionVariantId={parentNode.variantId}>
+      {childIds.map((childId) => (
+        <SlotChildRenderer
+          key={childId}
+          nodeId={childId}
+          slotOrientation="vertical"
+        />
+      ))}
+    </StructuredSlotItem>
+  );
 };
 
 // =============================================================================

@@ -5,8 +5,6 @@ import {
     mapBadgeProps as mapSharedBadgeProps,
     mapButtonProps as mapSharedButtonProps,
     mapLinkProps as mapSharedLinkProps,
-    resolveLocale,
-    type LocalizedPropValue,
     type TextAtomProps,
     type BadgeAtomProps,
     type ButtonAtomProps,
@@ -23,7 +21,6 @@ import { isComponentNode, type ComponentNode } from "../lib/types";
 import EditableText from "./EditableText";
 import { useQuery } from "@tanstack/react-query";
 import { orpc } from "@/utils/orpc";
-import { useContentLocale } from "../lib/content-locale-context";
 
 
 
@@ -92,7 +89,6 @@ interface AtomRendererProps {
 }
 export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientation = 'vertical' }) => {
     const node = useNode(nodeId);
-    const { currentLocale, defaultLocale } = useContentLocale();
     const selectNode = useBuilderStore((state) => state.selectNode);
     const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
 
@@ -118,7 +114,7 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientat
     const AtomComponent = ATOM_REGISTRY[node.componentType as keyof typeof ATOM_REGISTRY];
 
     // Map the node props to atom-specific props
-    const atomProps = mapPropsToAtom(node.componentType, node.props, currentLocale, defaultLocale);
+    const atomProps = mapPropsToAtom(node.componentType, node.props);
 
     const handleClick = (e: React.MouseEvent) => {
         // Don't change selection while editing
@@ -156,7 +152,6 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientat
                     nodeId={nodeId}
                     isSelected={isSelected}
                     onEditModeChange={handleEditModeChange}
-                    rawContent={node.props.content as LocalizedPropValue | undefined}
                     content={atomProps.content as string}
                     as={atomProps.as as TextAtomProps['as']}
                     size={atomProps.size as TextAtomProps['size']}
@@ -188,27 +183,23 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId, slotOrientat
  */
 function mapPropsToAtom(
     componentType: ComponentNode['componentType'],
-    props: ComponentNode['props'],
-    locale: string,
-    fallbackLocale: string
+    props: ComponentNode['props']
 ): Record<string, unknown> {
-    const getLocalizedText = (value: LocalizedPropValue | undefined, fallback: string) => {
-        const resolved = resolveLocale(value, locale, fallbackLocale);
-        return resolved || fallback;
-    };
+    const getText = (value: unknown, fallback: string) =>
+        typeof value === 'string' && value.trim().length > 0 ? value : fallback;
 
     switch (componentType) {
         case 'button': {
             return mapSharedButtonProps({
                 ...props,
-                label: getLocalizedText(props.label, 'Button'),
+                label: getText(props.label, 'Button'),
             }) as unknown as Record<string, unknown>;
         }
 
         case 'badge': {
             return mapSharedBadgeProps({
                 ...props,
-                label: getLocalizedText(props.label, 'Badge'),
+                label: getText(props.label, 'Badge'),
             }) as unknown as Record<string, unknown>;
         }
 
@@ -219,14 +210,14 @@ function mapPropsToAtom(
             }
             return mapSharedLinkProps({
                 ...props,
-                label: getLocalizedText(props.label, 'Link'),
+                label: getText(props.label, 'Link'),
                 href,
             }) as unknown as Record<string, unknown>;
         }
 
         case 'text':
             return {
-                content: getLocalizedText(props.label, getLocalizedText(props.content, 'Text content')),
+                content: getText(props.label, getText(props.content, 'Text content')),
                 as: (props.as as TextAtomProps['as']) || 'paragraph',
                 size: props.size as TextAtomProps['size'],
                 align: props.align as TextAtomProps['align'],
@@ -236,7 +227,7 @@ function mapPropsToAtom(
         case 'image':
             return {
                 src: props.src || 'https://via.placeholder.com/400x300',
-                alt: getLocalizedText(props.alt, 'Image'),
+                alt: getText(props.alt, 'Image'),
                 aspectRatio: (props.aspectRatio as ImageAtomProps['aspectRatio']) || '16/9',
                 objectFit: (props.objectFit as ImageAtomProps['objectFit']) || 'cover',
                 rounded: (props.rounded as ImageAtomProps['rounded']) || 'md',
@@ -274,15 +265,15 @@ function mapPropsToAtom(
 
         case 'blog-post-card':
             return {
-                title: getLocalizedText(props.title, getLocalizedText(props.label, 'Blog post title')),
-                excerpt: getLocalizedText(props.excerpt, getLocalizedText(props.content, 'Short article summary.')),
+                title: getText(props.title, getText(props.label, 'Blog post title')),
+                excerpt: getText(props.excerpt, getText(props.content, 'Short article summary.')),
                 category: (props.category as string) || 'News',
                 date: (props.date as string) || 'Apr 14, 2026',
                 readTime: (props.readTime as string) || '5 min read',
                 author: (props.author as string) || 'Editorial Team',
                 href: (props.href as string) || '#',
                 src: (props.src as string) || '',
-                alt: getLocalizedText(props.alt, 'Blog post image'),
+                alt: getText(props.alt, 'Blog post image'),
             } satisfies BlogPostCardAtomProps;
 
         case 'blog-post-meta':

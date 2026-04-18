@@ -3,8 +3,6 @@ import {
   isLocalizablePropKey,
   parseLocalizedString,
   resolveLocale,
-  serializeLocalizedString,
-  type LocalizedPropValue,
 } from '@sme-suite/editor-content';
 import { isComponentNode, type Branding, type BuilderNode, type ComponentProps } from './types';
 
@@ -27,45 +25,24 @@ export interface PageContent {
   locales?: Record<string, PageLocaleMeta>;
 }
 
-type TransformMode = 'parse' | 'serialize' | 'resolve';
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
-function transformLocalizableProp(
-  key: string,
-  value: unknown,
-  mode: TransformMode,
-  locale?: string,
-  fallbackLocale?: string
-): unknown {
+function flattenLocalizableProp(key: string, value: unknown): unknown {
   if (!isLocalizablePropKey(key)) {
     return value;
   }
 
-  if (mode === 'parse') {
-    if (typeof value === 'string' || typeof value === 'undefined') {
-      return value;
-    }
-
-    const parsed = parseLocalizedString(value);
-    return typeof parsed === 'string' ? value : parsed;
+  if (typeof value === 'string' || typeof value === 'undefined') {
+    return value;
   }
 
-  if (mode === 'serialize') {
-    return serializeLocalizedString(value as LocalizedPropValue | undefined);
-  }
-
-  return resolveLocale(value as LocalizedPropValue | undefined, locale ?? fallbackLocale ?? 'en', fallbackLocale ?? locale ?? 'en');
+  const parsed = parseLocalizedString(value);
+  return typeof parsed === 'string' ? parsed : resolveLocale(parsed, 'en', 'en');
 }
 
-function transformNodes(
-  nodes: Record<string, BuilderNode>,
-  mode: TransformMode,
-  locale?: string,
-  fallbackLocale?: string
-): Record<string, BuilderNode> {
+function transformNodes(nodes: Record<string, BuilderNode>): Record<string, BuilderNode> {
   return Object.fromEntries(
     Object.entries(nodes).map(([nodeId, node]) => {
       if (!isComponentNode(node)) {
@@ -76,7 +53,7 @@ function transformNodes(
 
       for (const key of LOCALIZABLE_PROP_KEYS) {
         if (!(key in nextProps)) continue;
-        nextProps[key] = transformLocalizableProp(key, nextProps[key], mode, locale, fallbackLocale) as ComponentProps[typeof key];
+        nextProps[key] = flattenLocalizableProp(key, nextProps[key]) as ComponentProps[typeof key];
       }
 
       return [
@@ -104,7 +81,7 @@ export function parsePageContent(raw: unknown): PageContent | null {
   return {
     page: {
       rootOrder,
-      nodes: transformNodes(rawNodes, 'parse'),
+      nodes: transformNodes(rawNodes),
     },
     branding: isRecord(raw.branding) ? (raw.branding as unknown as Branding) : undefined,
     locales: isRecord(raw.locales) ? (raw.locales as Record<string, PageLocaleMeta>) : undefined,
@@ -116,17 +93,17 @@ export function serializePageContent(content: PageContent): PageContent {
     ...content,
     page: {
       ...content.page,
-      nodes: transformNodes(content.page.nodes, 'serialize'),
+      nodes: transformNodes(content.page.nodes),
     },
   };
 }
 
 export function resolvePageNodesForLocale(
   nodes: Record<string, BuilderNode>,
-  locale: string,
-  fallbackLocale: string
+  _locale: string,
+  _fallbackLocale: string
 ): Record<string, BuilderNode> {
-  return transformNodes(nodes, 'resolve', locale, fallbackLocale);
+  return transformNodes(nodes);
 }
 
 export function getProjectContentLocales(settings: unknown): { defaultLocale: string; locales: string[] } {

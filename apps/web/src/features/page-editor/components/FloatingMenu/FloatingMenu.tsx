@@ -54,23 +54,12 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ImageQuickSelect } from '@/features/media/components/ImageQuickSelect';
+import { FloatingMenu } from './FloatingMenuBase';
 
 // =============================================================================
 // TYPES
 // =============================================================================
 
-interface MenuPosition {
-  top: number;
-  left: number;
-}
-
-interface DragState {
-  isDragging: boolean;
-  startX: number;
-  startY: number;
-  startTop: number;
-  startLeft: number;
-}
 
 // =============================================================================
 // TOGGLE BUTTON GROUP COMPONENT
@@ -122,216 +111,7 @@ const ToggleButtonGroup: React.FC<ToggleButtonGroupProps> = ({
 // FLOATING MENU COMPONENT
 // =============================================================================
 
-export interface FloatingMenuProps {
-  open: boolean;
-  getAnchorElement: () => Element | null;
-  title?: React.ReactNode;
-  actions?: React.ReactNode;
-  children: React.ReactNode;
-  width?: number;
-  className?: string;
-  contentClassName?: string;
-  resetKey?: string | number | null;
-}
 
-export const FloatingMenu: React.FC<FloatingMenuProps> = ({
-  open,
-  getAnchorElement,
-  title,
-  actions,
-  children,
-  width = 240,
-  className,
-  contentClassName,
-  resetKey,
-}) => {
-  const [position, setPosition] = useState<MenuPosition | null>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [hasBeenDragged, setHasBeenDragged] = useState(false);
-
-  const menuRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<DragState>({
-    isDragging: false,
-    startX: 0,
-    startY: 0,
-    startTop: 0,
-    startLeft: 0,
-  });
-  const positionRef = useRef<{ top: number; left: number }>({ top: 0, left: 0 });
-
-  const calculateInitialPosition = useCallback(() => {
-    if (!open || !menuRef.current) {
-      setPosition(null);
-      setIsVisible(false);
-      return;
-    }
-
-    const anchorElement = getAnchorElement();
-    if (!anchorElement) {
-      setPosition(null);
-      setIsVisible(false);
-      return;
-    }
-
-    const rect = anchorElement.getBoundingClientRect();
-    const menuRect = menuRef.current.getBoundingClientRect();
-    const menuWidth = menuRect.width || width;
-    const menuHeight = menuRect.height || 240;
-    const gap = 12;
-
-    let top = rect.top;
-    let left = rect.right + gap;
-
-    if (left + menuWidth > window.innerWidth - gap) {
-      left = rect.left - menuWidth - gap;
-    }
-
-    if (top + menuHeight > window.innerHeight - gap) {
-      top = window.innerHeight - menuHeight - gap;
-    }
-
-    left = Math.max(gap, Math.min(left, window.innerWidth - menuWidth - gap));
-    top = Math.max(gap, top);
-
-    positionRef.current = { top, left };
-    setPosition({ top, left });
-    setIsVisible(true);
-  }, [getAnchorElement, open, width]);
-
-  useEffect(() => {
-    dragRef.current.isDragging = false;
-    setHasBeenDragged(false);
-    setIsVisible(false);
-  }, [resetKey]);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setPosition(null);
-      setIsVisible(false);
-      return;
-    }
-
-    const frameId = window.requestAnimationFrame(calculateInitialPosition);
-
-    return () => window.cancelAnimationFrame(frameId);
-  }, [calculateInitialPosition, open, resetKey]);
-
-  useEffect(() => {
-    if (!open || hasBeenDragged) return;
-
-    const handleUpdate = () => window.requestAnimationFrame(calculateInitialPosition);
-
-    window.addEventListener('scroll', handleUpdate, true);
-    window.addEventListener('resize', handleUpdate);
-
-    return () => {
-      window.removeEventListener('scroll', handleUpdate, true);
-      window.removeEventListener('resize', handleUpdate);
-    };
-  }, [calculateInitialPosition, hasBeenDragged, open]);
-
-  const handleDragMove = useCallback((e: MouseEvent) => {
-    if (!dragRef.current.isDragging || !menuRef.current) return;
-
-    const deltaX = e.clientX - dragRef.current.startX;
-    const deltaY = e.clientY - dragRef.current.startY;
-    const menuWidth = menuRef.current.offsetWidth || width;
-    const gap = 8;
-
-    let newLeft = dragRef.current.startLeft + deltaX;
-    let newTop = dragRef.current.startTop + deltaY;
-
-    newLeft = Math.max(gap, Math.min(newLeft, window.innerWidth - menuWidth - gap));
-    newTop = Math.max(gap, newTop);
-
-    positionRef.current = { top: newTop, left: newLeft };
-    menuRef.current.style.top = `${newTop}px`;
-    menuRef.current.style.left = `${newLeft}px`;
-  }, [width]);
-
-  const handleDragEnd = useCallback(() => {
-    if (!menuRef.current) return;
-
-    dragRef.current.isDragging = false;
-    menuRef.current.style.willChange = 'auto';
-
-    setPosition({
-      top: positionRef.current.top,
-      left: positionRef.current.left,
-    });
-    setHasBeenDragged(true);
-
-    document.removeEventListener('mousemove', handleDragMove);
-    document.removeEventListener('mouseup', handleDragEnd);
-  }, [handleDragMove]);
-
-  const handleDragStart = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!menuRef.current) return;
-
-    const rect = menuRef.current.getBoundingClientRect();
-    positionRef.current = { top: rect.top, left: rect.left };
-
-    dragRef.current = {
-      isDragging: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      startTop: rect.top,
-      startLeft: rect.left,
-    };
-
-    menuRef.current.style.willChange = 'transform';
-    menuRef.current.style.transition = 'none';
-
-    document.addEventListener('mousemove', handleDragMove);
-    document.addEventListener('mouseup', handleDragEnd);
-  }, [handleDragEnd, handleDragMove]);
-
-  if (!open) return null;
-
-  const menuContent = (
-    <div
-      ref={menuRef}
-      className={cn(
-        'fixed z-[100] bg-popover border rounded-xl shadow-lg',
-        className,
-      )}
-      style={{
-        top: position?.top ?? 0,
-        left: position?.left ?? 0,
-        width,
-        visibility: isVisible ? 'visible' : 'hidden',
-      }}
-      onClick={(e) => e.stopPropagation()}
-    >
-      {(title || actions) && (
-        <>
-          <div
-            className="flex items-center justify-between px-3 py-2.5 cursor-grab active:cursor-grabbing select-none"
-            onMouseDown={handleDragStart}
-          >
-            <div className="min-w-0 flex-1">
-              {title}
-            </div>
-            {actions ? (
-              <div className="ml-2 flex items-center gap-0.5">
-                {actions}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mx-3 h-px bg-border" />
-        </>
-      )}
-
-      <div className={cn('p-3 space-y-4', contentClassName)}>
-        {children}
-      </div>
-    </div>
-  );
-
-  return createPortal(menuContent, document.body);
-};
 
 export const PageEditorFloatingMenu: React.FC = () => {
   const selectedNode = useSelectedNode();
@@ -380,9 +160,8 @@ export const PageEditorFloatingMenu: React.FC = () => {
     setAdvancedOpen(false);
   }, [selectedNodeId]);
 
-  // Don't render if no selection or if a section is selected
-  // (Sections use the dedicated Add Section buttons at canvas edges instead)
-  if (!selectedNode || isSectionNode(selectedNode)) return null;
+  // Only component nodes use this floating menu.
+  if (!selectedNode || !isComponentNode(selectedNode)) return null;
 
   return (
     <FloatingMenu
@@ -390,7 +169,7 @@ export const PageEditorFloatingMenu: React.FC = () => {
       getAnchorElement={getAnchorElement}
       resetKey={selectedNodeId}
       title={
-        isComponentNode(selectedNode) && selectedNode.componentType === 'text' ? (
+        selectedNode.componentType === 'text' ? (
           <Select
             value={selectedNode.props.as as string || 'paragraph'}
             onValueChange={(v) => handleUpdateProp('as', v)}

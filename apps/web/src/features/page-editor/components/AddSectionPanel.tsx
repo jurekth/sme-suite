@@ -18,6 +18,7 @@ export function AddSectionPanel() {
   const handleAddSection = React.useCallback((variantId: string) => {
     const section = createSectionFromVariant(variantId);
     if (!section) return;
+    const defaultComponents = createDefaultComponents(section);
 
     const store = useBuilderStore.getState();
     const currentRootOrder = store.page.rootOrder;
@@ -33,14 +34,10 @@ export function AddSectionPanel() {
       {
         ...store.page.nodes,
         [section.id]: section,
+        ...Object.fromEntries(defaultComponents.map((node) => [node.id, node])),
       },
       newRootOrder
     );
-
-    const defaultComponents = createDefaultComponents(section.id, variantId);
-    for (const component of defaultComponents) {
-      store.addNode(section.id, component.slotName!, component);
-    }
 
     store.selectNode(section.id);
     setQuery('');
