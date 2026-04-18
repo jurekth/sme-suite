@@ -477,7 +477,7 @@ const IconControls: React.FC<IconControlsProps> = ({ component, onUpdate }) => {
           <SelectTrigger className="h-9 text-xs">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="z-[300]">
             <SelectItem value="default" className="text-xs">Default</SelectItem>
             <SelectItem value="muted" className="text-xs">Muted</SelectItem>
             <SelectItem value="primary" className="text-xs">Primary</SelectItem>
