@@ -20,8 +20,8 @@ import {
 import { cn } from "@/lib/utils";
 import { isComponentNode, type ComponentNode } from "../lib/types";
 import EditableText from "./EditableText";
-import { useQuery } from "@tanstack/react-query";
-import { orpc } from "@/utils/orpc";
+import { useProject } from "@/hooks/use-project";
+import { useMediaUrl } from "@/hooks/use-media";
 
 
 
@@ -38,15 +38,11 @@ const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
     src,
     ...rest
 }) => {
-    const { data: urlData } = useQuery({
-        ...orpc.media.requestMediaUrl.queryOptions({
-            input: {
-                id: mediaId as any,
-                options: { width: 1920, resizeType: 'fit' }
-            },
-        }),
-        enabled: !!mediaId,
-        staleTime: 1000 * 60 * 60,
+    const { projectId } = useProject();
+    const { data: urlData } = useMediaUrl({
+        projectId,
+        mediaId,
+        options: { width: 1920, resizeType: 'fit' },
     });
 
     const imageSrc = urlData?.url ?? src;
@@ -64,12 +60,10 @@ const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
     videoSrc,
     ...rest
 }) => {
-    const { data: urlData } = useQuery({
-        ...orpc.media.requestMediaUrl.queryOptions({
-            input: { id: mediaId as any },
-        }),
-        enabled: !!mediaId,
-        staleTime: 1000 * 60 * 60,
+    const { projectId } = useProject();
+    const { data: urlData } = useMediaUrl({
+        projectId,
+        mediaId,
     });
 
     const resolvedSrc = urlData?.url ?? videoSrc;

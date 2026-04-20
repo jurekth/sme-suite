@@ -4,8 +4,8 @@ import type { AtomStrategy, EditorAtomProps } from './types';
 import type { ComponentProps } from '../types';
 import { useNode } from '../store';
 import { isComponentNode } from '../types';
-import { useQuery } from '@tanstack/react-query';
-import { orpc } from '@/utils/orpc';
+import { useProject } from '@/hooks/use-project';
+import { useMediaUrl } from '@/hooks/use-media';
 
 function mapVideoProps(props: ComponentProps): VideoAtomProps & { mediaId?: string } {
   return {
@@ -31,13 +31,11 @@ const EditorVideoAtom: React.FC<EditorAtomProps> = ({ nodeId }) => {
   }
 
   const props = mapVideoProps(node.props);
+  const { projectId } = useProject();
 
-  const { data: urlData } = useQuery({
-    ...orpc.media.requestMediaUrl.queryOptions({
-      input: { id: props.mediaId as any },
-    }),
-    enabled: !!props.mediaId,
-    staleTime: 1000 * 60 * 60,
+  const { data: urlData } = useMediaUrl({
+    projectId,
+    mediaId: props.mediaId,
   });
 
   const videoSrc = urlData?.url ?? props.videoSrc;
