@@ -1,9 +1,14 @@
 /**
  * Slot Mapping Utilities
- * 
+ *
  * Centralized logic for mapping slot names to prop names and orientations.
  * Used by both SSR renderer and client-side renderers.
  */
+
+import type { SlotOrientation } from '../definitions/section-definitions';
+
+// Re-export SlotOrientation for backward compatibility
+export type { SlotOrientation } from '../definitions/section-definitions';
 
 // =============================================================================
 // SLOT NAME TO PROP NAME MAPPING
@@ -42,11 +47,6 @@ export function getSlotPropName(slotName: string): string {
 // =============================================================================
 // SLOT ORIENTATION
 // =============================================================================
-
-/**
- * Orientation for how components in a slot should be laid out.
- */
-export type SlotOrientation = 'vertical' | 'horizontal';
 
 /**
  * Maps slot names to their default orientation.
@@ -110,8 +110,8 @@ export function getSlotContainerClasses(slotName: string): string {
  */
 export const SLOT_ALLOWED_COMPONENTS: Record<string, string[] | 'all'> = {
   // Text-focused slots
-  body: ['text', 'badge'],
-  header: ['text', 'badge'],
+  body: ['text', 'badge', 'text-block'],
+  header: ['text', 'badge', 'text-block'],
   
   // Action slots
   actions: ['button', 'link'],

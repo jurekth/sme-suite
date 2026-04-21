@@ -1,13 +1,32 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
 import { PageIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
+import { brandingSchema } from "@sme-suite/db/schema/settings";
 
+const projectSettingsSchema = z.object({
+    description: z.string().optional(),
+    contact: z.object({
+        email: z.string().optional(),
+        phone: z.string().optional(),
+        address: z.string().optional(),
+    }).optional(),
+    seo: z.object({
+        title: z.string().optional(),
+        description: z.string().optional(),
+    }).optional(),
+    i18n: z.object({
+        defaultLocale: z.string().min(2),
+        locales: z.array(z.string().min(2)).min(1),
+    }).optional(),
+    domains: z.array(z.string()).optional(),
+    branding: brandingSchema.optional(),
+});
 
 const projectSelectSchema = z.object({
     id: ProjectIdSchema,
     name: z.string(),
     userOwnerId: UserIdSchema,
-    settings: z.unknown().nullable().optional(),
+    settings: projectSettingsSchema.nullable().optional(),
     subdomain: z.string().nullable().optional(),
     isPublished: z.boolean(),
     publishedAt: z.date().nullable().optional(),
@@ -59,6 +78,7 @@ const projectUpdateSchema = z.object({
             locales: z.array(z.string().min(2)).min(1),
         }).optional(),
         domains: z.array(z.string()).optional(),
+        branding: brandingSchema.optional(),
     }).optional(),
 });
 

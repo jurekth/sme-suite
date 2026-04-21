@@ -13,6 +13,9 @@
     },
     "./types": {
       "default": "./src/types/index.ts"
+    },
+    "./definitions": {
+      "default": "./src/definitions/index.ts"
     }
   },
   "scripts": {
@@ -24,12 +27,16 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.562.0",
+    "react-leaflet": "^5.0.0",
     "tailwind-merge": "^3.3.1",
-    "lucide-react": "^0.562.0"
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:",
     "@sme-suite/config": "workspace:*",
-    "@types/react": "19.2.7"
+    "@types/leaflet": "^1.9.21",
+    "@types/react": "19.2.7",
+    "typescript": "catalog:"
   }
 }

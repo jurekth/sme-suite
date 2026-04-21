@@ -9,7 +9,7 @@ export {
   VideoQuickSelect,
   type VideoPickerPopoverProps,
   type VideoPickerResult,
-} from './components/VideoQuickSelect'
+} from './components/video-quick-select'
 
 export {
   ImageField,
@@ -21,3 +21,24 @@ export {
   type ImageDimension,
   type ImageBorder,
 } from './components/image-field'
+
+export {
+  useMediaUrl,
+  useProjectMedia,
+} from './hooks/use-media'
+
+export {
+  useMediaUpload,
+  type UploadStatus,
+  type UploadProgress,
+  type UploadResult,
+} from './hooks/use-media-upload'
+
+export {
+  useOptimizedImage,
+  useThumbnail,
+  usePreview,
+  type ImagePreset,
+  type UseOptimizedImageOptions,
+  type UseOptimizedImageResult,
+} from './hooks/use-optimized-image'

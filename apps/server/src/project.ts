@@ -12,7 +12,28 @@ export const createProject = protectedProcedure.project.create
         // Settings is stored separately from name (name is its own column)
         const settings = {
             description,
-            contact
+            contact,
+            branding: {
+                colors: {
+                    primary: '#3b82f6',
+                    secondary: '#64748b',
+                    accent: '#f59e0b',
+                    background: '#ffffff',
+                    foreground: '#0f172a',
+                },
+                typography: {
+                    headingFont: 'Inter',
+                    bodyFont: 'Inter',
+                    baseSize: 16,
+                    typeScale: 'classic',
+                },
+                borderRadius: '0.5rem',
+                buttonStyle: 'gradient',
+                spacing: {
+                    containerPadding: '2rem',
+                    sectionGap: '4rem',
+                },
+            }
         }
 
         const values = await db.insert(project).values({
@@ -81,10 +102,29 @@ export const updateProject = protectedProcedure.project.update
     .handler(async ({ input, context, errors }) => {
         const { id, ...data } = input
 
+        // If settings is being updated, we need to merge with existing settings
+        // to avoid overwriting other settings fields (e.g., when only branding is updated)
+        let updateData = data;
+        if (data.settings) {
+            const [existing] = await db
+                .select({ settings: project.settings })
+                .from(project)
+                .where(and(
+                    eq(project.id, id),
+                    eq(project.userOwnerId, context.session.user.id)
+                ))
+                .limit(1);
+
+            const existingSettings = (existing?.settings ?? {}) as Record<string, unknown>;
+            const mergedSettings = { ...existingSettings, ...data.settings };
+
+            const { settings: _settings, ...rest } = data;
+            updateData = { ...rest, settings: mergedSettings as any };
+        }
+
         const [updatedProject] = await db
             .update(project)
-            // Cast needed due to Drizzle jsonb type inference limitations
-            .set(data as any)
+            .set(updateData as any)
             .where(and(
                 eq(project.id, id),
                 eq(project.userOwnerId, context.session.user.id)

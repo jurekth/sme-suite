@@ -11,9 +11,9 @@
  */
 
 import { useState, useRef, useCallback } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { orpc, queryClient } from '@/utils/orpc'
-import { useMediaUpload } from '@/hooks/use-media-upload'
+import { useMediaUpload } from '@f/media/hooks/use-media-upload'
+import { useMediaUrl, useProjectMedia } from '@f/media/hooks/use-media'
 import type { ProjectId, MediaId } from '@sme-suite/domain'
 import {
   Search,
@@ -87,14 +87,7 @@ export function ImagePickerPopover({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Fetch images from media library
-  const { data, isLoading } = useQuery(
-    orpc.media.getAll.queryOptions({
-      input: {
-        projectId,
-        type: 'image',
-      },
-    })
-  )
+  const { data, isLoading } = useProjectMedia({ projectId, type: 'image' })
 
   const { upload, progress } = useMediaUpload({
     projectId,
@@ -289,6 +282,7 @@ export function ImagePickerPopover({
               {filteredImages.map((item) => (
                 <ImageGridItem
                   key={item.id}
+                  projectId={projectId}
                   item={item}
                   isSelected={selectedId === item.id}
                   onSelect={() => handleSelectImage(item)}
@@ -315,6 +309,7 @@ interface UploadingFile {
 }
 
 interface ImageGridItemProps {
+  projectId: ProjectId
   item: {
     id: string
     originalFilename: string
@@ -325,16 +320,12 @@ interface ImageGridItemProps {
   onSelect: () => void
 }
 
-function ImageGridItem({ item, isSelected, onSelect }: ImageGridItemProps) {
+function ImageGridItem({ projectId, item, isSelected, onSelect }: ImageGridItemProps) {
   // Fetch signed URL for viewing (using thumbnail preset)
-  const { data: viewUrlData } = useQuery({
-    ...orpc.media.requestMediaUrl.queryOptions({
-      input: {
-        id: item.id as any,
-        options: { width: 300, resizeType: 'fit' }
-      },
-    }),
-    staleTime: 1000 * 60 * 60, // 1 hour
+  const { data: viewUrlData } = useMediaUrl({
+    projectId,
+    mediaId: item.id,
+    options: { width: 300, resizeType: 'fit' },
   })
 
   return (

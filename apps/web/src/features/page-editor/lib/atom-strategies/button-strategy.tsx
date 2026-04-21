@@ -1,56 +1,25 @@
-/**
- * Button Atom Strategy
- * 
- * Handles button components in the editor.
- */
-
 import { MousePointerClick } from 'lucide-react';
-import {
-  ButtonAtom,
-  mapButtonProps as mapSharedButtonProps,
-  type ButtonAtomProps,
-} from '@sme-suite/editor-content';
+import { ATOM_DEFINITIONS } from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
-import type { ComponentProps } from '../types';
 import { useNode } from '../store';
-import { isComponentNode } from '../types';
+import { isComponentNode } from '@sme-suite/editor-content';
+import { ButtonAtom } from '@sme-suite/editor-content';
 
-/**
- * Maps store ComponentProps to ButtonAtomProps.
- */
-function mapButtonProps(props: ComponentProps): ButtonAtomProps {
-  return mapSharedButtonProps(props);
-}
+const def = ATOM_DEFINITIONS.button;
 
-/**
- * Editor wrapper for button components.
- * Buttons are rendered as-is without special editing behavior.
- */
 const EditorButtonAtom: React.FC<EditorAtomProps> = ({ nodeId }) => {
   const node = useNode(nodeId);
-
-  if (!node || !isComponentNode(node)) {
-    return null;
-  }
-
-  const props = mapButtonProps(node.props);
-
+  if (!node || !isComponentNode(node)) return null;
+  const props = def.mapProps(node.props);
   return <ButtonAtom {...props} />;
 };
 
-/**
- * Button atom strategy definition.
- */
-export const buttonStrategy: AtomStrategy<ButtonAtomProps> = {
+export const buttonStrategy: AtomStrategy<any> = {
   type: 'button',
-  label: 'Button',
+  label: def.label,
   icon: MousePointerClick,
-  description: 'Clickable button with various styles',
-  defaultProps: {
-    label: 'Click me',
-    variant: 'primary',
-    size: 'md',
-  },
-  mapProps: mapButtonProps,
+  description: def.description,
+  defaultProps: { ...def.defaults },
+  mapProps: (props) => def.mapProps(props),
   EditorComponent: EditorButtonAtom,
 };

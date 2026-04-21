@@ -1,7 +1,7 @@
 import { cn } from '../utils/cn';
 
 export interface VideoAtomProps {
-  videoSrc: string;
+  videoSrc?: string;
   videoProvider?: 'youtube' | 'vimeo' | 'self-hosted';
   videoId?: string;
   poster?: string;
@@ -12,6 +12,9 @@ export interface VideoAtomProps {
   aspectRatio?: 'auto' | '16/9' | '4/3' | '1/1' | '21/9';
   rounded?: 'none' | 'sm' | 'md' | 'lg' | 'full';
   mediaId?: string;
+  mediaUrl?: string;
+  posterMediaId?: string;
+  posterUrl?: string;
   className?: string;
 }
 
@@ -60,6 +63,10 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
   videoProvider = 'self-hosted',
   videoId,
   poster,
+  mediaId,
+  mediaUrl,
+  posterMediaId,
+  posterUrl,
   autoplay = false,
   muted = false,
   loop = false,
@@ -71,7 +78,8 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
   const isEmbed = videoProvider === 'youtube' || videoProvider === 'vimeo';
   const resolvedSrc = isEmbed && videoId
     ? buildEmbedUrl(videoProvider, videoId, autoplay, muted, loop)
-    : videoSrc;
+    : (mediaUrl ?? videoSrc ?? '');
+  const resolvedPoster = posterUrl ?? poster;
 
   return (
     <div
@@ -83,6 +91,8 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
       )}
       data-atom="video"
       data-provider={videoProvider}
+      data-media-id={mediaId}
+      data-poster-media-id={posterMediaId}
     >
       {isEmbed ? (
         <iframe
@@ -94,17 +104,23 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
           style={{ border: 0 }}
         />
       ) : (
-        <video
-          src={resolvedSrc}
-          poster={poster || undefined}
-          autoPlay={autoplay}
-          muted={muted}
-          loop={loop}
-          controls={showControls}
-          className="w-full h-full object-cover"
-        >
-          Your browser does not support the video tag.
-        </video>
+        resolvedSrc ? (
+          <video
+            src={resolvedSrc}
+            poster={resolvedPoster || undefined}
+            autoPlay={autoplay}
+            muted={muted}
+            loop={loop}
+            controls={showControls}
+            className="w-full h-full object-cover"
+          >
+            Your browser does not support the video tag.
+          </video>
+        ) : (
+          <div className="flex h-full min-h-32 w-full items-center justify-center bg-black/5 text-sm text-black/45">
+            No video selected
+          </div>
+        )
       )}
     </div>
   );

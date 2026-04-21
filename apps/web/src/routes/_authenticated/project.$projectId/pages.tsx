@@ -53,6 +53,7 @@ import {
 import { SiteWrapper } from '@/components/site-wrapper'
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useProjectPages } from '@f/page-editor/hooks/use-page'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/pages')({
     component: RouteComponent,
@@ -63,9 +64,7 @@ function RouteComponent() {
     const [isCreateOpen, setIsCreateOpen] = useState(false)
     const [activeTab, setActiveTab] = useState<'active' | 'archive'>('active')
 
-    const { data: pages, isLoading, error } = useQuery(orpc.page.getAll.queryOptions({
-        input: { projectId }
-    }))
+    const { data: pages, isLoading, error } = useProjectPages(projectId)
 
     if (isLoading) return <div className="h-full flex items-center justify-center"><Loader message="Loading..." /></div>
     if (error) return <div className="p-8 text-center text-red-500">Error loading pages</div>
@@ -281,7 +280,7 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
-                            onClick={(e) => { e.preventDefault(); deletePage.mutate({ id: page.id }) }}
+                            onClick={(e) => { e.preventDefault(); deletePage.mutate({ projectId, id: page.id }) }}
                             disabled={deletePage.isPending}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >

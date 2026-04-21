@@ -1,11 +1,13 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { PublicPageRenderer } from '@/features/page-editor/components/PublicRenderer'
+import { PublicPageRenderer } from '@/features/page-editor/components/public-renderer'
 import { orpc } from '@/utils/orpc'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import Loader from '@/components/loader'
 import { useEffect } from 'react'
 import { getCachedSession } from '@/lib/session-cache'
 import { getProjectContentLocales, parsePageContent } from '@/features/page-editor/lib/localized-page-content'
+import { DEFAULT_BRANDING, mergeBrandingWithDefaults } from '@sme-suite/editor-content'
+import type { Branding } from '@sme-suite/editor-content'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/preview/$slug')({
   component: RouteComponent,
@@ -64,29 +66,9 @@ function RouteComponent() {
   const pageNodes = content?.page.nodes || {}
   const pageRootOrder = content?.page.rootOrder || []
 
-  // Resolve branding: 1. Page override (if any) 2. Project settings 3. Default
-  const projectBranding = (project.settings as any)?.branding;
-  const contentBranding = content?.branding;
-  
-  const branding = contentBranding || projectBranding || {
-      colors: {
-          primary: '#3b82f6',
-          secondary: '#64748b',
-          accent: '#f59e0b',
-          background: '#ffffff',
-          foreground: '#0f172a'
-      },
-      typography: {
-          headingFont: 'Inter',
-          bodyFont: 'Inter',
-          baseSize: 16
-      },
-      borderRadius: '0.5rem',
-      spacing: {
-          containerPadding: '2rem',
-          sectionGap: '4rem'
-      }
-  }
+  const branding: Branding = project.settings?.branding
+    ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
+    : DEFAULT_BRANDING
 
   return (
     <PublicPageRenderer 

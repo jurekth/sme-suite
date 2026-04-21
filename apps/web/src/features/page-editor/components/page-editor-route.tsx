@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useBuilderStore } from "../lib/store";
-import { PageRenderer } from "./SectionRenderer";
+import { PageRenderer } from "./section-renderer";
 import { SiteHeader } from "@/components/site-header";
 import {
     Monitor,
@@ -17,13 +17,14 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageEditorSidebar } from "./page-editor-sidebar";
 import { PropertiesPanel } from "./editor-panels";
-import { PageCanvas } from "./PageCanvas";
-import { PageEditorSectionInspectorWindow } from "./SectionInspector";
-import { usePagePersistence } from "../hooks/usePagePersistence";
+import { PageCanvas } from "./page-canvas";
+import { PageEditorSectionInspectorWindow } from "./section-inspector";
+import { usePagePersistence } from "../hooks/use-page-persistence";
+import { useBrandingPersistence } from "../hooks/use-branding-persistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar } from "./toolbar";
 import { Link } from "@tanstack/react-router";
-import { PageEditorFloatingMenu } from "./FloatingMenu/FloatingMenu";
+import { PageEditorFloatingMenu } from "./floating-menu/floating-menu";
 
 // Viewport mode type
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
@@ -41,6 +42,7 @@ export const PageEditorRoute = () => {
 
     // Initialize persistence - loads content and enables auto-save
     const { isInitialized, saveStatus } = usePagePersistence();
+    useBrandingPersistence();
 
     // Show loading state until store is initialized with server data
     if (!isInitialized) {
@@ -65,7 +67,7 @@ export const PageEditorRoute = () => {
 
                         {/* The Actual Canvas Scroller */}
                         <div
-                            className="flex-1 overflow-auto  flex justify-center canvas-background rounded-2xl"
+                            className="flex-1 overflow-auto flex justify-center canvas-background"
                             onClick={() => selectNode(null)}
                         >
                             {/* The "Page" Frame - now with dynamic viewport width */}

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { ArrowLeft, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { queryClient, orpc } from "@/utils/orpc";
 import { SiteWrapper } from "@/components/site-wrapper";
 import Loader from "@/components/loader";
+import { useBlogPost } from "@f/blog/hooks/use-blog";
 import { createExcerpt, slugifyBlogTitle } from "../lib/blog";
 
 type BlogPostEditorProps = {
@@ -28,11 +29,7 @@ type BlogPostEditorProps = {
 };
 
 export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
-  const { data: post, isLoading, error } = useQuery(
-    orpc.blog.getOne.queryOptions({
-      input: { id: postId },
-    }),
-  );
+  const { data: post, isLoading, error } = useBlogPost({ projectId, postId });
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -59,7 +56,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
           queryKey: orpc.blog.getAll.key({ input: { projectId } }),
         });
         queryClient.invalidateQueries({
-          queryKey: orpc.blog.getOne.key({ input: { id: postId } }),
+          queryKey: orpc.blog.getOne.key({ input: { projectId, id: postId } }),
         });
         toast.success(
           updatedPost.status === "published"
@@ -221,5 +218,3 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
     </div>
   );
 }
-
-

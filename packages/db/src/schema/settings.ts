@@ -3,6 +3,29 @@ import { z } from "zod";
 // 1. Define Icon Names as simple strings (No React dependencies)
 export type IconName = "dashboard" | "phone" | "globe" | "rocket" | "creditCard" | "languages";
 
+// Branding schema (shared with editor-content types)
+export const brandingSchema = z.object({
+  colors: z.object({
+    primary: z.string(),
+    secondary: z.string(),
+    accent: z.string(),
+    background: z.string(),
+    foreground: z.string(),
+  }),
+  typography: z.object({
+    headingFont: z.string(),
+    bodyFont: z.string(),
+    baseSize: z.number(),
+    typeScale: z.enum(["compact", "balanced", "classic", "distinct", "bold"]),
+  }),
+  borderRadius: z.string(),
+  buttonStyle: z.enum(["gradient", "flat", "skeuomorphic", "outline", "pill"]),
+  spacing: z.object({
+    containerPadding: z.string(),
+    sectionGap: z.string(),
+  }),
+});
+
 // 2. Define the Field Structure
 // We include the 'schema' here so we can infer the Zod object later
 type FieldDefinition = {
@@ -135,6 +158,7 @@ export const settingsFormSchema = z.object({
     locales: z.array(z.string().min(2)).min(1),
   }).optional(),
   domains: z.array(z.string()).optional(),
+  branding: brandingSchema.optional(),
 });
 
 // Type for the full form (includes name and subdomain for form handling)

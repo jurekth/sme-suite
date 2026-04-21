@@ -50,7 +50,7 @@ export const HeroCentered: React.FC<HeroCenteredProps> = ({
         // Layout
         'relative flex flex-col items-center justify-center text-center',
         // Sizing
-        'min-h-[88vh] w-full',
+        'w-full',
         // Padding — tighter on mobile, generous on desktop
         'pt-24 pb-16 lg:pt-36 lg:pb-24 px-5 lg:px-8',
         // Colors from theme

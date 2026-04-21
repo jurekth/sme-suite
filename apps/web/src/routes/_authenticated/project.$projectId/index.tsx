@@ -51,8 +51,8 @@ import {
   Monitor
 } from 'lucide-react'
 import { env } from "@sme-suite/env/web"
-import { useSettingsStore } from "@/features/settings/store"
-import { UpgradeDialog } from "@/features/billing/upgrade-dialog"
+import { useSettingsStore } from "@/features/settings/lib/store"
+import { UpgradeDialog } from "@/features/billing/components/upgrade-dialog"
 
 // --- Helper Functions ---
 

@@ -1,55 +1,24 @@
-/**
- * Divider Atom Strategy
- * 
- * Handles divider/separator components in the editor.
- */
-
 import { Minus } from 'lucide-react';
-import { DividerAtom, type DividerAtomProps } from '@sme-suite/editor-content';
+import { ATOM_DEFINITIONS, DividerAtom } from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
-import type { ComponentProps } from '../types';
 import { useNode } from '../store';
-import { isComponentNode } from '../types';
+import { isComponentNode } from '@sme-suite/editor-content';
 
-/**
- * Maps store ComponentProps to DividerAtomProps.
- */
-function mapDividerProps(props: ComponentProps): DividerAtomProps {
-  return {
-    orientation: (props.orientation as DividerAtomProps['orientation']) || 'horizontal',
-    variant: (props.variant as DividerAtomProps['variant']) || 'solid',
-    color: (props.color as DividerAtomProps['color']) || 'default',
-  };
-}
+const def = ATOM_DEFINITIONS.divider;
 
-/**
- * Editor wrapper for divider components.
- */
 const EditorDividerAtom: React.FC<EditorAtomProps> = ({ nodeId }) => {
   const node = useNode(nodeId);
-
-  if (!node || !isComponentNode(node)) {
-    return null;
-  }
-
-  const props = mapDividerProps(node.props);
-
+  if (!node || !isComponentNode(node)) return null;
+  const props = def.mapProps(node.props);
   return <DividerAtom {...props} />;
 };
 
-/**
- * Divider atom strategy definition.
- */
-export const dividerStrategy: AtomStrategy<DividerAtomProps> = {
+export const dividerStrategy: AtomStrategy<any> = {
   type: 'divider',
-  label: 'Divider',
+  label: def.label,
   icon: Minus,
-  description: 'Horizontal or vertical separator',
-  defaultProps: {
-    orientation: 'horizontal',
-    variant: 'solid',
-    color: 'default',
-  },
-  mapProps: mapDividerProps,
+  description: def.description,
+  defaultProps: { ...def.defaults },
+  mapProps: (props) => def.mapProps(props),
   EditorComponent: EditorDividerAtom,
 };

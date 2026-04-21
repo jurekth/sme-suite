@@ -1,7 +1,8 @@
 /**
  * Editor Content - Variant Types
- * 
+ *
  * Defines the available component and section variants.
+ * This is the canonical source of truth for variant types.
  */
 
 // =============================================================================
@@ -22,7 +23,18 @@ export type ComponentVariant =
   | 'text'
   | 'divider'
   | 'blog-post-card'
-  | 'blog-post-meta';
+  | 'blog-post-meta'
+  | 'field-text'
+  | 'field-email'
+  | 'field-phone'
+  | 'field-textarea'
+  | 'field-select'
+  | 'field-checkbox'
+  | 'field-radio'
+  | 'submit-button'
+  | 'logo'
+  | 'map'
+  | 'text-block';
 
 // =============================================================================
 // SECTION CATEGORIES

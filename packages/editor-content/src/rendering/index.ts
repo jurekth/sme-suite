@@ -28,8 +28,11 @@ export {
   mapLinkProps,
   mapTextProps,
   mapImageProps,
+  mapVideoProps,
   mapIconProps,
   mapDividerProps,
+  mapBlogPostCardProps,
+  mapBlogPostMetaProps,
   mapPropsToAtom,
   PROP_MAPPERS,
   type MappedAtomProps,
@@ -46,5 +49,4 @@ export {
   SLOT_ALLOWED_COMPONENTS,
   isComponentAllowedInSlot,
   getAllowedComponentsForSlot,
-  type SlotOrientation,
 } from './slots';

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   FileText,
   Plus,
@@ -52,6 +52,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { queryClient, orpc } from "@/utils/orpc";
+import { useProjectBlogPosts } from "@f/blog/hooks/use-blog";
 import {
   estimateReadingMinutes,
   formatRelativeDate,
@@ -79,11 +80,7 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
   const navigate = useNavigate();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
-  const { data: posts, isLoading, error } = useQuery(
-    orpc.blog.getAll.queryOptions({
-      input: { projectId },
-    }),
-  );
+  const { data: posts, isLoading, error } = useProjectBlogPosts(projectId);
 
   const stats = useMemo(() => {
     const items = posts ?? [];
@@ -395,7 +392,7 @@ function BlogPostRow({
             </Button>
             <Button
               variant="destructive"
-              onClick={() => deletePost.mutate({ id: post.id })}
+              onClick={() => deletePost.mutate({ projectId, id: post.id })}
               disabled={deletePost.isPending}
             >
               {deletePost.isPending ? "Deleting..." : "Delete"}

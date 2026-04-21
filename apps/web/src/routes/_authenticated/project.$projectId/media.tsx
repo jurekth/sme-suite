@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useRef, useCallback } from 'react'
 import { toast } from 'sonner'
-import { useQuery, useMutation } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { orpc, queryClient } from '@/utils/orpc'
-import { useMediaUpload } from '@/hooks/use-media-upload'
+import { useMediaUpload } from '@f/media/hooks/use-media-upload'
+import { useMediaUrl, useProjectMedia } from '@f/media/hooks/use-media'
 import type { ProjectId } from '@sme-suite/domain'
 import { 
   Upload, 
@@ -66,12 +67,10 @@ function RouteComponent() {
   const [isUploadOpen, setIsUploadOpen] = useState(false)
   
   // Fetch media from API
-  const { data, isLoading, error } = useQuery(orpc.media.getAll.queryOptions({
-    input: { 
-      projectId: projectId as ProjectId,
-      type: filterType === 'all' ? undefined : filterType,
-    }
-  }))
+  const { data, isLoading, error } = useProjectMedia({
+    projectId: projectId as ProjectId,
+    type: filterType === 'all' ? undefined : filterType,
+  })
 
   // Filter by search query (client-side)
   const filteredMedia = data?.items.filter(item => 
@@ -225,20 +224,17 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
     const [imageUrl, setImageUrl] = useState<string | null>(null)
 
     // Fetch signed URL for viewing (using preview preset for grid)
-    const { data: viewUrlData } = useQuery({
-        ...orpc.media.requestMediaUrl.queryOptions({
-            input: { 
-                id: item.id as any,
-                options: { width: 300, resizeType: 'fit' } 
-            }
-        }),
-        staleTime: 1000 * 60 * 60, // 1 hour
+    const { data: viewUrlData } = useMediaUrl({
+        projectId,
+        mediaId: item.id,
+        options: { width: 300, resizeType: 'fit' },
     })
 
     const handleCopyLink = async () => {
         try {
             // Get a fresh full-size URL for sharing
             const result = await orpc.media.requestMediaUrl.call({ 
+                projectId,
                 id: item.id as any, 
                 options: { width: 1920 } 
             })
@@ -253,6 +249,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
         try {
              // Get full size URL for download
              const result = await orpc.media.requestMediaUrl.call({ 
+                projectId,
                 id: item.id as any, 
                 options: { width: 0, resizeType: 'force' } // Original size
             })
@@ -379,7 +376,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                     <AlertDialogAction 
                         onClick={(e) => { 
                             e.preventDefault()
-                            deleteMutation.mutate({ id: item.id as any })
+            deleteMutation.mutate({ projectId, id: item.id as any })
                         }}
                         disabled={deleteMutation.isPending}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

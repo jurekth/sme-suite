@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import LoginForm from "@f/auth/components/login-form";
-import SignUpForm from "@/components/sign-up-form";
+import SignUpForm from "@f/auth/components/sign-up-form";
 
 export const Route = createFileRoute("/login")({
   component: RouteComponent,

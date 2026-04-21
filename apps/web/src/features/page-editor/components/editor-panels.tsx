@@ -49,17 +49,17 @@ import { getVariantById, getVariantsForSectionType } from '../lib/section-catalo
 import { useQuery } from '@tanstack/react-query';
 import { orpc } from '@/utils/orpc';
 import { useParams } from '@tanstack/react-router';
-import { SectionPropertiesPanel } from './SectionInspector';
+import { SectionPropertiesPanel } from './section-inspector';
 import { COMPONENT_PROP_SCHEMAS } from '../lib/prop-schemas';
-import { NumberInput } from './PropEditor/NumberInput';
-import { BooleanInput } from './PropEditor/BooleanInput';
-import { SelectInput } from './PropEditor/SelectInput';
-import { ButtonGroupInput } from './PropEditor/ButtonGroupInput';
-import { ColorInput } from './PropEditor/ColorInput';
-import { IconSearchInput } from './PropEditor/IconSearchInput';
-import { PageSelectInput } from './PropEditor/PageSelectInput';
-import { SliderInput } from './PropEditor/SliderInput';
-import { LinkTypeSwitcherInput } from './PropEditor/LinkTypeSwitcherInput';
+import { NumberInput } from './prop-editor/number-input';
+import { BooleanInput } from './prop-editor/boolean-input';
+import { SelectInput } from './prop-editor/select-input';
+import { ButtonGroupInput } from './prop-editor/button-group-input';
+import { ColorInput } from './prop-editor/color-input';
+import { IconSearchInput } from './prop-editor/icon-search-input';
+import { PageSelectInput } from './prop-editor/page-select-input';
+import { SliderInput } from './prop-editor/slider-input';
+import { LinkTypeSwitcherInput } from './prop-editor/link-type-switcher-input';
 
 interface DebouncedInputProps {
   value: string;

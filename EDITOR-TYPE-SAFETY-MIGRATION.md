@@ -532,9 +532,9 @@ The migration is successful when:
 - invalid structured-slot templates are rejected at compile time
 - content-model types live in one package only
 
-## Recommended First PR
+## Recommended First Commit
 
-The first implementation PR should do only this:
+The first implementation commit should do only this:
 
 1. Canonicalize shared types into `packages/editor-content`
 2. Remove duplicate content-model type declarations from the web editor

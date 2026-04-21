@@ -1,21 +1,35 @@
 import { db } from "@sme-suite/db";
 import { blogPost } from "@sme-suite/db/schema/blog";
-import { protectedProcedure } from "./auth";
 import { and, desc, eq } from "drizzle-orm";
 
-export const getAllBlogPosts = protectedProcedure.blog.getAll
-    .handler(async ({ input }) => {
-        return db
+import { assertOwnedProject, protectedProcedure } from "./auth";
+
+export const getAllBlogPosts = protectedProcedure.blog.getAll.handler(async ({ input, context, errors }) => {
+        const ownedProject = await assertOwnedProject(
+            input.projectId,
+            context.session.user.id,
+            () => errors.FORBIDDEN(),
+        );
+
+        return await db
             .select()
             .from(blogPost)
-            .where(eq(blogPost.projectId, input.projectId))
+            .where(eq(blogPost.projectId, ownedProject.id))
             .orderBy(desc(blogPost.updatedAt), desc(blogPost.createdAt));
     });
 
-export const getOneBlogPost = protectedProcedure.blog.getOne
-    .handler(async ({ input, errors }) => {
+export const getOneBlogPost = protectedProcedure.blog.getOne.handler(async ({ input, errors, context }) => {
+        const ownedProject = await assertOwnedProject(
+            input.projectId,
+            context.session.user.id,
+            () => errors.FORBIDDEN(),
+        );
+
         const foundPost = await db.query.blogPost.findFirst({
-            where: eq(blogPost.id, input.id),
+            where: and(
+                eq(blogPost.id, input.id),
+                eq(blogPost.projectId, ownedProject.id),
+            ),
         });
 
         if (!foundPost) {
@@ -25,10 +39,15 @@ export const getOneBlogPost = protectedProcedure.blog.getOne
         return foundPost;
     });
 
-export const createBlogPost = protectedProcedure.blog.create
-    .handler(async ({ input, errors }) => {
+export const createBlogPost = protectedProcedure.blog.create.handler(async ({ input, errors, context }) => {
+        const ownedProject = await assertOwnedProject(
+            input.projectId,
+            context.session.user.id,
+            () => errors.FORBIDDEN(),
+        );
+
         const created = await db.insert(blogPost).values({
-            projectId: input.projectId,
+            projectId: ownedProject.id,
             title: input.title,
             slug: input.slug,
             excerpt: "",
@@ -43,8 +62,13 @@ export const createBlogPost = protectedProcedure.blog.create
         return created[0];
     });
 
-export const updateBlogPost = protectedProcedure.blog.update
-    .handler(async ({ input, errors }) => {
+export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ input, errors, context }) => {
+        const ownedProject = await assertOwnedProject(
+            input.projectId,
+            context.session.user.id,
+            () => errors.FORBIDDEN(),
+        );
+
         const updated = await db.update(blogPost)
             .set({
                 title: input.title,
@@ -58,7 +82,7 @@ export const updateBlogPost = protectedProcedure.blog.update
             .where(
                 and(
                     eq(blogPost.id, input.id),
-                    eq(blogPost.projectId, input.projectId),
+                    eq(blogPost.projectId, ownedProject.id),
                 ),
             )
             .returning();
@@ -70,10 +94,20 @@ export const updateBlogPost = protectedProcedure.blog.update
         return updated[0];
     });
 
-export const deleteBlogPost = protectedProcedure.blog.delete
-    .handler(async ({ input, errors }) => {
+export const deleteBlogPost = protectedProcedure.blog.delete.handler(async ({ input, errors, context }) => {
+        const ownedProject = await assertOwnedProject(
+            input.projectId,
+            context.session.user.id,
+            () => errors.FORBIDDEN(),
+        );
+
         const deleted = await db.delete(blogPost)
-            .where(eq(blogPost.id, input.id))
+            .where(
+                and(
+                    eq(blogPost.id, input.id),
+                    eq(blogPost.projectId, ownedProject.id),
+                ),
+            )
             .returning();
 
         if (!deleted[0]) {
@@ -82,3 +116,11 @@ export const deleteBlogPost = protectedProcedure.blog.delete
 
         return { success: true };
     });
+
+export const blogRouter = {
+    getAll: getAllBlogPosts,
+    getOne: getOneBlogPost,
+    create: createBlogPost,
+    update: updateBlogPost,
+    delete: deleteBlogPost,
+};

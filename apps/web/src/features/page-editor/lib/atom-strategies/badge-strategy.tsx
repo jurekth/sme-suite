@@ -1,55 +1,24 @@
-/**
- * Badge Atom Strategy
- * 
- * Handles badge/tag components in the editor.
- */
-
 import { Tag } from 'lucide-react';
-import {
-  BadgeAtom,
-  mapBadgeProps as mapSharedBadgeProps,
-  type BadgeAtomProps,
-} from '@sme-suite/editor-content';
+import { ATOM_DEFINITIONS, BadgeAtom } from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
-import type { ComponentProps } from '../types';
 import { useNode } from '../store';
-import { isComponentNode } from '../types';
+import { isComponentNode } from '@sme-suite/editor-content';
 
-/**
- * Maps store ComponentProps to BadgeAtomProps.
- */
-function mapBadgeProps(props: ComponentProps): BadgeAtomProps {
-  return mapSharedBadgeProps(props);
-}
+const def = ATOM_DEFINITIONS.badge;
 
-/**
- * Editor wrapper for badge components.
- */
 const EditorBadgeAtom: React.FC<EditorAtomProps> = ({ nodeId }) => {
   const node = useNode(nodeId);
-
-  if (!node || !isComponentNode(node)) {
-    return null;
-  }
-
-  const props = mapBadgeProps(node.props);
-
+  if (!node || !isComponentNode(node)) return null;
+  const props = def.mapProps(node.props);
   return <BadgeAtom {...props} />;
 };
 
-/**
- * Badge atom strategy definition.
- */
-export const badgeStrategy: AtomStrategy<BadgeAtomProps> = {
+export const badgeStrategy: AtomStrategy<any> = {
   type: 'badge',
-  label: 'Badge',
+  label: def.label,
   icon: Tag,
-  description: 'Small label or tag',
-  defaultProps: {
-    label: 'New',
-    variant: 'primary',
-    size: 'md',
-  },
-  mapProps: mapBadgeProps,
+  description: def.description,
+  defaultProps: { ...def.defaults },
+  mapProps: (props) => def.mapProps(props),
   EditorComponent: EditorBadgeAtom,
 };

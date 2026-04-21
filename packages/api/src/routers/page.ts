@@ -31,6 +31,7 @@ const getOnePage = authorizedContractBase
         }
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: PageIdSchema,
     }))
     .output(pageSelectSchema)
@@ -72,6 +73,34 @@ const updatePage = authorizedContractBase
     }))
     .output(pageSelectSchema)
 
+const generatePage = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Page not found"
+        },
+        AI_NOT_CONFIGURED: {
+            message: "AI generation is not configured"
+        },
+        GENERATION_FAILED: {
+            message: "Failed to generate page"
+        }
+    })
+    .input(z.object({
+        id: PageIdSchema,
+        projectId: ProjectIdSchema,
+        prompt: z.string().min(20).max(4000),
+    }))
+    .output(z.object({
+        page: pageSelectSchema,
+        generatedPage: z.object({
+            rootOrder: z.array(z.string()),
+            nodes: z.record(z.string(), z.unknown()),
+        }),
+        generatedBranding: z.record(z.string(), z.unknown()),
+        nested: z.unknown(),
+        promptVersion: z.literal(3),
+    }))
+
 const deletePage = authorizedContractBase
     .errors({
         NOT_FOUND: {
@@ -79,6 +108,7 @@ const deletePage = authorizedContractBase
         }
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: PageIdSchema,
     }))
     .output(z.object({
@@ -91,6 +121,6 @@ export const pageContract = {
     getBySlug: getPageBySlug,
     create: createPage,
     update: updatePage,
+    generate: generatePage,
     delete: deletePage
 }
-

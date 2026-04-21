@@ -1,57 +1,24 @@
-/**
- * Icon Atom Strategy
- * 
- * Handles icon components in the editor.
- */
-
 import { Star } from 'lucide-react';
-import { DEFAULT_ICON_NAME, IconAtom, type IconAtomProps } from '@sme-suite/editor-content';
+import { ATOM_DEFINITIONS, IconAtom, DEFAULT_ICON_NAME } from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
-import type { ComponentProps } from '../types';
 import { useNode } from '../store';
-import { isComponentNode } from '../types';
+import { isComponentNode } from '@sme-suite/editor-content';
 
-/**
- * Maps store ComponentProps to IconAtomProps.
- */
-function mapIconProps(props: ComponentProps): IconAtomProps {
-  return {
-    name: (props.iconName as string) || DEFAULT_ICON_NAME,
-    size: (props.size as IconAtomProps['size']) || 'md',
-    color: (props.color as IconAtomProps['color']) || 'default',
-    strokeWidth: (props.strokeWidth as number) ?? 2,
-  };
-}
+const def = ATOM_DEFINITIONS.icon;
 
-/**
- * Editor wrapper for icon components.
- */
 const EditorIconAtom: React.FC<EditorAtomProps> = ({ nodeId }) => {
   const node = useNode(nodeId);
-
-  if (!node || !isComponentNode(node)) {
-    return null;
-  }
-
-  const props = mapIconProps(node.props);
-
+  if (!node || !isComponentNode(node)) return null;
+  const props = def.mapProps(node.props);
   return <IconAtom {...props} />;
 };
 
-/**
- * Icon atom strategy definition.
- */
-export const iconStrategy: AtomStrategy<IconAtomProps> = {
+export const iconStrategy: AtomStrategy<any> = {
   type: 'icon',
-  label: 'Icon',
+  label: def.label,
   icon: Star,
-  description: 'Decorative icon from Iconify Lucide search',
-  defaultProps: {
-    name: DEFAULT_ICON_NAME,
-    size: 'md',
-    color: 'default',
-    strokeWidth: 2,
-  },
-  mapProps: mapIconProps,
+  description: def.description,
+  defaultProps: { ...def.defaults },
+  mapProps: (props) => def.mapProps(props),
   EditorComponent: EditorIconAtom,
 };

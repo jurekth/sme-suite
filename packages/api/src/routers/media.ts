@@ -65,6 +65,7 @@ const confirmUpload = authorizedContractBase
         }
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         mediaId: MediaIdSchema,
         width: z.number().positive().optional(),
         height: z.number().positive().optional(),
@@ -97,6 +98,7 @@ const getOne = authorizedContractBase
         }
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: MediaIdSchema,
     }))
     .output(mediaSelectSchema);
@@ -111,6 +113,7 @@ const update = authorizedContractBase
         }
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: MediaIdSchema,
         alt: z.string().max(500).optional(),
     }))
@@ -126,6 +129,7 @@ const deleteMedia = authorizedContractBase
         }
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: MediaIdSchema,
     }))
     .output(z.object({
@@ -151,6 +155,7 @@ const requestMediaUrl = authorizedContractBase
         }
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: MediaIdSchema,
         options: imageResizeOptionsSchema.optional()
     }))

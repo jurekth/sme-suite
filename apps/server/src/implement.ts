@@ -1,18 +1,10 @@
 import { type RouterClient } from "@orpc/server";
 import { publicProcedure } from "./auth";
 import { createProject, getAllProjects, getOneProject, updateProject, publishProject } from "./project";
-import { createPage, deletePage, getAllPages, getOnePage, updatePage, getPageBySlug } from "./page";
-import { trackEvent, getDashboardStats } from "./analytics";
-import {
-    requestMediaUrl,
-    requestUploadUrl,
-    confirmUpload,
-    getAllMedia,
-    getOneMedia,
-    updateMedia,
-    deleteMedia
-} from "./media";
-import { createBlogPost, deleteBlogPost, getAllBlogPosts, getOneBlogPost, updateBlogPost } from "./blog";
+import { pageRouter } from "./page";
+import { analyticsRouter } from "./analytics";
+import { mediaRouter } from "./media";
+import { blogRouter } from "./blog";
 
 export const appRouter = publicProcedure.router({
     project: {
@@ -22,34 +14,10 @@ export const appRouter = publicProcedure.router({
         update: updateProject,
         publish: publishProject
     },
-    page: {
-        create: createPage,
-        getAll: getAllPages,
-        delete: deletePage,
-        getOne: getOnePage,
-        getBySlug: getPageBySlug,
-        update: updatePage
-    },
-    analytics: {
-        trackEvent: trackEvent,
-        getDashboardStats: getDashboardStats
-    },
-    media: {
-        requestMediaUrl: requestMediaUrl,
-        requestUploadUrl: requestUploadUrl,
-        confirmUpload: confirmUpload,
-        getAll: getAllMedia,
-        getOne: getOneMedia,
-        update: updateMedia,
-        delete: deleteMedia
-    },
-    blog: {
-        create: createBlogPost,
-        getAll: getAllBlogPosts,
-        getOne: getOneBlogPost,
-        update: updateBlogPost,
-        delete: deleteBlogPost,
-    },
+    page: pageRouter,
+    analytics: analyticsRouter,
+    media: mediaRouter,
+    blog: blogRouter,
 })
 
 export type AppRouter = typeof appRouter;

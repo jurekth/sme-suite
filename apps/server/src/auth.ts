@@ -1,8 +1,10 @@
 import { implement } from "@orpc/server";
 import type { Context } from "./context";
 import { appContract } from "@sme-suite/api/routers/index";
-import type { UserId } from "@sme-suite/domain";
-
+import { db } from "@sme-suite/db";
+import { project } from "@sme-suite/db/schema/project";
+import type { ProjectId, UserId } from "@sme-suite/domain";
+import { and, eq } from "drizzle-orm";
 
 const authMiddleware = implement(appContract)
     .$context<Context>()
@@ -30,3 +32,22 @@ const authMiddleware = implement(appContract)
 
 export const publicProcedure = implement(appContract).$context<Context>()
 export const protectedProcedure = publicProcedure.use(authMiddleware)
+
+export async function assertOwnedProject(
+    projectId: ProjectId,
+    userId: UserId,
+    forbidden: () => unknown,
+) {
+    const foundProject = await db.query.project.findFirst({
+        where: and(
+            eq(project.id, projectId),
+            eq(project.userOwnerId, userId),
+        ),
+    })
+
+    if (!foundProject) {
+        throw forbidden()
+    }
+
+    return foundProject
+}

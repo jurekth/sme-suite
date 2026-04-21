@@ -1,41 +1,15 @@
-/**
- * Link Atom Strategy
- * 
- * Handles link/anchor components in the editor.
- */
-
 import { Link2 } from 'lucide-react';
-import {
-  LinkAtom,
-  mapLinkProps as mapSharedLinkProps,
-  type LinkAtomProps,
-} from '@sme-suite/editor-content';
+import { ATOM_DEFINITIONS, LinkAtom } from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
-import type { ComponentProps } from '../types';
 import { useNode } from '../store';
-import { isComponentNode } from '../types';
+import { isComponentNode } from '@sme-suite/editor-content';
 
-/**
- * Maps store ComponentProps to LinkAtomProps.
- */
-function mapLinkProps(props: ComponentProps): LinkAtomProps {
-  return mapSharedLinkProps(props);
-}
+const def = ATOM_DEFINITIONS.link;
 
-/**
- * Editor wrapper for link components.
- * Links are rendered as-is but prevent navigation in the editor.
- */
 const EditorLinkAtom: React.FC<EditorAtomProps> = ({ nodeId }) => {
   const node = useNode(nodeId);
-
-  if (!node || !isComponentNode(node)) {
-    return null;
-  }
-
-  const props = mapLinkProps(node.props);
-
-  // Wrap in a div that prevents link navigation
+  if (!node || !isComponentNode(node)) return null;
+  const props = def.mapProps(node.props);
   return (
     <div onClick={(e) => e.preventDefault()}>
       <LinkAtom {...props} />
@@ -43,21 +17,12 @@ const EditorLinkAtom: React.FC<EditorAtomProps> = ({ nodeId }) => {
   );
 };
 
-/**
- * Link atom strategy definition.
- */
-export const linkStrategy: AtomStrategy<LinkAtomProps> = {
+export const linkStrategy: AtomStrategy<any> = {
   type: 'link',
-  label: 'Link',
+  label: def.label,
   icon: Link2,
-  description: 'Hyperlink to another page or URL',
-  defaultProps: {
-    label: 'Learn more',
-    href: '#',
-    variant: 'default',
-    size: 'md',
-    openInNewTab: false,
-  },
-  mapProps: mapLinkProps,
+  description: def.description,
+  defaultProps: { ...def.defaults },
+  mapProps: (props) => def.mapProps(props),
   EditorComponent: EditorLinkAtom,
 };

@@ -48,7 +48,7 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
       className={cn(
         // Base
         'relative w-full overflow-hidden',
-        'min-h-[80vh] flex items-center',
+        'flex items-center',
         // Spacing
         'py-20 md:py-24 lg:py-32',
         // Colors

@@ -10,7 +10,7 @@ import {
 import { useParams } from "@tanstack/react-router"
 
 import { NavMain } from "@/components/nav-main"
-import { ProjectSwitcher } from "@/features/projects/project-switcher"
+import { ProjectSwitcher } from "@/features/projects/components/project-switcher"
 import { authClient } from "@/lib/auth-client"
 import { Skeleton } from "../ui/skeleton"
 
@@ -21,7 +21,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { NavFooter } from "./NavFooter"
+import { NavFooter } from "./nav-footer"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { projectId } = useParams({ strict: false })

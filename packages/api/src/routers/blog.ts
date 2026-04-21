@@ -43,6 +43,7 @@ const getOneBlogPost = authorizedContractBase
         },
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: BlogPostIdSchema,
     }))
     .output(blogPostSchema);
@@ -71,6 +72,7 @@ const deleteBlogPost = authorizedContractBase
         },
     })
     .input(z.object({
+        projectId: ProjectIdSchema,
         id: BlogPostIdSchema,
     }))
     .output(z.object({

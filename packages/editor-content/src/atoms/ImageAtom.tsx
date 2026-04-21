@@ -8,8 +8,10 @@
 import { cn } from '../utils/cn';
 
 export interface ImageAtomProps {
-  /** Image source URL */
-  src: string;
+  /** Media library identifier persisted in editor state */
+  mediaId?: string;
+  /** Resolved image URL used only at render time */
+  mediaUrl?: string;
   /** Alt text for accessibility */
   alt: string;
   /** Aspect ratio */
@@ -63,7 +65,8 @@ const ROUNDED_CLASSES = {
  * ImageAtom Component
  */
 export const ImageAtom: React.FC<ImageAtomProps> = ({
-  src,
+  mediaId,
+  mediaUrl,
   alt,
   aspectRatio = 'auto',
   objectFit = 'cover',
@@ -80,21 +83,33 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
       className={cn('flex flex-col m-0', widthClass, className)}
       style={widthStyle}
       data-atom="image"
+      data-media-id={mediaId}
       data-aspect={aspectRatio}
       data-rounded={rounded}
     >
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className={cn(
-          'w-full block',
-          aspectRatio !== 'auto' && 'h-auto',
-          ASPECT_CLASSES[aspectRatio],
-          FIT_CLASSES[objectFit],
-          ROUNDED_CLASSES[rounded]
-        )}
-      />
+      {mediaUrl ? (
+        <img
+          src={mediaUrl}
+          alt={alt}
+          loading="lazy"
+          className={cn(
+            'w-full block',
+            aspectRatio !== 'auto' && 'h-auto',
+            ASPECT_CLASSES[aspectRatio],
+            FIT_CLASSES[objectFit],
+            ROUNDED_CLASSES[rounded]
+          )}
+        />
+      ) : (
+        <div
+          aria-label={alt}
+          className={cn(
+            'w-full block bg-black/5 border border-dashed border-black/10',
+            ASPECT_CLASSES[aspectRatio],
+            ROUNDED_CLASSES[rounded]
+          )}
+        />
+      )}
       {caption && (
         <figcaption
           className="text-sm text-theme-muted-foreground mt-2 text-center"

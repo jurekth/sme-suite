@@ -19,8 +19,7 @@
  */
 
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { orpc } from '@/utils/orpc'
+import { useMediaUrl } from '@f/media/hooks/use-media'
 import type { ProjectId, MediaId } from '@sme-suite/domain'
 import {
   Trash2,
@@ -141,15 +140,10 @@ export function ImageField({
   const [pickerOpen, setPickerOpen] = useState(false)
 
   // Fetch signed URL for the selected image
-  const { data: urlData } = useQuery({
-    ...orpc.media.requestMediaUrl.queryOptions({
-      input: {
-        id: value.mediaId as any,
-        options: { width: 400, resizeType: 'fit' }
-      },
-    }),
-    enabled: !!value.mediaId,
-    staleTime: 1000 * 60 * 60, // 1 hour
+  const { data: urlData } = useMediaUrl({
+    projectId,
+    mediaId: value.mediaId ?? undefined,
+    options: { width: 400, resizeType: 'fit' },
   })
 
   const imageUrl = urlData?.url

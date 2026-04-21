@@ -45,31 +45,59 @@ page-editor/
 ├── components/
 │   ├── page-editor-route.tsx      # Main route, layout structure
 │   ├── page-editor-sidebar.tsx    # Left sidebar navigation
-│   ├── PageCanvas.tsx             # Themed container with CSS vars
-│   ├── SectionRenderer.tsx        # Core rendering (sections, slots, atoms)
-│   ├── AtomRenderer.tsx           # Renders atomic components
-│   ├── ComponentPicker.tsx        # UI for picking components to add
-│   ├── SectionPickerDialog.tsx    # Add new sections dialog
-│   ├── SectionsPanel.tsx          # Section list in sidebar
-│   ├── BrandingPanel.tsx          # Theme/branding editor
-│   ├── FloatingMenu.tsx           # Context menu for components
-│   ├── EditableText.tsx           # Inline editing wrapper for text
-│   ├── PublicRenderer.tsx         # Public-facing page renderer
-│   ├── editor-panels.tsx          # Properties panel
+│   ├── page-canvas.tsx             # Themed container with CSS vars
+│   ├── section-renderer.tsx        # Core rendering (sections, slots, atoms)
+│   ├── atom-renderer.tsx           # Renders atomic components
+│   ├── component-picker.tsx        # UI for picking components to add
+│   ├── section-picker-dialog.tsx   # Add new sections dialog
+│   ├── section-picker-popover.tsx  # Section picker popover
+│   ├── sections-panel.tsx          # Section list in sidebar
+│   ├── branding-panel.tsx          # Theme/branding editor
+│   ├── floating-menu/               # Context menu for components
+│   │   ├── floating-menu.tsx
+│   │   ├── floating-menu-base.tsx
+│   │   ├── floating-nav-menu.tsx
+│   │   └── singleton-floating-window.tsx
+│   ├── prop-editor/                # Property editor input components
+│   │   ├── boolean-input.tsx
+│   │   ├── button-group-input.tsx
+│   │   ├── color-input.tsx
+│   │   ├── debounced-input.tsx
+│   │   ├── icon-search-input.tsx
+│   │   ├── link-type-switcher-input.tsx
+│   │   ├── number-input.tsx
+│   │   ├── page-select-input.tsx
+│   │   ├── select-input.tsx
+│   │   └── slider-input.tsx
+│   ├── editable-text.tsx           # Inline editing wrapper for text
+│   ├── public-renderer.tsx         # Public-facing page renderer
+│   ├── section-inspector.tsx       # Section properties inspector
+│   ├── property-field-renderer.tsx  # Property field renderer
+│   ├── structured-slot-item.tsx     # Structured slot item renderer
+│   ├── theme-wrapper.tsx           # Theme preview wrapper
+│   ├── editor-panels.tsx           # Properties panel
 │   └── toolbar.tsx                # Top toolbar
 ├── hooks/
-│   ├── useThemeRef.ts             # CSS variable injection hook
-│   └── usePagePersistence.ts      # Auto-save/load from server
+│   ├── use-theme-ref.ts            # CSS variable injection hook
+│   ├── use-page-persistence.ts     # Auto-save/load from server
+│   ├── use-floating-window.ts      # Floating window controller hook
+│   └── use-page.ts                 # Page data fetching hooks
 ├── lib/
 │   ├── store.ts                   # Zustand store
 │   ├── types.ts                   # TypeScript definitions
 │   ├── section-catalog.ts         # Section definitions for picker
+│   ├── prop-schemas.ts            # Prop validation schemas
+│   ├── content-locale-context.tsx # Content locale context
+│   ├── localized-page-content.ts  # Localized page content utils
+│   ├── blog-section-data.ts       # Blog section data utilities
 │   ├── sidebar-nav-context.tsx    # Sidebar navigation context
 │   └── atom-strategies/           # Atom Strategy Pattern implementations
 │       ├── index.ts               # Strategy exports
 │       ├── registry.ts            # Strategy registry
 │       ├── types.ts               # Strategy type definitions
 │       ├── badge-strategy.tsx     # Badge atom editor behavior
+│       ├── blog-post-card-strategy.tsx # Blog post card editor behavior
+│       ├── blog-post-meta-strategy.tsx # Blog post meta editor behavior
 │       ├── button-strategy.tsx    # Button atom editor behavior
 │       ├── divider-strategy.tsx   # Divider atom editor behavior
 │       ├── icon-strategy.tsx      # Icon atom editor behavior
@@ -93,6 +121,7 @@ editor-content/
 │   ├── ImageAtom.tsx
 │   ├── VideoAtom.tsx
 │   ├── IconAtom.tsx
+│   ├── LogoAtom.tsx
 │   └── DividerAtom.tsx
 └── sections/
     ├── index.ts
@@ -258,7 +287,7 @@ interface ComponentNode extends BaseNode {
 **Component Variants:**
 
 **UI Components:**
-`button | link | icon | badge | image | video | text | divider`
+`button | link | icon | badge | image | video | text | logo | divider`
 
 **Form Fields:**
 `field-text | field-email | field-phone | field-textarea | field-select | field-checkbox | field-radio | submit-button`
@@ -295,6 +324,11 @@ interface ComponentProps {
   // Icon
   iconName?: string;
   
+  // Logo
+  text?: string;
+  logoType?: 'Text';
+  logoSize?: 'SM' | 'Base' | 'LG';
+  
   // Styling
   weight?: 'normal' | 'medium' | 'semibold' | 'bold';
   align?: 'left' | 'center' | 'right';
@@ -320,7 +354,7 @@ function isComponentNode(node: BuilderNode): node is ComponentNode;
 ```
 PageEditorRoute
 └── PageCanvas (CSS variable injection)
-    └── PageRenderer (defined in SectionRenderer.tsx)
+    └── PageRenderer (defined in section-renderer.tsx)
         └── SectionRenderer (per root section)
             ├── [SectionComponent] (from SECTION_REGISTRY)
             │   ├── bodySlot → SlotRenderer → AtomRenderer(s)
@@ -331,7 +365,7 @@ PageEditorRoute
 
 ### SectionRenderer
 
-**File:** `components/SectionRenderer.tsx`
+**File:** `components/section-renderer.tsx`
 
 **Responsibilities:**
 1. Look up section node from store
@@ -377,7 +411,7 @@ const SectionComponent = SECTION_REGISTRY[section.variantId];
 
 ### AtomRenderer
 
-**File:** `components/AtomRenderer.tsx`
+**File:** `components/atom-renderer.tsx`
 
 **Responsibilities:**
 1. Look up component node from store
@@ -410,6 +444,7 @@ export const ATOM_REGISTRY = {
   image: ImageAtom,
   video: VideoAtom,
   icon: IconAtom,
+  logo: LogoAtom,
   divider: DividerAtom,
 } as const;
 
@@ -471,6 +506,7 @@ export const ATOM_STRATEGY_REGISTRY = {
   text: textStrategy,
   image: imageStrategy,
   icon: iconStrategy,
+  logo: logoStrategy,
   divider: dividerStrategy,
 };
 ```
@@ -496,7 +532,8 @@ export const ATOM_STRATEGY_REGISTRY = {
 | **TextAtom** | `content, as, weight, align, color` | Semantic text (heading/paragraph/eyebrow) with auto-sizing |
 | **ImageAtom** | `src, alt, aspectRatio, objectFit, rounded, mediaId` | Responsive image with S3 integration |
 | **VideoAtom** | `videoSrc, videoProvider, videoId, poster, autoplay, muted, loop, controls, aspectRatio, rounded` | Video player supporting YouTube, Vimeo, and self-hosted videos |
-| **IconAtom** | `name, size, color, strokeWidth` | Lucide icon |
+| **IconAtom** | `name, size, color, strokeWidth` | Iconify icon (e.g. "lucide:arrow-right"), fetched as SVG with caching and fallback |
+| **LogoAtom** | `text, type, size` | Text-based logo using heading font and theme sizes |
 | **DividerAtom** | `orientation, variant, thickness, color` | Horizontal/vertical divider |
 
 ### Available Sections
@@ -690,7 +727,7 @@ const SECTION_CATALOG: SectionCategoryCatalog[] = [
 1. **Create atom component** in `editor-content/atoms/`:
 
 ```typescript
-// NewAtom.tsx
+// new-atom.tsx
 export interface NewAtomProps {
   myProp: string;
   variant?: 'default' | 'alternate';
@@ -709,7 +746,7 @@ export const NewAtom: React.FC<NewAtomProps> = ({ myProp, variant = 'default' })
 
 ```typescript
 // atoms/index.ts
-export * from './NewAtom';
+export * from './new-atom';
 ```
 
 3. **Add to ATOM_REGISTRY:**
@@ -755,7 +792,7 @@ export const ATOM_STRATEGY_REGISTRY = {
 1. **Create section component** in `editor-content/sections/[category]/`:
 
 ```typescript
-// NewSection.tsx
+// new-section.tsx
 interface NewSectionProps {
   bodySlot?: ReactNode;
   actionsSlot?: ReactNode;
@@ -780,7 +817,7 @@ export const NewSection: React.FC<NewSectionProps> = ({ bodySlot, actionsSlot })
 
 ```typescript
 // sections/[category]/index.ts
-export * from './NewSection';
+export * from './new-section';
 ```
 
 3. **Add to SECTION_REGISTRY:**

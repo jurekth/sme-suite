@@ -757,7 +757,6 @@ export const useBuilderStore = create<BuilderStore>()(
           state.page.rootOrder = defaultState.page.rootOrder;
           state.page.selectedNodeId = null;
           state.page.hoveredNodeId = null;
-          state.branding = defaultState.branding;
         }),
 
       reorderRootSections: (newOrder) =>
@@ -925,21 +924,17 @@ export const useBuilderStore = create<BuilderStore>()(
     // ZUNDO CONFIGURATION (Undo/Redo)
     // =========================================================================
     {
-      // Only track page changes, not UI state like selection
       partialize: (state) => ({
         page: {
           rootOrder: state.page.rootOrder,
           nodes: state.page.nodes,
         },
-        branding: state.branding,
       }),
 
-      // Only create history entry if actual data changed
       equality: (past, present) => {
         return (
           past.page.nodes === present.page.nodes &&
-          past.page.rootOrder === present.page.rootOrder &&
-          past.branding === present.branding
+          past.page.rootOrder === present.page.rootOrder
         );
       },
 
@@ -964,7 +959,6 @@ type PartializedState = {
     rootOrder: string[];
     nodes: Record<string, BuilderNode>;
   };
-  branding: Branding;
 };
 
 /**

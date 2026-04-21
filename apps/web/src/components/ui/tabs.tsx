@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 const TabsContext = React.createContext<{
   activeTab?: string
   layoutId: string
+  shouldAnimate: boolean
 } | null>(null)
 
 // -----------------------------------------------------------------------------
@@ -31,6 +32,13 @@ function Tabs({
   const [activeTab, setActiveTab] = React.useState<string | undefined>(
     value || defaultValue
   )
+  const [userClicked, setUserClicked] = React.useState(false)
+
+  const prevValue = React.useRef(value)
+  const isExternalChange = value !== undefined && value !== prevValue.current
+  if (isExternalChange) {
+    prevValue.current = value
+  }
 
   React.useEffect(() => {
     if (value !== undefined) {
@@ -38,15 +46,18 @@ function Tabs({
     }
   }, [value])
 
+  const shouldAnimate = userClicked && !isExternalChange
+
   return (
     // LayoutGroup isolates the layout calculations to fix scroll drift/lag
     <LayoutGroup id={uniqueId}>
-      <TabsContext.Provider value={{ activeTab, layoutId }}>
+      <TabsContext.Provider value={{ activeTab, layoutId, shouldAnimate }}>
         <TabsPrimitive.Root
           data-slot="tabs"
           value={value}
           defaultValue={defaultValue}
           onValueChange={(val) => {
+            setUserClicked(true)
             setActiveTab(val)
             onValueChange?.(val)
           }}
@@ -101,13 +112,13 @@ function TabsTrigger({
     >
       {isActive && context && (
         <motion.div
-          layoutId={context.layoutId}
-          // Updated styles: bg-neutral-200/60 and transform-gpu for performance
+          layoutId={context.shouldAnimate ? context.layoutId : undefined}
           className="absolute inset-0 bg-neutral-200/60 rounded-md transform-gpu"
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          initial={false}
         />
       )}
-      
+
       <span className={cn("relative z-10 truncate")}>
         {children}
       </span>

@@ -5,7 +5,7 @@
  * Used by both SSR renderer and client-side PublicRenderer.
  */
 
-import type { Branding, TypeScaleRatio } from '../types';
+import type { Branding, TypeScaleRatio, ButtonStyle } from '../types';
 
 // =============================================================================
 // TYPE SCALE
@@ -251,3 +251,17 @@ export const DEFAULT_BRANDING: Branding = {
     sectionGap: '4rem',
   },
 };
+
+/**
+ * Merges a partial branding object with defaults, ensuring all fields are populated.
+ * Used when loading branding from project settings which may have missing fields.
+ */
+export function mergeBrandingWithDefaults(partial: Record<string, unknown>): Branding {
+  return {
+    colors: { ...DEFAULT_BRANDING.colors, ...(partial.colors as Partial<Branding['colors']> ?? {}) },
+    typography: { ...DEFAULT_BRANDING.typography, ...(partial.typography as Partial<Branding['typography']> ?? {}) },
+    borderRadius: (partial.borderRadius as string) ?? DEFAULT_BRANDING.borderRadius,
+    buttonStyle: (partial.buttonStyle as ButtonStyle) ?? DEFAULT_BRANDING.buttonStyle,
+    spacing: { ...DEFAULT_BRANDING.spacing, ...(partial.spacing as Partial<Branding['spacing']> ?? {}) },
+  };
+}

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_authenticated/project/$projectId/blog/$p
   loader: async ({ context: { queryClient }, params }) => {
     return queryClient.ensureQueryData(
       orpc.blog.getOne.queryOptions({
-        input: { id: params.postId },
+        input: { projectId: params.projectId, id: params.postId },
       }),
     );
   },

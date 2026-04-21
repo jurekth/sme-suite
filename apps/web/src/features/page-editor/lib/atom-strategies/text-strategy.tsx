@@ -1,48 +1,20 @@
-/**
- * Text Atom Strategy
- * 
- * Handles text components (headings, paragraphs, eyebrows) in the editor.
- * Uses EditableText for inline editing via contentEditable.
- */
-
 import { Type } from 'lucide-react';
-import { TextAtom, type TextAtomProps } from '@sme-suite/editor-content';
+import { ATOM_DEFINITIONS } from '@sme-suite/editor-content';
 import type { AtomStrategy, EditorAtomProps } from './types';
-import type { ComponentProps } from '../types';
-import EditableText from '../../components/EditableText';
-import { useNode, useBuilderStore } from '../store';
-import { isComponentNode } from '../types';
+import { useNode } from '../store';
+import { isComponentNode } from '@sme-suite/editor-content';
+import EditableText from '../../components/editable-text';
 
-/**
- * Maps store ComponentProps to TextAtomProps.
- */
-function mapTextProps(props: ComponentProps): TextAtomProps {
-  return {
-    content: (props.label as string) || (props.content as string) || 'Text content',
-    as: (props.as as TextAtomProps['as']) || 'paragraph',
-    size: props.size as TextAtomProps['size'],
-    align: props.align as TextAtomProps['align'],
-    pretty: props.pretty as boolean | undefined,
-  };
-}
+const def = ATOM_DEFINITIONS.text;
 
-/**
- * Editor wrapper for text components.
- * Uses EditableText for inline editing capability.
- */
 const EditorTextAtom: React.FC<EditorAtomProps> = ({
   nodeId,
   isSelected,
   onEditModeChange,
 }) => {
   const node = useNode(nodeId);
-
-  if (!node || !isComponentNode(node)) {
-    return null;
-  }
-
-  const props = mapTextProps(node.props);
-
+  if (!node || !isComponentNode(node)) return null;
+  const props = def.mapProps(node.props);
   return (
     <EditableText
       nodeId={nodeId}
@@ -57,20 +29,12 @@ const EditorTextAtom: React.FC<EditorAtomProps> = ({
   );
 };
 
-/**
- * Text atom strategy definition.
- */
-export const textStrategy: AtomStrategy<TextAtomProps> = {
+export const textStrategy: AtomStrategy<any> = {
   type: 'text',
-  label: 'Text',
+  label: def.label,
   icon: Type,
-  description: 'Headings, paragraphs, and eyebrows',
-  defaultProps: {
-    content: 'Text content',
-    as: 'paragraph',
-    size: 'Base',
-    align: 'left',
-  },
-  mapProps: mapTextProps,
+  description: def.description,
+  defaultProps: { ...def.defaults },
+  mapProps: (props) => def.mapProps(props),
   EditorComponent: EditorTextAtom,
 };

@@ -4,7 +4,7 @@ import {
   parseLocalizedString,
   resolveLocale,
 } from '@sme-suite/editor-content';
-import { isComponentNode, type Branding, type BuilderNode, type ComponentProps } from './types';
+import { isComponentNode, type BuilderNode, type ComponentProps } from './types';
 
 export interface LocalizedSeoMeta {
   title?: string;
@@ -21,7 +21,6 @@ export interface PageContent {
     rootOrder: string[];
     nodes: Record<string, BuilderNode>;
   };
-  branding?: Branding;
   locales?: Record<string, PageLocaleMeta>;
 }
 
@@ -83,7 +82,6 @@ export function parsePageContent(raw: unknown): PageContent | null {
       rootOrder,
       nodes: transformNodes(rawNodes),
     },
-    branding: isRecord(raw.branding) ? (raw.branding as unknown as Branding) : undefined,
     locales: isRecord(raw.locales) ? (raw.locales as Record<string, PageLocaleMeta>) : undefined,
   };
 }

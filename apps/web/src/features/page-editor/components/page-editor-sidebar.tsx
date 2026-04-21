@@ -25,9 +25,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { useProject } from "@/hooks/use-project"
 import { LoaderLink } from "@/components/loader-link"
-import { BrandingPanel } from "./BrandingPanel"
-import { SectionsPanel } from "./SectionsPanel"
-import { AddSectionPanel } from "./AddSectionPanel"
+import { BrandingPanel } from "./branding-panel"
+import { SectionsPanel } from "./sections-panel"
+import { AddSectionPanel } from "./add-section-panel"
 import { useSidebarNav } from "@f/page-editor/lib/sidebar-nav-context"
 import { Separator } from "@/components/ui/separator"
 

@@ -4,10 +4,12 @@ import { renderToString } from 'react-dom/server';
 import {
 	type SectionNode,
 	type ComponentNode,
+	type SlotItemNode,
 	type BuilderNode,
 	type Branding,
 	isSectionNode,
 	isComponentNode,
+	isSlotItemNode,
 	ATOM_REGISTRY,
 	SECTION_REGISTRY,
 	mapPropsToAtom,
@@ -93,10 +95,17 @@ function renderSlotComponents(
 
 	for (const nodeId of slotNodeIds) {
 		const node = nodes[nodeId];
-		if (node && isComponentNode(node)) {
+		if (!node) continue;
+
+		if (isComponentNode(node)) {
 			const rendered = renderAtom(node, mediaUrls);
 			if (rendered) {
 				elements.push(rendered);
+			}
+		} else if (isSlotItemNode(node)) {
+			const childElements = renderSlotComponents(node.slots.content ?? [], nodes, mediaUrls);
+			if (childElements.length > 0) {
+				elements.push(React.createElement('div', { key: node.id }, ...childElements));
 			}
 		}
 	}

@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 import {
   Brush,
   Check,
@@ -8,6 +10,7 @@ import {
   Sparkles,
   SwatchBook,
   Type,
+  Loader2,
 } from "lucide-react"
 
 import { SiteWrapper } from "@/components/site-wrapper"
@@ -22,92 +25,154 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
-import { Textarea } from "@/components/ui/textarea"
 import { useProject } from "@/hooks/use-project"
+import { orpc, queryClient } from "@/utils/orpc"
+import {
+  DEFAULT_BRANDING,
+  mergeBrandingWithDefaults,
+} from "@sme-suite/editor-content"
+import type { Branding, TypeScaleRatio, ButtonStyle } from "@sme-suite/editor-content"
 
 export const Route = createFileRoute("/_authenticated/project/$projectId/branding")({
   component: BrandingPage,
 })
 
-type FontChoice = {
-  label: string
-  value: string
-  stack: string
-}
-
 type BrandPreset = {
   id: string
   name: string
   mood: string
-  primary: string
-  secondary: string
-  accent: string
-  background: string
-  foreground: string
+  branding: Branding
 }
-
-const fontChoices: FontChoice[] = [
-  { label: "Satoshi", value: "Satoshi", stack: "Satoshi, system-ui, sans-serif" },
-  { label: "DM Sans", value: "DM Sans", stack: "\"DM Sans\", system-ui, sans-serif" },
-  { label: "Outfit", value: "Outfit", stack: "Outfit, system-ui, sans-serif" },
-  { label: "Playfair", value: "Playfair Display", stack: "\"Playfair Display\", Georgia, serif" },
-  { label: "Space Mono", value: "Space Mono", stack: "\"Space Mono\", monospace" },
-]
 
 const brandPresets: BrandPreset[] = [
   {
     id: "meridian",
     name: "Meridian",
     mood: "Clean, polished, modern",
-    primary: "#1635ff",
-    secondary: "#dbe5ff",
-    accent: "#ff7a59",
-    background: "#f6f8ff",
-    foreground: "#111827",
+    branding: {
+      colors: { primary: "#1635ff", secondary: "#dbe5ff", accent: "#ff7a59", background: "#f6f8ff", foreground: "#111827" },
+      typography: { headingFont: "Inter", bodyFont: "DM Sans", baseSize: 16, typeScale: "balanced" },
+      borderRadius: "0.75rem",
+      buttonStyle: "gradient",
+      spacing: { containerPadding: "2rem", sectionGap: "4rem" },
+    },
   },
   {
     id: "atelier",
     name: "Atelier",
     mood: "Editorial, premium, calm",
-    primary: "#6b3f2a",
-    secondary: "#efe4d6",
-    accent: "#c9864a",
-    background: "#fbf6ef",
-    foreground: "#24170f",
+    branding: {
+      colors: { primary: "#6b3f2a", secondary: "#efe4d6", accent: "#c9864a", background: "#fbf6ef", foreground: "#24170f" },
+      typography: { headingFont: "Playfair Display", bodyFont: "Lato", baseSize: 16, typeScale: "classic" },
+      borderRadius: "0.25rem",
+      buttonStyle: "outline",
+      spacing: { containerPadding: "2rem", sectionGap: "4rem" },
+    },
   },
   {
     id: "northstar",
     name: "Northstar",
     mood: "Bold, direct, high-contrast",
-    primary: "#111111",
-    secondary: "#d9d9d9",
-    accent: "#08b2a5",
-    background: "#f5f5f5",
-    foreground: "#111111",
+    branding: {
+      colors: { primary: "#111111", secondary: "#d9d9d9", accent: "#08b2a5", background: "#f5f5f5", foreground: "#111111" },
+      typography: { headingFont: "Space Grotesk", bodyFont: "Inter", baseSize: 16, typeScale: "distinct" },
+      borderRadius: "0.5rem",
+      buttonStyle: "flat",
+      spacing: { containerPadding: "2rem", sectionGap: "4rem" },
+    },
   },
   {
     id: "meadow",
     name: "Meadow",
     mood: "Warm, local, approachable",
-    primary: "#1f6d3c",
-    secondary: "#dcefdc",
-    accent: "#e3a63d",
-    background: "#f7fbf4",
-    foreground: "#163020",
+    branding: {
+      colors: { primary: "#1f6d3c", secondary: "#dcefdc", accent: "#e3a63d", background: "#f7fbf4", foreground: "#163020" },
+      typography: { headingFont: "Instrument Sans", bodyFont: "Poppins", baseSize: 16, typeScale: "balanced" },
+      borderRadius: "1rem",
+      buttonStyle: "pill",
+      spacing: { containerPadding: "2rem", sectionGap: "4rem" },
+    },
   },
 ]
 
-function colorChip(label: string, value: string) {
+const FONT_CHOICES = [
+  { label: "Inter", value: "Inter" },
+  { label: "DM Sans", value: "DM Sans" },
+  { label: "Instrument Sans", value: "Instrument Sans" },
+  { label: "Space Grotesk", value: "Space Grotesk" },
+  { label: "Playfair Display", value: "Playfair Display" },
+  { label: "Bricolage Grotesque", value: "Bricolage Grotesque" },
+  { label: "Syne", value: "Syne" },
+  { label: "Outfit", value: "Outfit" },
+  { label: "Poppins", value: "Poppins" },
+  { label: "Lato", value: "Lato" },
+] as const
+
+const TYPE_SCALE_OPTIONS: { value: TypeScaleRatio; label: string }[] = [
+  { value: "compact", label: "Compact" },
+  { value: "balanced", label: "Balanced" },
+  { value: "classic", label: "Classic" },
+  { value: "distinct", label: "Distinct" },
+  { value: "bold", label: "Bold" },
+]
+
+const BUTTON_STYLE_OPTIONS: { value: ButtonStyle; label: string }[] = [
+  { value: "gradient", label: "Gradient" },
+  { value: "flat", label: "Flat" },
+  { value: "skeuomorphic", label: "3D" },
+  { value: "outline", label: "Outline" },
+  { value: "pill", label: "Pill" },
+]
+
+const RADIUS_OPTIONS = [
+  { value: "0", label: "None" },
+  { value: "0.25rem", label: "SM" },
+  { value: "0.5rem", label: "MD" },
+  { value: "0.75rem", label: "LG" },
+  { value: "1rem", label: "XL" },
+  { value: "1.5rem", label: "2XL" },
+  { value: "2rem", label: "Full" },
+] as const
+
+function fontStack(font: string): string {
+  return `"${font}", system-ui, sans-serif`
+}
+
+function isLightColor(hex: string): boolean {
+  if (!hex || hex.length < 4) return true
+  const cleanHex = hex.startsWith("#") ? hex.slice(1) : hex
+  const rgb = parseInt(cleanHex, 16)
+  const r = (rgb >> 16) & 0xff
+  const g = (rgb >> 8) & 0xff
+  const b = rgb & 0xff
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  return luminance > 0.5
+}
+
+function colorChip(label: string, value: string, onChange: (v: string) => void) {
+  const textColor = isLightColor(value) ? "rgba(0,0,0,0.8)" : "rgba(255,255,255,0.9)"
+  const mutedTextColor = isLightColor(value) ? "rgba(0,0,0,0.6)" : "rgba(255,255,255,0.7)"
+
   return (
-    <div className="rounded-2xl border border-border/70 bg-background/70 p-3">
+    <div
+      className="relative rounded-2xl border border-border/70 p-3 transition-all cursor-pointer overflow-hidden"
+      style={{ backgroundColor: value }}
+    >
+      <input
+        type="color"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute inset-0 size-full opacity-0 cursor-pointer"
+        title={`Select ${label.toLowerCase()} color`}
+      />
       <div className="flex items-center gap-3">
         <span
-          className="size-10 rounded-xl border border-black/10"
+          className="size-10 shrink-0 rounded-xl border border-black/10"
           style={{ backgroundColor: value }}
         />
         <div className="min-w-0">
-          <p className="text-sm font-medium">{label}</p>
-          <p className="text-xs text-muted-foreground uppercase tracking-[0.12em]">{value}</p>
+          <p className="text-sm font-medium" style={{ color: mutedTextColor }}>{label}</p>
+          <p className="text-xs uppercase tracking-[0.12em]" style={{ color: textColor }}>{value}</p>
         </div>
       </div>
     </div>
@@ -115,27 +180,111 @@ function colorChip(label: string, value: string) {
 }
 
 function BrandingPage() {
-  const { data: project } = useProject()
+  const { data: project, projectId } = useProject()
+  const qc = useQueryClient()
 
-  const [selectedPresetId, setSelectedPresetId] = useState(brandPresets[0].id)
-  const [brandName, setBrandName] = useState(project.name || "Studio North")
-  const [tagline, setTagline] = useState("Designing a sharper first impression for every customer.")
-  const [voice, setVoice] = useState("Clear, confident, local-first, and a little bold.")
-  const [mission, setMission] = useState(
-    "We help small businesses look established, memorable, and ready to earn trust online.",
+  const projectBranding = project?.settings?.branding
+  const initialBranding: Branding = projectBranding
+    ? mergeBrandingWithDefaults(projectBranding as Record<string, unknown>)
+    : DEFAULT_BRANDING
+
+  const [branding, setBranding] = useState<Branding>(initialBranding)
+  const [pendingPresetId, setPendingPresetId] = useState<string | null>(null)
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastSavedRef = useRef<string>(JSON.stringify(initialBranding))
+
+  useEffect(() => {
+    if (projectBranding) {
+      const merged = mergeBrandingWithDefaults(projectBranding as Record<string, unknown>)
+      setBranding(merged)
+      lastSavedRef.current = JSON.stringify(merged)
+    }
+  }, [projectBranding])
+
+  const updateBranding = useCallback((partial: Partial<Branding>) => {
+    setBranding((prev) => ({ ...prev, ...partial }))
+  }, [])
+
+  const updateColors = useCallback((colors: Partial<Branding["colors"]>) => {
+    setBranding((prev) => ({ ...prev, colors: { ...prev.colors, ...colors } }))
+  }, [])
+
+  const updateTypography = useCallback((typography: Partial<Branding["typography"]>) => {
+    setBranding((prev) => ({ ...prev, typography: { ...prev.typography, ...typography } }))
+  }, [])
+
+  const updateSpacing = useCallback((spacing: Partial<Branding["spacing"]>) => {
+    setBranding((prev) => ({ ...prev, spacing: { ...prev.spacing, ...spacing } }))
+  }, [])
+
+  const saveMutation = useMutation({
+    mutationFn: async (newBranding: Branding) => {
+      const currentProject = project ?? qc.getQueryData(
+        orpc.project.getOne.key({ input: { id: projectId } })
+      ) as any
+      const currentSettings = currentProject?.settings ?? {}
+      const updatedSettings = { ...currentSettings, branding: newBranding }
+
+      return await orpc.project.update.call({
+        id: projectId,
+        settings: updatedSettings as any,
+      })
+    },
+    onSuccess: (data) => {
+      lastSavedRef.current = JSON.stringify(branding)
+      qc.setQueryData(
+        orpc.project.getOne.key({ input: { id: projectId } }),
+        data
+      )
+    },
+    onError: (error) => {
+      toast.error(`Failed to save branding: ${error.message}`)
+    },
+  })
+
+  const saveBranding = useCallback(() => {
+    const serialized = JSON.stringify(branding)
+    if (serialized === lastSavedRef.current) return
+    saveMutation.mutate(branding)
+  }, [branding, saveMutation])
+
+  useEffect(() => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current)
+    }
+    saveTimeoutRef.current = setTimeout(() => {
+      saveBranding()
+    }, 2000)
+
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current)
+      }
+    }
+  }, [branding, saveBranding])
+
+  const handleApplyPreset = useCallback(() => {
+    saveBranding()
+    setPendingPresetId(null)
+  }, [saveBranding])
+
+  const handlePresetSelect = useCallback((preset: BrandPreset) => {
+    setBranding(preset.branding)
+    setPendingPresetId(preset.id)
+  }, [])
+
+  const activePreset = brandPresets.find(
+    (p) =>
+      p.branding.colors.primary === branding.colors.primary &&
+      p.branding.colors.background === branding.colors.background
   )
-  const [headlineFont, setHeadlineFont] = useState(fontChoices[0].value)
-  const [bodyFont, setBodyFont] = useState(fontChoices[1].value)
-  const [shape, setShape] = useState<"soft" | "balanced" | "sharp">("balanced")
-
-  const selectedPreset =
-    brandPresets.find((preset) => preset.id === selectedPresetId) ?? brandPresets[0]
-  const headlineFontStack =
-    fontChoices.find((font) => font.value === headlineFont)?.stack ?? fontChoices[0].stack
-  const bodyFontStack =
-    fontChoices.find((font) => font.value === bodyFont)?.stack ?? fontChoices[1].stack
+  const headlineFontStack = fontStack(branding.typography.headingFont)
+  const bodyFontStack = fontStack(branding.typography.bodyFont)
   const radiusClass =
-    shape === "soft" ? "rounded-[2rem]" : shape === "sharp" ? "rounded-sm" : "rounded-2xl"
+    branding.borderRadius === "0" ? "rounded-sm" :
+    branding.borderRadius === "0.25rem" ? "rounded-md" :
+    branding.borderRadius === "0.5rem" ? "rounded-xl" :
+    branding.borderRadius === "2rem" ? "rounded-[2rem]" : "rounded-2xl"
 
   return (
     <SiteWrapper title="Branding">
@@ -148,26 +297,37 @@ function BrandingPage() {
               </Badge>
               <div className="space-y-3">
                 <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
-                  Give {project.name || "your project"} a brand system that feels intentional.
+                  Give {project?.name || "your project"} a brand system that feels intentional.
                 </h1>
                 <p className="max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-                  Shape your tone, colors, typography, and visual rhythm in one place.
-                  This page is set up as a practical branding workspace, not a demo gallery.
+                  Shape your colors, typography, buttons, and visual rhythm in one place.
+                  Changes are saved automatically to your project.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5">
                   <Palette className="size-4 text-muted-foreground" />
-                  {selectedPreset.name}
+                  {activePreset?.name ?? "Custom"}
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5">
                   <Type className="size-4 text-muted-foreground" />
-                  {headlineFont}
+                  {branding.typography.headingFont}
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5">
                   <Brush className="size-4 text-muted-foreground" />
-                  {shape === "soft" ? "Soft edges" : shape === "sharp" ? "Sharp edges" : "Balanced edges"}
+                  {buttonStyleLabel(branding.buttonStyle)}
                 </div>
+                {saveMutation.isPending && (
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5">
+                    <Loader2 className="size-4 animate-spin text-muted-foreground" />
+                    Saving...
+                  </div>
+                )}
+                {saveMutation.isSuccess && (
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm shadow-sm ring-1 ring-black/5 text-green-600">
+                    Saved
+                  </div>
+                )}
               </div>
             </div>
 
@@ -175,20 +335,20 @@ function BrandingPage() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Live preview</p>
-                  <p className="text-sm font-medium">{selectedPreset.mood}</p>
+                  <p className="text-sm font-medium">{activePreset?.mood ?? "Custom theme"}</p>
                 </div>
                 <div className="flex gap-2">
-                  <span className="size-3 rounded-full" style={{ backgroundColor: selectedPreset.primary }} />
-                  <span className="size-3 rounded-full" style={{ backgroundColor: selectedPreset.accent }} />
-                  <span className="size-3 rounded-full" style={{ backgroundColor: selectedPreset.secondary }} />
+                  <span className="size-3 rounded-full" style={{ backgroundColor: branding.colors.primary }} />
+                  <span className="size-3 rounded-full" style={{ backgroundColor: branding.colors.accent }} />
+                  <span className="size-3 rounded-full" style={{ backgroundColor: branding.colors.secondary }} />
                 </div>
               </div>
               <Separator className="my-5" />
               <div
                 className={`space-y-4 border border-black/6 p-5 ${radiusClass}`}
                 style={{
-                  backgroundColor: selectedPreset.background,
-                  color: selectedPreset.foreground,
+                  backgroundColor: branding.colors.background,
+                  color: branding.colors.foreground,
                 }}
               >
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs shadow-sm">
@@ -200,10 +360,10 @@ function BrandingPage() {
                     className="text-3xl leading-tight font-semibold"
                     style={{ fontFamily: headlineFontStack }}
                   >
-                    {brandName}
+                    {project?.name || "Your Brand"}
                   </h2>
                   <p className="max-w-md text-sm leading-6 opacity-80" style={{ fontFamily: bodyFontStack }}>
-                    {tagline}
+                    A preview of how your brand will look with these settings.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3 pt-2">
@@ -211,8 +371,8 @@ function BrandingPage() {
                     type="button"
                     className={`px-4 py-2 text-sm font-medium shadow-sm ${radiusClass}`}
                     style={{
-                      backgroundColor: selectedPreset.primary,
-                      color: "#ffffff",
+                      backgroundColor: branding.colors.primary,
+                      color: isLightColor(branding.colors.primary) ? "#000" : "#fff",
                     }}
                   >
                     Book a call
@@ -221,8 +381,8 @@ function BrandingPage() {
                     type="button"
                     className={`border px-4 py-2 text-sm font-medium ${radiusClass}`}
                     style={{
-                      borderColor: selectedPreset.primary,
-                      color: selectedPreset.foreground,
+                      borderColor: branding.colors.primary,
+                      color: branding.colors.foreground,
                     }}
                   >
                     See our work
@@ -237,28 +397,17 @@ function BrandingPage() {
           <div className="space-y-6">
             <Card className="border border-border/80 bg-white">
               <CardHeader>
-                <CardTitle>Brand Basics</CardTitle>
+                <CardTitle>Colors</CardTitle>
                 <CardDescription>
-                  Start with the identity your customers should remember.
+                  Click any swatch to pick a new color. Changes apply live.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2 sm:col-span-2">
-                  <label className="text-sm font-medium">Brand Name</label>
-                  <Input value={brandName} onChange={(event) => setBrandName(event.target.value)} />
-                </div>
-                <div className="space-y-2 sm:col-span-2">
-                  <label className="text-sm font-medium">Tagline</label>
-                  <Input value={tagline} onChange={(event) => setTagline(event.target.value)} />
-                </div>
-                <div className="space-y-2 sm:col-span-2">
-                  <label className="text-sm font-medium">Brand Voice</label>
-                  <Textarea value={voice} onChange={(event) => setVoice(event.target.value)} />
-                </div>
-                <div className="space-y-2 sm:col-span-2">
-                  <label className="text-sm font-medium">Positioning Statement</label>
-                  <Textarea value={mission} onChange={(event) => setMission(event.target.value)} />
-                </div>
+              <CardContent className="grid gap-3">
+                {colorChip("Primary", branding.colors.primary, (v) => updateColors({ primary: v }))}
+                {colorChip("Secondary", branding.colors.secondary, (v) => updateColors({ secondary: v }))}
+                {colorChip("Accent", branding.colors.accent, (v) => updateColors({ accent: v }))}
+                {colorChip("Background", branding.colors.background, (v) => updateColors({ background: v }))}
+                {colorChip("Foreground", branding.colors.foreground, (v) => updateColors({ foreground: v }))}
               </CardContent>
             </Card>
 
@@ -266,7 +415,7 @@ function BrandingPage() {
               <CardHeader>
                 <CardTitle>Visual System</CardTitle>
                 <CardDescription>
-                  Choose the way your typography and surfaces should feel.
+                  Choose typography, button style, corner radius, and spacing.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -274,19 +423,19 @@ function BrandingPage() {
                   <div className="space-y-3">
                     <p className="text-sm font-medium">Headline Font</p>
                     <div className="grid gap-2">
-                      {fontChoices.map((font) => (
+                      {FONT_CHOICES.map((font) => (
                         <button
                           key={`headline-${font.value}`}
                           type="button"
-                          onClick={() => setHeadlineFont(font.value)}
+                          onClick={() => updateTypography({ headingFont: font.value })}
                           className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
-                            headlineFont === font.value
+                            branding.typography.headingFont === font.value
                               ? "border-foreground bg-foreground text-background"
                               : "border-border hover:border-foreground/30"
                           }`}
                         >
-                          <span style={{ fontFamily: font.stack }}>{font.label}</span>
-                          {headlineFont === font.value && <Check className="size-4" />}
+                          <span style={{ fontFamily: fontStack(font.value) }}>{font.label}</span>
+                          {branding.typography.headingFont === font.value && <Check className="size-4" />}
                         </button>
                       ))}
                     </div>
@@ -295,19 +444,19 @@ function BrandingPage() {
                   <div className="space-y-3">
                     <p className="text-sm font-medium">Body Font</p>
                     <div className="grid gap-2">
-                      {fontChoices.map((font) => (
+                      {FONT_CHOICES.map((font) => (
                         <button
                           key={`body-${font.value}`}
                           type="button"
-                          onClick={() => setBodyFont(font.value)}
+                          onClick={() => updateTypography({ bodyFont: font.value })}
                           className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors ${
-                            bodyFont === font.value
+                            branding.typography.bodyFont === font.value
                               ? "border-foreground bg-foreground text-background"
                               : "border-border hover:border-foreground/30"
                           }`}
                         >
-                          <span style={{ fontFamily: font.stack }}>{font.label}</span>
-                          {bodyFont === font.value && <Check className="size-4" />}
+                          <span style={{ fontFamily: fontStack(font.value) }}>{font.label}</span>
+                          {branding.typography.bodyFont === font.value && <Check className="size-4" />}
                         </button>
                       ))}
                     </div>
@@ -317,30 +466,103 @@ function BrandingPage() {
                 <Separator />
 
                 <div className="space-y-3">
-                  <p className="text-sm font-medium">Shape Language</p>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {[
-                      { value: "soft" as const, title: "Soft", note: "Friendly, rounded, welcoming" },
-                      { value: "balanced" as const, title: "Balanced", note: "Modern, flexible, steady" },
-                      { value: "sharp" as const, title: "Sharp", note: "Editorial, direct, structured" },
-                    ].map((option) => (
+                  <p className="text-sm font-medium">Type Scale</p>
+                  <div className="grid gap-3 sm:grid-cols-5">
+                    {TYPE_SCALE_OPTIONS.map((option) => (
                       <button
                         key={option.value}
                         type="button"
-                        onClick={() => setShape(option.value)}
+                        onClick={() => updateTypography({ typeScale: option.value })}
                         className={`rounded-2xl border p-4 text-left transition-colors ${
-                          shape === option.value
+                          branding.typography.typeScale === option.value
                             ? "border-foreground bg-muted"
                             : "border-border hover:border-foreground/30"
                         }`}
                       >
                         <div className="mb-3 flex items-center justify-between">
-                          <p className="font-medium">{option.title}</p>
-                          {shape === option.value ? <Check className="size-4" /> : <Circle className="size-4 text-muted-foreground" />}
+                          <p className="font-medium">{option.label}</p>
+                          {branding.typography.typeScale === option.value ? <Check className="size-4" /> : <Circle className="size-4 text-muted-foreground" />}
                         </div>
-                        <p className="text-sm text-muted-foreground">{option.note}</p>
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-3">
+                  <p className="text-sm font-medium">Button Style</p>
+                  <div className="grid gap-3 sm:grid-cols-5">
+                    {BUTTON_STYLE_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => updateBranding({ buttonStyle: option.value })}
+                        className={`rounded-2xl border p-4 text-left transition-colors ${
+                          branding.buttonStyle === option.value
+                            ? "border-foreground bg-muted"
+                            : "border-border hover:border-foreground/30"
+                        }`}
+                      >
+                        <div className="mb-3 flex items-center justify-between">
+                          <p className="font-medium">{option.label}</p>
+                          {branding.buttonStyle === option.value ? <Check className="size-4" /> : <Circle className="size-4 text-muted-foreground" />}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-3">
+                  <p className="text-sm font-medium">Corner Radius</p>
+                  <div className="grid gap-3 sm:grid-cols-4">
+                    {RADIUS_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => updateBranding({ borderRadius: option.value })}
+                        className={`rounded-2xl border p-4 text-left transition-colors ${
+                          branding.borderRadius === option.value
+                            ? "border-foreground bg-muted"
+                            : "border-border hover:border-foreground/30"
+                        }`}
+                      >
+                        <div className="mb-3 flex items-center justify-between">
+                          <p className="font-medium">{option.label}</p>
+                          {branding.borderRadius === option.value ? <Check className="size-4" /> : <Circle className="size-4 text-muted-foreground" />}
+                        </div>
+                        <div
+                          className="size-6 border-2 border-muted-foreground/30 bg-muted"
+                          style={{ borderRadius: option.value }}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <Separator />
+
+                <div className="space-y-3">
+                  <p className="text-sm font-medium">Spacing</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <label className="text-sm text-muted-foreground">Container Padding</label>
+                      <Input
+                        value={branding.spacing.containerPadding}
+                        onChange={(e) => updateSpacing({ containerPadding: e.target.value })}
+                        className="font-mono"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm text-muted-foreground">Section Gap</label>
+                      <Input
+                        value={branding.spacing.sectionGap}
+                        onChange={(e) => updateSpacing({ sectionGap: e.target.value })}
+                        className="font-mono"
+                      />
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -352,18 +574,18 @@ function BrandingPage() {
               <CardHeader>
                 <CardTitle>Palette Directions</CardTitle>
                 <CardDescription>
-                  Pick a starting point, then refine it later in your actual theme controls.
+                  Pick a starting point, then refine colors and settings above.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {brandPresets.map((preset) => {
-                  const isActive = preset.id === selectedPresetId
+                  const isActive = activePreset?.id === preset.id
 
                   return (
                     <button
                       key={preset.id}
                       type="button"
-                      onClick={() => setSelectedPresetId(preset.id)}
+                      onClick={() => handlePresetSelect(preset)}
                       className={`w-full rounded-[1.5rem] border p-4 text-left transition-colors ${
                         isActive ? "border-foreground bg-muted" : "border-border hover:border-foreground/30"
                       }`}
@@ -376,7 +598,7 @@ function BrandingPage() {
                         {isActive && <Check className="mt-0.5 size-4 shrink-0" />}
                       </div>
                       <div className="mt-4 grid grid-cols-4 gap-2">
-                        {[preset.primary, preset.secondary, preset.accent, preset.background].map((color) => (
+                        {[preset.branding.colors.primary, preset.branding.colors.secondary, preset.branding.colors.accent, preset.branding.colors.background].map((color) => (
                           <span
                             key={`${preset.id}-${color}`}
                             className="h-11 rounded-xl border border-black/8"
@@ -397,21 +619,21 @@ function BrandingPage() {
                   Current Palette
                 </CardTitle>
                 <CardDescription>
-                  The selected direction for your current brand preview.
+                  The active colors on your brand preview.
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3">
-                {colorChip("Primary", selectedPreset.primary)}
-                {colorChip("Secondary", selectedPreset.secondary)}
-                {colorChip("Accent", selectedPreset.accent)}
-                {colorChip("Canvas", selectedPreset.background)}
+                {colorChip("Primary", branding.colors.primary, (v) => updateColors({ primary: v }))}
+                {colorChip("Secondary", branding.colors.secondary, (v) => updateColors({ secondary: v }))}
+                {colorChip("Accent", branding.colors.accent, (v) => updateColors({ accent: v }))}
+                {colorChip("Canvas", branding.colors.background, (v) => updateColors({ background: v }))}
               </CardContent>
             </Card>
 
             <Card
               className={`overflow-hidden border-none text-white shadow-[0_18px_60px_rgba(0,0,0,0.16)] ${radiusClass}`}
               style={{
-                background: `linear-gradient(135deg, ${selectedPreset.primary} 0%, ${selectedPreset.accent} 100%)`,
+                background: `linear-gradient(135deg, ${branding.colors.primary} 0%, ${branding.colors.accent} 100%)`,
               }}
             >
               <CardHeader>
@@ -423,15 +645,15 @@ function BrandingPage() {
               <CardContent className="space-y-5">
                 <div className="grid gap-3 text-sm">
                   <div className="flex items-center justify-between rounded-2xl bg-white/12 px-4 py-3">
-                    <span>Name + tagline</span>
-                    <Check className="size-4" />
-                  </div>
-                  <div className="flex items-center justify-between rounded-2xl bg-white/12 px-4 py-3">
                     <span>Palette direction</span>
                     <Check className="size-4" />
                   </div>
                   <div className="flex items-center justify-between rounded-2xl bg-white/12 px-4 py-3">
                     <span>Typography pairing</span>
+                    {branding.typography.headingFont !== branding.typography.bodyFont ? <Check className="size-4" /> : <Circle className="size-4 text-white/40" />}
+                  </div>
+                  <div className="flex items-center justify-between rounded-2xl bg-white/12 px-4 py-3">
+                    <span>Button style & radius</span>
                     <Check className="size-4" />
                   </div>
                 </div>
@@ -439,8 +661,11 @@ function BrandingPage() {
                   type="button"
                   variant="secondary"
                   className="w-full rounded-2xl bg-white text-black hover:bg-white/90"
+                  onClick={handleApplyPreset}
+                  disabled={saveMutation.isPending}
                 >
-                  Apply This Direction
+                  {saveMutation.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
+                  Save Branding Now
                 </Button>
               </CardContent>
             </Card>
@@ -449,4 +674,15 @@ function BrandingPage() {
       </div>
     </SiteWrapper>
   )
+}
+
+function buttonStyleLabel(style: ButtonStyle): string {
+  const map: Record<ButtonStyle, string> = {
+    gradient: "Gradient",
+    flat: "Flat",
+    skeuomorphic: "3D",
+    outline: "Outline",
+    pill: "Pill",
+  }
+  return map[style]
 }

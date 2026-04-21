@@ -28,6 +28,8 @@
     "@sme-suite/domain": "workspace:*",
     "@sme-suite/env": "workspace:*",
     "@sme-suite/media": "workspace:*",
+    "@tanstack/ai": "^0.10.3",
+    "@tanstack/ai-openrouter": "^0.7.6",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",

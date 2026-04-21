@@ -65,7 +65,7 @@ export const NavbarSimple: React.FC<NavbarSimpleProps> = ({
         {/* Nav links — centered on desktop */}
         {linksSlot && (
           <div
-            className="hidden md:flex items-center gap-1"
+            className="hidden md:flex items-center gap-6"
             data-slot="links"
           >
             {linksSlot}

@@ -1,10 +1,11 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
 import { oc } from "@orpc/contract";
+import { ProjectIdSchema } from "@sme-suite/domain";
 
 const trackEvent = oc
     .input(z.object({
-        projectId: z.string().uuid(),
+        projectId: ProjectIdSchema,
         sessionId: z.string().uuid(),
         eventType: z.string(),
         eventName: z.string().optional(),
@@ -21,7 +22,7 @@ const trackEvent = oc
 
 const getDashboardStats = authorizedContractBase
     .input(z.object({
-        projectId: z.string().uuid(),
+        projectId: ProjectIdSchema,
         from: z.string().datetime().optional(),
         to: z.string().datetime().optional()
     }))
