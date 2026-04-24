@@ -1,2 +1,2 @@
-export { NavbarSimple } from './NavbarSimple';
-export type { NavbarSimpleProps } from './NavbarSimple';
+export { NavbarCentered } from './NavbarCentered';
+export type { NavbarCenteredProps } from './NavbarCentered';

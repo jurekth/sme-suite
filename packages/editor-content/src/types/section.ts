@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { HeroCentered, HeroSplit } from "./../sections";
+import { HeroCentered, HeroSplit, NavbarCentered } from "./../sections";
 
 export type SectionBaseProps = {
     fullHeight?: boolean;
@@ -59,7 +59,13 @@ export const sectionRegistry = {
             label: "Hero Split",
         }),
     },
-    navbar: {},
+    navbar: {
+        centered: defineSectionEntry({
+            component: NavbarCentered,
+            defaultProps: {},
+            label: "Navbar",
+        }),
+    },
 } as const satisfies SectionRegistryShape;
 
 type Registry = typeof sectionRegistry;
