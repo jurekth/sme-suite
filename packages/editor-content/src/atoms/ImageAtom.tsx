@@ -1,36 +1,17 @@
-/**
- * ImageAtom - Themed Image Component
- *
- * Uses Tailwind classes with theme-* color utilities for captions.
- * Border radius uses CSS variable.
- */
-
 import { cn } from '../utils/cn';
 
 export interface ImageAtomProps {
-  /** Media library identifier persisted in editor state */
   mediaId?: string;
-  /** Resolved image URL used only at render time */
   mediaUrl?: string;
-  /** Alt text for accessibility */
   alt: string;
-  /** Aspect ratio */
   aspectRatio?: 'auto' | 'square' | '16/9' | '4/3' | '3/2' | '21/9';
-  /** Object fit behavior */
   objectFit?: 'cover' | 'contain' | 'fill' | 'none';
-  /** Border radius variant */
   rounded?: 'none' | 'sm' | 'md' | 'lg' | 'full';
-  /** Optional caption */
   caption?: string;
-  /** Width constraint */
   width?: 'auto' | 'full' | string;
-  /** Additional className */
   className?: string;
 }
 
-/**
- * Aspect ratio class mappings
- */
 const ASPECT_CLASSES = {
   auto: '',
   square: 'aspect-square',
@@ -40,9 +21,6 @@ const ASPECT_CLASSES = {
   '21/9': 'aspect-[21/9]',
 } as const;
 
-/**
- * Object fit class mappings
- */
 const FIT_CLASSES = {
   cover: 'object-cover',
   contain: 'object-contain',
@@ -50,25 +28,19 @@ const FIT_CLASSES = {
   none: 'object-none',
 } as const;
 
-/**
- * Border radius class mappings (uses CSS variable for consistency)
- */
 const ROUNDED_CLASSES = {
   none: 'rounded-none',
   sm: 'rounded-sm',
-  md: 'rounded-[var(--radius-theme)]',
-  lg: 'rounded-lg',
+  md: 'rounded-2xl',
+  lg: 'rounded-3xl',
   full: 'rounded-full',
 } as const;
 
-/**
- * ImageAtom Component
- */
 export const ImageAtom: React.FC<ImageAtomProps> = ({
   mediaId,
   mediaUrl,
   alt,
-  aspectRatio = 'auto',
+  aspectRatio = '4/3',
   objectFit = 'cover',
   rounded = 'md',
   caption,
@@ -80,7 +52,7 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
 
   return (
     <figure
-      className={cn('flex flex-col m-0', widthClass, className)}
+      className={cn('m-0', widthClass, className)}
       style={widthStyle}
       data-atom="image"
       data-media-id={mediaId}
@@ -93,8 +65,7 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
           alt={alt}
           loading="lazy"
           className={cn(
-            'w-full block',
-            aspectRatio !== 'auto' && 'h-auto',
+            'block w-full bg-gray-50 ring-1 ring-gray-900/10',
             ASPECT_CLASSES[aspectRatio],
             FIT_CLASSES[objectFit],
             ROUNDED_CLASSES[rounded]
@@ -104,20 +75,20 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
         <div
           aria-label={alt}
           className={cn(
-            'w-full block bg-black/5 border border-dashed border-black/10',
+            'flex w-full items-center justify-center bg-gray-100 text-sm text-gray-400 ring-1 ring-gray-900/10',
             ASPECT_CLASSES[aspectRatio],
             ROUNDED_CLASSES[rounded]
           )}
-        />
-      )}
-      {caption && (
-        <figcaption
-          className="text-sm text-theme-muted-foreground mt-2 text-center"
-          style={{ fontFamily: 'var(--font-theme-body)' }}
         >
+          Image
+        </div>
+      )}
+
+      {caption ? (
+        <figcaption className="mt-2 text-sm text-gray-500">
           {caption}
         </figcaption>
-      )}
+      ) : null}
     </figure>
   );
 };

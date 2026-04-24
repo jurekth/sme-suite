@@ -1,27 +1,23 @@
-/**
- * BadgeAtom - Themed Badge Component
- *
- * Surface treatment follows [data-button-style] CSS rules for
- * consistency with the button system.
- */
-
 import { cn } from '../utils/cn';
 
 export interface BadgeAtomProps {
-  /** Badge text */
   label: string;
-  /** Visual variant */
   variant?: 'primary' | 'secondary' | 'accent' | 'outline';
-  /** Size variant */
   size?: 'sm' | 'md' | 'lg';
-  /** Additional className */
   className?: string;
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-2 py-0.5 text-xs',
+  sm: 'px-2.5 py-1 text-xs',
   md: 'px-3 py-1 text-sm',
   lg: 'px-4 py-1.5 text-base',
+} as const;
+
+const VARIANT_CLASSES = {
+  primary: 'bg-indigo-600 text-white',
+  secondary: 'bg-gray-100 text-gray-900',
+  accent: 'bg-indigo-50 text-indigo-700',
+  outline: 'bg-white text-gray-900 ring-1 ring-gray-900/10',
 } as const;
 
 export const BadgeAtom: React.FC<BadgeAtomProps> = ({
@@ -30,24 +26,14 @@ export const BadgeAtom: React.FC<BadgeAtomProps> = ({
   size = 'md',
   className,
 }) => {
-  const style: React.CSSProperties = {
-    fontFamily: 'var(--font-theme-body)',
-    background: variant === 'primary' ? 'var(--btn-primary-bg)' : variant === 'secondary' ? 'var(--btn-secondary-bg)' : variant === 'accent' ? 'var(--color-theme-accent-raw)' : 'var(--btn-outline-bg)',
-    color: variant === 'primary' ? 'var(--btn-primary-text)' : variant === 'secondary' ? 'var(--btn-secondary-text)' : variant === 'accent' ? 'var(--color-theme-accent-foreground-raw)' : 'var(--btn-outline-text)',
-    borderColor: variant === 'primary' ? 'var(--btn-primary-border)' : variant === 'secondary' ? 'var(--btn-secondary-border)' : variant === 'accent' ? 'transparent' : 'var(--btn-outline-border)',
-  };
-
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center',
-        'font-medium leading-tight',
-        'rounded-btn',
-        'whitespace-nowrap select-none border-2 border-solid',
+        'inline-flex items-center justify-center rounded-full font-medium',
         SIZE_CLASSES[size],
+        VARIANT_CLASSES[variant],
         className
       )}
-      style={style}
       data-atom="badge"
       data-variant={variant}
       data-size={size}

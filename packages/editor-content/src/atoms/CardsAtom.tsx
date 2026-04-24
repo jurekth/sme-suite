@@ -34,10 +34,10 @@ const ALIGN_CLASSES = {
   center: 'items-center text-center',
 } as const;
 
-const CARD_VARIANT_CLASSES = {
-  outline: 'border border-theme-border/60 bg-theme-background',
-  soft: 'border border-transparent bg-theme-muted/20',
-  elevated: 'border border-theme-border/60 bg-theme-background shadow-sm',
+const CARD_CLASSES = {
+  outline: 'bg-white ring-1 ring-gray-900/10',
+  soft: 'bg-gray-50 ring-1 ring-gray-900/5',
+  elevated: 'bg-white shadow-sm ring-1 ring-gray-900/10',
 } as const;
 
 export const CardsAtom: React.FC<CardsAtomProps> = ({
@@ -54,12 +54,7 @@ export const CardsAtom: React.FC<CardsAtomProps> = ({
 
   return (
     <div
-      className={cn(
-        'grid w-full',
-        GRID_CLASSES[columns],
-        GAP_CLASSES[gap],
-        className
-      )}
+      className={cn('grid w-full', GRID_CLASSES[columns], GAP_CLASSES[gap], className)}
       data-atom="cards"
       data-columns={columns}
       data-variant={variant}
@@ -68,31 +63,24 @@ export const CardsAtom: React.FC<CardsAtomProps> = ({
         <article
           key={`${item.title}-${index}`}
           className={cn(
-            'flex h-full flex-col gap-4 rounded-[calc(var(--radius-theme)*2)] p-6',
-            CARD_VARIANT_CLASSES[variant],
-            ALIGN_CLASSES[align]
+            'flex h-full flex-col gap-4 rounded-3xl p-8',
+            ALIGN_CLASSES[align],
+            CARD_CLASSES[variant]
           )}
         >
           <div className="space-y-3">
             {item.eyebrow ? (
-              <p
-                className="text-xs font-medium uppercase tracking-[0.18em] text-theme-muted-foreground"
-                style={{ fontFamily: 'var(--font-theme-heading)' }}
-              >
+              <p className="text-sm/6 font-semibold text-indigo-600">
                 {item.eyebrow}
               </p>
             ) : null}
-            <h3
-              className="text-xl font-medium leading-tight tracking-tight text-theme-foreground"
-              style={{ fontFamily: 'var(--font-theme-heading)' }}
-            >
+
+            <h3 className="text-2xl font-semibold tracking-tight text-gray-900">
               {item.title}
             </h3>
+
             {item.body ? (
-              <p
-                className="text-sm leading-6 text-theme-muted-foreground"
-                style={{ fontFamily: 'var(--font-theme-body)' }}
-              >
+              <p className="text-base/7 text-gray-600">
                 {item.body}
               </p>
             ) : null}
@@ -101,14 +89,13 @@ export const CardsAtom: React.FC<CardsAtomProps> = ({
           {item.href || item.ctaLabel ? (
             <div
               className={cn(
-                'mt-auto pt-2 text-sm font-medium text-theme-primary',
+                'mt-auto pt-2 text-sm font-semibold text-gray-900',
                 align === 'center' && 'self-center'
               )}
-              style={{ fontFamily: 'var(--font-theme-body)' }}
             >
               {item.href ? (
-                <a href={item.href}>
-                  {item.ctaLabel ?? 'Learn more'}
+                <a href={item.href} className="transition-colors hover:text-indigo-600">
+                  {item.ctaLabel ?? 'Learn more'} <span aria-hidden="true">→</span>
                 </a>
               ) : (
                 item.ctaLabel
