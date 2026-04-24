@@ -68,31 +68,21 @@ export const PageEditorRoute = () => {
                             className="canvas-scroll-area flex-1 min-h-0 canvas-background"
                             onClick={() => selectNode(null)}
                         >
-                            <div className="flex min-h-full w-full justify-center px-6 py-6">
-                                {/* The "Page" Frame - now with dynamic viewport width */}
-                                <div
-                                    className="rounded-2xl bg-background shadow-sm min-h-[800px] relative transition-all"
-                                    style={{
-                                        width: VIEWPORT_WIDTHS[viewportMode],
-                                        maxWidth: '100%',
-                                    }}
-                                >
-                                    {/* Content Overlay/Helper */}
-                                    <div className="absolute inset-0 pointer-events-none transition-colors" />
+                            <PageCanvas
+                                viewportMode={viewportMode}
+                                className={viewportMode === 'desktop'
+                                    ? "relative min-h-[800px] transition-all"
+                                    : "relative min-h-[800px] shadow-sm transition-all"
+                                }
+                            >
+                                {viewportMode !== 'desktop' && (
+                                    <div className="pointer-events-none absolute top-2 left-1/2 z-10 -translate-x-1/2 text-[10px] text-muted-foreground bg-background/80 px-2 py-0.5 rounded-sm">
+                                        {VIEWPORT_WIDTHS[viewportMode]}
+                                    </div>
+                                )}
 
-                                    {/* Viewport indicator */}
-                                    {viewportMode !== 'desktop' && (
-                                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded-sm">
-                                            {VIEWPORT_WIDTHS[viewportMode]}
-                                        </div>
-                                    )}
-
-                                    {/* PageCanvas applies brand CSS variables and base theme */}
-                                    <PageCanvas viewportMode={viewportMode}>
-                                        <PageRenderer />
-                                    </PageCanvas>
-                                </div>
-                            </div>
+                                <PageRenderer />
+                            </PageCanvas>
                         </ScrollArea>
 
 

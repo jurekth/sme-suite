@@ -229,4 +229,5 @@
 
 .canvas-scroll-area [data-slot="scroll-area-viewport"] {
   scrollbar-gutter: stable both-edges;
+  padding: 2px;
 }
