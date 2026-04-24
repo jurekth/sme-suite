@@ -1,5 +1,22 @@
 import type { ComponentType } from "react";
-import { HeroCentered, HeroSplit, NavbarCentered, TestimonialsGrid } from "./../sections";
+import {
+    FeaturesCards,
+    HeroCentered,
+    HeroSplit,
+    NavbarCentered,
+    TestimonialsGrid,
+    type FeaturesCardsSectionProps,
+    type HeroCenteredSectionProps,
+    type HeroSplitSectionProps,
+    type NavbarCenteredSectionProps,
+    type TestimonialsGridSectionProps,
+} from "./../sections";
+import {
+    createAtom,
+    type AtomDraft,
+    type AtomSeed,
+    type AtomType,
+} from "./atom";
 
 export type SectionBaseProps = {
     fullHeight?: boolean;
@@ -8,69 +25,437 @@ export type SectionBaseProps = {
 
 export type SectionBasePropKey = keyof SectionBaseProps;
 
-type SlotDefinition = {
+export type SlotDefinition = {
     name: string;
     label?: string;
+    accepts: readonly AtomType[];
+    maxItems?: number;
+    defaultAtoms?: readonly AtomSeed[];
 };
 
-type PropsOfComponent<T extends ComponentType<any>> =
-    T extends ComponentType<infer P> ? P : never;
-
-type SupportedBaseKeys<T extends ComponentType<any>> =
-    readonly Extract<keyof PropsOfComponent<T>, SectionBasePropKey>[];
-
 export type SectionEntry<
+    TStoredProps extends object,
     TComponent extends ComponentType<any>,
     BaseKeys extends readonly SectionBasePropKey[] = [],
 > = {
     component: TComponent;
-    defaultProps: Partial<PropsOfComponent<TComponent>>;
+    defaultProps: Partial<TStoredProps>;
     baseProps?: BaseKeys;
     label: string;
-    slots?: SlotDefinition[];
+    slots?: readonly SlotDefinition[];
 };
 
-type AnySectionEntry = SectionEntry<ComponentType<any>, readonly SectionBasePropKey[]>;
+type SupportedBaseKeys<TStoredProps extends object> =
+    readonly Extract<keyof TStoredProps, SectionBasePropKey>[];
+
+type AnySectionEntry = SectionEntry<object, ComponentType<any>, readonly SectionBasePropKey[]>;
 type SectionRegistryShape = Record<string, Record<string, AnySectionEntry>>;
 
 export function defineSectionEntry<
-    TComponent extends ComponentType<any>,
-    const BaseKeys extends SupportedBaseKeys<TComponent> = [],
->(entry: SectionEntry<TComponent, BaseKeys>) {
+    TStoredProps extends object,
+    TComponent extends ComponentType<any> = ComponentType<any>,
+    const BaseKeys extends SupportedBaseKeys<TStoredProps> = [],
+>(entry: SectionEntry<TStoredProps, TComponent, BaseKeys>) {
     return entry;
 }
 
 export const sectionRegistry = {
     hero: {
-        centered: defineSectionEntry({
+        centered: defineSectionEntry<HeroCenteredSectionProps, typeof HeroCentered, ["fullHeight"]>({
             component: HeroCentered,
             defaultProps: {
                 fullHeight: true,
             },
             baseProps: ["fullHeight"] as const,
             label: "Hero",
+            slots: [
+                {
+                    name: "announcement",
+                    label: "Announcement",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Announcing our next round of funding.",
+                                as: "eyebrow",
+                                size: "Base",
+                                align: "center",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "heading",
+                    label: "Heading",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Data to enrich your online business",
+                                as: "heading",
+                                size: "3XL",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "body",
+                    label: "Body",
+                    accepts: ["text"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat.",
+                                as: "paragraph",
+                                size: "LG",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "actions",
+                    label: "Actions",
+                    accepts: ["button", "link"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "button",
+                            props: {
+                                label: "Get started",
+                                variant: "primary",
+                            },
+                        },
+                        {
+                            atomType: "link",
+                            props: {
+                                label: "Learn more",
+                                href: "#",
+                                variant: "default",
+                            },
+                        },
+                    ],
+                },
+            ],
         }),
-        split: defineSectionEntry({
+        split: defineSectionEntry<HeroSplitSectionProps, typeof HeroSplit, ["fullHeight"]>({
             component: HeroSplit,
             defaultProps: {
                 fullHeight: false,
             },
             baseProps: ["fullHeight"] as const,
             label: "Hero Split",
+            slots: [
+                {
+                    name: "announcement",
+                    label: "Announcement",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Announcing our next round of funding.",
+                                as: "eyebrow",
+                                size: "Base",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "heading",
+                    label: "Heading",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Data to enrich your online business",
+                                as: "heading",
+                                size: "3XL",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "body",
+                    label: "Body",
+                    accepts: ["text"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat.",
+                                as: "paragraph",
+                                size: "LG",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "actions",
+                    label: "Actions",
+                    accepts: ["button", "link"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "button",
+                            props: {
+                                label: "Get started",
+                            },
+                        },
+                        {
+                            atomType: "link",
+                            props: {
+                                label: "Learn more",
+                                href: "#",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "media",
+                    label: "Media",
+                    accepts: ["image", "video"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "image",
+                            props: {
+                                alt: "Placeholder hero image",
+                                aspectRatio: "4/3",
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+    },
+    features: {
+        cards: defineSectionEntry<FeaturesCardsSectionProps>({
+            component: FeaturesCards,
+            defaultProps: {},
+            label: "Features",
+            slots: [
+                {
+                    name: "eyebrow",
+                    label: "Eyebrow",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Features",
+                                as: "eyebrow",
+                                size: "Base",
+                                align: "center",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "heading",
+                    label: "Heading",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Explain a complex offer with a single configurable card grid",
+                                as: "heading",
+                                size: "2XL",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "body",
+                    label: "Body",
+                    accepts: ["text"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "The section controls spacing and structure, while the cards atom owns the card list, columns, and content.",
+                                as: "paragraph",
+                                size: "LG",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "cards",
+                    label: "Cards",
+                    accepts: ["cards"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "cards",
+                            props: {
+                                columns: "3",
+                                gap: "md",
+                                align: "left",
+                                variant: "outline",
+                                items: [
+                                    {
+                                        eyebrow: "Fast setup",
+                                        title: "Launch pages that already feel production-ready",
+                                        body: "Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces.",
+                                        ctaLabel: "Explore",
+                                        href: "#",
+                                    },
+                                    {
+                                        eyebrow: "Clear structure",
+                                        title: "Keep complex offers understandable at a glance",
+                                        body: "Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size.",
+                                        ctaLabel: "View details",
+                                        href: "#",
+                                    },
+                                    {
+                                        eyebrow: "Stronger conversion",
+                                        title: "Give each feature a clear next step",
+                                        body: "Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight.",
+                                        ctaLabel: "See how",
+                                        href: "#",
+                                    },
+                                ],
+                            },
+                        },
+                    ],
+                },
+            ],
         }),
     },
     navbar: {
-        centered: defineSectionEntry({
+        centered: defineSectionEntry<NavbarCenteredSectionProps>({
             component: NavbarCentered,
             defaultProps: {},
             label: "Navbar",
+            slots: [
+                {
+                    name: "logo",
+                    label: "Logo",
+                    accepts: ["logo", "text", "image"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "logo",
+                            props: {
+                                text: "Studio North",
+                                type: "Text",
+                                size: "LG",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "links",
+                    label: "Links",
+                    accepts: ["link"],
+                    maxItems: 4,
+                    defaultAtoms: [
+                        { atomType: "link", props: { label: "Services", href: "#" } },
+                        { atomType: "link", props: { label: "Work", href: "#" } },
+                        { atomType: "link", props: { label: "Pricing", href: "#" } },
+                    ],
+                },
+                {
+                    name: "actions",
+                    label: "Actions",
+                    accepts: ["button", "link"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "button",
+                            props: {
+                                label: "Start project",
+                            },
+                        },
+                    ],
+                },
+            ],
         }),
     },
     testimonials: {
-        grid: defineSectionEntry({
+        grid: defineSectionEntry<TestimonialsGridSectionProps>({
             component: TestimonialsGrid,
             defaultProps: {},
             label: "Testimonials",
+            slots: [
+                {
+                    name: "eyebrow",
+                    label: "Eyebrow",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Testimonials",
+                                as: "eyebrow",
+                                size: "Base",
+                                align: "center",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "heading",
+                    label: "Heading",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Trusted by teams that need a site that actually converts",
+                                as: "heading",
+                                size: "2XL",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "body",
+                    label: "Body",
+                    accepts: ["text"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "A clean, credible presence helps small businesses turn attention into enquiries, bookings, and repeat customers.",
+                                as: "paragraph",
+                                size: "LG",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+            ],
         }),
     },
 } as const satisfies SectionRegistryShape;
@@ -91,8 +476,8 @@ type EntryForVariantId<TVariantId extends SectionVariantId> =
     : never;
 
 type PropsOfEntry<TEntry> =
-    TEntry extends SectionEntry<infer TComponent, any>
-    ? PropsOfComponent<TComponent>
+    TEntry extends SectionEntry<infer TStoredProps, any, any>
+    ? TStoredProps
     : never;
 
 export type PropsOf<T extends SectionType, V extends VariantsOf<T>> =
@@ -118,7 +503,12 @@ export type Section = {
     parentId: string | null;
     slotName: string | null;
     props: SectionProps;
-    slots: Record<string, any[]>;
+    slots: Record<string, string[]>;
+};
+
+export type CreatedSection = {
+    section: Section;
+    atoms: AtomDraft[];
 };
 
 export function toVariantId<T extends SectionType>(
@@ -150,27 +540,74 @@ export function getSectionBaseProps(
     return getRegistryEntry(variantId)?.baseProps ?? [];
 }
 
+export function getSlotDefinitions(
+    variantId: SectionVariantId,
+): readonly SlotDefinition[] {
+    return getRegistryEntry(variantId)?.slots ?? [];
+}
+
+export function getSlotDefinition(
+    variantId: SectionVariantId,
+    slotName: string,
+): SlotDefinition | null {
+    return getSlotDefinitions(variantId).find((slot) => slot.name === slotName) ?? null;
+}
+
+export function canAcceptAtomInSlot(
+    variantId: SectionVariantId,
+    slotName: string,
+    atomType: AtomType,
+): boolean {
+    const slot = getSlotDefinition(variantId, slotName);
+
+    if (!slot) return false;
+
+    return slot.accepts.includes(atomType);
+}
+
 const generateId = (prefix: string) =>
     `${prefix}-${Math.random().toString(36).substring(2, 9)}`;
 
 export function createSection<TVariantId extends SectionVariantId>(
     variantId: TVariantId,
     props?: Partial<SectionPropsOfVariantId<TVariantId>>,
-): Section | null {
+): CreatedSection | null {
     const entry = getRegistryEntry(variantId);
 
     if (!entry) return null;
 
+    const sectionId = generateId(variantId);
+    const atoms: AtomDraft[] = [];
+    const slots = Object.fromEntries(
+        (entry.slots ?? []).map((slot) => {
+            const atomIds = (slot.defaultAtoms ?? []).map((seed) => {
+                const atom = createAtom(seed.atomType, {
+                    parentId: sectionId,
+                    slotName: slot.name,
+                    props: seed.props,
+                });
+
+                atoms.push(atom);
+                return atom.id;
+            });
+
+            return [slot.name, atomIds];
+        }),
+    );
+
     return {
-        id: generateId(variantId),
-        type: "section",
-        parentId: null,
-        slotName: null,
-        variantId,
-        props: {
-            ...entry.defaultProps,
-            ...props,
-        } as SectionProps,
-        slots: Object.fromEntries((entry.slots ?? []).map((slot) => [slot.name, []])),
+        section: {
+            id: sectionId,
+            type: "section",
+            parentId: null,
+            slotName: null,
+            variantId,
+            props: {
+                ...entry.defaultProps,
+                ...props,
+            } as SectionProps,
+            slots,
+        },
+        atoms,
     };
 }

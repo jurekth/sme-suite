@@ -1,6 +1,12 @@
 import React from 'react';
 
-export interface TestimonialsGridProps {
+export interface TestimonialsGridSectionProps {
+}
+
+export interface TestimonialsGridProps extends TestimonialsGridSectionProps {
+  eyebrowSlot?: React.ReactNode;
+  headingSlot?: React.ReactNode;
+  bodySlot?: React.ReactNode;
 }
 
 const TESTIMONIALS = [
@@ -24,19 +30,27 @@ const TESTIMONIALS = [
   },
 ] as const;
 
-export const TestimonialsGrid: React.FC<TestimonialsGridProps> = () => {
+export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
+  eyebrowSlot,
+  headingSlot,
+  bodySlot,
+}) => {
   return (
     <section className="relative isolate overflow-hidden bg-gray-50 px-6 py-24 sm:py-28 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm/6 font-semibold text-indigo-600">Testimonials</p>
-          <h2 className="mt-2 text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
-            Trusted by teams that need a site that actually converts
-          </h2>
-          <p className="mt-6 text-lg text-pretty text-gray-600 sm:text-xl/8">
-            A clean, credible presence helps small businesses turn attention into enquiries, bookings, and repeat
-            customers.
-          </p>
+          {eyebrowSlot ?? <p className="text-sm/6 font-semibold text-indigo-600">Testimonials</p>}
+          {headingSlot ?? (
+            <h2 className="mt-2 text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
+              Trusted by teams that need a site that actually converts
+            </h2>
+          )}
+          {bodySlot ?? (
+            <p className="mt-6 text-lg text-pretty text-gray-600 sm:text-xl/8">
+              A clean, credible presence helps small businesses turn attention into enquiries, bookings, and repeat
+              customers.
+            </p>
+          )}
         </div>
 
         <div className="mt-16 grid gap-6 lg:grid-cols-3">

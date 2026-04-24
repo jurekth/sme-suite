@@ -6,7 +6,7 @@
  *
  * Rules for Atoms:
  * 1. NO hardcoded colors - use CSS variables (var(--brand-*))
- * 2. Accept standardized props from the ComponentNode.props schema
+ * 2. Accept standardized props from the atom node schema
  * 3. Must be self-contained and not depend on parent layout
  * 4. Should handle their own selection/hover states in edit mode
  *
@@ -17,6 +17,7 @@
 
 export { ButtonAtom, type ButtonAtomProps } from './ButtonAtom';
 export { BadgeAtom, type BadgeAtomProps } from './BadgeAtom';
+export { CardsAtom, type CardsAtomProps, type CardsAtomItem } from './CardsAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
 export { TextAtom, type TextAtomProps, type HeadingSize, type ParagraphSize, type EyebrowSize } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';
@@ -30,14 +31,14 @@ export { BlogPostMetaAtom, type BlogPostMetaAtomProps } from './BlogPostMetaAtom
 export { MapAtom, type MapAtomProps, type MapMarkerData } from './MapAtom';
 export { TextBlockAtom, type TextBlockAtomProps } from './TextBlockAtom';
 
-import { ATOM_DEFINITIONS } from '../definitions/atom-definitions';
+import type { ComponentType } from 'react';
+import { atomRegistry } from '../types/atom';
 
 /**
- * Mapping of component types to their React components.
- * Derived from ATOM_DEFINITIONS — the single source of truth.
+ * Mapping of atom types to their React components.
  */
 export const ATOM_REGISTRY = Object.fromEntries(
-  Object.entries(ATOM_DEFINITIONS).map(([key, def]) => [key, def.component])
-) as Record<string, React.ComponentType<any>>;
+  Object.entries(atomRegistry).map(([key, entry]) => [key, entry.component])
+) as Record<string, ComponentType<any>>;
 
-export type AtomRegistryKey = keyof typeof ATOM_DEFINITIONS;
+export type AtomRegistryKey = keyof typeof atomRegistry;

@@ -1,2 +1,2 @@
 export { NavbarCentered } from './NavbarCentered';
-export type { NavbarCenteredProps } from './NavbarCentered';
+export type { NavbarCenteredProps, NavbarCenteredSectionProps } from './NavbarCentered';

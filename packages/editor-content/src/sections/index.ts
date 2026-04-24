@@ -1,6 +1,9 @@
 // Hero sections
 export * from './hero';
 
+// Features sections
+export * from './features';
+
 // Navbar sections
 export * from './navbar';
 

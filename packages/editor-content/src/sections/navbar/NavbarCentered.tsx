@@ -1,42 +1,64 @@
 import React from 'react';
 
-export interface NavbarCenteredProps {
+export interface NavbarCenteredSectionProps {
 }
 
-export const NavbarCentered: React.FC<NavbarCenteredProps> = () => {
+export interface NavbarCenteredProps extends NavbarCenteredSectionProps {
+  logoSlot?: React.ReactNode;
+  linksSlot?: React.ReactNode;
+  actionsSlot?: React.ReactNode;
+}
+
+export const NavbarCentered: React.FC<NavbarCenteredProps> = ({
+  logoSlot,
+  linksSlot,
+  actionsSlot,
+}) => {
   return (
     <header className="relative isolate w-full border-b border-gray-900/10 bg-white/90 backdrop-blur-sm">
       <nav className="mx-auto flex min-h-20 max-w-7xl items-center gap-4 px-6 lg:px-8">
         <div className="flex flex-1 items-center">
-          <a href="#" className="inline-flex items-center gap-3 text-sm font-semibold tracking-tight text-gray-900">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-semibold text-white shadow-sm">
-              S
-            </span>
-            <span>Studio North</span>
-          </a>
+          <div className="inline-flex items-center gap-3">
+            {logoSlot ?? (
+              <a href="#" className="inline-flex items-center gap-3 text-sm font-semibold tracking-tight text-gray-900">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-semibold text-white shadow-sm">
+                  S
+                </span>
+                <span>Studio North</span>
+              </a>
+            )}
+          </div>
         </div>
 
         <div className="hidden flex-1 items-center justify-center md:flex">
           <div className="flex items-center gap-8">
-            <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
-              Services
-            </a>
-            <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
-              Work
-            </a>
-            <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
-              Pricing
-            </a>
+            {linksSlot ?? (
+              <>
+                <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
+                  Services
+                </a>
+                <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
+                  Work
+                </a>
+                <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
+                  Pricing
+                </a>
+              </>
+            )}
           </div>
         </div>
 
         <div className="flex flex-1 items-center justify-end">
-          <a
-            href="#"
-            className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          >
-            Start project
-          </a>
+          <div className="flex items-center gap-3">
+            {actionsSlot ?? (
+              <a
+                href="#"
+                className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              >
+                Start project
+              </a>
+            )}
+          </div>
         </div>
       </nav>
     </header>

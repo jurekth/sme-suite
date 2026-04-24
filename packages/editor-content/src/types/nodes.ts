@@ -6,8 +6,8 @@
  * This is the canonical source of truth for all node types.
  */
 
-import type { SectionCategory, ComponentVariant } from './variants';
-import type { ComponentProps, SectionSettings } from './props';
+import type { SectionProps, SectionVariantId } from './section';
+import type { AtomProps, AtomType, AtomPropsOf } from './atom';
 
 // =============================================================================
 // NODE TYPE DISCRIMINATORS
@@ -16,25 +16,9 @@ import type { ComponentProps, SectionSettings } from './props';
 /**
  * Discriminated union for node types.
  * SECTION: Container nodes that hold other nodes in named slots
- * SLOT_ITEM: Structured slot item container (repeated homogeneous items)
- * COMPONENT: Leaf nodes that render atomic UI elements
+ * ATOM: Leaf nodes that render atomic UI elements
  */
-export type NodeType = 'SECTION' | 'COMPONENT' | 'SLOT_ITEM';
-
-/**
- * Supported structured slot item types.
- */
-export type StructuredItemType =
-  | 'feature'
-  | 'testimonial'
-  | 'stat'
-  | 'logo'
-  | 'team-member'
-  | 'pricing-tier'
-  | 'faq-item'
-  | 'timeline-step'
-  | 'gallery-item'
-  | 'blog-post';
+export type NodeType = 'section' | 'atom';
 
 /**
  * Common base properties shared by all nodes.
@@ -65,81 +49,50 @@ export interface BaseNode {
  * - media: Images, videos, icons
  */
 export interface SectionNode extends BaseNode {
-  type: 'SECTION';
+  type: 'section';
 
-  /** Logical category for grouping sections. */
-  sectionType: SectionCategory;
-
-  /**
-   * Visual implementation ID. Maps to a React component in the registry.
-   * @example 'hero-centered', 'hero-split'
-   */
-  variantId: string;
+  variantId: SectionVariantId
 
   /** Variant-specific settings (layout/configuration). */
-  settings: SectionSettings;
+  props: SectionProps;
 
   /**
    * Named slots containing arrays of child node IDs.
    * @example { body: ['text-1', 'text-2'], actions: ['btn-1'], media: ['img-1'] }
    */
   slots: Record<string, string[]>;
-
-  /** Per-section runtime state for opt-in structured slots. */
-  structuredSlots?: Record<string, StructuredSlotState>;
 }
 
 // =============================================================================
-// COMPONENT NODE (Atomic Element)
+// ATOM NODE (Leaf Element)
 // =============================================================================
 
 /**
- * ComponentNode: An atomic UI element that renders inside section slots.
+ * AtomNode: An atomic UI element that renders inside section slots.
  * These are leaf nodes that cannot contain children.
  */
-export interface ComponentNode extends BaseNode {
-  type: 'COMPONENT';
+export interface AtomNode<T extends AtomType = AtomType> extends BaseNode {
+  type: 'atom';
 
   /** The type of atomic component to render. */
-  componentType: ComponentVariant;
+  atomType: T;
 
   /** Props passed to the component. Schema varies by componentType. */
-  props: ComponentProps;
+  props: AtomPropsOf<T>;
 }
 
-// =============================================================================
-// SLOT ITEM NODE (Structured Slot Item)
-// =============================================================================
-
-/**
- * Structured slot item container.
- * Each item renders a shared structure defined by a hidden template item.
- */
-export interface SlotItemNode extends BaseNode {
-  type: 'SLOT_ITEM';
-  itemType: StructuredItemType;
-  slots: Record<string, string[]>;
-}
-
-/**
- * Per-slot structured slot state.
- */
-export interface StructuredSlotState {
-  templateItemId: string;
-  itemType: StructuredItemType;
-}
 
 // =============================================================================
 // UNION TYPES
 // =============================================================================
 
-export type ContainerNode = SectionNode | SlotItemNode;
+export type ContainerNode = SectionNode;
 
 /**
  * Discriminated union of all node types.
  * Use type narrowing: `if (node.type === 'SECTION') { ... }`
  */
-export type BuilderNode = SectionNode | SlotItemNode | ComponentNode;
+export type BuilderNode = SectionNode | AtomNode;
 
 // =============================================================================
 // TYPE GUARDS
@@ -149,28 +102,21 @@ export type BuilderNode = SectionNode | SlotItemNode | ComponentNode;
  * Type guard to check if a node is a SectionNode.
  */
 export function isSectionNode(node: BuilderNode): node is SectionNode {
-  return node.type === 'SECTION';
+  return node.type === 'section';
 }
 
 /**
  * Type guard to check if a node is a structured slot item.
  */
-export function isSlotItemNode(node: BuilderNode): node is SlotItemNode {
-  return node.type === 'SLOT_ITEM';
-}
-
-/**
- * Type guard to check if a node is a ComponentNode.
- */
-export function isComponentNode(node: BuilderNode): node is ComponentNode {
-  return node.type === 'COMPONENT';
+export function isAtomNode(node: BuilderNode): node is AtomNode {
+  return node.type === 'atom';
 }
 
 /**
  * Type guard to check if a node can contain child slots.
  */
 export function isContainerNode(node: BuilderNode): node is ContainerNode {
-  return isSectionNode(node) || isSlotItemNode(node);
+  return isSectionNode(node);
 }
 
 // =============================================================================
@@ -183,19 +129,8 @@ export function isContainerNode(node: BuilderNode): node is ContainerNode {
 export interface SlotConstraint {
   name: string;
   label: string;
-  accepts: ComponentVariant[];
+  accepts: AtomType[];
   maxItems?: number;
-}
-
-/**
- * Registry entry for a section variant.
- */
-export interface SectionVariantDefinition {
-  id: string;
-  name: string;
-  sectionType: SectionCategory;
-  slots: SlotConstraint[];
-  thumbnail?: string;
 }
 
 // =============================================================================
@@ -217,5 +152,5 @@ export interface MoveNodePayload {
  */
 export interface UpdateNodePayload {
   nodeId: string;
-  data: Partial<SectionSettings> | Partial<ComponentProps>;
+  data: Partial<SectionProps> | Partial<AtomProps>;
 }
