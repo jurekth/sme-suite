@@ -1,112 +1,59 @@
-/**
- * HeroCentered - Centered Hero Section Variant
- *
- * A modern hero section with centered layout and generous whitespace.
- * Features an elegant typographic hierarchy without heavy weights.
- *
- * Layout:
- * ┌─────────────────────────────────────────┐
- * │                                         │
- * │              [Eyebrow]                  │
- * │                                         │
- * │           Main Headline                 │
- * │                                         │
- * │      Supporting description text        │
- * │      with comfortable line length       │
- * │                                         │
- * │        [Button 1]  [Button 2]           │
- * │                                         │
- * │              [Media]                    │
- * │                                         │
- * └─────────────────────────────────────────┘
- */
-
 import React from 'react';
-import { cn } from '../../utils/cn';
 
 export interface HeroCenteredProps {
-  /** Pre-rendered body content (headings, text, etc.) */
-  bodySlot?: React.ReactNode;
-  /** Pre-rendered action buttons */
-  actionsSlot?: React.ReactNode;
-  /** Pre-rendered media content */
-  mediaSlot?: React.ReactNode;
-  /** Background image URL */
+  fullHeight?: boolean;
   backgroundImage?: string;
-  /** Additional className for the section */
-  className?: string;
 }
 
 export const HeroCentered: React.FC<HeroCenteredProps> = ({
-  bodySlot,
-  actionsSlot,
-  mediaSlot,
+  fullHeight,
   backgroundImage,
-  className,
 }) => {
+  const backgroundStyle = backgroundImage
+    ? {
+        backgroundImage: `linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.78)), url(${backgroundImage})`,
+        backgroundPosition: 'center',
+        backgroundSize: 'cover',
+      }
+    : undefined;
+
   return (
-    <section
-      className={cn(
-        // Layout
-        'relative flex flex-col items-center justify-center text-center',
-        // Sizing
-        'w-full',
-        // Padding — tighter on mobile, generous on desktop
-        'pt-24 pb-16 lg:pt-36 lg:pb-24 px-5 lg:px-8',
-        // Colors from theme
-        'bg-theme-background text-theme-foreground',
-        // Background image
-        backgroundImage && 'bg-cover bg-center bg-no-repeat',
-        className
-      )}
-      style={backgroundImage ? { backgroundImage: `url(${backgroundImage})` } : undefined}
-      data-section="hero"
-      data-variant="centered"
+    <div
+      className={`relative isolate overflow-hidden px-6 pt-14 lg:px-8 ${fullHeight ? 'min-h-screen' : ''}`}
+      style={backgroundStyle}
     >
-      {/* Subtle top-center accent line */}
-      <div
-        className="absolute top-0 left-1/2 -translate-x-1/2 h-px w-32 bg-gradient-to-r from-transparent via-theme-primary/40 to-transparent"
-        aria-hidden="true"
-      />
-
-      {/* Content container */}
-      <div className="relative z-10 flex flex-col items-center gap-10 w-full max-w-3xl mx-auto">
-        {/* Body slot — eyebrow, headline, description */}
-        {bodySlot && (
-          <div
-            className="flex flex-col items-center gap-5 w-full"
-            data-slot="body"
-          >
-            {bodySlot}
+      <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
+        <div className="hidden sm:mb-8 sm:flex sm:justify-center">
+          <div className="relative rounded-full px-3 py-1 text-sm/6 text-gray-600 ring-1 ring-gray-900/10 hover:ring-gray-900/20">
+            Announcing our next round of funding.{' '}
+            <a href="#" className="font-semibold text-indigo-600">
+              <span aria-hidden="true" className="absolute inset-0" />
+              Read more <span aria-hidden="true">&rarr;</span>
+            </a>
           </div>
-        )}
-
-        {/* Actions slot */}
-        {actionsSlot && (
-          <div
-            className="flex flex-wrap items-center justify-center gap-3"
-            data-slot="actions"
-          >
-            {actionsSlot}
-          </div>
-        )}
-      </div>
-
-      {/* Media slot — below content, full-width with perspective lift */}
-      {mediaSlot && (
-        <div
-          className={cn(
-            'relative z-10 w-full max-w-5xl mx-auto',
-            'mt-16 lg:mt-24',
-            // Subtle shadow to lift it off the page
-            '[&>*]:rounded-xl [&>*]:shadow-2xl [&>*]:shadow-black/10'
-          )}
-          data-slot="media"
-        >
-          {mediaSlot}
         </div>
-      )}
-    </section>
+        <div className="text-center">
+          <h1 className="text-5xl font-semibold tracking-tight text-balance text-gray-900 sm:text-7xl">
+            Data to enrich your online business
+          </h1>
+          <p className="mt-8 text-lg text-pretty text-gray-500 sm:text-xl/8">
+            Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet
+            fugiat veniam occaecat.
+          </p>
+          <div className="mt-10 flex items-center justify-center gap-x-6">
+            <a
+              href="#"
+              className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              Get started
+            </a>
+            <a href="#" className="text-sm/6 font-semibold text-gray-900">
+              Learn more <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

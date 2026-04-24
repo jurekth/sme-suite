@@ -1,113 +1,51 @@
-/**
- * HeroSplit - Split Layout Hero Section Variant
- *
- * A modern hero with content on one side and media on the other.
- * Clean asymmetric layout with elegant spacing.
- *
- * Layout (mediaPosition: 'right'):
- * ┌────────────────────────────────────────────────────┐
- * │                                                    │
- * │  [Eyebrow]                                         │
- * │                                                    │
- * │  Main Headline                 ┌────────────────┐  │
- * │  Goes Here                     │                │  │
- * │                                │     Media      │  │
- * │  Supporting description        │                │  │
- * │  with comfortable width        │                │  │
- * │                                └────────────────┘  │
- * │  [Button 1]  [Button 2]                            │
- * │                                                    │
- * └────────────────────────────────────────────────────┘
- */
-
 import React from 'react';
-import { cn } from '../../utils/cn';
 
 export interface HeroSplitProps {
-  /** Pre-rendered body content (headings, text, etc.) */
-  bodySlot?: React.ReactNode;
-  /** Pre-rendered action buttons */
-  actionsSlot?: React.ReactNode;
-  /** Pre-rendered media content */
-  mediaSlot?: React.ReactNode;
-  /** Position of the media content */
-  mediaPosition?: 'left' | 'right';
-  /** Additional className for the section */
-  className?: string;
+  fullHeight?: boolean;
 }
 
 export const HeroSplit: React.FC<HeroSplitProps> = ({
-  bodySlot,
-  actionsSlot,
-  mediaSlot,
-  mediaPosition = 'right',
-  className,
+  fullHeight,
 }) => {
   return (
-    <section
-      className={cn(
-        // Base
-        'relative w-full overflow-hidden',
-        'flex items-center',
-        // Spacing
-        'py-20 md:py-24 lg:py-32',
-        // Colors
-        'bg-theme-background text-theme-foreground',
-        className
-      )}
-      data-section="hero"
-      data-variant="split"
+    <div
+      className={`relative isolate overflow-hidden flex flex-col items-center gap-x-8 gap-y-10 px-6 pt-14 lg:flex-row lg:px-8 ${fullHeight ? '' : 'mx-auto max-w-7xl'}`}
     >
-
-
-      <div className="relative z-10 container mx-auto px-5 md:px-6 lg:px-8">
-        <div
-          className={cn(
-            'grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 xl:gap-28 items-center',
-          )}
-        >
-          {/* Content column */}
-          <div
-            className={cn(
-              'flex flex-col items-start gap-7 md:gap-9 max-w-xl mx-auto lg:mx-0',
-              mediaPosition === 'left' ? 'lg:order-2' : 'lg:order-1'
-            )}
-          >
-            {bodySlot && (
-              <div
-                className="flex flex-col items-start gap-5 w-full"
-                data-slot="body"
-              >
-                {bodySlot}
-              </div>
-            )}
-
-            {actionsSlot && (
-              <div
-                className="flex flex-wrap items-center gap-3 w-full"
-                data-slot="actions"
-              >
-                {actionsSlot}
-              </div>
-            )}
+      <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56 lg:w-1/2">
+        <div className="hidden sm:mb-8 sm:flex sm:justify-center">
+          <div className="relative rounded-full px-3 py-1 text-sm/6 text-gray-600 ring-1 ring-gray-900/10 hover:ring-gray-900/20">
+            Announcing our next round of funding.{' '}
+            <a href="#" className="font-semibold text-indigo-600">
+              <span aria-hidden="true" className="absolute inset-0" />
+              Read more <span aria-hidden="true">&rarr;</span>
+            </a>
           </div>
-
-          {/* Media column */}
-          <div
-            className={cn(
-              // Aspect ratio + sizing
-              'relative w-full aspect-[4/3] lg:aspect-square',
-
-              'flex items-center justify-center',
-              mediaPosition === 'left' ? 'lg:order-1' : 'lg:order-2'
-            )}
-            data-slot="media"
-          >
-            {mediaSlot}
+        </div>
+        <div>
+          <h1 className="text-5xl font-semibold tracking-tight text-balance text-gray-900 sm:text-7xl">
+            Data to enrich your online business
+          </h1>
+          <p className="mt-8 text-lg text-pretty text-gray-500 sm:text-xl/8">
+            Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet
+            fugiat veniam occaecat.
+          </p>
+          <div className="mt-10 flex items-center gap-x-6">
+            <a
+              href="#"
+              className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              Get started
+            </a>
+            <a href="#" className="text-sm/6 font-semibold text-gray-900">
+              Learn more <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </div>
-    </section>
+      <div className="lg:w-1/2 flex items-center justify-center py-16 lg:py-56">
+        <div className="w-full max-w-lg aspect-[4/3] rounded-2xl bg-gray-900/5 ring-1 ring-gray-900/10" />
+      </div>
+    </div>
   );
 };
 

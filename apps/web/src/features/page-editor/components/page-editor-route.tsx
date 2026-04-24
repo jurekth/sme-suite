@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useBuilderStore } from "../lib/store";
-import { PageRenderer } from "./section-renderer";
+import { PageRenderer } from "./section/section-renderer";
 import { SiteHeader } from "@/components/site-header";
 import {
     Monitor,
@@ -18,13 +18,11 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageEditorSidebar } from "./page-editor-sidebar";
 import { PropertiesPanel } from "./editor-panels";
 import { PageCanvas } from "./page-canvas";
-import { PageEditorSectionInspectorWindow } from "./section-inspector";
 import { usePagePersistence } from "../hooks/use-page-persistence";
 import { useBrandingPersistence } from "../hooks/use-branding-persistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar } from "./toolbar";
 import { Link } from "@tanstack/react-router";
-import { PageEditorFloatingMenu } from "./floating-menu/floating-menu";
 
 // Viewport mode type
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
@@ -66,34 +64,36 @@ export const PageEditorRoute = () => {
                         <PageEditorSidebar />
 
                         {/* The Actual Canvas Scroller */}
-                        <div
-                            className="flex-1 overflow-auto flex justify-center canvas-background"
+                        <ScrollArea
+                            className="canvas-scroll-area flex-1 min-h-0 canvas-background"
                             onClick={() => selectNode(null)}
                         >
-                            {/* The "Page" Frame - now with dynamic viewport width */}
-                            <div
-                                className="rounded-2xl bg-background  shadow-sm  min-h-[800px] relative transition-all"
-                                style={{
-                                    width: VIEWPORT_WIDTHS[viewportMode],
-                                    maxWidth: '100%',
-                                }}
-                            >
-                                {/* Content Overlay/Helper */}
-                                <div className="absolute inset-0 pointer-events-none  transition-colors" />
+                            <div className="flex min-h-full w-full justify-center px-6 py-6">
+                                {/* The "Page" Frame - now with dynamic viewport width */}
+                                <div
+                                    className="rounded-2xl bg-background shadow-sm min-h-[800px] relative transition-all"
+                                    style={{
+                                        width: VIEWPORT_WIDTHS[viewportMode],
+                                        maxWidth: '100%',
+                                    }}
+                                >
+                                    {/* Content Overlay/Helper */}
+                                    <div className="absolute inset-0 pointer-events-none transition-colors" />
 
-                                {/* Viewport indicator */}
-                                {viewportMode !== 'desktop' && (
-                                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded-sm">
-                                        {VIEWPORT_WIDTHS[viewportMode]}
-                                    </div>
-                                )}
+                                    {/* Viewport indicator */}
+                                    {viewportMode !== 'desktop' && (
+                                        <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground bg-background/80 px-2 py-0.5 rounded-sm">
+                                            {VIEWPORT_WIDTHS[viewportMode]}
+                                        </div>
+                                    )}
 
-                                {/* PageCanvas applies brand CSS variables and base theme */}
-                                <PageCanvas viewportMode={viewportMode}>
-                                    <PageRenderer />
-                                </PageCanvas>
+                                    {/* PageCanvas applies brand CSS variables and base theme */}
+                                    <PageCanvas viewportMode={viewportMode}>
+                                        <PageRenderer />
+                                    </PageCanvas>
+                                </div>
                             </div>
-                        </div>
+                        </ScrollArea>
 
 
                         {/* Right Sidebar: Properties - Hidden for now, using FloatingMenu instead */}
@@ -101,8 +101,8 @@ export const PageEditorRoute = () => {
                     </div>
 
                     {/* Floating context menu for selected elements */}
-                    <PageEditorFloatingMenu />
-                    <PageEditorSectionInspectorWindow />
+                    {/*<PageEditorFloatingMenu />*/}
+                    {/*<PageEditorSectionInspectorWindow />*/}
                 </div>
             </SidebarNavProvider>
         </>
