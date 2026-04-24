@@ -493,6 +493,13 @@ export type SectionVariantId = {
     [T in SectionType]: `${T}-${VariantsOf<T>}`;
 }[SectionType];
 
+export type SectionVariantOption = {
+    type: SectionType;
+    variant: string;
+    variantId: SectionVariantId;
+    label: string;
+};
+
 export type SectionPropsOfVariantId<TVariantId extends SectionVariantId> =
     PropsOfEntry<EntryForVariantId<TVariantId>>;
 
@@ -524,6 +531,19 @@ export function fromVariantId(variantId: SectionVariantId): {
 } {
     const [type, ...rest] = variantId.split("-");
     return { type: type as SectionType, variant: rest.join("-") };
+}
+
+export function getSectionVariantsForType(
+    type: SectionType,
+): SectionVariantOption[] {
+    const variants = (sectionRegistry as SectionRegistryShape)[type] ?? {};
+
+    return Object.entries(variants).map(([variant, entry]) => ({
+        type,
+        variant,
+        variantId: `${type}-${variant}` as SectionVariantId,
+        label: entry.label,
+    }));
 }
 
 export function getRegistryEntry<TVariantId extends SectionVariantId>(
