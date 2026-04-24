@@ -315,7 +315,7 @@ export const sectionRegistry = {
                                 columns: "3",
                                 gap: "md",
                                 align: "left",
-                                variant: "outline",
+                                variant: "elevated",
                                 items: [
                                     {
                                         eyebrow: "Fast setup",

@@ -28,9 +28,9 @@ const ASPECT_CLASSES = {
 
 const ROUNDED_CLASSES = {
   none: 'rounded-none',
-  sm: 'rounded-sm',
-  md: 'rounded-[var(--xradius,var(--radius-theme,0.375rem))]',
-  lg: 'rounded-lg',
+  sm: 'rounded-xl',
+  md: 'rounded-2xl',
+  lg: 'rounded-3xl',
   full: 'rounded-full',
 } as const;
 
@@ -46,16 +46,16 @@ export const MapAtom: React.FC<MapAtomProps> = ({
   showZoomControl = true,
   scrollWheelZoom = true,
   aspectRatio = '16/9',
-  rounded = 'md',
+  rounded = 'lg',
   className,
 }) => {
   return (
     <div
       className={cn(
-        'overflow-hidden w-full bg-xmuted text-xmuted-foreground',
+        'w-full overflow-hidden bg-white ring-1 ring-neutral-950/10 shadow-[0_1px_1px_rgba(15,23,42,0.04),0_18px_48px_rgba(15,23,42,0.08)]',
         ASPECT_CLASSES[aspectRatio],
         ROUNDED_CLASSES[rounded],
-        className,
+        className
       )}
       data-atom="map"
       data-lat={lat}
@@ -64,12 +64,19 @@ export const MapAtom: React.FC<MapAtomProps> = ({
     >
       <Suspense
         fallback={
-          <div className="flex h-full min-h-32 w-full items-center justify-center text-sm text-xmuted-foreground">
+          <div className="flex h-full min-h-32 w-full items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200 text-sm font-medium text-neutral-500">
             Loading map...
           </div>
         }
       >
-        <LazyMapInner lat={lat} lng={lng} zoom={zoom} markers={markers} showZoomControl={showZoomControl} scrollWheelZoom={scrollWheelZoom} />
+        <LazyMapInner
+          lat={lat}
+          lng={lng}
+          zoom={zoom}
+          markers={markers}
+          showZoomControl={showZoomControl}
+          scrollWheelZoom={scrollWheelZoom}
+        />
       </Suspense>
     </div>
   );

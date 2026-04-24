@@ -72,7 +72,7 @@ export const atomRegistry = {
     component: BadgeAtom,
     defaultProps: {
       label: 'New',
-      variant: 'primary',
+      variant: 'accent',
       size: 'md',
     },
     label: 'Badge',
@@ -113,7 +113,7 @@ export const atomRegistry = {
   button: defineAtomEntry<ButtonAtomProps>({
     component: ButtonAtom,
     defaultProps: {
-      label: 'Click me',
+      label: 'Get started',
       variant: 'primary',
       size: 'md',
       disabled: false,
@@ -126,7 +126,7 @@ export const atomRegistry = {
       columns: '3',
       gap: 'md',
       align: 'left',
-      variant: 'outline',
+      variant: 'elevated',
       items: [
         {
           eyebrow: 'Planning',
@@ -182,7 +182,7 @@ export const atomRegistry = {
       alt: 'Placeholder image',
       aspectRatio: '4/3',
       objectFit: 'cover',
-      rounded: 'md',
+      rounded: 'lg',
       width: 'full',
     },
     label: 'Image',
@@ -207,7 +207,7 @@ export const atomRegistry = {
       showZoomControl: true,
       scrollWheelZoom: true,
       aspectRatio: '16/9',
-      rounded: 'md',
+      rounded: 'lg',
     },
     label: 'Map',
   }),
@@ -220,7 +220,7 @@ export const atomRegistry = {
       loop: false,
       showControls: true,
       aspectRatio: '16/9',
-      rounded: 'md',
+      rounded: 'lg',
     },
     label: 'Video',
   }),

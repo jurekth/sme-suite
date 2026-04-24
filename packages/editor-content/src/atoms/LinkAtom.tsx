@@ -11,16 +11,16 @@ export interface LinkAtomProps {
 }
 
 const SIZE_CLASSES = {
-  sm: 'text-sm/6',
-  md: 'text-base',
-  lg: 'text-lg',
+  sm: 'text-sm',
+  md: 'text-sm',
+  lg: 'text-base',
 } as const;
 
 const VARIANT_CLASSES = {
-  default: 'font-semibold text-gray-900 hover:text-indigo-600',
-  muted: 'font-medium text-gray-600 hover:text-gray-900',
+  default: 'font-semibold text-neutral-950 hover:text-indigo-600',
+  muted: 'font-medium text-neutral-500 hover:text-neutral-900',
   primary: 'font-semibold text-indigo-600 hover:text-indigo-500',
-  underline: 'font-semibold text-gray-900 underline underline-offset-4 hover:text-indigo-600',
+  underline: 'font-semibold text-neutral-950 underline decoration-neutral-300 underline-offset-4 hover:text-indigo-600',
 } as const;
 
 export const LinkAtom: React.FC<LinkAtomProps> = ({
@@ -38,7 +38,7 @@ export const LinkAtom: React.FC<LinkAtomProps> = ({
       target={openInNewTab ? '_blank' : undefined}
       rel={openInNewTab ? 'noopener noreferrer' : undefined}
       className={cn(
-        'inline-flex items-center gap-1 transition-colors',
+        'inline-flex items-center gap-1.5 transition-colors',
         SIZE_CLASSES[size],
         VARIANT_CLASSES[variant],
         className
@@ -48,7 +48,7 @@ export const LinkAtom: React.FC<LinkAtomProps> = ({
       data-size={size}
     >
       <span>{label}</span>
-      {icon ? <span>{icon}</span> : null}
+      {icon ? <span className="opacity-70">{icon}</span> : null}
     </a>
   );
 };

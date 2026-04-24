@@ -11,16 +11,20 @@ export interface ButtonAtomProps {
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-3 py-2 text-sm',
-  md: 'px-3.5 py-2.5 text-sm',
-  lg: 'px-4 py-3 text-base',
+  sm: 'h-9 px-4 text-sm',
+  md: 'h-11 px-5 text-sm',
+  lg: 'h-12 px-6 text-base',
 } as const;
 
 const VARIANT_CLASSES = {
-  primary: 'bg-indigo-600 text-white shadow-xs hover:bg-indigo-500',
-  secondary: 'bg-white text-gray-900 ring-1 ring-gray-900/10 hover:bg-gray-50',
-  outline: 'bg-white text-gray-900 ring-1 ring-gray-900/10 hover:bg-gray-50',
-  ghost: 'bg-transparent text-gray-900 hover:text-indigo-600',
+  primary:
+    'bg-neutral-950 text-white shadow-[0_1px_1px_rgba(15,23,42,0.06),0_14px_32px_rgba(15,23,42,0.14)] hover:bg-neutral-800',
+  secondary:
+    'bg-white text-neutral-950 ring-1 ring-neutral-200 shadow-sm hover:bg-neutral-50',
+  outline:
+    'bg-transparent text-neutral-950 ring-1 ring-neutral-200 hover:bg-neutral-50',
+  ghost:
+    'bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950',
 } as const;
 
 export const ButtonAtom: React.FC<ButtonAtomProps> = ({
@@ -38,17 +42,18 @@ export const ButtonAtom: React.FC<ButtonAtomProps> = ({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors',
+        'inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-tight transition-all duration-200',
         SIZE_CLASSES[size],
         VARIANT_CLASSES[variant],
         disabled && 'cursor-not-allowed opacity-50',
+        !disabled && variant !== 'ghost' && 'hover:-translate-y-0.5',
         className
       )}
       data-atom="button"
       data-variant={variant}
       data-size={size}
     >
-      {icon ? <span>{icon}</span> : null}
+      {icon ? <span className="opacity-80">{icon}</span> : null}
       <span>{label}</span>
     </button>
   );

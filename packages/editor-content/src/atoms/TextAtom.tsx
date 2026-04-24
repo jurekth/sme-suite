@@ -17,18 +17,18 @@ const HEADING_SIZE_CLASSES = {
   L: 'text-3xl sm:text-4xl',
   XL: 'text-4xl sm:text-5xl',
   '2XL': 'text-5xl sm:text-6xl',
-  '3XL': 'text-5xl sm:text-7xl',
+  '3XL': 'text-6xl sm:text-7xl',
 } as const;
 
 const PARAGRAPH_SIZE_CLASSES = {
-  SM: 'text-sm/6',
-  Base: 'text-base/7',
-  LG: 'text-lg sm:text-xl/8',
+  SM: 'text-sm leading-6',
+  Base: 'text-base leading-7',
+  LG: 'text-lg leading-8 sm:text-xl',
 } as const;
 
 const EYEBROW_SIZE_CLASSES = {
-  SM: 'text-sm/6',
-  Base: 'text-base/7',
+  SM: 'text-xs',
+  Base: 'text-sm',
 } as const;
 
 const ALIGN_CLASSES = {
@@ -49,7 +49,7 @@ export const TextAtom: React.FC<TextAtomProps> = ({
     return (
       <h2
         className={cn(
-          'm-0 font-semibold tracking-tight text-gray-900',
+          'm-0 font-semibold leading-[0.95] tracking-tight text-neutral-950',
           HEADING_SIZE_CLASSES[size as HeadingSize],
           align && ALIGN_CLASSES[align],
           pretty && 'text-balance',
@@ -68,7 +68,7 @@ export const TextAtom: React.FC<TextAtomProps> = ({
     return (
       <p
         className={cn(
-          'm-0 font-semibold text-indigo-600',
+          'm-0 font-semibold uppercase tracking-[0.18em] text-indigo-600',
           EYEBROW_SIZE_CLASSES[size as EyebrowSize],
           align && ALIGN_CLASSES[align],
           className
@@ -85,7 +85,7 @@ export const TextAtom: React.FC<TextAtomProps> = ({
   return (
     <p
       className={cn(
-        'm-0 text-gray-600',
+        'm-0 text-neutral-600',
         PARAGRAPH_SIZE_CLASSES[size as ParagraphSize],
         align && ALIGN_CLASSES[align],
         pretty && 'text-pretty',

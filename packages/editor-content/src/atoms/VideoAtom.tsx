@@ -28,9 +28,9 @@ const ASPECT_CLASSES = {
 
 const ROUNDED_CLASSES = {
   none: 'rounded-none',
-  sm: 'rounded-sm',
-  md: 'rounded-[var(--radius-theme)]',
-  lg: 'rounded-lg',
+  sm: 'rounded-xl',
+  md: 'rounded-2xl',
+  lg: 'rounded-3xl',
   full: 'rounded-full',
 } as const;
 
@@ -71,7 +71,7 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
   muted = false,
   loop = false,
   aspectRatio = '16/9',
-  rounded = 'md',
+  rounded = 'lg',
   showControls = true,
   className,
 }) => {
@@ -84,7 +84,7 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
   return (
     <div
       className={cn(
-        'overflow-hidden w-full',
+        'w-full overflow-hidden bg-neutral-950 ring-1 ring-neutral-950/10 shadow-[0_1px_1px_rgba(15,23,42,0.04),0_18px_48px_rgba(15,23,42,0.08)]',
         ASPECT_CLASSES[aspectRatio],
         ROUNDED_CLASSES[rounded],
         className
@@ -97,30 +97,28 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
       {isEmbed ? (
         <iframe
           src={resolvedSrc}
-          className="w-full h-full"
+          className="h-full w-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           title="Embedded video"
           style={{ border: 0 }}
         />
+      ) : resolvedSrc ? (
+        <video
+          src={resolvedSrc}
+          poster={resolvedPoster || undefined}
+          autoPlay={autoplay}
+          muted={muted}
+          loop={loop}
+          controls={showControls}
+          className="h-full w-full object-cover"
+        >
+          Your browser does not support the video tag.
+        </video>
       ) : (
-        resolvedSrc ? (
-          <video
-            src={resolvedSrc}
-            poster={resolvedPoster || undefined}
-            autoPlay={autoplay}
-            muted={muted}
-            loop={loop}
-            controls={showControls}
-            className="w-full h-full object-cover"
-          >
-            Your browser does not support the video tag.
-          </video>
-        ) : (
-          <div className="flex h-full min-h-32 w-full items-center justify-center bg-black/5 text-sm text-black/45">
-            No video selected
-          </div>
-        )
+        <div className="flex h-full min-h-32 w-full items-center justify-center bg-gradient-to-br from-neutral-900 to-neutral-800 text-sm font-medium text-white/60">
+          No video selected
+        </div>
       )}
     </div>
   );

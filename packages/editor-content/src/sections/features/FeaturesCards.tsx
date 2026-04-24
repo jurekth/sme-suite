@@ -69,7 +69,7 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
               columns="3"
               gap="md"
               align="left"
-              variant="outline"
+              variant="elevated"
             />
           )}
         </div>

@@ -7,31 +7,26 @@ import {
 } from './iconify';
 
 export interface IconAtomProps {
-  /** Icon name from Iconify, such as "lucide:arrow-right" */
   name: string;
-  /** Size in pixels */
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  /** Color variant */
   color?: 'default' | 'muted' | 'primary' | 'secondary' | 'accent';
-  /** Stroke width */
   strokeWidth?: number;
-  /** Additional className */
   className?: string;
 }
 
 const SIZE_VALUES = {
-  sm: 16,
-  md: 20,
-  lg: 24,
-  xl: 32,
+  sm: { icon: 16, shell: 'size-9' },
+  md: { icon: 20, shell: 'size-11' },
+  lg: { icon: 24, shell: 'size-12' },
+  xl: { icon: 32, shell: 'size-14' },
 } as const;
 
 const COLOR_CLASSES = {
-  default: 'text-theme-foreground',
-  muted: 'text-theme-muted-foreground',
-  primary: 'text-theme-primary',
-  secondary: 'text-theme-secondary',
-  accent: 'text-theme-accent',
+  default: 'bg-white text-neutral-700 ring-1 ring-neutral-200 shadow-sm',
+  muted: 'bg-neutral-100 text-neutral-500',
+  primary: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100',
+  secondary: 'bg-neutral-950 text-white shadow-sm',
+  accent: 'bg-sky-50 text-sky-700 ring-1 ring-sky-100',
 } as const;
 
 interface IconifySvgData {
@@ -55,8 +50,8 @@ function extractSvgData(svgMarkup: string): IconifySvgData {
 
 async function fetchIconData(name: string): Promise<IconifySvgData> {
   const normalizedName = normalizeIconName(name);
-
   const cached = iconDataCache.get(normalizedName);
+
   if (cached) {
     return cached;
   }
@@ -103,7 +98,7 @@ export const IconAtom: React.FC<IconAtomProps> = ({
   const [iconData, setIconData] = React.useState<IconifySvgData | null>(
     () => iconDataCache.get(normalizedName) ?? null
   );
-  const pixelSize = SIZE_VALUES[size];
+  const dimensions = SIZE_VALUES[size];
 
   React.useEffect(() => {
     let cancelled = false;
@@ -138,10 +133,7 @@ export const IconAtom: React.FC<IconAtomProps> = ({
     };
   }, [normalizedName]);
 
-  const viewBox = React.useMemo(() => {
-    return iconData?.viewBox ?? '0 0 24 24';
-  }, [iconData]);
-
+  const viewBox = React.useMemo(() => iconData?.viewBox ?? '0 0 24 24', [iconData]);
   const svgBody = React.useMemo(() => {
     if (!iconData) {
       return '';
@@ -153,7 +145,8 @@ export const IconAtom: React.FC<IconAtomProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center',
+        'inline-flex items-center justify-center rounded-2xl',
+        dimensions.shell,
         COLOR_CLASSES[color],
         className
       )}
@@ -165,9 +158,9 @@ export const IconAtom: React.FC<IconAtomProps> = ({
         <svg
           aria-hidden="true"
           className="block shrink-0"
-          height={pixelSize}
+          height={dimensions.icon}
           viewBox={viewBox}
-          width={pixelSize}
+          width={dimensions.icon}
           xmlns="http://www.w3.org/2000/svg"
           dangerouslySetInnerHTML={{ __html: svgBody }}
         />
@@ -175,7 +168,7 @@ export const IconAtom: React.FC<IconAtomProps> = ({
         <span
           aria-hidden="true"
           className={cn(
-            'block shrink-0 rounded-sm bg-current/15',
+            'block shrink-0 rounded-lg bg-current/15',
             size === 'sm' && 'h-4 w-4',
             size === 'md' && 'h-5 w-5',
             size === 'lg' && 'h-6 w-6',

@@ -8,28 +8,28 @@ export interface BadgeAtomProps {
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-2.5 py-1 text-xs',
-  md: 'px-3 py-1 text-sm',
-  lg: 'px-4 py-1.5 text-base',
+  sm: 'px-2.5 py-1 text-[11px]',
+  md: 'px-3 py-1.5 text-xs',
+  lg: 'px-4 py-2 text-sm',
 } as const;
 
 const VARIANT_CLASSES = {
-  primary: 'bg-indigo-600 text-white',
-  secondary: 'bg-gray-100 text-gray-900',
-  accent: 'bg-indigo-50 text-indigo-700',
-  outline: 'bg-white text-gray-900 ring-1 ring-gray-900/10',
+  primary: 'bg-neutral-950 text-white',
+  secondary: 'bg-neutral-100 text-neutral-700',
+  accent: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100',
+  outline: 'bg-white text-neutral-700 ring-1 ring-neutral-200',
 } as const;
 
 export const BadgeAtom: React.FC<BadgeAtomProps> = ({
   label,
-  variant = 'primary',
+  variant = 'accent',
   size = 'md',
   className,
 }) => {
   return (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-full font-medium',
+        'inline-flex items-center justify-center rounded-full font-semibold uppercase tracking-[0.14em]',
         SIZE_CLASSES[size],
         VARIANT_CLASSES[variant],
         className

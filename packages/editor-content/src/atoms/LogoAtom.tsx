@@ -9,7 +9,13 @@ export interface LogoAtomProps {
   size?: LogoSize;
 }
 
-const SIZE_CLASSES = {
+const MARK_SIZE_CLASSES = {
+  SM: 'size-8 text-xs',
+  Base: 'size-9 text-sm',
+  LG: 'size-10 text-base',
+} as const;
+
+const TEXT_SIZE_CLASSES = {
   SM: 'text-sm',
   Base: 'text-base',
   LG: 'text-lg',
@@ -20,17 +26,31 @@ export const LogoAtom: React.FC<LogoAtomProps> = ({
   type = 'Text',
   size = 'Base',
 }) => {
+  const mark = text.trim().charAt(0).toUpperCase() || 'S';
+
   return (
     <span
-      className={cn(
-        'inline-flex font-semibold tracking-tight text-gray-900',
-        SIZE_CLASSES[size]
-      )}
+      className="inline-flex items-center gap-3"
       data-atom="logo"
       data-logo-type={type}
       data-logo-size={size}
     >
-      {text}
+      <span
+        className={cn(
+          'flex items-center justify-center rounded-2xl bg-neutral-950 font-semibold text-white shadow-sm',
+          MARK_SIZE_CLASSES[size]
+        )}
+      >
+        {mark}
+      </span>
+      <span
+        className={cn(
+          'font-semibold tracking-tight text-neutral-950',
+          TEXT_SIZE_CLASSES[size]
+        )}
+      >
+        {text}
+      </span>
     </span>
   );
 };

@@ -13,7 +13,7 @@ export interface DividerAtomProps {
 const THICKNESS_CLASSES = {
   thin: 'border-[1px]',
   medium: 'border-2',
-  thick: 'border-4',
+  thick: 'border-[3px]',
 } as const;
 
 const STYLE_CLASSES = {
@@ -23,10 +23,10 @@ const STYLE_CLASSES = {
 } as const;
 
 const COLOR_CLASSES = {
-  default: 'border-gray-200',
-  muted: 'border-gray-100',
-  primary: 'border-indigo-600/20',
-  accent: 'border-indigo-300',
+  default: 'border-neutral-200',
+  muted: 'border-neutral-100',
+  primary: 'border-indigo-200',
+  accent: 'border-sky-200',
 } as const;
 
 const LENGTH_CLASSES = {
