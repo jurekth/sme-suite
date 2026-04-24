@@ -165,6 +165,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
   }
 
   const isSelected = selectedNodeId === nodeId;
+  const showSectionToolbar = isSelected || (!selectedNodeId && isHovered);
   const section = node as SectionNode;
   const isFirst = index === 0;
   const isLast = index === totalSections - 1;
@@ -244,7 +245,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
         )}
 
         {/* Section Toolbar - top right */}
-        {(isSelected || isHovered) && (
+        {showSectionToolbar && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
