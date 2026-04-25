@@ -20,6 +20,8 @@ import {
     type AtomSeed,
     type AtomType,
 } from "./atom";
+import { createCardsAtomItem } from "../atoms/CardsAtom";
+import { createTestimonialsAtomItem } from "../atoms/TestimonialsAtom";
 
 export type SectionBaseProps = SectionSurfaceBaseProps;
 
@@ -321,27 +323,24 @@ export const sectionRegistry = {
                                 align: "left",
                                 variant: "elevated",
                                 items: [
-                                    {
-                                        eyebrow: "Fast setup",
-                                        title: "Launch pages that already feel production-ready",
-                                        body: "Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces.",
-                                        ctaLabel: "Explore",
-                                        href: "#",
-                                    },
-                                    {
-                                        eyebrow: "Clear structure",
-                                        title: "Keep complex offers understandable at a glance",
-                                        body: "Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size.",
-                                        ctaLabel: "View details",
-                                        href: "#",
-                                    },
-                                    {
-                                        eyebrow: "Stronger conversion",
-                                        title: "Give each feature a clear next step",
-                                        body: "Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight.",
-                                        ctaLabel: "See how",
-                                        href: "#",
-                                    },
+                                    createCardsAtomItem({
+                                        eyebrow: { content: "Fast setup" },
+                                        title: { content: "Launch pages that already feel production-ready" },
+                                        body: { content: "Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces." },
+                                        cta: { label: "Explore", href: "#" },
+                                    }, "card-1"),
+                                    createCardsAtomItem({
+                                        eyebrow: { content: "Clear structure" },
+                                        title: { content: "Keep complex offers understandable at a glance" },
+                                        body: { content: "Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size." },
+                                        cta: { label: "View details", href: "#" },
+                                    }, "card-2"),
+                                    createCardsAtomItem({
+                                        eyebrow: { content: "Stronger conversion" },
+                                        title: { content: "Give each feature a clear next step" },
+                                        body: { content: "Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight." },
+                                        cta: { label: "See how", href: "#" },
+                                    }, "card-3"),
                                 ],
                             },
                         },
@@ -458,6 +457,40 @@ export const sectionRegistry = {
                                 size: "LG",
                                 align: "center",
                                 pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "testimonials",
+                    label: "Testimonials",
+                    accepts: ["testimonials"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "testimonials",
+                            props: {
+                                columns: "3",
+                                gap: "md",
+                                align: "left",
+                                variant: "card",
+                                items: [
+                                    createTestimonialsAtomItem({
+                                        quote: { content: "The new site gave us a much sharper first impression. We started getting better-fit enquiries within the first two weeks." },
+                                        author: { content: "Leah Warren" },
+                                        role: { content: "Founder, Warren Studio" },
+                                    }, "testimonial-1"),
+                                    createTestimonialsAtomItem({
+                                        quote: { content: "It finally feels like our online presence matches the quality of the work we deliver in person. That made sales conversations easier." },
+                                        author: { content: "Daniel Kim" },
+                                        role: { content: "Owner, Northline Build Co." },
+                                    }, "testimonial-2"),
+                                    createTestimonialsAtomItem({
+                                        quote: { content: "The structure is simple, clear, and trustworthy. Customers find what they need faster and we spend less time explaining the basics." },
+                                        author: { content: "Mina Patel" },
+                                        role: { content: "Director, Elm Street Wellness" },
+                                    }, "testimonial-3"),
+                                ],
                             },
                         },
                     ],

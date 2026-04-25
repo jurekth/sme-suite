@@ -21,6 +21,7 @@ export interface RepeatableTextSharedProps {
   size?: HeadingSize | ParagraphSize | EyebrowSize;
   align?: TextAlign;
   pretty?: boolean;
+  className?: string;
 }
 
 export interface RepeatableImageSharedProps {
@@ -28,6 +29,7 @@ export interface RepeatableImageSharedProps {
   objectFit?: ImageObjectFit;
   rounded?: ImageRounded;
   width?: ImageAtomProps['width'];
+  className?: string;
 }
 
 export interface RepeatableLinkSharedProps {
@@ -112,8 +114,7 @@ export interface RepeatableItem<TFields extends RepeatableFields> {
   values: RepeatableItemValues<TFields>;
 }
 
-export type RepeatableItemsInput<TFields extends RepeatableFields, TLegacyItem = never> =
-  Array<RepeatableItem<TFields> | TLegacyItem>;
+export type RepeatableItemsInput<TFields extends RepeatableFields> = Array<RepeatableItem<TFields>>;
 
 export type RepeatableFieldInput<TField extends RepeatableField> =
   Partial<Omit<TField, 'atomType' | 'sharedProps' | 'defaultValue'>> & {
@@ -282,16 +283,11 @@ export function normalizeRepeatableItem<TFields extends RepeatableFields>(
   return createRepeatableItem(fields, item.values, { id: item.id });
 }
 
-export function normalizeRepeatableItems<TFields extends RepeatableFields, TLegacyItem>(
+export function normalizeRepeatableItems<TFields extends RepeatableFields>(
   fields: TFields,
-  items: readonly (RepeatableItem<TFields> | TLegacyItem)[] = [],
-  legacyToItem: (item: TLegacyItem, index: number, fields: TFields) => RepeatableItem<TFields>,
+  items: readonly RepeatableItem<TFields>[] = [],
 ): RepeatableItem<TFields>[] {
-  return items.map((item, index) =>
-    isRepeatableItem<TFields>(item)
-      ? normalizeRepeatableItem(fields, item)
-      : legacyToItem(item as TLegacyItem, index, fields),
-  );
+  return items.map((item) => normalizeRepeatableItem(fields, item));
 }
 
 export function patchRepeatableField<

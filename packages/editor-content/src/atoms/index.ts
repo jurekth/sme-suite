@@ -37,8 +37,26 @@ export {
   type CardsLinkValue,
   type CardsTextField,
   type CardsTextValue,
-  type LegacyCardsAtomItem,
 } from './CardsAtom';
+export {
+  TestimonialsAtom,
+  createDefaultTestimonialsAtomFields,
+  createTestimonialsAtomItem,
+  mergeTestimonialsAtomFields,
+  normalizeTestimonialsAtomProps,
+  type TestimonialsAtomFieldDefinitions,
+  type TestimonialsAtomFieldId,
+  type TestimonialsAtomFieldTarget,
+  type TestimonialsAtomFields,
+  type TestimonialsAtomItem,
+  type TestimonialsAtomItemValues,
+  type TestimonialsAtomProps,
+  type TestimonialsAtomStructuredItem,
+  type TestimonialsImageField,
+  type TestimonialsImageValue,
+  type TestimonialsTextField,
+  type TestimonialsTextValue,
+} from './TestimonialsAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
 export { TextAtom, getTextAtomRenderSpec, type TextAtomProps, type TextAtomRenderSpec } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';

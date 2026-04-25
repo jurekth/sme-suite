@@ -69,6 +69,8 @@ function renderAtomEditor(
             return renderTypedAtomEditor(node, atomEditorRegistry.link, updateSettings);
         case "logo":
             return renderTypedAtomEditor(node, atomEditorRegistry.logo, updateSettings);
+        case "testimonials":
+            return renderTypedAtomEditor(node, atomEditorRegistry.testimonials, updateSettings);
         case "text":
             return renderTypedAtomEditor(node, atomEditorRegistry.text, updateSettings);
         case "video":

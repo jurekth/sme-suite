@@ -50,7 +50,6 @@ export const CARDS_COLUMN_OPTIONS = defineAtomOptions([
   { value: '4', label: '4' },
 ]);
 export type CardsAtomColumnCount = AtomOptionValue<typeof CARDS_COLUMN_OPTIONS>;
-export type LegacyCardsAtomColumnCount = Exclude<CardsAtomColumnCount, '1'>;
 
 export const CARDS_GAP_OPTIONS = defineAtomOptions([
   { value: 'sm', label: 'Small' },
@@ -71,6 +70,22 @@ export const CARDS_VARIANT_OPTIONS = defineAtomOptions([
   { value: 'elevated', label: 'Elevated' },
 ]);
 export type CardsVariant = AtomOptionValue<typeof CARDS_VARIANT_OPTIONS>;
+
+export const TESTIMONIALS_COLUMN_OPTIONS = CARDS_COLUMN_OPTIONS;
+export type TestimonialsAtomColumnCount = AtomOptionValue<typeof TESTIMONIALS_COLUMN_OPTIONS>;
+
+export const TESTIMONIALS_GAP_OPTIONS = CARDS_GAP_OPTIONS;
+export type TestimonialsGap = AtomOptionValue<typeof TESTIMONIALS_GAP_OPTIONS>;
+
+export const TESTIMONIALS_ALIGN_OPTIONS = CARDS_ALIGN_OPTIONS;
+export type TestimonialsAlign = AtomOptionValue<typeof TESTIMONIALS_ALIGN_OPTIONS>;
+
+export const TESTIMONIALS_VARIANT_OPTIONS = defineAtomOptions([
+  { value: 'card', label: 'Card' },
+  { value: 'soft', label: 'Soft' },
+  { value: 'minimal', label: 'Minimal' },
+]);
+export type TestimonialsVariant = AtomOptionValue<typeof TESTIMONIALS_VARIANT_OPTIONS>;
 
 export const DIVIDER_ORIENTATION_OPTIONS = defineAtomOptions([
   { value: 'horizontal', label: 'Horizontal' },

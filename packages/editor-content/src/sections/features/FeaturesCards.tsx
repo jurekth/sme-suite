@@ -1,5 +1,5 @@
 import React from 'react';
-import { CardsAtom, type CardsAtomProps } from '../../atoms/CardsAtom';
+import { CardsAtom, createCardsAtomItem, type CardsAtomProps } from '../../atoms/CardsAtom';
 import {
   SectionSurface,
   type SectionSpacingPreset,
@@ -18,27 +18,33 @@ export interface FeaturesCardsProps extends FeaturesCardsSectionProps {
 }
 
 const FALLBACK_CARDS: CardsAtomProps['items'] = [
-  {
-    eyebrow: 'Fast setup',
-    title: 'Launch pages that already feel production-ready',
-    body: 'Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces.',
-    ctaLabel: 'Explore',
-    href: '#',
-  },
-  {
-    eyebrow: 'Clear structure',
-    title: 'Keep complex offers understandable at a glance',
-    body: 'Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size.',
-    ctaLabel: 'View details',
-    href: '#',
-  },
-  {
-    eyebrow: 'Stronger conversion',
-    title: 'Give each feature a clear next step',
-    body: 'Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight.',
-    ctaLabel: 'See how',
-    href: '#',
-  },
+  createCardsAtomItem({
+    eyebrow: { content: 'Fast setup' },
+    title: { content: 'Launch pages that already feel production-ready' },
+    body: {
+      content:
+        'Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces.',
+    },
+    cta: { label: 'Explore', href: '#' },
+  }, 'card-1'),
+  createCardsAtomItem({
+    eyebrow: { content: 'Clear structure' },
+    title: { content: 'Keep complex offers understandable at a glance' },
+    body: {
+      content:
+        'Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size.',
+    },
+    cta: { label: 'View details', href: '#' },
+  }, 'card-2'),
+  createCardsAtomItem({
+    eyebrow: { content: 'Stronger conversion' },
+    title: { content: 'Give each feature a clear next step' },
+    body: {
+      content:
+        'Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight.',
+    },
+    cta: { label: 'See how', href: '#' },
+  }, 'card-3'),
 ];
 
 export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
@@ -80,9 +86,7 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
         {cardsSlot ?? (
           <CardsAtom
             items={FALLBACK_CARDS}
-            mobileColumns="1"
-            tabletColumns="2"
-            desktopColumns="3"
+            columns="3"
             gap="md"
             align="left"
             variant="elevated"

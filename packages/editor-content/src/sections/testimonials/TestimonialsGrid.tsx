@@ -1,5 +1,10 @@
 import React from 'react';
 import {
+  TestimonialsAtom,
+  createTestimonialsAtomItem,
+  type TestimonialsAtomProps,
+} from '../../atoms/TestimonialsAtom';
+import {
   SectionSurface,
   type SectionSpacingPreset,
   type SectionSurfaceBaseProps,
@@ -13,34 +18,42 @@ export interface TestimonialsGridProps extends TestimonialsGridSectionProps {
   eyebrowSlot?: React.ReactNode;
   headingSlot?: React.ReactNode;
   bodySlot?: React.ReactNode;
+  testimonialsSlot?: React.ReactNode;
 }
 
-const TESTIMONIALS = [
-  {
-    quote:
-      'The new site gave us a much sharper first impression. We started getting better-fit enquiries within the first two weeks.',
-    name: 'Leah Warren',
-    role: 'Founder, Warren Studio',
-  },
-  {
-    quote:
-      'It finally feels like our online presence matches the quality of the work we deliver in person. That made sales conversations easier.',
-    name: 'Daniel Kim',
-    role: 'Owner, Northline Build Co.',
-  },
-  {
-    quote:
-      'The structure is simple, clear, and trustworthy. Customers find what they need faster and we spend less time explaining the basics.',
-    name: 'Mina Patel',
-    role: 'Director, Elm Street Wellness',
-  },
-] as const;
+const FALLBACK_TESTIMONIALS: TestimonialsAtomProps['items'] = [
+  createTestimonialsAtomItem({
+    quote: {
+      content:
+        'The new site gave us a much sharper first impression. We started getting better-fit enquiries within the first two weeks.',
+    },
+    author: { content: 'Leah Warren' },
+    role: { content: 'Founder, Warren Studio' },
+  }, 'testimonial-1'),
+  createTestimonialsAtomItem({
+    quote: {
+      content:
+        'It finally feels like our online presence matches the quality of the work we deliver in person. That made sales conversations easier.',
+    },
+    author: { content: 'Daniel Kim' },
+    role: { content: 'Owner, Northline Build Co.' },
+  }, 'testimonial-2'),
+  createTestimonialsAtomItem({
+    quote: {
+      content:
+        'The structure is simple, clear, and trustworthy. Customers find what they need faster and we spend less time explaining the basics.',
+    },
+    author: { content: 'Mina Patel' },
+    role: { content: 'Director, Elm Street Wellness' },
+  }, 'testimonial-3'),
+];
 
 export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
   sectionSpacing = 'large',
   eyebrowSlot,
   headingSlot,
   bodySlot,
+  testimonialsSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
     sectionSpacing,
@@ -66,19 +79,16 @@ export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
         )}
       </div>
 
-      <div className="mt-16 grid gap-6 lg:grid-cols-3">
-        {TESTIMONIALS.map((testimonial) => (
-          <article
-            key={testimonial.name}
-            className="flex h-full flex-col rounded-3xl bg-white p-8 shadow-sm ring-1 ring-gray-900/10"
-          >
-            <p className="text-base/8 text-gray-700">“{testimonial.quote}”</p>
-            <div className="mt-8 border-t border-gray-100 pt-5">
-              <p className="text-sm font-semibold text-gray-900">{testimonial.name}</p>
-              <p className="mt-1 text-sm text-gray-500">{testimonial.role}</p>
-            </div>
-          </article>
-        ))}
+      <div className="mt-16">
+        {testimonialsSlot ?? (
+          <TestimonialsAtom
+            items={FALLBACK_TESTIMONIALS}
+            columns="3"
+            gap="md"
+            align="left"
+            variant="card"
+          />
+        )}
       </div>
     </SectionSurface>
   );

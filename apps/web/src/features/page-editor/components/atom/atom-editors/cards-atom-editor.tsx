@@ -63,9 +63,6 @@ export function CardsAtomEditor({ node, updateProps }: AtomEditorProps<"cards">)
             fields: CardsAtomFields;
             items: CardsAtomStructuredItem[];
             columns: typeof cards.columns;
-            mobileColumns: typeof cards.mobileColumns;
-            tabletColumns: typeof cards.tabletColumns;
-            desktopColumns: typeof cards.desktopColumns;
             gap: typeof cards.gap;
             align: typeof cards.align;
             variant: typeof cards.variant;
@@ -130,14 +127,7 @@ export function CardsAtomEditor({ node, updateProps }: AtomEditorProps<"cards">)
                 <ButtonGroupInput
                     label="Columns"
                     value={columns}
-                    onChange={(value) =>
-                        commitCardsPatch({
-                            columns: value,
-                            mobileColumns: undefined,
-                            tabletColumns: undefined,
-                            desktopColumns: undefined,
-                        })
-                    }
+                    onChange={(value) => commitCardsPatch({ columns: value })}
                     options={CARDS_COLUMN_OPTIONS}
                 />
                 <SelectInput
