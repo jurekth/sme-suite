@@ -8,6 +8,7 @@ import {
   Loader2,
   Monitor,
   Redo2,
+  Rocket,
   Smartphone,
   Sparkles,
   Tablet,
@@ -25,8 +26,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Tooltip,
   TooltipContent,
@@ -49,10 +56,10 @@ const viewportOptions: Array<{
   label: string;
   value: ViewportMode;
 }> = [
-  { icon: Monitor, label: "Desktop", value: "desktop" },
-  { icon: Tablet, label: "Tablet", value: "tablet" },
-  { icon: Smartphone, label: "Mobile", value: "mobile" },
-];
+    { icon: Monitor, label: "Desktop", value: "desktop" },
+    { icon: Tablet, label: "Tablet", value: "tablet" },
+    { icon: Smartphone, label: "Mobile", value: "mobile" },
+  ];
 
 export const MiddleToolbar = ({
   viewportMode,
@@ -68,6 +75,10 @@ export const MiddleToolbar = ({
   const { data: page } = useSuspenseQuery(
     orpc.page.getOne.queryOptions({ input: { projectId, id: pageId } }),
   );
+  const selectedViewportOption =
+    viewportOptions.find((option) => option.value === viewportMode) ??
+    viewportOptions[0];
+  const SelectedViewportIcon = selectedViewportOption.icon;
 
   return (
     <div className="flex items-center gap-2">
@@ -90,31 +101,32 @@ export const MiddleToolbar = ({
         <h3 className="font-medium tracking-tight">{page?.name}</h3>
       </div>
 
-      <ToggleGroup
-        type="single"
+      <Select
         value={viewportMode}
         onValueChange={(value) => {
-          if (value) {
-            onViewportChange(value as ViewportMode);
-          }
+          onViewportChange(value as ViewportMode);
         }}
-        variant="outline"
-        size="sm"
-        spacing={0}
-        aria-label="Viewport preview mode"
       >
-        {viewportOptions.map(({ icon: Icon, label, value }) => (
-          <ToggleGroupItem
-            key={value}
-            value={value}
-            className="h-8 gap-1.5 px-2.5 text-xs"
-            aria-label={`${label} preview`}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">{label}</span>
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        <SelectTrigger
+          size="sm"
+          className="h-8 min-w-[132px] gap-1.5 rounded-md border-0 bg-neutral-100 text-xs font-medium text-foreground shadow-none"
+          aria-label="Viewport preview mode"
+        >
+          <SelectedViewportIcon className="h-3.5 w-3.5 text-muted-foreground" />
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {viewportOptions.map(({ icon: Icon, label, value }) => (
+            <SelectItem
+              key={value}
+              value={value}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <Tooltip>
         <TooltipTrigger asChild>
@@ -306,8 +318,8 @@ export const RightToolbar = () => {
         <span className="hidden sm:inline">Copy State</span>
       </Button>
 
-      <Button variant="secondary" size="sm" className="h-8 gap-2">
-        <span>Publish</span>
+      <Button variant="blue" size="sm" className="h-8 gap-2">
+        <Rocket className="h-3 w-3" /> <span>Publish</span>
       </Button>
 
 
