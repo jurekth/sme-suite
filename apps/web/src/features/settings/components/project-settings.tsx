@@ -17,7 +17,6 @@ import {
   ExternalLink,
   Plus,
   X,
-  type LucideIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -48,28 +47,14 @@ import {
   SETTINGS_CONFIG,
   settingsFormSchema,
   type SettingsFormValues,
-  type IconName,
 } from "@sme-suite/db/schema/settings"
 import { useProject } from "@/hooks/use-project"
-import { cn } from "@/lib/utils"
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { useSettingsStore } from "@/features/settings/lib/store"
+import { SidebarDialog } from "@/components/sidebar-dialog"
+import type { SidebarDialogItem } from "@/components/sidebar-dialog"
 
 type SettingsTab = keyof typeof SETTINGS_CONFIG
 type SettingsJson = Partial<SettingsFormValues> & Record<string, unknown>
-
-const ICON_MAP: Record<IconName, LucideIcon> = {
-  dashboard: LayoutDashboard,
-  phone: Phone,
-  globe: Globe,
-  rocket: Rocket,
-  creditCard: CreditCard,
-  languages: Languages,
-}
 
 export function ProjectSettings() {
   const params = useParams({ strict: false })
@@ -116,7 +101,6 @@ export function ProjectSettings() {
   useEffect(() => {
     if (project) {
       const projectSettings = getSettingsJson(project.settings)
-
       form.reset({
         name: project.name,
         subdomain: project.subdomain || "",
@@ -203,380 +187,409 @@ export function ProjectSettings() {
   const publicDomain = env.VITE_PUBLIC_DOMAIN
   const siteUrl = project?.subdomain ? `http://${project.subdomain}.${publicDomain}` : null
 
-  return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && closeSettings()}>
-      <DialogContent
-        showCloseButton={false}
-        overlayClassName="bg-black/35"
-        className="h-[640px] max-h-[calc(100vh-8px)] w-[960px] max-w-[calc(100vw-8px)] overflow-hidden rounded-[24px] border-0 bg-white p-0 shadow-2xl sm:max-w-[calc(100vw-8px)]"
-      >
-        <DialogTitle className="sr-only">Settings</DialogTitle>
-        <div className="grid h-full grid-cols-[220px_minmax(0,1fr)] bg-white">
-          <aside className="flex min-h-0 flex-col bg-[#f2f2f2] border-r border-sidebar-border px-[14px] pb-[18px] pt-[26px]">
-            <div className="mb-[22px] px-3 text-[14px] font-bold leading-none text-[#111]">
-              {project?.name || "Business"}
+  const languagesContent = (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
+        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
+          Languages
+        </h1>
+        <p className="text-[15px] leading-5 text-[#666] font-semibold">
+          Configure which content languages are available in the editor and on published pages.
+        </p>
+
+        <div className="my-[28px] space-y-[22px]">
+          <FormField
+            control={form.control}
+            name="i18n.defaultLocale"
+            render={({ field }) => (
+              <FormItem className="space-y-[8px]">
+                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                  Default language
+                </FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666]">
+                    <SelectValue placeholder="Select default locale" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {locales.map((locale) => (
+                      <SelectItem key={locale} value={locale}>
+                        {locale}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <div className="space-y-[12px]">
+            <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+              Supported languages
+            </FormLabel>
+            <div className="flex flex-wrap gap-2">
+              {locales.map((locale) => (
+                <Badge
+                  key={locale}
+                  variant={locale === defaultLocale ? "default" : "secondary"}
+                  className="gap-1 px-3 py-1 text-sm"
+                >
+                  {locale}
+                  {locale !== defaultLocale && (
+                    <button
+                      type="button"
+                      onClick={() => removeLocale(locale)}
+                      className="ml-1 hover:text-destructive"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </Badge>
+              ))}
             </div>
+            <div className="flex gap-2">
+              <Input
+                placeholder="e.g. de, fr, en-us"
+                value={newLocale}
+                onChange={(e) => setNewLocale(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLocale())}
+                className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+              />
+              <Button type="button" variant="outline" onClick={addLocale} className="rounded-full">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
 
-            <nav className="space-y-[2px]" aria-label="Settings sections">
-              {Object.entries(SETTINGS_CONFIG).map(([key, section]) => {
-                const Icon = ICON_MAP[section.icon]
-                const isActive = activeTab === key
+        <div className="mt-8 flex justify-end">
+          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
+            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {updateProject.isPending ? "Saving..." : "Save changes"}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  )
 
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setActiveTab(key as SettingsTab)}
-                    className={cn(
-                      "flex h-[31px] w-[152px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] transition-colors",
-                      isActive ? "bg-[#e5e5e5] text-[#111]" : "hover:bg-[#eaeaea] hover:text-[#333]",
-                    )}
-                  >
-                    <Icon className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
-                    <span>{section.title}</span>
-                  </button>
-                )
-              })}
-            </nav>
+  const generalContent = (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
+        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
+          {activeSection.title}
+        </h1>
+        <p className="text-[15px] leading-5 text-[#666] font-semibold mb-[28px]">
+          {activeSection.description}
+        </p>
 
-            <button
-              type="button"
-              className="mt-auto flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
-            >
-              <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
-              <span>Logout</span>
-            </button>
-          </aside>
+        <div className="space-y-[22px]">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem className="space-y-[8px]">
+                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                  Project Name
+                </FormLabel>
+                <FormControl>
+                  <Input className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem className="space-y-[8px]">
+                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                  Description
+                </FormLabel>
+                <FormControl>
+                  <Textarea
+                    className="min-h-[58px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+                    {...field}
+                    value={field.value ?? ""}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
-          <main className="relative min-h-0 overflow-y-auto px-[56px] pb-10 pt-[64px]">
-            <button
-              type="button"
-              aria-label="Close settings"
-              onClick={closeSettings}
-              className="absolute right-[15px] top-[15px] flex h-8 w-8 items-center justify-center rounded-full bg-[#f2f2f2] text-[#777] transition-colors hover:bg-[#e7e7e7] hover:text-[#111]"
-            >
-              <X className="h-[16px] w-[16px]" />
-            </button>
+        <div className="mt-8 flex justify-end">
+          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
+            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {updateProject.isPending ? "Saving..." : "Save changes"}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  )
 
-            {isProjectLoading ? (
-              <div className="flex h-full items-center justify-center">
-                <Loader message="Loading..." />
-              </div>
-            ) : activeTab === "billing" ? (
-              <div className="max-w-[628px]">
-                <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Billing</h1>
-                <BillingScreen hideHeader />
-              </div>
-            ) : activeTab === "publishing" ? (
-              <div className="max-w-[628px]">
-                <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Publishing</h1>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      Site Status
-                      <Badge variant={isPublished ? "default" : "secondary"}>
-                        {isPublished ? "Published" : "Private"}
-                      </Badge>
-                    </CardTitle>
-                    <CardDescription>
-                      {isPublished
-                        ? "Your site is live and accessible to the public."
-                        : "Your site is private. Only you can see it."}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {isPublished && siteUrl && (
-                      <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-                        <Globe className="h-4 w-4 text-muted-foreground" />
-                        <a
-                          href={siteUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-primary hover:underline flex items-center gap-1"
-                        >
-                          {siteUrl}
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
-                    )}
-                    {!project?.subdomain && (
-                      <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
-                        <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                          Set up a subdomain in the Domain section before publishing your site.
-                        </p>
-                      </div>
-                    )}
-                    {project?.publishedAt && isPublished && (
-                      <p className="text-sm text-muted-foreground">
-                        Published on{" "}
-                        {new Date(project.publishedAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                    )}
-                  </CardContent>
-                  <CardFooter className="flex gap-2">
-                    {isPublished ? (
-                      <Button type="button" variant="destructive" onClick={handleUnpublish} disabled={publishProject.isPending}>
-                        {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Unpublish Site
-                      </Button>
-                    ) : (
-                      <Button type="button" onClick={handlePublish} disabled={publishProject.isPending || !project?.subdomain}>
-                        {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Publish Site
-                      </Button>
-                    )}
-                  </CardFooter>
-                </Card>
-              </div>
-            ) : activeTab === "languages" ? (
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-                  <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
-                    Languages
-                  </h1>
-                  <p className="text-[15px] leading-5 text-[#666] font-semibold">
-                    Configure which content languages are available in the editor and on published pages.
-                  </p>
+  const domainContent = (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
+        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
+          {activeSection.title}
+        </h1>
+        <p className="text-[15px] leading-5 text-[#666] font-semibold mb-[28px]">
+          {activeSection.description}
+        </p>
 
-                  <div className="my-[28px] space-y-[22px]">
-                    <FormField
-                      control={form.control}
-                      name="i18n.defaultLocale"
-                      render={({ field }) => (
-                        <FormItem className="space-y-[8px]">
-                          <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                            Default language
-                          </FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666]">
-                              <SelectValue placeholder="Select default locale" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {locales.map((locale) => (
-                                <SelectItem key={locale} value={locale}>
-                                  {locale}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
+        <div className="space-y-[22px]">
+          <FormField
+            control={form.control}
+            name="subdomain"
+            render={({ field }) => (
+              <FormItem className="space-y-[8px]">
+                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
+                  Subdomain
+                </FormLabel>
+                <FormControl>
+                  <div className="flex">
+                    <Input
+                      placeholder="mysite"
+                      className="rounded-r-none border-r-0 h-[38px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) => {
+                        const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
+                        field.onChange(value)
+                      }}
                     />
-
-                    <div className="space-y-[12px]">
-                      <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                        Supported languages
-                      </FormLabel>
-                      <div className="flex flex-wrap gap-2">
-                        {locales.map((locale) => (
-                          <Badge
-                            key={locale}
-                            variant={locale === defaultLocale ? "default" : "secondary"}
-                            className="gap-1 px-3 py-1 text-sm"
-                          >
-                            {locale}
-                            {locale !== defaultLocale && (
-                              <button
-                                type="button"
-                                onClick={() => removeLocale(locale)}
-                                className="ml-1 hover:text-destructive"
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            )}
-                          </Badge>
-                        ))}
-                      </div>
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="e.g. de, fr, en-us"
-                          value={newLocale}
-                          onChange={(e) => setNewLocale(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLocale())}
-                          className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-                        />
-                        <Button type="button" variant="outline" onClick={addLocale} className="rounded-full">
-                          <Plus className="h-4 w-4" />
-                        </Button>
-                      </div>
+                    <div className="flex items-center px-3 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground">
+                      .{publicDomain}
                     </div>
                   </div>
-
-                  <div className="mt-8 flex justify-end">
-                    <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
-                      {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                      {updateProject.isPending ? "Saving..." : "Save changes"}
-                    </Button>
+                </FormControl>
+                <FormDescription>
+                  Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens.
+                </FormDescription>
+                <FormMessage />
+                {form.watch("subdomain") && (
+                  <div className="p-3 bg-muted rounded-lg">
+                    <p className="text-sm">
+                      Your site will be available at:{" "}
+                      <span className="font-medium text-primary">
+                        https://{form.watch("subdomain")}.{publicDomain}
+                      </span>
+                    </p>
                   </div>
-                </form>
-              </Form>
-            ) : (
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-                  <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
-                    {activeSection.title}
-                  </h1>
-                  <p className="text-[15px] leading-5 text-[#666] font-semibold mb-[28px]">
-                    {activeSection.description}
-                  </p>
-
-                  <div className="space-y-[22px]">
-                    {activeTab === "general" && (
-                      <>
-                        <FormField
-                          control={form.control}
-                          name="name"
-                          render={({ field }) => (
-                            <FormItem className="space-y-[8px]">
-                              <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                                Project Name
-                              </FormLabel>
-                              <FormControl>
-                                <Input className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="description"
-                          render={({ field }) => (
-                            <FormItem className="space-y-[8px]">
-                              <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                                Description
-                              </FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  className="min-h-[58px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-                                  {...field}
-                                  value={field.value ?? ""}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </>
-                    )}
-
-                    {activeTab === "domain" && (
-                      <FormField
-                        control={form.control}
-                        name="subdomain"
-                        render={({ field }) => (
-                          <FormItem className="space-y-[8px]">
-                            <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                              Subdomain
-                            </FormLabel>
-                            <FormControl>
-                              <div className="flex">
-                                <Input
-                                  placeholder="mysite"
-                                  className="rounded-r-none border-r-0 h-[38px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-                                  {...field}
-                                  value={field.value ?? ""}
-                                  onChange={(e) => {
-                                    const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
-                                    field.onChange(value)
-                                  }}
-                                />
-                                <div className="flex items-center px-3 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground">
-                                  .{publicDomain}
-                                </div>
-                              </div>
-                            </FormControl>
-                            <FormDescription>
-                              Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens.
-                            </FormDescription>
-                            <FormMessage />
-                            {form.watch("subdomain") && (
-                              <div className="p-3 bg-muted rounded-lg">
-                                <p className="text-sm">
-                                  Your site will be available at:{" "}
-                                  <span className="font-medium text-primary">
-                                    https://{form.watch("subdomain")}.{publicDomain}
-                                  </span>
-                                </p>
-                              </div>
-                            )}
-                          </FormItem>
-                        )}
-                      />
-                    )}
-
-                    {activeTab === "contact" && (
-                      <>
-                        <div className="grid grid-cols-2 gap-[16px]">
-                          <FormField
-                            control={form.control}
-                            name="contact.email"
-                            render={({ field }) => (
-                              <FormItem className="space-y-[8px]">
-                                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Email Address</FormLabel>
-                                <FormControl>
-                                  <Input type="email" placeholder="contact@example.com" className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={form.control}
-                            name="contact.phone"
-                            render={({ field }) => (
-                              <FormItem className="space-y-[8px]">
-                                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Phone Number</FormLabel>
-                                <FormControl>
-                                  <Input type="tel" placeholder="+1 (555) 000-0000" className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                        <FormField
-                          control={form.control}
-                          name="contact.address"
-                          render={({ field }) => (
-                            <FormItem className="space-y-[8px]">
-                              <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Address</FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  placeholder="123 Main St..."
-                                  className="min-h-[86px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-                                  {...field}
-                                  value={field.value ?? ""}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </>
-                    )}
-                  </div>
-
-                  <div className="mt-8 flex justify-end">
-                    <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
-                      {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                      {updateProject.isPending ? "Saving..." : "Save changes"}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
+                )}
+              </FormItem>
             )}
-          </main>
+          />
         </div>
-      </DialogContent>
-    </Dialog>
+
+        <div className="mt-8 flex justify-end">
+          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
+            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {updateProject.isPending ? "Saving..." : "Save changes"}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  )
+
+  const contactContent = (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
+        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
+          {activeSection.title}
+        </h1>
+        <p className="text-[15px] leading-5 text-[#666] font-semibold mb-[28px]">
+          {activeSection.description}
+        </p>
+
+        <div className="space-y-[22px]">
+          <div className="grid grid-cols-2 gap-[16px]">
+            <FormField
+              control={form.control}
+              name="contact.email"
+              render={({ field }) => (
+                <FormItem className="space-y-[8px]">
+                  <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Email Address</FormLabel>
+                  <FormControl>
+                    <Input type="email" placeholder="contact@example.com" className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="contact.phone"
+              render={({ field }) => (
+                <FormItem className="space-y-[8px]">
+                  <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Phone Number</FormLabel>
+                  <FormControl>
+                    <Input type="tel" placeholder="+1 (555) 000-0000" className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <FormField
+            control={form.control}
+            name="contact.address"
+            render={({ field }) => (
+              <FormItem className="space-y-[8px]">
+                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Address</FormLabel>
+                <FormControl>
+                  <Textarea
+                    placeholder="123 Main St..."
+                    className="min-h-[86px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+                    {...field}
+                    value={field.value ?? ""}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="mt-8 flex justify-end">
+          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
+            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {updateProject.isPending ? "Saving..." : "Save changes"}
+          </Button>
+        </div>
+      </form>
+    </Form>
+  )
+
+  const billingContent = (
+    <div className="max-w-[628px]">
+      <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Billing</h1>
+      <BillingScreen hideHeader />
+    </div>
+  )
+
+  const publishingContent = (
+    <div className="max-w-[628px]">
+      <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Publishing</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            Site Status
+            <Badge variant={isPublished ? "default" : "secondary"}>
+              {isPublished ? "Published" : "Private"}
+            </Badge>
+          </CardTitle>
+          <CardDescription>
+            {isPublished
+              ? "Your site is live and accessible to the public."
+              : "Your site is private. Only you can see it."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {isPublished && siteUrl && (
+            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+              <Globe className="h-4 w-4 text-muted-foreground" />
+              <a
+                href={siteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-primary hover:underline flex items-center gap-1"
+              >
+                {siteUrl}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          )}
+          {!project?.subdomain && (
+            <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+              <p className="text-sm text-yellow-600 dark:text-yellow-500">
+                Set up a subdomain in the Domain section before publishing your site.
+              </p>
+            </div>
+          )}
+          {project?.publishedAt && isPublished && (
+            <p className="text-sm text-muted-foreground">
+              Published on{" "}
+              {new Date(project.publishedAt).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </p>
+          )}
+        </CardContent>
+        <CardFooter className="flex gap-2">
+          {isPublished ? (
+            <Button type="button" variant="destructive" onClick={handleUnpublish} disabled={publishProject.isPending}>
+              {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Unpublish Site
+            </Button>
+          ) : (
+            <Button type="button" onClick={handlePublish} disabled={publishProject.isPending || !project?.subdomain}>
+              {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Publish Site
+            </Button>
+          )}
+        </CardFooter>
+      </Card>
+    </div>
+  )
+
+  const items: SidebarDialogItem[] = [
+    { id: "general", label: "General", icon: LayoutDashboard, content: generalContent },
+    { id: "domain", label: "Domain", icon: Globe, content: domainContent },
+    { id: "contact", label: "Contact", icon: Phone, content: contactContent },
+    { id: "languages", label: "Languages", icon: Languages, content: languagesContent },
+    { id: "billing", label: "Billing", icon: CreditCard, content: billingContent },
+    { id: "publishing", label: "Publishing", icon: Rocket, content: publishingContent },
+  ]
+
+  if (isProjectLoading) {
+    return (
+      <SidebarDialog
+        open={isOpen}
+        onOpenChange={(open) => !open && closeSettings()}
+        items={items.map((item) => ({ ...item, content: <div className="flex h-full items-center justify-center"><Loader message="Loading..." /></div> }))}
+        title={project?.name || "Business"}
+        activeItemId={activeTab}
+        onActiveItemChange={(id) => setActiveTab(id as SettingsTab)}
+        footer={
+          <button
+            type="button"
+            className="flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
+          >
+            <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
+            <span>Logout</span>
+          </button>
+        }
+        dialogTitle="Settings"
+      />
+    )
+  }
+
+  return (
+    <SidebarDialog
+      open={isOpen}
+      onOpenChange={(open) => !open && closeSettings()}
+      items={items}
+      title={project?.name || "Business"}
+      activeItemId={activeTab}
+      onActiveItemChange={(id) => setActiveTab(id as SettingsTab)}
+      footer={
+        <button
+          type="button"
+          className="flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
+        >
+          <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
+          <span>Logout</span>
+        </button>
+      }
+      dialogTitle="Settings"
+    />
   )
 }
 

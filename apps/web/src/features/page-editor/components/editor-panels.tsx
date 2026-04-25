@@ -18,9 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useBuilderStore, useSelectedNode } from '@f/page-editor/lib/store';
 import {
   type BuilderNode,
-  type ComponentVariant,
   isSectionNode,
-  isComponentNode,
   type PropField,
   type ButtonGroupPropField
 } from '@f/page-editor/lib/types';
@@ -45,12 +43,9 @@ import {
 import { GripVertical, Plus, RefreshCw, MoreHorizontal, AlignLeft, AlignCenter, AlignRight, Trash2 } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
-import { getVariantById, getVariantsForSectionType } from '../lib/section-catalog';
 import { useQuery } from '@tanstack/react-query';
 import { orpc } from '@/utils/orpc';
 import { useParams } from '@tanstack/react-router';
-import { SectionPropertiesPanel } from './section-inspector';
-import { COMPONENT_PROP_SCHEMAS } from '../lib/prop-schemas';
 import { NumberInput } from './prop-editor/number-input';
 import { BooleanInput } from './prop-editor/boolean-input';
 import { SelectInput } from './prop-editor/select-input';
@@ -375,7 +370,7 @@ export const PropertiesPanel: React.FC = () => {
         </span>
       </div>
 
-      {/* Render appropriate panel based on node type */}
+      {/*/* Render appropriate panel based on node type }
       {isSectionNode(selectedNode) && (
         <SectionPropertiesPanel
           node={selectedNode}
@@ -390,7 +385,7 @@ export const PropertiesPanel: React.FC = () => {
           node={selectedNode}
           onUpdateProps={(data) => updateSettings(selectedNode.id, data)}
         />
-      )}
+      )}*/}
     </div>
   );
 };
@@ -421,82 +416,3 @@ interface ComponentPropertiesPanelProps {
   node: BuilderNode;
   onUpdateProps: (data: Record<string, unknown>) => void;
 }
-
-const ComponentPropertiesPanel: React.FC<ComponentPropertiesPanelProps> = ({
-  node,
-  onUpdateProps,
-}) => {
-  if (!isComponentNode(node)) return null;
-
-  const schema = COMPONENT_PROP_SCHEMAS[node.componentType] || [];
-  const isTextComponent = node.componentType === 'text';
-  const textType = (node.props.as as 'heading' | 'paragraph' | 'eyebrow') || 'paragraph';
-  const isLinkComponent = node.componentType === 'link';
-  const linkType = (node.props.linkType as string) || 'url';
-
-  const filteredSchema = isLinkComponent
-    ? schema.filter((field) => {
-      if (field.key === 'href' && linkType === 'page') return false;
-      if (field.key === 'pageId' && linkType === 'url') return false;
-      return true;
-    })
-    : schema;
-
-  const handleMultiChange = (data: Record<string, unknown>) => {
-    onUpdateProps(data);
-  };
-
-  return (
-    <>
-      {/* Component Type */}
-      <div className="space-y-2">
-        <Label className="text-xs font-semibold text-muted-foreground uppercase">
-          Component Type
-        </Label>
-        <span className="text-sm font-medium capitalize">{node.componentType}</span>
-      </div>
-
-      <Separator className="my-4" />
-
-      {/* Dynamic Props based on schema */}
-      <div className="space-y-1">
-        <Label className="text-xs font-semibold text-muted-foreground uppercase">
-          Properties
-        </Label>
-
-        {filteredSchema.map((field) => (
-          <PropertyFieldRenderer
-            key={field.key}
-            field={field}
-            value={node.props[field.key]}
-            onChange={(val) => onUpdateProps({ [field.key]: val })}
-            onMultiChange={isLinkComponent ? handleMultiChange : undefined}
-          />
-        ))}
-
-        {/* Custom size selector for text components */}
-        {isTextComponent && (
-          <TextSizeSelector
-            textType={textType}
-            value={(node.props.size as string) || ''}
-            onChange={(val) => onUpdateProps({ size: val })}
-          />
-        )}
-
-        {filteredSchema.length === 0 && (
-          <p className="text-xs text-muted-foreground italic">
-            No editable properties
-          </p>
-        )}
-      </div>
-    </>
-  );
-};
-
-// =============================================================================
-// HELPER FUNCTIONS
-// =============================================================================
-
-/**
- * Returns default props for a component type.
- */

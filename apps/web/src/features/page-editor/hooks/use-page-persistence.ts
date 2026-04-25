@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { usePage } from './use-page';
 import { orpc, queryClient } from '@/utils/orpc';
 import { useBuilderStore } from '@f/page-editor/lib/store';
-import { parsePageContent, serializePageContent, type PageContent } from '@f/page-editor/lib/localized-page-content';
+import { parsePageContent, serializePageContent, type PageContent } from '../lib/page-content';
 
 // =============================================================================
 // TYPES
@@ -66,11 +66,11 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
   const projectIdRef = useRef(projectId);
   pageIdRef.current = pageId;
   projectIdRef.current = projectId;
-  
+
   // =============================================================================
   // RESET STATE WHEN PAGE CHANGES
   // =============================================================================
-  
+
   // Detect page change and reset initialization state
   if (initializedPageIdRef.current !== null && initializedPageIdRef.current !== pageId) {
     // Page changed - reset all state
@@ -78,16 +78,16 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
     initializedPageIdRef.current = null;
     lastSavedContentRef.current = null;
     previousStateRef.current = null;
-    
+
     // Clear any pending save timeout
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
     }
-    
+
     // Clear undo/redo history from the previous page
     useBuilderStore.temporal.getState().clear();
-    
+
     // Reset React state synchronously to trigger loading UI
     if (isInitialized) {
       setIsInitialized(false);
@@ -208,7 +208,7 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
       // No content yet - reset store to default state
       // This prevents stale content from a previously edited page from persisting
       resetToDefault();
-      
+
       // Store the default state as baseline for change detection
       const state = useBuilderStore.getState();
       const initialContent = JSON.stringify(serializePageContent({

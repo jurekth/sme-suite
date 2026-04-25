@@ -1,13 +1,9 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { PublicPageRenderer } from '@/features/page-editor/components/public-renderer'
 import { orpc } from '@/utils/orpc'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import Loader from '@/components/loader'
 import { useEffect } from 'react'
 import { getCachedSession } from '@/lib/session-cache'
-import { getProjectContentLocales, parsePageContent } from '@/features/page-editor/lib/localized-page-content'
-import { DEFAULT_BRANDING, mergeBrandingWithDefaults } from '@sme-suite/editor-content'
-import type { Branding } from '@sme-suite/editor-content'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/preview/$slug')({
   component: RouteComponent,
@@ -61,25 +57,29 @@ function RouteComponent() {
     return <div className="h-screen flex items-center justify-center text-red-500">Page not found</div>
   }
 
-  const content = parsePageContent(page.content)
-  const { defaultLocale } = getProjectContentLocales(project.settings)
-  const pageNodes = content?.page.nodes || {}
-  const pageRootOrder = content?.page.rootOrder || []
+  //const content = parsePageContent(page.content)
+  //const { defaultLocale } = getProjectContentLocales(project.settings)
+  //const pageNodes = content?.page.nodes || {}
+  //const pageRootOrder = content?.page.rootOrder || []
 
-  const branding: Branding = project.settings?.branding
+  /*const branding: Branding = project.settings?.branding
     ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
-    : DEFAULT_BRANDING
+    : DEFAULT_BRANDING*/
 
   return (
-    <PublicPageRenderer 
-        projectId={projectId}
-        locale={defaultLocale}
-        fallbackLocale={defaultLocale}
-        content={{
-            rootOrder: pageRootOrder,
-            nodes: pageNodes
-        }}
-        branding={branding}
-    />
+    <div>
+      <h1>Preview</h1>
+    </div>
+    /*
+    <PublicPageRenderer
+      projectId={projectId}
+      locale={defaultLocale}
+      fallbackLocale={defaultLocale}
+      content={{
+        rootOrder: pageRootOrder,
+        nodes: pageNodes
+      }}
+      branding={branding}
+    />*/
   )
 }

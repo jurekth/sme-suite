@@ -12,7 +12,6 @@ import { useBuilderStore, useNode, useSlotChildIds } from '@f/page-editor/lib/st
 
 // Import the component registries from editor-content
 import {
-  BlogPostCardAtom,
   sectionRegistry,
   type SectionNode,
   isSectionNode,
@@ -22,10 +21,7 @@ import {
   createSection,
   toVariantId,
 } from '@sme-suite/editor-content';
-
-import { useProjectBlogPosts } from '@f/blog/hooks/use-blog';
-import { useProject } from '@/hooks/use-project';
-import { AtomRenderer } from '../atom-renderer';
+import { AtomRenderer } from '../atom';
 import { AnimatePresence, motion } from 'motion/react';
 import { ButtonBarIconTextButton } from './button-bar';
 import { SectionPropsEditor } from './section-props-editor';
@@ -287,7 +283,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.2, delay: 0.1 }}
 
-                    className="relative z-10 flex min-w-72 min-h-72 flex-col items-start gap-2 p-2 text-neutral-600"
+                    className="relative z-10 flex w-96 min-h-72 flex-col items-start gap-2 p-2 text-neutral-600"
                   >
                     <div className='flex gap-2 justify-between w-full'>
                       <button
@@ -300,16 +296,18 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
                         <ChevronLeft className="h-4 w-4" />
                         Back
                       </button>
-                      <button
-                        className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-neutral-100"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          removeNode(nodeId)
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </button>
+                      {sectionMenuState === 'content' && (
+                        <button
+                          className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-neutral-100"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            removeNode(nodeId)
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          Delete
+                        </button>
+                      )}
                     </div>
                     <div className='px-4 w-full'>
                       {sectionMenuState === 'design' && <SectionDesignEditor />}
@@ -481,11 +479,11 @@ const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
 
   const items: SidebarDialogItem[] = createSectionCatalogItems(sectionRegistry, (variantId) => {
     setOpen(false);
-    const section = createSection(variantId, {
+    const createdSection = createSection(variantId, {
 
     });
-    if (section) {
-      addSectionToPage(section, insertIndex);
+    if (createdSection) {
+      addSectionToPage(createdSection, insertIndex);
     }
   });
 
@@ -523,9 +521,6 @@ const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
 export const PageRenderer: React.FC = () => {
   const rootOrder = useBuilderStore((state) => state.page.rootOrder);
   const selectNode = useBuilderStore((state) => state.selectNode);
-
-  const { projectId } = useProject();
-  const { data: blogPosts = [] } = useProjectBlogPosts(projectId);
 
   const handleCanvasClick = () => {
     selectNode(null);

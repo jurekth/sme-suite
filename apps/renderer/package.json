@@ -7,7 +7,7 @@
     "build:client": "NODE_ENV=development rollup -c",
     "build:client:prod": "NODE_ENV=production rollup -c",
     "check-types": "tsc -b",
-    "dev": "rollup -c && bun run --hot src/index.tsx",
+    "dev-backup": "rollup -c && bun run --hot src/index.tsx",
     "start": "bun run dist/index.js",
     "build:css": "npx @tailwindcss/cli -i ./input.css -o ./dist/global.v1.css minify",
     "build:js": "NODE_ENV=production rollup -c"

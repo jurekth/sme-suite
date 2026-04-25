@@ -133,7 +133,7 @@ function applyBrandingToElement(element: HTMLElement, branding: Branding): void 
   // Set all CSS custom properties on the element
   // Using style.setProperty for direct DOM mutation (no React re-render)
   const s = element.style;
-  s.setProperty('--color-theme-primary-raw', colors.primary);
+  /*s.setProperty('--color-theme-primary-raw', colors.primary);
   s.setProperty('--color-theme-primary-foreground-raw', primaryFg);
   s.setProperty('--color-theme-secondary-raw', colors.secondary);
   s.setProperty('--color-theme-secondary-foreground-raw', secondaryFg);
@@ -145,17 +145,17 @@ function applyBrandingToElement(element: HTMLElement, branding: Branding): void 
   s.setProperty('--color-theme-muted-foreground-raw', mutedForeground);
   s.setProperty('--color-theme-border-raw', border);
   s.setProperty('--radius-theme', borderRadius);
-  s.setProperty('--button-style-theme', buttonStyle);
+  s.setProperty('--button-style-theme', buttonStyle);*/
 
-  element.setAttribute('data-button-style', buttonStyle);
-  s.setProperty('--font-theme-heading', `"${typography.headingFont}", system-ui, sans-serif`);
+  /* element.setAttribute('data-button-style', buttonStyle);*/
+  s.setProperty('--font-theme-display', `"${typography.headingFont}", system-ui, sans-serif`);
   s.setProperty('--font-theme-body', `"${typography.bodyFont}", system-ui, sans-serif`);
-  s.setProperty('--spacing-theme-container', spacing.containerPadding);
+  /*s.setProperty('--spacing-theme-container', spacing.containerPadding);
   s.setProperty('--spacing-theme-section', spacing.sectionGap);
-  s.setProperty('font-family', `"${typography.bodyFont}"`);
+  s.setProperty('font-family', `"${typography.bodyFont}"`);*/
 
   // Set type scale CSS variables
-  s.setProperty('--text-theme-xs', typeScale['xs']);
+  /*s.setProperty('--text-theme-xs', typeScale['xs']);
   s.setProperty('--text-theme-sm', typeScale['sm']);
   s.setProperty('--text-theme-base', typeScale['base']);
   s.setProperty('--text-theme-lg', typeScale['lg']);
@@ -165,7 +165,7 @@ function applyBrandingToElement(element: HTMLElement, branding: Branding): void 
   s.setProperty('--text-theme-4xl', typeScale['4xl']);
   s.setProperty('--text-theme-5xl', typeScale['5xl']);
   s.setProperty('--text-theme-6xl', typeScale['6xl']);
-  s.setProperty('--text-theme-7xl', typeScale['7xl']);
+  s.setProperty('--text-theme-7xl', typeScale['7xl']);*/
 }
 
 /**
@@ -216,7 +216,9 @@ export function useThemeRef(): React.RefCallback<HTMLElement> {
  * Use these when you need to reference the variables directly.
  */
 export const THEME_VARS = {
-  primary: '--color-theme-primary-raw',
+  fontHeading: '--font-theme-heading',
+  fontBody: '--font-theme-body',
+  /*primary: '--color-theme-primary-raw',
   primaryForeground: '--color-theme-primary-foreground-raw',
   secondary: '--color-theme-secondary-raw',
   secondaryForeground: '--color-theme-secondary-foreground-raw',
@@ -229,8 +231,7 @@ export const THEME_VARS = {
   border: '--color-theme-border-raw',
   radius: '--radius-theme',
   buttonStyle: '--button-style-theme',
-  fontHeading: '--font-theme-heading',
-  fontBody: '--font-theme-body',
+  
   containerPadding: '--spacing-theme-container',
   sectionGap: '--spacing-theme-section',
   // Type scale
@@ -244,7 +245,7 @@ export const THEME_VARS = {
   text4xl: '--text-theme-4xl',
   text5xl: '--text-theme-5xl',
   text6xl: '--text-theme-6xl',
-  text7xl: '--text-theme-7xl',
+  text7xl: '--text-theme-7xl',*/
 } as const;
 
 /**

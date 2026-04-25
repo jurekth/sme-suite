@@ -1,4 +1,4 @@
-/**
+d/**
  * Client-side Hydration Entry Point
  * 
  * This script hydrates the server-rendered HTML with React,
@@ -44,16 +44,16 @@ function renderAtom(
   mediaUrls: MediaUrlMap
 ): React.ReactElement | null {
   if (!isComponentNode(node)) return null;
-  
+
   const AtomComponent = ATOM_REGISTRY[node.componentType];
-  
+
   if (!AtomComponent) {
     console.warn(`Unknown atom type: ${node.componentType}`);
     return null;
   }
-  
+
   const props = mapPropsToAtom(node.componentType, node.props);
-  
+
   // Resolve image URLs for image components
   if (node.componentType === 'image') {
     const mediaId = node.props.mediaId as string | undefined;
@@ -61,7 +61,7 @@ function renderAtom(
       (props as Record<string, unknown>).src = mediaUrls[mediaId];
     }
   }
-  
+
   return React.createElement(AtomComponent as React.ComponentType<Record<string, unknown>>, { ...props, key: node.id });
 }
 
@@ -74,7 +74,7 @@ function renderSlotComponents(
   mediaUrls: MediaUrlMap
 ): React.ReactNode[] {
   const elements: React.ReactNode[] = [];
-  
+
   for (const nodeId of slotNodeIds) {
     const node = nodes[nodeId];
     if (node && isComponentNode(node)) {
@@ -84,7 +84,7 @@ function renderSlotComponents(
       }
     }
   }
-  
+
   return elements;
 }
 
@@ -97,16 +97,16 @@ function renderSection(
   mediaUrls: MediaUrlMap
 ): React.ReactElement | null {
   if (!isSectionNode(node)) return null;
-  
+
   const SectionComponent = SECTION_REGISTRY[node.variantId as SectionVariantId];
-  
+
   if (!SectionComponent) {
     console.warn(`Unknown section variant: ${node.variantId}`);
     return null;
   }
-  
+
   const slotProps: Record<string, React.ReactNode> = {};
-  
+
   for (const [slotName, nodeIds] of Object.entries(node.slots)) {
     const slotElements = renderSlotComponents(nodeIds, nodes, mediaUrls);
     if (slotElements.length > 0) {
@@ -114,13 +114,13 @@ function renderSection(
       slotProps[propName] = React.createElement(React.Fragment, { key: slotName }, ...slotElements);
     }
   }
-  
+
   const props = {
     key: node.id,
     ...node.settings,
     ...slotProps,
   };
-  
+
   return React.createElement(SectionComponent as React.ComponentType<Record<string, unknown>>, props);
 }
 
@@ -129,7 +129,7 @@ function renderSection(
  */
 function PageContent({ content, mediaUrls }: { content: PageContent; mediaUrls: MediaUrlMap }) {
   const { rootOrder, nodes } = content;
-  
+
   const sections = rootOrder
     .map((sectionId) => {
       const node = nodes[sectionId];
@@ -139,7 +139,7 @@ function PageContent({ content, mediaUrls }: { content: PageContent; mediaUrls: 
       return null;
     })
     .filter((el): el is React.ReactElement => el !== null);
-  
+
   return React.createElement(React.Fragment, null, ...sections);
 }
 
@@ -153,17 +153,17 @@ function hydrate() {
     console.error('Page data not found. Hydration skipped.');
     return;
   }
-  
+
   try {
     const pageData: PageData = JSON.parse(dataScript.textContent || '{}');
-    
+
     // Find the hydration root
     const root = document.getElementById('__APP__');
     if (!root) {
       console.error('Hydration root #__APP__ not found.');
       return;
     }
-    
+
     // Hydrate the React tree
     hydrateRoot(
       root,
@@ -172,7 +172,7 @@ function hydrate() {
         mediaUrls: pageData.mediaUrls || {},
       })
     );
-    
+
     console.log('Hydration complete');
   } catch (error) {
     console.error('Hydration failed:', error);

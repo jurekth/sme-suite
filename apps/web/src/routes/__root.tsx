@@ -9,7 +9,6 @@ import { useState } from "react";
 
 import { AuthUIProvider } from "@daveyplate/better-auth-ui"
 import { Toaster } from "@/components/ui/sonner";
-import { SingletonFloatingWindow } from "@/features/page-editor/components/floating-menu/singleton-floating-window";
 import { link, orpc } from "@/utils/orpc";
 
 import "../index.css";
@@ -57,7 +56,6 @@ function RootComponent() {
       <div className="overflow-x-hidden bg-white flex flex-col h-screen">
         <Outlet />
       </div>
-      <SingletonFloatingWindow />
       <Toaster />
       <TanStackRouterDevtools position="bottom-right" />
       <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />

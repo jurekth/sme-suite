@@ -17,7 +17,7 @@ export const BooleanInput: React.FC<BooleanInputProps> = ({
     return (
         <div className="flex items-center justify-between mb-3 py-1">
             <div className="space-y-0.5">
-                <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
+                <Label className="text-sm font-medium text-muted-foreground">{label}</Label>
                 {description && (
                     <p className="text-[10px] text-muted-foreground/70">{description}</p>
                 )}

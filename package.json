@@ -30,6 +30,7 @@
     "check-types": "turbo check-types",
     "dev:web": "turbo -F web dev",
     "dev:server": "turbo -F server dev",
+    "dev:web:server": "turbo -F web dev -F server dev",
     "db:push": "turbo -F @sme-suite/db db:push",
     "db:studio": "turbo -F @sme-suite/db db:studio",
     "db:generate": "turbo db:generate",

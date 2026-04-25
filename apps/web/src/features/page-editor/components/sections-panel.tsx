@@ -21,8 +21,6 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useBuilderStore } from '../lib/store';
 import { isSectionNode, type SectionNode } from '../lib/types';
-import { SECTION_CATALOG, getCategoryForVariant } from '../lib/section-catalog';
-import { SectionPickerPopover } from './section-picker-popover';
 
 function SortableSectionItem({
   section,
@@ -52,8 +50,8 @@ function SortableSectionItem({
     zIndex: isDragging ? 50 : undefined,
   };
 
-  const category = getCategoryForVariant(section.variantId);
-  const CategoryIcon = category?.icon ?? SECTION_CATALOG[0].icon;
+  const category = section.sectionType;
+  const CategoryIcon = '';
 
   return (
     <div
@@ -169,6 +167,7 @@ export function SectionsPanel() {
         </SortableContext>
       </DndContext>
 
+      {/*
       <SectionPickerPopover
         trigger={
           <Button variant="outline" className="w-full gap-2">
@@ -177,6 +176,7 @@ export function SectionsPanel() {
           </Button>
         }
       />
+      */}
     </div>
   );
 }

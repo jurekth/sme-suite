@@ -4,14 +4,6 @@ import {
   type BadgeAtomProps,
 } from '../atoms/BadgeAtom';
 import {
-  BlogPostCardAtom,
-  type BlogPostCardAtomProps,
-} from '../atoms/BlogPostCardAtom';
-import {
-  BlogPostMetaAtom,
-  type BlogPostMetaAtomProps,
-} from '../atoms/BlogPostMetaAtom';
-import {
   ButtonAtom,
   type ButtonAtomProps,
 } from '../atoms/ButtonAtom';
@@ -40,17 +32,9 @@ import {
   type LogoAtomProps,
 } from '../atoms/LogoAtom';
 import {
-  MapAtom,
-  type MapAtomProps,
-} from '../atoms/MapAtom';
-import {
   TextAtom,
   type TextAtomProps,
 } from '../atoms/TextAtom';
-import {
-  TextBlockAtom,
-  type TextBlockAtomProps,
-} from '../atoms/TextBlockAtom';
 import {
   VideoAtom,
   type VideoAtomProps,
@@ -77,29 +61,6 @@ export const atomRegistry = {
     },
     label: 'Badge',
   }),
-  'blog-post-card': defineAtomEntry<BlogPostCardAtomProps>({
-    component: BlogPostCardAtom,
-    defaultProps: {
-      title: 'A practical guide to improving your website conversion rate',
-      excerpt: 'A clear structure and stronger messaging can make the first impression do more of the sales work.',
-      category: 'Insights',
-      date: 'Apr 24, 2026',
-      readTime: '5 min read',
-      author: 'Studio North',
-      href: '#',
-    },
-    label: 'Blog Post Card',
-  }),
-  'blog-post-meta': defineAtomEntry<BlogPostMetaAtomProps>({
-    component: BlogPostMetaAtom,
-    defaultProps: {
-      category: 'Insights',
-      date: 'Apr 24, 2026',
-      readTime: '5 min read',
-      author: 'Studio North',
-    },
-    label: 'Blog Post Meta',
-  }),
   text: defineAtomEntry<TextAtomProps>({
     component: TextAtom,
     defaultProps: {
@@ -123,7 +84,9 @@ export const atomRegistry = {
   cards: defineAtomEntry<CardsAtomProps>({
     component: CardsAtom,
     defaultProps: {
-      columns: '3',
+      mobileColumns: '1',
+      tabletColumns: '2',
+      desktopColumns: '3',
       gap: 'md',
       align: 'left',
       variant: 'elevated',
@@ -197,20 +160,6 @@ export const atomRegistry = {
     },
     label: 'Icon',
   }),
-  map: defineAtomEntry<MapAtomProps>({
-    component: MapAtom,
-    defaultProps: {
-      lat: 40.7128,
-      lng: -74.006,
-      zoom: 14,
-      markers: [],
-      showZoomControl: true,
-      scrollWheelZoom: true,
-      aspectRatio: '16/9',
-      rounded: 'lg',
-    },
-    label: 'Map',
-  }),
   video: defineAtomEntry<VideoAtomProps>({
     component: VideoAtom,
     defaultProps: {
@@ -232,14 +181,6 @@ export const atomRegistry = {
       size: 'Base',
     },
     label: 'Logo',
-  }),
-  'text-block': defineAtomEntry<TextBlockAtomProps>({
-    component: TextBlockAtom,
-    defaultProps: {
-      content: '',
-      align: 'left',
-    },
-    label: 'Text Block',
   }),
 } as const;
 

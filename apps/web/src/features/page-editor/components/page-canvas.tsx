@@ -58,7 +58,7 @@ export const PageCanvas: React.FC<PageCanvasProps> = ({
         // Theme colors via Tailwind theme-* classes
         'bg-theme-background text-theme-foreground',
         // Font styling via CSS variable
-        'font-[var(--font-theme-body)]',
+        'font-theme-body',
         // Transition for smooth theme changes
         'transition-colors duration-200',
         // Allow positioned children to overflow (for section toolbars)

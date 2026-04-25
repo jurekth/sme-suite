@@ -1,0 +1,201 @@
+import React, { useCallback, useState } from "react";
+import { useBuilderStore, useNode } from "../../lib/store";
+import {
+    ATOM_REGISTRY,
+    type ImageAtomProps,
+    type VideoAtomProps,
+} from "@sme-suite/editor-content";
+import { cn } from "@/lib/utils";
+import { isAtomNode } from "@sme-suite/editor-content";
+import { useProject } from "@/hooks/use-project";
+import { useMediaUrl } from "@f/media/hooks/use-media";
+import { Pen } from "lucide-react";
+
+/**
+ * Wrapper component that fetches presigned URLs for images stored in the media library.
+ * Falls back to legacy raw URLs only for older content that still stores them.
+ */
+interface ImageWithPresignedUrlProps extends ImageAtomProps {
+    mediaId?: string;
+    mediaUrl?: string;
+}
+
+const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
+    mediaId,
+    mediaUrl,
+    ...rest
+}) => {
+    const { projectId } = useProject();
+    const { data: urlData } = useMediaUrl({
+        projectId,
+        mediaId,
+        options: { width: 1920, resizeType: 'fit' },
+    });
+
+    const resolvedMediaUrl = urlData?.url ?? mediaUrl;
+
+    const ImageAtom = ATOM_REGISTRY.image;
+    return <ImageAtom mediaId={mediaId} mediaUrl={resolvedMediaUrl} {...rest} />;
+};
+
+interface VideoWithPresignedUrlProps extends VideoAtomProps {
+    mediaId?: string;
+    mediaUrl?: string;
+    posterMediaId?: string;
+    posterUrl?: string;
+}
+
+const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
+    mediaId,
+    mediaUrl,
+    posterMediaId,
+    posterUrl,
+    ...rest
+}) => {
+    const { projectId } = useProject();
+    const { data: mediaUrlData } = useMediaUrl({
+        projectId,
+        mediaId,
+    });
+    const { data: posterUrlData } = useMediaUrl({
+        projectId,
+        mediaId: posterMediaId,
+    });
+
+    const resolvedMediaUrl = mediaUrlData?.url ?? mediaUrl;
+    const resolvedPosterUrl = posterUrlData?.url ?? posterUrl;
+    const VideoAtom = ATOM_REGISTRY.video;
+    return (
+        <VideoAtom
+            mediaId={mediaId}
+            mediaUrl={resolvedMediaUrl}
+            posterMediaId={posterMediaId}
+            posterUrl={resolvedPosterUrl}
+            {...rest}
+        />
+    );
+};
+
+interface AtomRendererProps {
+    nodeId: string;
+}
+
+export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
+    const node = useNode(nodeId);
+    const selectNode = useBuilderStore((state) => state.selectNode);
+    const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
+
+    const [isEditing, setIsEditing] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
+
+    const handleEditModeChange = useCallback((editing: boolean) => {
+        setIsEditing(editing);
+    }, []);
+
+    if (!node || !isAtomNode(node)) {
+        return (
+            <div className="p-2 text-xs text-red-500 border border-red-300 rounded">
+                Invalid component: {nodeId}
+            </div>
+        );
+    }
+
+    const isSelected = selectedNodeId === nodeId;
+    const isTextAtom = node.atomType === "text";
+    const showEditOverlay = !isTextAtom && !isEditing;
+    const overlayVisible = showEditOverlay && (isHovered || isSelected);
+
+    const AtomComponent = ATOM_REGISTRY[node.atomType as keyof typeof ATOM_REGISTRY];
+
+    const handleClick = (e: React.MouseEvent) => {
+        if (isEditing) {
+            e.stopPropagation();
+            return;
+        }
+        e.stopPropagation();
+        selectNode(nodeId);
+    };
+
+    return (
+        <>
+            <div
+                onClick={handleClick}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+                data-node-id={nodeId}
+                data-node-type="atom"
+                data-atom-type={node.atomType}
+                data-editing={isEditing || undefined}
+                className={cn(
+                    "relative -m-1 cursor-pointer rounded-sm p-1 transition-colors",
+                    isTextAtom && "hover:bg-neutral-200",
+                    isEditing && 'bg-neutral-200',
+                    isSelected && 'bg-neutral-200'
+                )}
+            >
+                {showEditOverlay ? (
+                    <div
+                        onClick={handleClick}
+                        className={cn(
+                            "absolute inset-0 z-100 flex items-center justify-center rounded-sm bg-neutral-900/18 transition-opacity",
+                            overlayVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+                        )}
+                    >
+                        <div className="relative flex items-center justify-center">
+                            <div
+                                aria-hidden="true"
+                                className={cn(
+                                    "pointer-events-none absolute h-40 w-40 rounded-full bg-[radial-gradient(circle,_rgba(255,255,255,0.98)_0%,_rgba(255,255,255,0.82)_28%,_rgba(255,255,255,0.46)_52%,_rgba(255,255,255,0.14)_70%,_transparent_82%)] blur-3xl transition-opacity",
+                                    overlayVisible ? "opacity-100" : "opacity-0",
+                                )}
+                            />
+                            <div
+                                aria-hidden="true"
+                                className={cn(
+                                    "pointer-events-none absolute h-24 w-24 rounded-full bg-white/80 blur-2xl transition-opacity",
+                                    overlayVisible ? "opacity-100" : "opacity-0",
+                                )}
+                            />
+                            <button
+                                type="button"
+                                className="relative inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white/95 px-4 py-2 text-sm font-medium text-neutral-700 shadow-sm backdrop-blur-sm"
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    selectNode(nodeId);
+                                }}
+                            >
+                                <Pen className="h-3.5 w-3.5" />
+                                Edit
+                            </button>
+                        </div>
+                    </div>
+                ) : null}
+                <div className={cn(overlayVisible && "pointer-events-none")}>
+                    {node.atomType === 'image' ? (
+                        <ImageWithPresignedUrl {...(node.props as ImageAtomProps)} />
+                    ) : node.atomType === 'video' ? (
+                        <VideoWithPresignedUrl {...(node.props as VideoAtomProps)} />
+                    ) : AtomComponent ? (
+                        React.createElement(
+                            AtomComponent as React.ComponentType<Record<string, unknown>>,
+                            node.props as Record<string, unknown>,
+                        )
+                    ) : (
+                        <div className="p-2 text-xs text-yellow-600 border border-yellow-300 rounded">
+                            Unknown atom: {node.atomType}
+                        </div>
+                    )}
+                </div>
+                {
+                    isSelected && !isEditing && (
+                        <div className="flex justify-center mt-1 absolute -bottom-10 left-1/2 -translate-x-1/2">
+                            {/*<ComponentPicker parentId={node.parentId} slotName={node.slotName} />*/}
+                            {/* <p>abc</p> */}
+                        </div>
+                    )
+                }
+            </div>
+
+        </>
+    );
+};

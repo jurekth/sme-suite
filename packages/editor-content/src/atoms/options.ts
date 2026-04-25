@@ -205,8 +205,9 @@ export const TEXT_ALIGN_OPTIONS = defineAtomOptions([
 export type TextAlign = AtomOptionValue<typeof TEXT_ALIGN_OPTIONS>;
 
 export const TEXT_HEADING_SIZE_OPTIONS = defineAtomOptions([
-  { value: 'L', label: 'L' },
-  { value: 'XL', label: 'XL' },
+  { value: 'lg', label: 'L' },
+  { value: 'xl', label: 'XL' },
+  { value: '2xl', label: '2XL' },
 ]);
 export type HeadingSize = AtomOptionValue<typeof TEXT_HEADING_SIZE_OPTIONS>;
 
@@ -243,7 +244,7 @@ export const TEXT_SIZE_OPTIONS_BY_ROLE = {
 };
 
 export const TEXT_DEFAULT_SIZE_BY_ROLE = {
-  heading: 'XL',
+  heading: 'xl',
   paragraph: 'Base',
   eyebrow: 'SM',
 } as const satisfies {

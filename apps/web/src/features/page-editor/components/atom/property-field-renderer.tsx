@@ -1,14 +1,14 @@
-import type { PropField } from "../lib/types";
-import { BooleanInput } from "./prop-editor/boolean-input";
-import { ButtonGroupInput } from "./prop-editor/button-group-input";
-import { ColorInput } from "./prop-editor/color-input";
-import { DebouncedInput } from "./prop-editor/debounced-input";
-import { IconSearchInput } from "./prop-editor/icon-search-input";
-import { LinkTypeSwitcherInput } from "./prop-editor/link-type-switcher-input";
-import { NumberInput } from "./prop-editor/number-input";
-import { PageSelectInput } from "./prop-editor/page-select-input";
-import { SelectInput } from "./prop-editor/select-input";
-import { SliderInput } from "./prop-editor/slider-input";
+import type { PropField } from "../../lib/types";
+import { BooleanInput } from "../prop-editor/boolean-input";
+import { ButtonGroupInput } from "../prop-editor/button-group-input";
+import { ColorInput } from "../prop-editor/color-input";
+import { DebouncedInput } from "../prop-editor/debounced-input";
+import { IconSearchInput } from "../prop-editor/icon-search-input";
+import { LinkTypeSwitcherInput } from "../prop-editor/link-type-switcher-input";
+import { NumberInput } from "../prop-editor/number-input";
+import { PageSelectInput } from "../prop-editor/page-select-input";
+import { SelectInput } from "../prop-editor/select-input";
+import { SliderInput } from "../prop-editor/slider-input";
 
 interface PropertyFieldRendererProps {
     field: PropField;

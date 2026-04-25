@@ -2,27 +2,16 @@ import { useState } from "react";
 import { useBuilderStore } from "../lib/store";
 import { PageRenderer } from "./section/section-renderer";
 import { SiteHeader } from "@/components/site-header";
-import {
-    Monitor,
-    Smartphone,
-    Tablet,
-    ZoomIn,
-    ZoomOut,
-    Loader2,
-    ArrowLeft,
-} from "lucide-react";
 import Loader from "@/components/loader";
-import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PageEditorSidebar } from "./page-editor-sidebar";
-import { PropertiesPanel } from "./editor-panels";
 import { PageCanvas } from "./page-canvas";
+import { PageEditorAtomEditorWindow } from "./atom";
 import { usePagePersistence } from "../hooks/use-page-persistence";
 import { useBrandingPersistence } from "../hooks/use-branding-persistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar } from "./toolbar";
-import { Link } from "@tanstack/react-router";
+import { SingletonFloatingWindow } from "./floating-menu/singleton-floating-window";
 
 // Viewport mode type
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
@@ -39,7 +28,7 @@ export const PageEditorRoute = () => {
     const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
 
     // Initialize persistence - loads content and enables auto-save
-    const { isInitialized, saveStatus } = usePagePersistence();
+    const { isInitialized } = usePagePersistence();
     useBrandingPersistence();
 
     // Show loading state until store is initialized with server data
@@ -53,7 +42,16 @@ export const PageEditorRoute = () => {
 
     return (
         <>
-            <SiteHeader title="Page Editor" middle={<MiddleToolbar />} right={<RightToolbar />} />
+            <SiteHeader
+                title="Page Editor"
+                middle={
+                    <MiddleToolbar
+                        viewportMode={viewportMode}
+                        onViewportChange={setViewportMode}
+                    />
+                }
+                right={<RightToolbar />}
+            />
 
             <SidebarNavProvider>
                 <div className="flex flex-col h-screen overflow-hidden bg-background">
@@ -91,53 +89,11 @@ export const PageEditorRoute = () => {
                     </div>
 
                     {/* Floating context menu for selected elements */}
-                    {/*<PageEditorFloatingMenu />*/}
+                    <PageEditorAtomEditorWindow />
+                    <SingletonFloatingWindow />
                     {/*<PageEditorSectionInspectorWindow />*/}
                 </div>
             </SidebarNavProvider>
         </>
-    );
-}
-
-
-export const OSXWindow = ({ children, width }: { children: React.ReactNode, width?: number }) => {
-    const page = usePagePersistence();
-
-    return (
-        <div className="flex flex-col rounded-lg shadow-xl border border-gray-300 w-full overflow-hidden h-full" style={{ width }}>
-
-            <div className="h-8 bg-gradient-to-b bg-neutral-100 border-b border-neutral-300 flex items-center px-3">
-
-                <div className="flex space-x-2">
-                    <div
-                        className="w-3 h-3 rounded-full bg-neutral-300 flex items-center justify-center"
-                    >
-
-                    </div>
-                    <div
-                        className="w-3 h-3 rounded-full bg-neutral-300 flex items-center justify-center"
-                    >
-
-                    </div>
-                    <div
-                        className="w-3 h-3 rounded-full bg-neutral-300 flex items-center justify-center"
-                    >
-
-                    </div>
-
-                </div>
-
-                {/* Window Title */}
-                <div className="flex-grow text-center py-0.5 text-sm font-medium text-gray-700 select-none">{page.pageData?.name}</div>
-
-                {/* Placeholder for right side controls */}
-                <div className="w-12"></div>
-            </div>
-
-            {/* Window Content */}
-            <div className={`overflow-y-scroll flex-grow`} id="x-viewport">
-                {children}
-            </div>
-        </div>
     );
 }

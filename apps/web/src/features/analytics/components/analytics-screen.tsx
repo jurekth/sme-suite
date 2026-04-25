@@ -351,11 +351,9 @@ export function AnalyticsScreen() {
 
     if (isLoading) {
         return (
-            <SiteWrapper title="Analytics">
-                <div className="flex h-[50vh] items-center justify-center">
-                    <Loader message="Loading analytics..." />
-                </div>
-            </SiteWrapper>
+            <div className="flex h-[50vh] items-center justify-center">
+                <Loader message="Loading analytics..." />
+            </div>
         )
     }
 

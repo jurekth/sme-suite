@@ -58,7 +58,7 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
       contentClassName="flex flex-col gap-16"
       className="overflow-hidden bg-white"
     >
-      <div className="mx-auto max-w-2xl text-center">
+      <div className="mx-auto max-w-2xl text-center flex flex-col gap-4">
         {eyebrowSlot ?? (
           <p className="text-sm/6 font-semibold text-indigo-600">
             Features

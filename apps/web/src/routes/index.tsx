@@ -48,6 +48,11 @@ export const Route = createFileRoute("/")({
   component: HomeComponent,
 });
 
+const heroBorderFadeStyle = {
+  backgroundImage:
+    "linear-gradient(to bottom, rgba(229, 231, 235, 0) 0px, rgba(229, 231, 235, 0.85) 200px, rgba(229, 231, 235, 1) 400px)",
+};
+
 // ============================================================================
 // Section Wrapper Component
 // ============================================================================
@@ -55,14 +60,21 @@ function SectionWrapper({
   children,
   className = "",
   background = "white",
+  fadeTopBorders = false,
 }: {
   children: React.ReactNode;
   className?: string;
   background?: "white" | "gray";
+  fadeTopBorders?: boolean;
 }) {
-
   return (
-    <section className={`border-x border-gray-200 ${className}`}>
+    <section className={`relative ${fadeTopBorders ? "" : "border-x border-gray-200"} ${className}`}>
+      {fadeTopBorders ? (
+        <>
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-px" style={heroBorderFadeStyle} />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-px" style={heroBorderFadeStyle} />
+        </>
+      ) : null}
       <div className="mx-auto max-w-[1200px] px-4 md:px-8">{children}</div>
     </section>
   );
@@ -93,10 +105,17 @@ function HomeComponent() {
   const { data: session, isPending } = authClient.useSession();
 
   return (
-    <div className="flex flex-col items-center  ">
-      <div className="flex min-h-screen flex-col font-sans text-gray-900 ">
+    <div className="relative flex flex-col items-center overflow-x-clip">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 flex justify-center">
+        {/* <img
+          className="w-screen max-w-none object-cover rotate-180 opacity-70"
+          src="/images/bg.png"
+          alt=""
+        /> */}
+      </div>
+      <div className="relative z-10 flex min-h-screen flex-col font-sans text-gray-900">
         {/* Navigation */}
-        <header className="sticky top-0 z-50 w-full border-b border-gray-100 backdrop-blur supports-[backdrop-filter]:bg-layer-1/60">
+        <header className="sticky bg-white  top-0 z-50 w-full max-w-[1200px] mx-auto rounded-b-2xl border-b border-r border-l border-neutral-200 shadow-[0px_0px_0px_1px_rgba(0,0,0,0.05),0px_4px_16px_0px_rgba(0,0,0,0.1),inset_0_1px_0_0_white]">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
             <div className="flex items-center gap-8">
               <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-90">
@@ -143,120 +162,68 @@ function HomeComponent() {
 
         <main className="flex-1">
           {/* Hero Section */}
-          <SectionWrapper className="py-16 md:py-20">
-            <div className="grid gap-12 lg:grid-cols-2 lg:gap-8">
-              {/* Left Column - Text */}
-              <div className="flex flex-col justify-center">
-                <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border-gray-200 bg-layer-1 px-3 py-1 text-sm text-gray-600">
-                  <span>Now with AI-powered SEO</span>
-                  <ChevronRight className="h-3 w-3" />
-                </div>
-
-                <h1 className="mb-6 text-4xl font-display leading-tight sm:text-5xl lg:text-5xl">
-                  The simpler way to
-                  <br />
-                  build your business
-                  <br />
-                  website
-                </h1>
-
-                <p className="mb-8 max-w-md text-lg text-gray-600">
-                  An intuitive, all-in-one platform for small business owners to create, manage, and grow their online presence. No technical skills required.
-                </p>
-
-                <div className="flex flex-col gap-3 sm:max-w-sm">
-                  <Button asChild className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary text-white hover:bg-primary/90">
-                    <Link to="/login">
-                      <Globe className="h-5 w-5" />
-                      Start Building for Free
-                    </Link>
-                  </Button>
-                  <Button variant="outline" className="flex h-12 w-full items-center justify-center gap-2 rounded-lg border-gray-200">
-                    Watch demo
-                    <Play className="h-4 w-4" />
-                  </Button>
-                </div>
-
-                <p className="mt-4 text-sm text-gray-500">No credit card required • Free forever for 1 site</p>
-
-                {/* Trust Badges */}
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <div className="flex items-center gap-1">
-                    <div className="flex">
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      ))}
-                    </div>
-                    <span className="ml-2 text-sm text-gray-600">4.9/5 from 2,000+ businesses</span>
-                  </div>
-                </div>
+          <SectionWrapper className="py-20 md:py-28" fadeTopBorders>
+            <div className="mx-auto max-w-4xl text-center">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-layer-1 px-4 py-1.5 text-sm text-gray-600">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <span>Now with AI-powered SEO</span>
+                <ChevronRight className="h-3 w-3" />
               </div>
 
-              {/* Right Column - Website Builder Preview */}
-              <div className="flex items-center justify-center lg:justify-end">
-                <div className="flex gap-4">
-                  {/* Website Preview Card */}
-                  <div className="w-72 rounded-xl border-gray-200 bg-layer-1 p-4 shadow-lg">
-                    <div className="mb-4 flex items-center gap-2">
-                      <div className="h-3 w-3 rounded-full bg-red-400" />
-                      <div className="h-3 w-3 rounded-full bg-yellow-400" />
-                      <div className="h-3 w-3 rounded-full bg-green-400" />
-                      <div className="ml-2 flex-1 rounded bg-gray-100 px-3 py-1 text-xs text-gray-500">
-                        bobsautorepair.com
-                      </div>
-                    </div>
-                    <div className="mb-4 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 p-4 text-white">
-                      <p className="text-lg font-bold">Bob's Auto Repair</p>
-                      <p className="text-sm opacity-90">Quality service since 1995</p>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="flex gap-2">
-                        {["Home", "Services", "About", "Contact"].map((page) => (
-                          <span key={page} className="rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                            {page}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="h-16 rounded bg-layer-1 p-2">
-                        <div className="mb-1 h-2 w-3/4 rounded bg-gray-200" />
-                        <div className="mb-1 h-2 w-full rounded bg-gray-200" />
-                        <div className="h-2 w-1/2 rounded bg-gray-200" />
-                      </div>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-1 text-green-600">
-                        <span className="h-2 w-2 rounded-full bg-green-500" />
-                        Published
-                      </span>
-                      <span className="text-gray-500">Last edited 2h ago</span>
-                    </div>
-                  </div>
+              <h1 className="mb-6 text-5xl font-display leading-[1.1] tracking-tight sm:text-6xl lg:text-7xl">
+                Your business deserves
+                <br />
+                a website that works.
+              </h1>
 
-                  {/* Analytics Preview */}
-                  <div className="hidden w-48 rounded-xl border-gray-200 bg-layer-1 p-4 shadow-lg md:block">
-                    <p className="mb-4 text-sm font-semibold">This Week</p>
-                    <div className="space-y-4">
-                      <div>
-                        <p className="text-2xl font-bold">1,247</p>
-                        <p className="text-xs text-gray-500">Visitors</p>
-                        <p className="text-xs text-green-600">↑ 23% vs last week</p>
-                      </div>
-                      <div>
-                        <p className="text-2xl font-bold">89</p>
-                        <p className="text-xs text-gray-500">Contact Forms</p>
-                        <p className="text-xs text-green-600">↑ 12% vs last week</p>
-                      </div>
-                      <div className="flex gap-1">
-                        {[40, 65, 45, 80, 60, 90, 75].map((h, i) => (
-                          <div
-                            key={i}
-                            className="flex-1 rounded-t bg-primary/80"
-                            style={{ height: `${h}px` }}
-                          />
-                        ))}
-                      </div>
-                    </div>
+              <p className="mx-auto mb-10 max-w-2xl text-xl leading-relaxed text-gray-600">
+                All-in-one platform for small businesses to create, manage, and grow their online presence. Built-in analytics, branding, AI-powered SEO, and visual editing — no technical expertise required.
+              </p>
+
+              <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Button asChild className="flex h-12 items-center justify-center gap-2 rounded-lg bg-gray-900 px-8 text-white hover:bg-gray-800">
+                  <Link to="/login">
+                    <Globe className="h-5 w-5" />
+                    Start Building for Free
+                  </Link>
+                </Button>
+                <Button variant="outline" className="flex h-12 items-center justify-center gap-2 rounded-lg border-gray-200 px-8">
+                  <Play className="h-4 w-4" />
+                  Watch demo
+                </Button>
+              </div>
+
+              <p className="mt-4 text-sm text-gray-500">No credit card required • Free forever for 1 site</p>
+
+              {/* Social Proof */}
+              <div className="mt-12 flex flex-col items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <div className="flex">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                    ))}
                   </div>
+                  <span className="text-sm font-medium text-gray-700">4.9/5</span>
+                  <span className="text-sm text-gray-500">from 2,000+ businesses</span>
+                </div>
+
+                {/* Feature Pills */}
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {[
+                    { icon: <Zap className="h-3.5 w-3.5" />, label: "5 min setup" },
+                    { icon: <Shield className="h-3.5 w-3.5" />, label: "Free SSL" },
+                    { icon: <Smartphone className="h-3.5 w-3.5" />, label: "Mobile ready" },
+                    { icon: <Search className="h-3.5 w-3.5" />, label: "AI SEO" },
+                    { icon: <BarChart3 className="h-3.5 w-3.5" />, label: "Analytics" },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-layer-1 px-3 py-1.5 text-xs font-medium text-gray-600"
+                    >
+                      {item.icon}
+                      {item.label}
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -299,7 +266,7 @@ function HomeComponent() {
                 Build your website in 3 simple steps
               </h2>
               <p className="mx-auto max-w-2xl text-gray-600">
-                No coding required. No design skills needed. Just your ideas and a few minutes.
+                Intuitive visual editor. No coding. No design skills needed.
               </p>
               <div className="mt-6 flex justify-center gap-3">
                 <Button asChild className="rounded-lg bg-gray-900 text-white hover:bg-gray-800">
@@ -385,7 +352,7 @@ function HomeComponent() {
               </div>
               <h2 className="mb-4 text-3xl font-medium sm:text-4xl">Everything you need to succeed online</h2>
               <p className="mx-auto max-w-2xl text-gray-600">
-                From beautiful websites to powerful analytics, we've got all the tools to help your business thrive.
+                Sites, pages, analytics, branding, AI SEO, and forms — all in one place.
               </p>
               <div className="mt-6 flex justify-center gap-3">
                 <Button asChild className="rounded-lg bg-gray-900 text-white hover:bg-gray-800">
@@ -651,12 +618,19 @@ function HomeComponent() {
                   <h3 className="mb-1 font-semibold">Scheduling</h3>
                   <p className="text-sm text-gray-600">Let customers book appointments online.</p>
                 </div>
-                <div className="col-span-2 rounded-2xl border-gray-200 bg-layer-1 p-6">
+                <div className="rounded-2xl border-gray-200 bg-layer-1 p-6">
                   <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-green-100">
                     <Users className="h-6 w-6 text-green-600" />
                   </div>
                   <h3 className="mb-1 font-semibold">Customer CRM</h3>
                   <p className="text-sm text-gray-600">Manage contacts and send newsletters to stay connected with your customers.</p>
+                </div>
+                <div className="rounded-2xl border-gray-200 bg-layer-1 p-6">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100">
+                    <FileText className="h-6 w-6 text-purple-600" />
+                  </div>
+                  <h3 className="mb-1 font-semibold">Form Builder</h3>
+                  <p className="text-sm text-gray-600">Visual form builder for lead capture and customer inquiries.</p>
                 </div>
               </div>
             </div>
@@ -923,7 +897,7 @@ function HomeComponent() {
             <div className="mt-12 border-t border-gray-100 pt-8">
               <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
                 <p className="text-sm text-gray-500">
-                  © {new Date().getFullYear()} SME Suite. All rights reserved.
+                  © {new Date().getFullYear()} SME Suite. Made with ❤️ All rights reserved.
                 </p>
                 <div className="flex items-center gap-4">
                   <a href="https://github.com" className="text-gray-400 hover:text-gray-600">

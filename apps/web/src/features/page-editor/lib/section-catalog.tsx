@@ -1,0 +1,86 @@
+import React from "react";
+import { type LucideIcon, Sparkles, Navigation2, LayoutGrid, MessageSquareQuote, BarChart3, Image, Phone, CreditCard, LayoutTemplate, Footprints } from "lucide-react";
+import type { SidebarDialogItem } from "@/components/sidebar-dialog";
+import { sectionRegistry, type SectionType, type SectionVariantId, getRegistryEntry } from "@sme-suite/editor-content";
+import { SectionPreviewRenderer } from "../components/section/section-preview-renderer";
+
+const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
+    hero: Sparkles,
+    navbar: Navigation2,
+    features: LayoutGrid,
+    testimonials: MessageSquareQuote,
+    stats: BarChart3,
+    logos: Image,
+    cta: CreditCard,
+    content: LayoutTemplate,
+    footer: Footprints,
+    gallery: Image,
+    pricing: CreditCard,
+    contact: Phone,
+};
+
+const SECTION_TYPE_LABEL_MAP: Record<string, string> = {
+    hero: "Hero",
+    navbar: "Navigation",
+    features: "Features",
+    testimonials: "Testimonials",
+    stats: "Stats",
+    logos: "Logos",
+    cta: "Call to Action",
+    content: "Content",
+    footer: "Footer",
+    gallery: "Gallery",
+    pricing: "Pricing",
+    contact: "Contact",
+};
+
+function VariantGrid({ sectionType, onSelect }: { sectionType: SectionType, onSelect: (variantId: SectionVariantId) => void }) {
+    const variants = (sectionRegistry as any)[sectionType] as Record<string, { label: string }>;
+    const variantEntries = Object.entries(variants);
+
+    if (variantEntries.length === 0) {
+        return <p className="text-sm text-muted-foreground">No variants available.</p>;
+    }
+
+    return (
+        <div className="grid grid-cols-2 gap-4">
+            {variantEntries.map(([variant, entry]) => {
+                const variantId = `${sectionType}-${variant}` as SectionVariantId;
+                return (
+                    <button
+                        key={variant}
+                        type="button"
+                        className="group relative flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white text-left transition-shadow"
+                        onClick={() => onSelect(variantId)}
+                    >
+                        <div className="pointer-events-none overflow-hidden">
+                            <SectionPreviewRenderer variantId={variantId} />
+                        </div>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
+
+export function createSectionCatalogItems(
+    registry: typeof sectionRegistry,
+    onSelect: (variantId: SectionVariantId) => void,
+): SidebarDialogItem[] {
+    const items: SidebarDialogItem[] = [];
+
+    for (const sectionType of Object.keys(registry) as SectionType[]) {
+        const icon = SECTION_TYPE_ICON_MAP[sectionType] ?? LayoutTemplate;
+        const label = SECTION_TYPE_LABEL_MAP[sectionType] ?? sectionType;
+
+        items.push({
+            id: sectionType,
+            label,
+            icon,
+            content: <VariantGrid sectionType={sectionType} onSelect={onSelect} />,
+        });
+    }
+
+    return items;
+}
+

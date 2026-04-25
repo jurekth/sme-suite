@@ -6,11 +6,8 @@ import {
 } from '../shared';
 
 export interface HeroCenteredSectionProps {
-  fullHeight?: boolean;
-  backgroundImage?: string;
-  sectionSpacing?: SectionSpacingPreset;
-  paddingTop?: number;
-  paddingBottom?: number;
+  fullHeight: boolean;
+  sectionSpacing: SectionSpacingPreset;
 }
 
 export interface HeroCenteredProps extends HeroCenteredSectionProps {
@@ -22,10 +19,7 @@ export interface HeroCenteredProps extends HeroCenteredSectionProps {
 
 export const HeroCentered: React.FC<HeroCenteredProps> = ({
   fullHeight,
-  sectionSpacing = 'xl',
-  paddingTop,
-  paddingBottom,
-  backgroundImage,
+  sectionSpacing,
   announcementSlot,
   headingSlot,
   bodySlot,
@@ -33,17 +27,13 @@ export const HeroCentered: React.FC<HeroCenteredProps> = ({
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
     fullHeight,
-    backgroundImage,
     sectionSpacing,
-    paddingTop,
-    paddingBottom,
   };
 
   return (
     <SectionSurface
       as="div"
       {...baseProps}
-      backgroundImageOverlay="linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.78))"
       contentWidth="2xl"
       className="overflow-hidden"
     >

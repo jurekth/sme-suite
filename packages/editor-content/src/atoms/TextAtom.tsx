@@ -29,8 +29,9 @@ export type TextAtomProps =
   });
 
 const HEADING_SIZE_CLASSES = {
-  L: 'text-[length:var(--text-theme-xl)] leading-[0.95]',
-  XL: 'text-[length:var(--text-theme-2xl)] tracking-tight leading-[1.1] font-semibold',
+  lg: 'text-theme-heading-3 tracking-tight leading-[1.05] font-medium font-theme-body',
+  xl: 'text-theme-heading-2 tracking-tight leading-[1.05] font-medium font-theme-body',
+  '2xl': 'text-theme-heading-1 tracking-tight leading-[1.05] font-medium font-theme-display',
 } satisfies Record<HeadingSize, string>;
 
 const PARAGRAPH_SIZE_CLASSES = {
@@ -79,7 +80,7 @@ export const TextAtom: React.FC<TextAtomProps> = (props) => {
     return (
       <p
         className={cn(
-          'm-0 font-semibold uppercase tracking-[0.18em] text-indigo-600',
+          'm-0 font-semibold uppercase tracking-[0.18em]',
           EYEBROW_SIZE_CLASSES[resolvedSize],
           align && ALIGN_CLASSES[align],
           className

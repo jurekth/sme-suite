@@ -156,21 +156,35 @@
   }
 }
 
-:root {
-  --font-theme-display: "Inter", system-ui, sans-serif;
-  --font-theme-body: "Inter", system-ui, sans-serif;
+@theme inline {
+  --font-theme-display: var(--font-theme-display);
+  --font-theme-body: var(--font-theme-body);
 
-  --text-theme-xs: 0.75rem;
-  --text-theme-sm: 0.875rem;
-  --text-theme-base: 1rem;
-  --text-theme-lg: 1.125rem;
-  --text-theme-xl: 1.25rem;
-  --text-theme-2xl: 1.563rem;
-  --text-theme-3xl: 1.953rem;
-  --text-theme-4xl: 2.441rem;
-  --text-theme-5xl: 3.052rem;
-  --text-theme-6xl: 3.815rem;
-  --text-theme-7xl: 4.768rem;
+  --text-theme-heading-1: var(--text-theme-heading-1);
+  --text-theme-heading-2: var(--text-theme-heading-2);
+  --text-theme-heading-3: var(--text-theme-heading-3);
+
+  --text-theme-text-base: var(--text-theme-text-base);
+  --text-theme-text-lg: var(--text-theme-text-lg);
+  --text-theme-text-sm: var(--text-theme-text-sm);
+
+  --color-theme-primary: var(--color-theme-primary);
+  --color-theme-primary-foreground: var(--color-theme-primary-foreground);
+
+}
+
+:root {
+  --text-theme-heading-1: 4.5rem;
+  --text-theme-heading-2: 3.75rem;
+  --text-theme-heading-3: 3rem;
+
+  --text-theme-text-base: 1rem;
+  --text-theme-text-lg: 1.125rem;
+  --text-theme-text-sm: 0.875rem;
+
+  --color-theme-primary: rgb(0, 0, 0);
+  --color-theme-primary-foreground: rgb(255, 255, 255);
+
 }
 
 .canvas-scroll-area [data-slot="scroll-area-viewport"] {

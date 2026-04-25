@@ -21,7 +21,7 @@ interface FloatingWindowState extends FloatingWindowPayload, FloatingWindowCoord
   isPinned: boolean;
   openWindow: (
     config: FloatingWindowPayload &
-      FloatingWindowCoordinates & {
+      Partial<FloatingWindowCoordinates> & {
         owner: string;
         resetPinned?: boolean;
       },
@@ -146,9 +146,22 @@ export function useFloatingWindowController({
       return;
     }
 
+    const state = useFloatingWindowStore.getState();
+
+    // If already open and pinned for this owner, only update payload
+    // so the window stays at the user-dragged position
+    if (state.isOpen && state.owner === owner && state.isPinned) {
+      state.openWindow({
+        owner,
+        resetPinned: false,
+        ...payload,
+      });
+      return;
+    }
+
     const anchorElement = getAnchorElement();
     if (!anchorElement) {
-      useFloatingWindowStore.getState().closeWindow(owner);
+      state.closeWindow(owner);
       return;
     }
 
@@ -158,9 +171,9 @@ export function useFloatingWindowController({
       estimatedHeight,
     });
 
-    useFloatingWindowStore.getState().openWindow({
+    state.openWindow({
       owner,
-      resetPinned: true,
+      resetPinned: false,
       ...coordinates,
       ...payload,
     });
