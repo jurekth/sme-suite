@@ -1,5 +1,9 @@
 import React from 'react';
-import { SectionSurface, type SectionSpacingPreset } from '../shared';
+import {
+  SectionSurface,
+  type SectionSpacingPreset,
+  type SectionSurfaceBaseProps,
+} from '../shared';
 
 export interface TestimonialsGridSectionProps {
   sectionSpacing?: SectionSpacingPreset;
@@ -38,41 +42,43 @@ export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
   headingSlot,
   bodySlot,
 }) => {
+  const baseProps: SectionSurfaceBaseProps = {
+    sectionSpacing,
+  };
+
   return (
     <SectionSurface
-      sectionSpacing={sectionSpacing}
-      className="relative isolate overflow-hidden bg-gray-50 px-6 lg:px-8"
+      {...baseProps}
+      className="overflow-hidden bg-gray-50"
     >
-      <div className="mx-auto max-w-7xl">
-        <div className="mx-auto max-w-2xl text-center">
-          {eyebrowSlot ?? <p className="text-sm/6 font-semibold text-indigo-600">Testimonials</p>}
-          {headingSlot ?? (
-            <h2 className="mt-2 text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
-              Trusted by teams that need a site that actually converts
-            </h2>
-          )}
-          {bodySlot ?? (
-            <p className="mt-6 text-lg text-pretty text-gray-600 sm:text-xl/8">
-              A clean, credible presence helps small businesses turn attention into enquiries, bookings, and repeat
-              customers.
-            </p>
-          )}
-        </div>
+      <div className="mx-auto max-w-2xl text-center">
+        {eyebrowSlot ?? <p className="text-sm/6 font-semibold text-indigo-600">Testimonials</p>}
+        {headingSlot ?? (
+          <h2 className="mt-2 text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
+            Trusted by teams that need a site that actually converts
+          </h2>
+        )}
+        {bodySlot ?? (
+          <p className="mt-6 text-lg text-pretty text-gray-600 sm:text-xl/8">
+            A clean, credible presence helps small businesses turn attention into enquiries, bookings, and repeat
+            customers.
+          </p>
+        )}
+      </div>
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-3">
-          {TESTIMONIALS.map((testimonial) => (
-            <article
-              key={testimonial.name}
-              className="flex h-full flex-col rounded-3xl bg-white p-8 shadow-sm ring-1 ring-gray-900/10"
-            >
-              <p className="text-base/8 text-gray-700">“{testimonial.quote}”</p>
-              <div className="mt-8 border-t border-gray-100 pt-5">
-                <p className="text-sm font-semibold text-gray-900">{testimonial.name}</p>
-                <p className="mt-1 text-sm text-gray-500">{testimonial.role}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+      <div className="mt-16 grid gap-6 lg:grid-cols-3">
+        {TESTIMONIALS.map((testimonial) => (
+          <article
+            key={testimonial.name}
+            className="flex h-full flex-col rounded-3xl bg-white p-8 shadow-sm ring-1 ring-gray-900/10"
+          >
+            <p className="text-base/8 text-gray-700">“{testimonial.quote}”</p>
+            <div className="mt-8 border-t border-gray-100 pt-5">
+              <p className="text-sm font-semibold text-gray-900">{testimonial.name}</p>
+              <p className="mt-1 text-sm text-gray-500">{testimonial.role}</p>
+            </div>
+          </article>
+        ))}
       </div>
     </SectionSurface>
   );

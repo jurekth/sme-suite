@@ -1,4 +1,8 @@
 import React from 'react';
+import {
+  SectionSurface,
+  type SectionSurfaceBaseProps,
+} from '../shared';
 
 export interface HeroSplitSectionProps {
   fullHeight?: boolean;
@@ -20,9 +24,16 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
   actionsSlot,
   mediaSlot,
 }) => {
+  const baseProps: SectionSurfaceBaseProps = {
+    fullHeight,
+  };
+
   return (
-    <div
-      className={`relative isolate mx-auto flex max-w-7xl flex-col items-center gap-x-8 gap-y-10 overflow-hidden px-6 pt-14 lg:flex-row lg:px-8 ${fullHeight ? 'min-h-screen' : ''}`}
+    <SectionSurface
+      as="div"
+      {...baseProps}
+      className="overflow-hidden pt-14"
+      contentClassName="flex flex-col items-center gap-x-8 gap-y-10 lg:flex-row"
     >
       <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56 lg:w-1/2">
         <div className="hidden sm:mb-8 sm:flex sm:justify-center">
@@ -70,7 +81,7 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
           <div className="w-full max-w-lg aspect-[4/3] rounded-2xl bg-gray-900/5 ring-1 ring-gray-900/10" />
         )}
       </div>
-    </div>
+    </SectionSurface>
   );
 };
 

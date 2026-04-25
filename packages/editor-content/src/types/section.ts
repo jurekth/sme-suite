@@ -9,7 +9,7 @@ import {
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
     type NavbarCenteredSectionProps,
-    type SectionSpacingPreset,
+    type SectionSurfaceBaseProps,
     type TestimonialsGridSectionProps,
 } from "./../sections";
 import {
@@ -19,15 +19,7 @@ import {
     type AtomType,
 } from "./atom";
 
-export type SectionBaseProps = {
-    fullHeight?: boolean;
-    backgroundImage?: string;
-    sectionSpacing?: SectionSpacingPreset;
-    /** @deprecated Use `sectionSpacing` instead. */
-    paddingTop?: number;
-    /** @deprecated Use `sectionSpacing` instead. */
-    paddingBottom?: number;
-};
+export type SectionBaseProps = SectionSurfaceBaseProps;
 
 export type SectionBasePropKey = keyof SectionBaseProps;
 

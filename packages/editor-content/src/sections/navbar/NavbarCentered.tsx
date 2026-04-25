@@ -1,4 +1,5 @@
 import React from 'react';
+import { SectionSurface } from '../shared';
 
 export interface NavbarCenteredSectionProps {
 }
@@ -15,8 +16,12 @@ export const NavbarCentered: React.FC<NavbarCenteredProps> = ({
   actionsSlot,
 }) => {
   return (
-    <header className="relative isolate w-full border-b border-gray-900/10 bg-white/90 backdrop-blur-sm">
-      <nav className="mx-auto flex min-h-20 max-w-7xl items-center gap-4 px-6 lg:px-8">
+    <SectionSurface
+      as="header"
+      contentAs="nav"
+      className="border-b border-gray-900/10 bg-white/90 backdrop-blur-sm"
+      contentClassName="flex min-h-20 items-center gap-4"
+    >
         <div className="flex flex-1 items-center">
           <div className="inline-flex items-center gap-3">
             {logoSlot ?? (
@@ -60,8 +65,7 @@ export const NavbarCentered: React.FC<NavbarCenteredProps> = ({
             )}
           </div>
         </div>
-      </nav>
-    </header>
+    </SectionSurface>
   );
 };
 

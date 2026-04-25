@@ -7,6 +7,9 @@ export {
 } from './section-spacing';
 
 export {
+  SECTION_CONTENT_WIDTHS,
   SectionSurface,
+  type SectionContentWidth,
+  type SectionSurfaceBaseProps,
   type SectionSurfaceProps,
 } from './SectionSurface';
