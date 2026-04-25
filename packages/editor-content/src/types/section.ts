@@ -97,7 +97,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Data to enrich your online business",
                                 as: "heading",
-                                size: "3XL",
+                                size: "XL",
                                 align: "center",
                                 pretty: true,
                             },
@@ -182,7 +182,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Data to enrich your online business",
                                 as: "heading",
-                                size: "3XL",
+                                size: "XL",
                                 pretty: true,
                             },
                         },
@@ -278,7 +278,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Explain a complex offer with a single configurable card grid",
                                 as: "heading",
-                                size: "2XL",
+                                size: "XL",
                                 align: "center",
                                 pretty: true,
                             },
@@ -430,7 +430,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Trusted by teams that need a site that actually converts",
                                 as: "heading",
-                                size: "2XL",
+                                size: "XL",
                                 align: "center",
                                 pretty: true,
                             },

@@ -256,6 +256,8 @@ export type AtomPropsMap = {
 
 export type AtomPropsOf<T extends AtomType> = AtomPropsMap[T];
 export type AtomProps = AtomPropsMap[AtomType];
+type DistributivePartial<T> = T extends object ? Partial<T> : never;
+export type AtomPropsInputOf<T extends AtomType> = DistributivePartial<AtomPropsOf<T>>;
 
 export type AtomDraft<T extends AtomType = AtomType> = {
   id: string;
@@ -267,10 +269,13 @@ export type AtomDraft<T extends AtomType = AtomType> = {
   props: AtomPropsOf<T>;
 };
 
-export type AtomSeed<T extends AtomType = AtomType> = {
-  atomType: T;
-  props?: Partial<AtomPropsOf<T>>;
-};
+export type AtomSeed<T extends AtomType = AtomType> =
+  T extends AtomType
+    ? {
+        atomType: T;
+        props?: AtomPropsInputOf<T>;
+      }
+    : never;
 
 function generateAtomId(atomType: AtomType) {
   return `${atomType}-${Math.random().toString(36).substring(2, 9)}`;
@@ -282,7 +287,7 @@ export function createAtom<T extends AtomType>(
     id?: string;
     parentId?: string | null;
     slotName?: string | null;
-    props?: Partial<AtomPropsOf<T>>;
+    props?: AtomPropsInputOf<T>;
     templateKey?: string | null;
   },
 ): AtomDraft<T> {
