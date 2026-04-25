@@ -9,6 +9,8 @@ import {
 } from '../atoms/ButtonAtom';
 import {
   CardsAtom,
+  createCardsAtomItem,
+  createDefaultCardsAtomFields,
   type CardsAtomProps,
 } from '../atoms/CardsAtom';
 import {
@@ -84,6 +86,7 @@ export const atomRegistry = {
   cards: defineAtomEntry<CardsAtomProps>({
     component: CardsAtom,
     defaultProps: {
+      fields: createDefaultCardsAtomFields(),
       mobileColumns: '1',
       tabletColumns: '2',
       desktopColumns: '3',
@@ -91,27 +94,24 @@ export const atomRegistry = {
       align: 'left',
       variant: 'elevated',
       items: [
-        {
-          eyebrow: 'Planning',
-          title: 'Start from the pages customers actually need',
-          body: 'Focus on clarity first so people can understand the offer and take the next step without friction.',
-          ctaLabel: 'Learn more',
-          href: '#',
-        },
-        {
-          eyebrow: 'Messaging',
-          title: 'Use direct language instead of generic marketing copy',
-          body: 'Specific benefits and strong proof points help smaller teams look more credible immediately.',
-          ctaLabel: 'See example',
-          href: '#',
-        },
-        {
-          eyebrow: 'Conversion',
-          title: 'Give every card a clear reason to click',
-          body: 'A simple supporting sentence and clear CTA make card grids useful instead of decorative.',
-          ctaLabel: 'Explore',
-          href: '#',
-        },
+        createCardsAtomItem({
+          eyebrow: { content: 'Planning' },
+          title: { content: 'Start from the pages customers actually need' },
+          body: { content: 'Focus on clarity first so people can understand the offer and take the next step without friction.' },
+          cta: { label: 'Learn more', href: '#' },
+        }),
+        createCardsAtomItem({
+          eyebrow: { content: 'Messaging' },
+          title: { content: 'Use direct language instead of generic marketing copy' },
+          body: { content: 'Specific benefits and strong proof points help smaller teams look more credible immediately.' },
+          cta: { label: 'See example', href: '#' },
+        }),
+        createCardsAtomItem({
+          eyebrow: { content: 'Conversion' },
+          title: { content: 'Give every card a clear reason to click' },
+          body: { content: 'A simple supporting sentence and clear CTA make card grids useful instead of decorative.' },
+          cta: { label: 'Explore', href: '#' },
+        }),
       ],
     },
     label: 'Cards',

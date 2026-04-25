@@ -2,6 +2,11 @@ import React, { useCallback, useState } from "react";
 import { useBuilderStore, useNode } from "../../lib/store";
 import {
     ATOM_REGISTRY,
+    CardsAtom,
+    ImageAtom,
+    type CardsAtomProps,
+    type CardsImageField,
+    type CardsImageValue,
     type ImageAtomProps,
     type VideoAtomProps,
 } from "@sme-suite/editor-content";
@@ -75,6 +80,49 @@ const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
         />
     );
 };
+
+function CardImageWithPresignedUrl({
+    field,
+    value,
+}: {
+    field: CardsImageField;
+    value?: CardsImageValue;
+}) {
+    const { projectId } = useProject();
+    const { data: urlData } = useMediaUrl({
+        projectId,
+        mediaId: value?.mediaId,
+        options: { width: 960, resizeType: "fit" },
+    });
+
+    return (
+        <ImageAtom
+            {...field.sharedProps}
+            mediaId={value?.mediaId}
+            mediaUrl={urlData?.url ?? value?.mediaUrl}
+            alt={value?.alt ?? ""}
+            caption={value?.caption}
+        />
+    );
+}
+
+const CardsWithPresignedUrls: React.FC<CardsAtomProps> = (props) => (
+    <CardsAtom
+        {...props}
+        renderField={({ field, value }) => {
+            if (field.atomType !== "image") {
+                return undefined;
+            }
+
+            return (
+                <CardImageWithPresignedUrl
+                    field={field}
+                    value={value as CardsImageValue | undefined}
+                />
+            );
+        }}
+    />
+);
 
 interface AtomRendererProps {
     nodeId: string;
@@ -173,6 +221,8 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
                 <div className={cn(overlayVisible && "pointer-events-none")}>
                     {node.atomType === 'image' ? (
                         <ImageWithPresignedUrl {...(node.props as ImageAtomProps)} />
+                    ) : node.atomType === 'cards' ? (
+                        <CardsWithPresignedUrls {...(node.props as CardsAtomProps)} />
                     ) : node.atomType === 'video' ? (
                         <VideoWithPresignedUrl {...(node.props as VideoAtomProps)} />
                     ) : AtomComponent ? (

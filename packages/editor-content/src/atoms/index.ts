@@ -17,7 +17,27 @@
 
 export { ButtonAtom, type ButtonAtomProps } from './ButtonAtom';
 export { BadgeAtom, type BadgeAtomProps } from './BadgeAtom';
-export { CardsAtom, type CardsAtomProps, type CardsAtomItem } from './CardsAtom';
+export {
+  CardsAtom,
+  createCardsAtomItem,
+  createDefaultCardsAtomFields,
+  mergeCardsAtomFields,
+  normalizeCardsAtomProps,
+  type CardsAtomFieldId,
+  type CardsAtomFieldTarget,
+  type CardsAtomFields,
+  type CardsAtomItem,
+  type CardsAtomItemValues,
+  type CardsAtomProps,
+  type CardsAtomStructuredItem,
+  type CardsImageField,
+  type CardsImageValue,
+  type CardsLinkField,
+  type CardsLinkValue,
+  type CardsTextField,
+  type CardsTextValue,
+  type LegacyCardsAtomItem,
+} from './CardsAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
 export { TextAtom, type TextAtomProps } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';
