@@ -91,6 +91,10 @@ export type RepeatableFields = Record<string, RepeatableField>;
 
 export type RepeatableFieldId<TFields extends RepeatableFields> = Extract<keyof TFields, string>;
 
+export type RepeatableTextFieldId<TFields extends RepeatableFields> = Extract<{
+  [TFieldId in keyof TFields]: TFields[TFieldId] extends RepeatableTextField ? TFieldId : never;
+}[keyof TFields], string>;
+
 export type RepeatableValueOf<TField extends RepeatableField> =
   TField extends RepeatableFieldBase<'text' | 'image' | 'link', object, infer TValue> ? TValue : never;
 
@@ -169,6 +173,10 @@ export function defineRepeatableFields<const TFields extends RepeatableFields>(
   fields: TFields,
 ): TFields {
   return fields;
+}
+
+export function isRepeatableTextField(field: RepeatableField): field is RepeatableTextField {
+  return field.atomType === 'text';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -335,6 +343,30 @@ export function patchRepeatableItemValue<
       },
     };
   });
+}
+
+export function getRepeatableTextValue<
+  TFields extends RepeatableFields,
+  TFieldId extends RepeatableTextFieldId<TFields>,
+>(
+  item: RepeatableItem<TFields>,
+  fieldId: TFieldId,
+): RepeatableTextValue | undefined {
+  return item.values[fieldId] as RepeatableTextValue | undefined;
+}
+
+export function patchRepeatableTextValue<
+  TFields extends RepeatableFields,
+  TFieldId extends RepeatableTextFieldId<TFields>,
+>(
+  items: readonly RepeatableItem<TFields>[],
+  itemId: string,
+  fieldId: TFieldId,
+  content: string,
+): RepeatableItem<TFields>[] {
+  return patchRepeatableItemValue(items, itemId, fieldId, {
+    content,
+  } as unknown as Partial<RepeatableValueFor<TFields, TFieldId>>);
 }
 
 export function renderRepeatableField<TFields extends RepeatableFields>({

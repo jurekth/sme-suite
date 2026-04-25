@@ -40,7 +40,7 @@ export {
   type LegacyCardsAtomItem,
 } from './CardsAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
-export { TextAtom, type TextAtomProps } from './TextAtom';
+export { TextAtom, getTextAtomRenderSpec, type TextAtomProps, type TextAtomRenderSpec } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';
 export { VideoAtom, type VideoAtomProps } from './VideoAtom';
 export { IconAtom, type IconAtomProps } from './IconAtom';

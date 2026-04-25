@@ -51,66 +51,77 @@ const ALIGN_CLASSES = {
   right: 'text-right',
 } satisfies Record<TextAlign, string>;
 
-export const TextAtom: React.FC<TextAtomProps> = (props) => {
-  const { content, align, pretty = false, className } = props;
+export interface TextAtomRenderSpec {
+  element: 'h2' | 'p';
+  className: string;
+  textType: 'heading' | 'paragraph' | 'eyebrow';
+  textSize: HeadingSize | ParagraphSize | EyebrowSize;
+}
+
+export function getTextAtomRenderSpec(props: TextAtomProps): TextAtomRenderSpec {
+  const { align, pretty = false, className } = props;
 
   if (props.as === 'heading') {
     const resolvedSize = props.size ?? getDefaultTextSize('heading');
 
-    return (
-      <h2
-        className={cn(
-          HEADING_SIZE_CLASSES[resolvedSize],
-          align && ALIGN_CLASSES[align],
-          pretty && 'text-balance',
-          className
-        )}
-        data-atom="text"
-        data-text-type="heading"
-        data-text-size={resolvedSize}
-      >
-        {content}
-      </h2>
-    );
+    return {
+      element: 'h2',
+      className: cn(
+        HEADING_SIZE_CLASSES[resolvedSize],
+        align && ALIGN_CLASSES[align],
+        pretty && 'text-balance',
+        className,
+      ),
+      textType: 'heading',
+      textSize: resolvedSize,
+    };
   }
 
   if (props.as === 'eyebrow') {
     const resolvedSize = props.size ?? getDefaultTextSize('eyebrow');
 
-    return (
-      <p
-        className={cn(
-          'm-0 font-semibold uppercase tracking-[0.18em]',
-          EYEBROW_SIZE_CLASSES[resolvedSize],
-          align && ALIGN_CLASSES[align],
-          className
-        )}
-        data-atom="text"
-        data-text-type="eyebrow"
-        data-text-size={resolvedSize}
-      >
-        {content}
-      </p>
-    );
+    return {
+      element: 'p',
+      className: cn(
+        'm-0 font-semibold uppercase tracking-[0.18em]',
+        EYEBROW_SIZE_CLASSES[resolvedSize],
+        align && ALIGN_CLASSES[align],
+        className,
+      ),
+      textType: 'eyebrow',
+      textSize: resolvedSize,
+    };
   }
 
   const resolvedSize = props.size ?? getDefaultTextSize('paragraph');
 
+  return {
+    element: 'p',
+    className: cn(
+      'm-0 text-neutral-600',
+      PARAGRAPH_SIZE_CLASSES[resolvedSize],
+      align && ALIGN_CLASSES[align],
+      pretty && 'text-pretty',
+      className,
+    ),
+    textType: 'paragraph',
+    textSize: resolvedSize,
+  };
+}
+
+export const TextAtom: React.FC<TextAtomProps> = (props) => {
+  const spec = getTextAtomRenderSpec(props);
+  const Element = spec.element;
+
   return (
-    <p
-      className={cn(
-        'm-0 text-neutral-600',
-        PARAGRAPH_SIZE_CLASSES[resolvedSize],
-        align && ALIGN_CLASSES[align],
-        pretty && 'text-pretty',
-        className
-      )}
+    <Element
+      className={spec.className}
       data-atom="text"
-      data-text-type="paragraph"
-      data-text-size={resolvedSize}
+      data-text-type={spec.textType}
+      data-text-size={spec.textSize}
     >
-      {content}
-    </p>
+      {props.content}
+    </Element>
   );
 };
 

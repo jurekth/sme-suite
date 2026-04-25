@@ -4,10 +4,17 @@ import {
     ATOM_REGISTRY,
     CardsAtom,
     ImageAtom,
+    getRepeatableTextValue,
+    isRepeatableTextField,
+    normalizeCardsAtomProps,
+    patchRepeatableTextValue,
     type CardsAtomProps,
+    type CardsAtomFieldDefinitions,
     type CardsImageField,
     type CardsImageValue,
     type ImageAtomProps,
+    type RepeatableTextFieldId,
+    type TextAtomProps,
     type VideoAtomProps,
 } from "@sme-suite/editor-content";
 import { cn } from "@/lib/utils";
@@ -15,6 +22,7 @@ import { isAtomNode } from "@sme-suite/editor-content";
 import { useProject } from "@/hooks/use-project";
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import { Pen } from "lucide-react";
+import { InlineTextEditable } from "../inline-editing/inline-text-editable";
 
 /**
  * Wrapper component that fetches presigned URLs for images stored in the media library.
@@ -106,23 +114,68 @@ function CardImageWithPresignedUrl({
     );
 }
 
-const CardsWithPresignedUrls: React.FC<CardsAtomProps> = (props) => (
-    <CardsAtom
-        {...props}
-        renderField={({ field, value }) => {
-            if (field.atomType !== "image") {
-                return undefined;
-            }
+const CardsWithPresignedUrls: React.FC<{ nodeId: string; props: CardsAtomProps }> = ({
+    nodeId,
+    props,
+}) => {
+    const selectNode = useBuilderStore((state) => state.selectNode);
+    const updateProps = useBuilderStore((state) => state.updateProps);
+    const cards = normalizeCardsAtomProps(props);
 
-            return (
-                <CardImageWithPresignedUrl
-                    field={field}
-                    value={value as CardsImageValue | undefined}
-                />
-            );
-        }}
-    />
-);
+    return (
+        <CardsAtom
+            {...props}
+            renderField={({ item, fieldId, field, value }) => {
+                if (isRepeatableTextField(field)) {
+                    const textFieldId = fieldId as RepeatableTextFieldId<CardsAtomFieldDefinitions>;
+                    const textValue = getRepeatableTextValue(item, textFieldId);
+                    const textProps = {
+                        ...field.sharedProps,
+                        align: field.sharedProps.align ?? props.align ?? "left",
+                        content: textValue?.content ?? "",
+                    } as TextAtomProps;
+
+                    return (
+                        <InlineTextEditable
+                            target={{
+                                type: "repeatableText",
+                                nodeId,
+                                itemId: item.id,
+                                fieldId: textFieldId,
+                            }}
+                            value={textValue?.content ?? ""}
+                            textProps={textProps}
+                            placeholder={field.label}
+                            onTargetFocus={() => selectNode(nodeId)}
+                            onCommit={(content) => {
+                                updateProps(nodeId, {
+                                    fields: cards.fields,
+                                    items: patchRepeatableTextValue(
+                                        cards.items,
+                                        item.id,
+                                        textFieldId,
+                                        content,
+                                    ),
+                                });
+                            }}
+                        />
+                    );
+                }
+
+                if (field.atomType !== "image") {
+                    return undefined;
+                }
+
+                return (
+                    <CardImageWithPresignedUrl
+                        field={field}
+                        value={value as CardsImageValue | undefined}
+                    />
+                );
+            }}
+        />
+    );
+};
 
 interface AtomRendererProps {
     nodeId: string;
@@ -131,6 +184,7 @@ interface AtomRendererProps {
 export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
     const node = useNode(nodeId);
     const selectNode = useBuilderStore((state) => state.selectNode);
+    const updateProps = useBuilderStore((state) => state.updateProps);
     const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
 
     const [isEditing, setIsEditing] = useState(false);
@@ -150,7 +204,8 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
 
     const isSelected = selectedNodeId === nodeId;
     const isTextAtom = node.atomType === "text";
-    const showEditOverlay = !isTextAtom && !isEditing;
+    const supportsInlineEditing = isTextAtom || node.atomType === "cards";
+    const showEditOverlay = !supportsInlineEditing && !isEditing;
     const overlayVisible = showEditOverlay && (isHovered || isSelected);
 
     const AtomComponent = ATOM_REGISTRY[node.atomType as keyof typeof ATOM_REGISTRY];
@@ -221,8 +276,16 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
                 <div className={cn(overlayVisible && "pointer-events-none")}>
                     {node.atomType === 'image' ? (
                         <ImageWithPresignedUrl {...(node.props as ImageAtomProps)} />
+                    ) : node.atomType === 'text' ? (
+                        <InlineTextEditable
+                            target={{ type: "atomText", nodeId }}
+                            value={(node.props as TextAtomProps).content}
+                            textProps={node.props as TextAtomProps}
+                            onTargetFocus={() => selectNode(nodeId)}
+                            onCommit={(content) => updateProps(nodeId, { content })}
+                        />
                     ) : node.atomType === 'cards' ? (
-                        <CardsWithPresignedUrls {...(node.props as CardsAtomProps)} />
+                        <CardsWithPresignedUrls nodeId={nodeId} props={node.props as CardsAtomProps} />
                     ) : node.atomType === 'video' ? (
                         <VideoWithPresignedUrl {...(node.props as VideoAtomProps)} />
                     ) : AtomComponent ? (
