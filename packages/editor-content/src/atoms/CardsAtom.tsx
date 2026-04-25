@@ -4,7 +4,6 @@ import type {
   CardsAtomColumnCount,
   CardsGap,
   CardsVariant,
-  LegacyCardsAtomColumnCount,
 } from './options';
 
 export interface CardsAtomItem {
@@ -17,9 +16,12 @@ export interface CardsAtomItem {
 
 export interface CardsAtomProps {
   items: CardsAtomItem[];
-  columns?: LegacyCardsAtomColumnCount;
+  columns?: CardsAtomColumnCount;
+  /** @deprecated Use `columns` instead. */
   mobileColumns?: CardsAtomColumnCount;
+  /** @deprecated Use `columns` instead. */
   tabletColumns?: CardsAtomColumnCount;
+  /** @deprecated Use `columns` instead. */
   desktopColumns?: CardsAtomColumnCount;
   gap?: CardsGap;
   align?: CardsAlign;
@@ -27,11 +29,12 @@ export interface CardsAtomProps {
   className?: string;
 }
 
-const LEGACY_GRID_CLASSES = {
+const SINGLE_PROP_GRID_CLASSES = {
+  '1': 'grid-cols-1',
   '2': 'grid-cols-1 md:grid-cols-2',
   '3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   '4': 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4',
-} satisfies Record<LegacyCardsAtomColumnCount, string>;
+} satisfies Record<CardsAtomColumnCount, string>;
 
 const BASE_GRID_CLASSES: Record<CardsAtomColumnCount, string> = {
   '1': 'grid-cols-1',
@@ -80,19 +83,19 @@ function getResponsiveColumns({
   tabletColumns,
   desktopColumns,
 }: Pick<CardsAtomProps, 'columns' | 'mobileColumns' | 'tabletColumns' | 'desktopColumns'>) {
-  const hasExplicitResponsiveColumns = Boolean(mobileColumns || tabletColumns || desktopColumns);
+  const hasLegacyResponsiveColumns = Boolean(mobileColumns || tabletColumns || desktopColumns);
 
-  if (!hasExplicitResponsiveColumns) {
-    const legacyColumns = columns ?? '3';
+  if (!hasLegacyResponsiveColumns) {
+    const resolvedColumns = columns ?? '3';
     return {
-      gridClasses: LEGACY_GRID_CLASSES[legacyColumns],
+      gridClasses: SINGLE_PROP_GRID_CLASSES[resolvedColumns],
       mobile: '1',
-      tablet: '2',
-      desktop: legacyColumns,
+      tablet: resolvedColumns === '1' ? '1' : '2',
+      desktop: resolvedColumns,
     };
   }
 
-  const resolvedDesktop = desktopColumns ?? columns ?? '3';
+  const resolvedDesktop = desktopColumns ?? tabletColumns ?? mobileColumns ?? columns ?? '3';
   const resolvedTablet =
     tabletColumns ??
     (resolvedDesktop === '1' ? '1' : '2');

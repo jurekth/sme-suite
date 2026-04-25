@@ -316,9 +316,7 @@ export const sectionRegistry = {
                         {
                             atomType: "cards",
                             props: {
-                                mobileColumns: "1",
-                                tabletColumns: "2",
-                                desktopColumns: "3",
+                                columns: "3",
                                 gap: "md",
                                 align: "left",
                                 variant: "elevated",

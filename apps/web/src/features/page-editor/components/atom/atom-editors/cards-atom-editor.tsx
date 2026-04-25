@@ -5,7 +5,6 @@ import {
     CARDS_COLUMN_OPTIONS,
     CARDS_GAP_OPTIONS,
     CARDS_VARIANT_OPTIONS,
-    type CardsAtomColumnCount,
 } from "@sme-suite/editor-content";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, PencilLine } from "lucide-react";
@@ -18,12 +17,12 @@ import type { AtomEditorProps } from "./types";
 export function CardsAtomEditor({ node, updateProp, updateProps }: AtomEditorProps<"cards">) {
     const items = node.props.items ?? [];
     const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
-    const legacyColumns = node.props.columns ?? "3";
-    const mobileColumns = node.props.mobileColumns ?? "1";
-    const desktopColumns = node.props.desktopColumns ?? legacyColumns;
-    const tabletColumns =
+    const columns =
+        node.props.columns ??
+        node.props.desktopColumns ??
         node.props.tabletColumns ??
-        (desktopColumns === "1" ? "1" : "2");
+        node.props.mobileColumns ??
+        "3";
 
     useEffect(() => {
         setSelectedItemIndex(null);
@@ -38,18 +37,6 @@ export function CardsAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
             setSelectedItemIndex(null);
         }
     }, [items.length, selectedItemIndex]);
-
-    const updateResponsiveColumns = (
-        patch: Partial<Record<"mobileColumns" | "tabletColumns" | "desktopColumns", CardsAtomColumnCount>>,
-    ) => {
-        updateProps({
-            columns: undefined,
-            mobileColumns,
-            tabletColumns,
-            desktopColumns,
-            ...patch,
-        });
-    };
 
     const updateItem = (index: number, patch: Partial<(typeof items)[number]>) => {
         const nextItems = items.map((item, itemIndex) =>
@@ -98,24 +85,19 @@ export function CardsAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
         <>
             <AtomEditorSection
                 title="Layout"
-                description="Control the card grid for mobile, tablet, and desktop independently."
+                description="Control the desktop column count while smaller breakpoints stay automatic."
             >
                 <ButtonGroupInput
-                    label="Mobile Columns"
-                    value={mobileColumns}
-                    onChange={(value) => updateResponsiveColumns({ mobileColumns: value })}
-                    options={CARDS_COLUMN_OPTIONS}
-                />
-                <ButtonGroupInput
-                    label="Tablet Columns"
-                    value={tabletColumns}
-                    onChange={(value) => updateResponsiveColumns({ tabletColumns: value })}
-                    options={CARDS_COLUMN_OPTIONS}
-                />
-                <ButtonGroupInput
-                    label="Desktop Columns"
-                    value={desktopColumns}
-                    onChange={(value) => updateResponsiveColumns({ desktopColumns: value })}
+                    label="Columns"
+                    value={columns}
+                    onChange={(value) =>
+                        updateProps({
+                            columns: value,
+                            mobileColumns: undefined,
+                            tabletColumns: undefined,
+                            desktopColumns: undefined,
+                        })
+                    }
                     options={CARDS_COLUMN_OPTIONS}
                 />
                 <AtomEditorFieldList
