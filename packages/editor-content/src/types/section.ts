@@ -9,6 +9,7 @@ import {
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
     type NavbarCenteredSectionProps,
+    type SectionSpacingPreset,
     type TestimonialsGridSectionProps,
 } from "./../sections";
 import {
@@ -21,6 +22,11 @@ import {
 export type SectionBaseProps = {
     fullHeight?: boolean;
     backgroundImage?: string;
+    sectionSpacing?: SectionSpacingPreset;
+    /** @deprecated Use `sectionSpacing` instead. */
+    paddingTop?: number;
+    /** @deprecated Use `sectionSpacing` instead. */
+    paddingBottom?: number;
 };
 
 export type SectionBasePropKey = keyof SectionBaseProps;
@@ -61,12 +67,13 @@ export function defineSectionEntry<
 
 export const sectionRegistry = {
     hero: {
-        centered: defineSectionEntry<HeroCenteredSectionProps, typeof HeroCentered, ["fullHeight"]>({
+        centered: defineSectionEntry<HeroCenteredSectionProps, typeof HeroCentered, ["fullHeight", "sectionSpacing"]>({
             component: HeroCentered,
             defaultProps: {
-                fullHeight: true,
+                fullHeight: false,
+                sectionSpacing: "xl",
             },
-            baseProps: ["fullHeight"] as const,
+            baseProps: ["fullHeight", "sectionSpacing"] as const,
             label: "Hero",
             slots: [
                 {
@@ -97,7 +104,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Data to enrich your online business",
                                 as: "heading",
-                                size: "XL",
+                                size: "L",
                                 align: "center",
                                 pretty: true,
                             },
@@ -245,9 +252,12 @@ export const sectionRegistry = {
         }),
     },
     features: {
-        cards: defineSectionEntry<FeaturesCardsSectionProps>({
+        cards: defineSectionEntry<FeaturesCardsSectionProps, typeof FeaturesCards, ["sectionSpacing"]>({
             component: FeaturesCards,
-            defaultProps: {},
+            defaultProps: {
+                sectionSpacing: "large",
+            },
+            baseProps: ["sectionSpacing"] as const,
             label: "Features",
             slots: [
                 {
@@ -312,7 +322,9 @@ export const sectionRegistry = {
                         {
                             atomType: "cards",
                             props: {
-                                columns: "3",
+                                mobileColumns: "1",
+                                tabletColumns: "2",
+                                desktopColumns: "3",
                                 gap: "md",
                                 align: "left",
                                 variant: "elevated",
@@ -397,9 +409,12 @@ export const sectionRegistry = {
         }),
     },
     testimonials: {
-        grid: defineSectionEntry<TestimonialsGridSectionProps>({
+        grid: defineSectionEntry<TestimonialsGridSectionProps, typeof TestimonialsGrid, ["sectionSpacing"]>({
             component: TestimonialsGrid,
-            defaultProps: {},
+            defaultProps: {
+                sectionSpacing: "large",
+            },
+            baseProps: ["sectionSpacing"] as const,
             label: "Testimonials",
             slots: [
                 {

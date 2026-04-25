@@ -1,8 +1,14 @@
 import React from 'react';
+import { SectionSurface, type SectionSpacingPreset } from '../shared';
 
 export interface HeroCenteredSectionProps {
   fullHeight?: boolean;
   backgroundImage?: string;
+  sectionSpacing?: SectionSpacingPreset;
+  /** @deprecated Use `sectionSpacing` instead. */
+  paddingTop?: number;
+  /** @deprecated Use `sectionSpacing` instead. */
+  paddingBottom?: number;
 }
 
 export interface HeroCenteredProps extends HeroCenteredSectionProps {
@@ -14,6 +20,9 @@ export interface HeroCenteredProps extends HeroCenteredSectionProps {
 
 export const HeroCentered: React.FC<HeroCenteredProps> = ({
   fullHeight,
+  sectionSpacing = 'xl',
+  paddingTop,
+  paddingBottom,
   backgroundImage,
   announcementSlot,
   headingSlot,
@@ -22,18 +31,24 @@ export const HeroCentered: React.FC<HeroCenteredProps> = ({
 }) => {
   const backgroundStyle = backgroundImage
     ? {
-        backgroundImage: `linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.78)), url(${backgroundImage})`,
-        backgroundPosition: 'center',
-        backgroundSize: 'cover',
-      }
+      backgroundImage: `linear-gradient(rgba(255,255,255,0.78), rgba(255,255,255,0.78)), url(${backgroundImage})`,
+      backgroundPosition: 'center',
+      backgroundSize: 'cover',
+    }
     : undefined;
 
   return (
-    <div
-      className={`relative isolate overflow-hidden px-6 pt-14 lg:px-8 ${fullHeight ? 'min-h-screen' : ''}`}
-      style={backgroundStyle}
+    <SectionSurface
+      as="div"
+      sectionSpacing={sectionSpacing}
+      className={`relative isolate overflow-hidden px-6 lg:px-8 ${fullHeight ? 'min-h-screen' : ''}`}
+      style={{
+        ...backgroundStyle,
+        paddingTop,
+        paddingBottom,
+      }}
     >
-      <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
+      <div className="mx-auto max-w-2xl">
         <div className="hidden sm:mb-8 sm:flex sm:justify-center">
           {announcementSlot ?? (
             <div className="relative rounded-full px-3 py-1 text-sm/6 text-gray-600 ring-1 ring-gray-900/10 hover:ring-gray-900/20">
@@ -76,7 +91,7 @@ export const HeroCentered: React.FC<HeroCenteredProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </SectionSurface>
   );
 };
 

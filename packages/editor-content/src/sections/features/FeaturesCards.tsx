@@ -1,7 +1,9 @@
 import React from 'react';
 import { CardsAtom, type CardsAtomProps } from '../../atoms/CardsAtom';
+import { SectionSurface, type SectionSpacingPreset } from '../shared';
 
 export interface FeaturesCardsSectionProps {
+  sectionSpacing?: SectionSpacingPreset;
 }
 
 export interface FeaturesCardsProps extends FeaturesCardsSectionProps {
@@ -36,13 +38,17 @@ const FALLBACK_CARDS: CardsAtomProps['items'] = [
 ];
 
 export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
+  sectionSpacing = 'large',
   eyebrowSlot,
   headingSlot,
   bodySlot,
   cardsSlot,
 }) => {
   return (
-    <section className="relative isolate overflow-hidden bg-white px-6 py-24 sm:py-28 lg:px-8">
+    <SectionSurface
+      sectionSpacing={sectionSpacing}
+      className="relative isolate overflow-hidden bg-white px-6 lg:px-8"
+    >
       <div className="mx-auto flex max-w-7xl flex-col gap-16">
         <div className="mx-auto max-w-2xl text-center">
           {eyebrowSlot ?? (
@@ -66,7 +72,9 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
           {cardsSlot ?? (
             <CardsAtom
               items={FALLBACK_CARDS}
-              columns="3"
+              mobileColumns="1"
+              tabletColumns="2"
+              desktopColumns="3"
               gap="md"
               align="left"
               variant="elevated"
@@ -74,7 +82,7 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
           )}
         </div>
       </div>
-    </section>
+    </SectionSurface>
   );
 };
 

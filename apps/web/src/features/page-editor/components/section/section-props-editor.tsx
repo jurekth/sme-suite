@@ -1,15 +1,17 @@
-import { Button } from "@/components/ui/button";
 import { BooleanInput } from "../prop-editor/boolean-input";
 import { DebouncedInput } from "../prop-editor/debounced-input";
+import { SelectInput } from "../prop-editor/select-input";
 import {
-    getRegistryEntry,
     getSectionBaseProps,
     isSectionNode,
+    SECTION_SPACING_PRESET_OPTIONS,
     type SectionBasePropKey,
     type SectionBaseProps,
     type SectionNode,
+    type SectionSpacingPreset,
 } from "@sme-suite/editor-content";
 import { useBuilderStore, useNode } from "../../lib/store";
+import { NumberInput } from "../prop-editor/number-input";
 
 const SectionBasePropsEditor = ({ section }: { section: SectionNode }) => {
     const updateSettings = useBuilderStore((state) => state.updateSettings);
@@ -61,6 +63,36 @@ const SectionBasePropsEditor = ({ section }: { section: SectionNode }) => {
                                 />
                             );
 
+                        case "sectionSpacing":
+                            return (
+                                <SelectInput<SectionSpacingPreset>
+                                    key={key}
+                                    label="Section spacing"
+                                    value={baseProps.sectionSpacing ?? ""}
+                                    options={SECTION_SPACING_PRESET_OPTIONS}
+                                    onChange={(value) => updateBaseProp(key, value)}
+                                />
+                            );
+
+                        case "paddingBottom":
+                            return (
+                                <NumberInput
+                                    key={key}
+                                    label="Padding bottom"
+                                    value={baseProps.paddingBottom ?? 0}
+                                    onChange={(value) => updateBaseProp(key, value)}
+                                />
+                            );
+                        case "paddingTop":
+                            return (
+                                <NumberInput
+                                    key={key}
+                                    label="Padding top"
+                                    value={baseProps.paddingTop ?? 0}
+                                    onChange={(value) => updateBaseProp(key, value)}
+                                />
+                            );
+
                         default:
                             return null;
                     }
@@ -72,12 +104,9 @@ const SectionBasePropsEditor = ({ section }: { section: SectionNode }) => {
 
 export const SectionPropsEditor = () => {
     const nodeId = useBuilderStore((state) => state.page.selectedNodeId);
-    const removeNode = useBuilderStore((state) => state.removeNode);
     const node = useNode(nodeId);
 
     if (!node || !isSectionNode(node)) return null;
-
-    const entry = getRegistryEntry(node.variantId);
 
     return (
         <div className="space-y-4">

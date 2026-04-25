@@ -4,6 +4,9 @@ export * from './hero';
 // Features sections
 export * from './features';
 
+// Shared section primitives
+export * from './shared';
+
 // Navbar sections
 export * from './navbar';
 

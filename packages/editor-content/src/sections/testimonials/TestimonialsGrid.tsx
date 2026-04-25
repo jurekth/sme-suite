@@ -1,6 +1,8 @@
 import React from 'react';
+import { SectionSurface, type SectionSpacingPreset } from '../shared';
 
 export interface TestimonialsGridSectionProps {
+  sectionSpacing?: SectionSpacingPreset;
 }
 
 export interface TestimonialsGridProps extends TestimonialsGridSectionProps {
@@ -31,12 +33,16 @@ const TESTIMONIALS = [
 ] as const;
 
 export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
+  sectionSpacing = 'large',
   eyebrowSlot,
   headingSlot,
   bodySlot,
 }) => {
   return (
-    <section className="relative isolate overflow-hidden bg-gray-50 px-6 py-24 sm:py-28 lg:px-8">
+    <SectionSurface
+      sectionSpacing={sectionSpacing}
+      className="relative isolate overflow-hidden bg-gray-50 px-6 lg:px-8"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
           {eyebrowSlot ?? <p className="text-sm/6 font-semibold text-indigo-600">Testimonials</p>}
@@ -68,7 +74,7 @@ export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
           ))}
         </div>
       </div>
-    </section>
+    </SectionSurface>
   );
 };
 
