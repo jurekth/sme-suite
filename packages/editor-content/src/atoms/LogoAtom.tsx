@@ -1,7 +1,5 @@
 import { cn } from '../utils/cn';
-
-export type LogoSize = 'SM' | 'Base' | 'LG';
-export type LogoType = 'Text';
+import type { LogoSize, LogoType } from './options';
 
 export interface LogoAtomProps {
   text?: string;
@@ -13,13 +11,13 @@ const MARK_SIZE_CLASSES = {
   SM: 'size-8 text-xs',
   Base: 'size-9 text-sm',
   LG: 'size-10 text-base',
-} as const;
+} satisfies Record<LogoSize, string>;
 
 const TEXT_SIZE_CLASSES = {
   SM: 'text-sm',
   Base: 'text-base',
   LG: 'text-lg',
-} as const;
+} satisfies Record<LogoSize, string>;
 
 export const LogoAtom: React.FC<LogoAtomProps> = ({
   text = 'Studio North',

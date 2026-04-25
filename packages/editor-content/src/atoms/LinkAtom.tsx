@@ -1,10 +1,11 @@
 import { cn } from '../utils/cn';
+import type { LinkSize, LinkVariant } from './options';
 
 export interface LinkAtomProps {
   label: string;
   href: string;
-  variant?: 'default' | 'muted' | 'primary' | 'underline';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: LinkVariant;
+  size?: LinkSize;
   openInNewTab?: boolean;
   icon?: React.ReactNode;
   className?: string;
@@ -14,14 +15,14 @@ const SIZE_CLASSES = {
   sm: 'text-sm',
   md: 'text-sm',
   lg: 'text-base',
-} as const;
+} satisfies Record<LinkSize, string>;
 
 const VARIANT_CLASSES = {
   default: 'font-semibold text-neutral-950 hover:text-indigo-600',
   muted: 'font-medium text-neutral-500 hover:text-neutral-900',
   primary: 'font-semibold text-indigo-600 hover:text-indigo-500',
   underline: 'font-semibold text-neutral-950 underline decoration-neutral-300 underline-offset-4 hover:text-indigo-600',
-} as const;
+} satisfies Record<LinkVariant, string>;
 
 export const LinkAtom: React.FC<LinkAtomProps> = ({
   label,

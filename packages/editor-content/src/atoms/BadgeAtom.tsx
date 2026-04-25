@@ -1,9 +1,10 @@
 import { cn } from '../utils/cn';
+import type { BadgeSize, BadgeVariant } from './options';
 
 export interface BadgeAtomProps {
   label: string;
-  variant?: 'primary' | 'secondary' | 'accent' | 'outline';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: BadgeVariant;
+  size?: BadgeSize;
   className?: string;
 }
 
@@ -11,14 +12,14 @@ const SIZE_CLASSES = {
   sm: 'px-2.5 py-1 text-[11px]',
   md: 'px-3 py-1.5 text-xs',
   lg: 'px-4 py-2 text-sm',
-} as const;
+} satisfies Record<BadgeSize, string>;
 
 const VARIANT_CLASSES = {
   primary: 'bg-neutral-950 text-white',
   secondary: 'bg-neutral-100 text-neutral-700',
   accent: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100',
   outline: 'bg-white text-neutral-700 ring-1 ring-neutral-200',
-} as const;
+} satisfies Record<BadgeVariant, string>;
 
 export const BadgeAtom: React.FC<BadgeAtomProps> = ({
   label,

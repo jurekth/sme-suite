@@ -1,12 +1,20 @@
 import { cn } from '../utils/cn';
+import type {
+  DividerColor,
+  DividerLength,
+  DividerOrientation,
+  DividerSpacing,
+  DividerThickness,
+  DividerVariant,
+} from './options';
 
 export interface DividerAtomProps {
-  orientation?: 'horizontal' | 'vertical';
-  variant?: 'solid' | 'dashed' | 'dotted';
-  thickness?: 'thin' | 'medium' | 'thick';
-  color?: 'default' | 'muted' | 'primary' | 'accent';
-  length?: 'full' | '3/4' | '1/2' | '1/4';
-  spacing?: 'sm' | 'md' | 'lg';
+  orientation?: DividerOrientation;
+  variant?: DividerVariant;
+  thickness?: DividerThickness;
+  color?: DividerColor;
+  length?: DividerLength;
+  spacing?: DividerSpacing;
   className?: string;
 }
 
@@ -14,33 +22,33 @@ const THICKNESS_CLASSES = {
   thin: 'border-[1px]',
   medium: 'border-2',
   thick: 'border-[3px]',
-} as const;
+} satisfies Record<DividerThickness, string>;
 
 const STYLE_CLASSES = {
   solid: 'border-solid',
   dashed: 'border-dashed',
   dotted: 'border-dotted',
-} as const;
+} satisfies Record<DividerVariant, string>;
 
 const COLOR_CLASSES = {
   default: 'border-neutral-200',
   muted: 'border-neutral-100',
   primary: 'border-indigo-200',
   accent: 'border-sky-200',
-} as const;
+} satisfies Record<DividerColor, string>;
 
 const LENGTH_CLASSES = {
   full: 'w-full',
   '3/4': 'mx-auto w-3/4',
   '1/2': 'mx-auto w-1/2',
   '1/4': 'mx-auto w-1/4',
-} as const;
+} satisfies Record<DividerLength, string>;
 
 const SPACING_CLASSES = {
   sm: 'my-2',
   md: 'my-4',
   lg: 'my-8',
-} as const;
+} satisfies Record<DividerSpacing, string>;
 
 export const DividerAtom: React.FC<DividerAtomProps> = ({
   orientation = 'horizontal',

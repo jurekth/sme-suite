@@ -1,9 +1,10 @@
 import { cn } from '../utils/cn';
+import type { ButtonSize, ButtonVariant } from './options';
 
 export interface ButtonAtomProps {
   label: string;
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   icon?: React.ReactNode;
   onClick?: () => void;
   className?: string;
@@ -14,7 +15,7 @@ const SIZE_CLASSES = {
   sm: 'h-9 px-4 text-sm',
   md: 'h-11 px-5 text-sm',
   lg: 'h-12 px-6 text-base',
-} as const;
+} satisfies Record<ButtonSize, string>;
 
 const VARIANT_CLASSES = {
   primary:
@@ -25,7 +26,7 @@ const VARIANT_CLASSES = {
     'bg-transparent text-neutral-950 ring-1 ring-neutral-200 hover:bg-neutral-50',
   ghost:
     'bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950',
-} as const;
+} satisfies Record<ButtonVariant, string>;
 
 export const ButtonAtom: React.FC<ButtonAtomProps> = ({
   label,

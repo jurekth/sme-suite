@@ -69,17 +69,13 @@
   --font-display: "Cal Sans", sans-serif;
 
   /* User theme colors (theme-* prefix for page builder canvas) */
-  --color-theme-primary: var(--color-theme-primary-raw);
-  --color-theme-primary-foreground: var(--color-theme-primary-foreground-raw);
-  --color-theme-secondary: var(--color-theme-secondary-raw);
-  --color-theme-secondary-foreground: var(--color-theme-secondary-foreground-raw);
-  --color-theme-accent: var(--color-theme-accent-raw);
-  --color-theme-accent-foreground: var(--color-theme-accent-foreground-raw);
-  --color-theme-background: var(--color-theme-background-raw);
-  --color-theme-foreground: var(--color-theme-foreground-raw);
-  --color-theme-muted: var(--color-theme-muted-raw);
-  --color-theme-muted-foreground: var(--color-theme-muted-foreground-raw);
-  --color-theme-border: var(--color-theme-border-raw);
+  --color-theme-display: var(--color-theme-display);
+  --color-theme-body: var(--color-theme-body);
+
+  --spacing-theme-container: var(--spacing-theme-container);
+  --spacing-theme-section: var(--spacing-theme-section);
+
+  --radius-theme: var(--radius-theme);
 
   /* Sidebar colors */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -160,71 +156,21 @@
   }
 }
 
-/* =============================================================================
- * USER THEME VARIABLES (theme-* prefix)
- * 
- * These are the CSS variables for the page builder preview canvas.
- * They use the "theme-" prefix to differentiate from the main app theme.
- * The PageCanvas wrapper sets these dynamically based on the Branding store.
- * 
- * Atoms and sections use Tailwind classes like:
- * - bg-theme-primary, text-theme-primary-foreground
- * - bg-theme-secondary, text-theme-secondary-foreground
- * - bg-theme-accent, text-theme-accent-foreground
- * - bg-theme-background, text-theme-foreground
- * - text-theme-muted-foreground, bg-theme-muted
- * - border-theme-border
- * - rounded-[var(--radius-theme)]
- * 
- * Typography & spacing:
- * - font-family: var(--font-theme-heading), var(--font-theme-body)
- * - font-size: var(--text-theme-base)
- * - padding: var(--spacing-theme-container), var(--spacing-theme-section)
- * ============================================================================= */
-
 :root {
-  /* User theme defaults (will be overridden by PageCanvas) */
-  --color-theme-primary-raw: oklch(0.55 0.2 250);
-  --color-theme-primary-foreground-raw: oklch(1 0 0);
-  --color-theme-secondary-raw: oklch(0.65 0.05 250);
-  --color-theme-secondary-foreground-raw: oklch(0.15 0 0);
-  --color-theme-accent-raw: oklch(0.7 0.18 50);
-  --color-theme-accent-foreground-raw: oklch(0.15 0 0);
-  --color-theme-background-raw: oklch(1 0 0);
-  --color-theme-foreground-raw: oklch(0.15 0 0);
-  --color-theme-muted-raw: oklch(0.96 0 0);
-  --color-theme-muted-foreground-raw: oklch(0.1 0 0);
-  --color-theme-border-raw: oklch(0.9 0 0);
-  --radius-theme: 0.5rem;
-  --font-theme-heading: "Inter", system-ui, sans-serif;
+  --font-theme-display: "Inter", system-ui, sans-serif;
   --font-theme-body: "Inter", system-ui, sans-serif;
-  --text-theme-base: 16px;
-  --spacing-theme-container: 2rem;
-  --spacing-theme-section: 4rem;
 
-  /* Type scale - computed from base size and ratio (default: major-third 1.250) */
   --text-theme-xs: 0.75rem;
-  /* 12px */
   --text-theme-sm: 0.875rem;
-  /* 14px */
   --text-theme-base: 1rem;
-  /* 16px - base */
   --text-theme-lg: 1.125rem;
-  /* 18px */
   --text-theme-xl: 1.25rem;
-  /* 20px - ratio^1 */
   --text-theme-2xl: 1.563rem;
-  /* 25px - ratio^2 */
   --text-theme-3xl: 1.953rem;
-  /* 31.25px - ratio^3 */
   --text-theme-4xl: 2.441rem;
-  /* 39px - ratio^4 */
   --text-theme-5xl: 3.052rem;
-  /* 48.8px - ratio^5 */
   --text-theme-6xl: 3.815rem;
-  /* 61px - ratio^6 */
   --text-theme-7xl: 4.768rem;
-  /* 76.3px - ratio^7 */
 }
 
 .canvas-scroll-area [data-slot="scroll-area-viewport"] {

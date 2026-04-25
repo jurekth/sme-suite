@@ -1,103 +1,117 @@
 import { cn } from '../utils/cn';
+import {
+  getDefaultTextSize,
+  type EyebrowSize,
+  type HeadingSize,
+  type ParagraphSize,
+  type TextAlign,
+} from './options';
 
-export type HeadingSize = 'L' | 'XL' | '2XL' | '3XL';
-export type ParagraphSize = 'SM' | 'Base' | 'LG';
-export type EyebrowSize = 'SM' | 'Base';
-
-export interface TextAtomProps {
+interface TextAtomBaseProps {
   content: string;
-  as?: 'heading' | 'paragraph' | 'eyebrow';
-  size?: HeadingSize | ParagraphSize | EyebrowSize;
-  align?: 'left' | 'center' | 'right';
+  align?: TextAlign;
   pretty?: boolean;
   className?: string;
 }
 
+export type TextAtomProps =
+  | (TextAtomBaseProps & {
+    as: 'heading';
+    size?: HeadingSize;
+  })
+  | (TextAtomBaseProps & {
+    as?: 'paragraph';
+    size?: ParagraphSize;
+  })
+  | (TextAtomBaseProps & {
+    as: 'eyebrow';
+    size?: EyebrowSize;
+  });
+
 const HEADING_SIZE_CLASSES = {
-  L: 'text-3xl sm:text-4xl',
-  XL: 'text-4xl sm:text-5xl',
-  '2XL': 'text-5xl sm:text-6xl',
-  '3XL': 'text-6xl sm:text-7xl',
-} as const;
+  L: 'text-[length:var(--text-theme-xl)] leading-[0.95]',
+  XL: 'text-[length:var(--text-theme-2xl)] tracking-tight leading-[1.1] font-semibold',
+} satisfies Record<HeadingSize, string>;
 
 const PARAGRAPH_SIZE_CLASSES = {
-  SM: 'text-sm leading-6',
-  Base: 'text-base leading-7',
-  LG: 'text-lg leading-8 sm:text-xl',
-} as const;
+  SM: 'text-[length:var(--text-theme-sm)]',
+  Base: 'text-[length:var(--text-theme-base)]',
+  LG: 'text-[length:var(--text-theme-lg)]',
+} satisfies Record<ParagraphSize, string>;
 
 const EYEBROW_SIZE_CLASSES = {
-  SM: 'text-xs',
-  Base: 'text-sm',
-} as const;
+  SM: 'text-[length:var(--text-theme-sm)]',
+  Base: 'text-[length:var(--text-theme-base)]',
+} satisfies Record<EyebrowSize, string>;
 
 const ALIGN_CLASSES = {
   left: 'text-left',
   center: 'text-center',
   right: 'text-right',
-} as const;
+} satisfies Record<TextAlign, string>;
 
-export const TextAtom: React.FC<TextAtomProps> = ({
-  content,
-  as = 'paragraph',
-  size = as === 'heading' ? 'XL' : as === 'eyebrow' ? 'SM' : 'Base',
-  align,
-  pretty = false,
-  className,
-}) => {
-  if (as === 'heading') {
+export const TextAtom: React.FC<TextAtomProps> = (props) => {
+  const { content, align, pretty = false, className } = props;
+
+  if (props.as === 'heading') {
+    const resolvedSize = props.size ?? getDefaultTextSize('heading');
+
     return (
       <h2
         className={cn(
-          'm-0 font-semibold leading-[0.95] tracking-tight text-neutral-950',
-          HEADING_SIZE_CLASSES[size as HeadingSize],
+          HEADING_SIZE_CLASSES[resolvedSize],
           align && ALIGN_CLASSES[align],
           pretty && 'text-balance',
           className
         )}
         data-atom="text"
-        data-text-type={as}
-        data-text-size={size}
+        data-text-type="heading"
+        data-text-size={resolvedSize}
       >
         {content}
       </h2>
     );
   }
 
-  if (as === 'eyebrow') {
+  if (props.as === 'eyebrow') {
+    const resolvedSize = props.size ?? getDefaultTextSize('eyebrow');
+
     return (
       <p
         className={cn(
           'm-0 font-semibold uppercase tracking-[0.18em] text-indigo-600',
-          EYEBROW_SIZE_CLASSES[size as EyebrowSize],
+          EYEBROW_SIZE_CLASSES[resolvedSize],
           align && ALIGN_CLASSES[align],
           className
         )}
         data-atom="text"
-        data-text-type={as}
-        data-text-size={size}
+        data-text-type="eyebrow"
+        data-text-size={resolvedSize}
       >
         {content}
       </p>
     );
   }
 
+  const resolvedSize = props.size ?? getDefaultTextSize('paragraph');
+
   return (
     <p
       className={cn(
         'm-0 text-neutral-600',
-        PARAGRAPH_SIZE_CLASSES[size as ParagraphSize],
+        PARAGRAPH_SIZE_CLASSES[resolvedSize],
         align && ALIGN_CLASSES[align],
         pretty && 'text-pretty',
         className
       )}
       data-atom="text"
-      data-text-type={as}
-      data-text-size={size}
+      data-text-type="paragraph"
+      data-text-size={resolvedSize}
     >
       {content}
     </p>
   );
 };
 
+export type { EyebrowSize, HeadingSize, ParagraphSize, TextAlign } from './options';
 export default TextAtom;

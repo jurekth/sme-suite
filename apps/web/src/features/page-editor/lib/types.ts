@@ -1,138 +1,143 @@
 /**
  * Page Editor - Type Definitions
  *
- * Architecture: Normalized (Flat) State with Slot-Based Content
- * - Nodes are stored in a flat Record<id, Node> lookup table
- * - Tree structure is reconstructed at runtime via parentId references
- * - ALL content (text, images, etc.) is now slot-based for maximum flexibility
- * - Sections have settings (layout config) and slots (content)
- *
- * NOTE: Content model types (ComponentProps, SectionSettings, ComponentVariant,
- * SectionCategory, BuilderNode, etc.) are now owned by @sme-suite/editor-content.
- * This file re-exports them for convenience and adds editor-specific types only.
+ * Re-exports the current shared content model from @sme-suite/editor-content
+ * and keeps a small editor-local compatibility layer for inspector field types.
  */
 
 import type {
+  AtomProps,
+  AtomType,
   Branding,
-  SectionSettings,
   BuilderNode,
+  SectionProps,
 } from '@sme-suite/editor-content';
 
 import {
-  isSectionNode,
-  isSlotItemNode,
-  isComponentNode,
+  isAtomNode,
   isContainerNode,
-} from '@sme-suite/editor-content';
-
-// =============================================================================
-// Re-export canonical content model types from shared package
-// =============================================================================
-
-export type {
-  Branding,
-  TypeScaleRatio,
-  ButtonStyle,
+  isSectionNode,
 } from '@sme-suite/editor-content';
 
 export type {
-  ComponentProps,
-  ComponentSize,
-  TextSize,
-  ButtonVariant,
-  BadgeVariant,
-  LinkVariant,
-  AnyVariant,
-  TextAs,
-  TextAlign,
-  TextWeight,
-  TextColor,
-  DividerOrientation,
-  DividerStyleVariant,
-  VideoProvider,
-  LinkType,
-  SectionSettings,
-} from '@sme-suite/editor-content';
-
-export type {
-  NodeType,
-  StructuredItemType,
+  AtomDraft,
+  AtomNode,
+  AtomProps,
+  AtomPropsMap,
+  AtomPropsOf,
+  AtomSeed,
+  AtomType,
   BaseNode,
-  SectionNode,
-  ComponentNode,
-  SlotItemNode,
-  StructuredSlotState,
-  ContainerNode,
+  Branding,
   BuilderNode,
+  ContainerNode,
   MoveNodePayload,
-  UpdateNodePayload,
+  NodeType,
+  Section,
+  SectionBasePropKey,
+  SectionBaseProps,
+  SectionNode,
+  SectionProps,
+  SectionType,
+  SectionVariantId,
   SlotConstraint,
-  SectionVariantDefinition,
-} from '@sme-suite/editor-content';
-
-export type {
-  PropField,
-  PropFieldType,
-  TextPropField,
-  NumberPropField,
-  BooleanPropField,
-  SelectPropField,
-  ButtonGroupPropField,
-  ColorPropField,
-  SliderPropField,
-  LinkTypePropField,
-  PageSelectPropField,
-  IconSearchPropField,
-} from '@sme-suite/editor-content';
-
-export type {
-  ComponentVariant,
-  SectionCategory,
+  SlotDefinition,
+  UpdateNodePayload,
 } from '@sme-suite/editor-content';
 
 export {
-  isSectionNode,
-  isSlotItemNode,
-  isComponentNode,
+  isAtomNode,
   isContainerNode,
+  isSectionNode,
 } from '@sme-suite/editor-content';
 
-// =============================================================================
-// EDITOR-SPECIFIC TYPES (not in shared package)
-// =============================================================================
+export type ComponentVariant = AtomType;
+export type SectionCategory = string;
 
-/**
- * The complete state shape for the page builder.
- * Uses normalized (flat) storage for O(1) lookups.
- */
+export interface SectionVariantDefinition {
+  variantId: string;
+  label: string;
+}
+
+type PropFieldBase<TKey extends string, TType extends string> = {
+  key: TKey;
+  label: string;
+  type: TType;
+  description?: string;
+};
+
+export interface TextPropField<TKey extends string = string> extends PropFieldBase<TKey, 'text'> {
+  placeholder?: string;
+}
+
+export interface NumberPropField<TKey extends string = string> extends PropFieldBase<TKey, 'number'> {
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+export interface BooleanPropField<TKey extends string = string> extends PropFieldBase<TKey, 'boolean'> {
+}
+
+export type FieldOption<TValue extends string = string> = {
+  value: TValue;
+  label: string;
+};
+
+export interface SelectPropField<TKey extends string = string> extends PropFieldBase<TKey, 'select'> {
+  options: ReadonlyArray<FieldOption>;
+}
+
+export interface ButtonGroupPropField<TKey extends string = string> extends PropFieldBase<TKey, 'button-group'> {
+  options: ReadonlyArray<FieldOption>;
+}
+
+export interface ColorPropField<TKey extends string = string> extends PropFieldBase<TKey, 'color'> {
+}
+
+export interface SliderPropField<TKey extends string = string> extends PropFieldBase<TKey, 'slider'> {
+  min: number;
+  max: number;
+  step?: number;
+}
+
+export interface LinkTypePropField<TKey extends string = string> extends PropFieldBase<TKey, 'link-type'> {
+}
+
+export interface PageSelectPropField<TKey extends string = string> extends PropFieldBase<TKey, 'page-select'> {
+}
+
+export interface IconSearchPropField<TKey extends string = string> extends PropFieldBase<TKey, 'icon-search'> {
+}
+
+export type PropField<TKey extends string = string> =
+  | TextPropField<TKey>
+  | NumberPropField<TKey>
+  | BooleanPropField<TKey>
+  | SelectPropField<TKey>
+  | ButtonGroupPropField<TKey>
+  | ColorPropField<TKey>
+  | SliderPropField<TKey>
+  | LinkTypePropField<TKey>
+  | PageSelectPropField<TKey>
+  | IconSearchPropField<TKey>;
+
+export type PropFieldType = PropField['type'];
+
 export interface BuilderState {
-  /** Global branding/theme settings */
   branding: Branding;
-
-  /** Page data structure */
   page: {
-    /** Ordered array of root-level section IDs */
     rootOrder: string[];
-
-    /**
-     * Normalized node storage.
-     * All nodes (sections and components) stored in a flat lookup table.
-     */
     nodes: Record<string, BuilderNode>;
-
-    /** Currently selected node ID for editing */
     selectedNodeId: string | null;
-
-    /** Currently hovered node ID for hover states */
     hoveredNodeId: string | null;
   };
 }
 
-// =============================================================================
-// LEGACY SUPPORT - Will be removed
-// =============================================================================
+export type ComponentProps = AtomProps;
+export type SectionSettings = SectionProps;
 
 /**
- * @deprecated Use SectionSettings instead. Content is now slot-based.
+ * @deprecated Use SectionSettings instead.
  */
-export type SectionContent = SectionSettings;
+export type SectionContent = SectionProps;

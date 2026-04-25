@@ -5,11 +5,12 @@ import {
   getIconifySvgUrl,
   normalizeIconName,
 } from './iconify';
+import type { IconColor, IconSize } from './options';
 
 export interface IconAtomProps {
   name: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  color?: 'default' | 'muted' | 'primary' | 'secondary' | 'accent';
+  size?: IconSize;
+  color?: IconColor;
   strokeWidth?: number;
   className?: string;
 }
@@ -19,7 +20,7 @@ const SIZE_VALUES = {
   md: { icon: 20, shell: 'size-11' },
   lg: { icon: 24, shell: 'size-12' },
   xl: { icon: 32, shell: 'size-14' },
-} as const;
+} satisfies Record<IconSize, { icon: number; shell: string }>;
 
 const COLOR_CLASSES = {
   default: 'bg-white text-neutral-700 ring-1 ring-neutral-200 shadow-sm',
@@ -27,7 +28,7 @@ const COLOR_CLASSES = {
   primary: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100',
   secondary: 'bg-neutral-950 text-white shadow-sm',
   accent: 'bg-sky-50 text-sky-700 ring-1 ring-sky-100',
-} as const;
+} satisfies Record<IconColor, string>;
 
 interface IconifySvgData {
   body: string;

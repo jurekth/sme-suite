@@ -1,16 +1,21 @@
 import { cn } from '../utils/cn';
+import type {
+  VideoAspectRatio,
+  VideoProvider,
+  VideoRounded,
+} from './options';
 
 export interface VideoAtomProps {
   videoSrc?: string;
-  videoProvider?: 'youtube' | 'vimeo' | 'self-hosted';
+  videoProvider?: VideoProvider;
   videoId?: string;
   poster?: string;
   autoplay?: boolean;
   muted?: boolean;
   loop?: boolean;
   showControls?: boolean;
-  aspectRatio?: 'auto' | '16/9' | '4/3' | '1/1' | '21/9';
-  rounded?: 'none' | 'sm' | 'md' | 'lg' | 'full';
+  aspectRatio?: VideoAspectRatio;
+  rounded?: VideoRounded;
   mediaId?: string;
   mediaUrl?: string;
   posterMediaId?: string;
@@ -24,7 +29,7 @@ const ASPECT_CLASSES = {
   '4/3': 'aspect-[4/3]',
   '1/1': 'aspect-square',
   '21/9': 'aspect-[21/9]',
-} as const;
+} satisfies Record<VideoAspectRatio, string>;
 
 const ROUNDED_CLASSES = {
   none: 'rounded-none',
@@ -32,10 +37,10 @@ const ROUNDED_CLASSES = {
   md: 'rounded-2xl',
   lg: 'rounded-3xl',
   full: 'rounded-full',
-} as const;
+} satisfies Record<VideoRounded, string>;
 
 function buildEmbedUrl(
-  provider: NonNullable<VideoAtomProps['videoProvider']>,
+  provider: VideoProvider,
   videoId: string,
   autoplay: boolean,
   muted: boolean,

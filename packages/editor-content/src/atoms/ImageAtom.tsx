@@ -1,12 +1,17 @@
 import { cn } from '../utils/cn';
+import type {
+  ImageAspectRatio,
+  ImageObjectFit,
+  ImageRounded,
+} from './options';
 
 export interface ImageAtomProps {
   mediaId?: string;
   mediaUrl?: string;
   alt: string;
-  aspectRatio?: 'auto' | 'square' | '16/9' | '4/3' | '3/2' | '21/9';
-  objectFit?: 'cover' | 'contain' | 'fill' | 'none';
-  rounded?: 'none' | 'sm' | 'md' | 'lg' | 'full';
+  aspectRatio?: ImageAspectRatio;
+  objectFit?: ImageObjectFit;
+  rounded?: ImageRounded;
   caption?: string;
   width?: 'auto' | 'full' | string;
   className?: string;
@@ -19,14 +24,14 @@ const ASPECT_CLASSES = {
   '4/3': 'aspect-[4/3]',
   '3/2': 'aspect-[3/2]',
   '21/9': 'aspect-[21/9]',
-} as const;
+} satisfies Record<ImageAspectRatio, string>;
 
 const FIT_CLASSES = {
   cover: 'object-cover',
   contain: 'object-contain',
   fill: 'object-fill',
   none: 'object-none',
-} as const;
+} satisfies Record<ImageObjectFit, string>;
 
 const ROUNDED_CLASSES = {
   none: 'rounded-none',
@@ -34,7 +39,7 @@ const ROUNDED_CLASSES = {
   md: 'rounded-2xl',
   lg: 'rounded-3xl',
   full: 'rounded-full',
-} as const;
+} satisfies Record<ImageRounded, string>;
 
 export const ImageAtom: React.FC<ImageAtomProps> = ({
   mediaId,

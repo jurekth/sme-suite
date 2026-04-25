@@ -1,4 +1,11 @@
 import { cn } from '../utils/cn';
+import type {
+  CardsAlign,
+  CardsAtomColumnCount,
+  CardsGap,
+  CardsVariant,
+  LegacyCardsAtomColumnCount,
+} from './options';
 
 export interface CardsAtomItem {
   eyebrow?: string;
@@ -10,29 +17,53 @@ export interface CardsAtomItem {
 
 export interface CardsAtomProps {
   items: CardsAtomItem[];
-  columns?: '2' | '3' | '4';
-  gap?: 'sm' | 'md' | 'lg';
-  align?: 'left' | 'center';
-  variant?: 'outline' | 'soft' | 'elevated';
+  columns?: LegacyCardsAtomColumnCount;
+  mobileColumns?: CardsAtomColumnCount;
+  tabletColumns?: CardsAtomColumnCount;
+  desktopColumns?: CardsAtomColumnCount;
+  gap?: CardsGap;
+  align?: CardsAlign;
+  variant?: CardsVariant;
   className?: string;
 }
 
-const GRID_CLASSES = {
+const LEGACY_GRID_CLASSES = {
   '2': 'grid-cols-1 md:grid-cols-2',
   '3': 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3',
   '4': 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4',
-} as const;
+} satisfies Record<LegacyCardsAtomColumnCount, string>;
+
+const BASE_GRID_CLASSES: Record<CardsAtomColumnCount, string> = {
+  '1': 'grid-cols-1',
+  '2': 'grid-cols-2',
+  '3': 'grid-cols-3',
+  '4': 'grid-cols-4',
+};
+
+const TABLET_GRID_CLASSES: Record<CardsAtomColumnCount, string> = {
+  '1': 'md:grid-cols-1',
+  '2': 'md:grid-cols-2',
+  '3': 'md:grid-cols-3',
+  '4': 'md:grid-cols-4',
+};
+
+const DESKTOP_GRID_CLASSES: Record<CardsAtomColumnCount, string> = {
+  '1': 'lg:grid-cols-1',
+  '2': 'lg:grid-cols-2',
+  '3': 'lg:grid-cols-3',
+  '4': 'lg:grid-cols-4',
+};
 
 const GAP_CLASSES = {
   sm: 'gap-4',
   md: 'gap-6',
   lg: 'gap-8',
-} as const;
+} satisfies Record<CardsGap, string>;
 
 const ALIGN_CLASSES = {
   left: 'items-start text-left',
   center: 'items-center text-center',
-} as const;
+} satisfies Record<CardsAlign, string>;
 
 const CARD_CLASSES = {
   outline:
@@ -41,11 +72,50 @@ const CARD_CLASSES = {
     'border border-transparent bg-neutral-50 shadow-[0_1px_1px_rgba(15,23,42,0.02),0_10px_30px_rgba(15,23,42,0.05)]',
   elevated:
     'border border-white/80 bg-white shadow-[0_1px_1px_rgba(15,23,42,0.05),0_24px_56px_rgba(15,23,42,0.1)]',
-} as const;
+} satisfies Record<CardsVariant, string>;
+
+function getResponsiveColumns({
+  columns,
+  mobileColumns,
+  tabletColumns,
+  desktopColumns,
+}: Pick<CardsAtomProps, 'columns' | 'mobileColumns' | 'tabletColumns' | 'desktopColumns'>) {
+  const hasExplicitResponsiveColumns = Boolean(mobileColumns || tabletColumns || desktopColumns);
+
+  if (!hasExplicitResponsiveColumns) {
+    const legacyColumns = columns ?? '3';
+    return {
+      gridClasses: LEGACY_GRID_CLASSES[legacyColumns],
+      mobile: '1',
+      tablet: '2',
+      desktop: legacyColumns,
+    };
+  }
+
+  const resolvedDesktop = desktopColumns ?? columns ?? '3';
+  const resolvedTablet =
+    tabletColumns ??
+    (resolvedDesktop === '1' ? '1' : '2');
+  const resolvedMobile = mobileColumns ?? '1';
+
+  return {
+    gridClasses: cn(
+      BASE_GRID_CLASSES[resolvedMobile],
+      TABLET_GRID_CLASSES[resolvedTablet],
+      DESKTOP_GRID_CLASSES[resolvedDesktop],
+    ),
+    mobile: resolvedMobile,
+    tablet: resolvedTablet,
+    desktop: resolvedDesktop,
+  };
+}
 
 export const CardsAtom: React.FC<CardsAtomProps> = ({
   items,
   columns = '3',
+  mobileColumns,
+  tabletColumns,
+  desktopColumns,
   gap = 'md',
   align = 'left',
   variant = 'elevated',
@@ -55,11 +125,20 @@ export const CardsAtom: React.FC<CardsAtomProps> = ({
     return null;
   }
 
+  const responsiveColumns = getResponsiveColumns({
+    columns,
+    mobileColumns,
+    tabletColumns,
+    desktopColumns,
+  });
+
   return (
     <div
-      className={cn('grid w-full', GRID_CLASSES[columns], GAP_CLASSES[gap], className)}
+      className={cn('grid w-full', responsiveColumns.gridClasses, GAP_CLASSES[gap], className)}
       data-atom="cards"
-      data-columns={columns}
+      data-columns={responsiveColumns.desktop}
+      data-columns-mobile={responsiveColumns.mobile}
+      data-columns-tablet={responsiveColumns.tablet}
       data-variant={variant}
     >
       {items.map((item, index) => (
