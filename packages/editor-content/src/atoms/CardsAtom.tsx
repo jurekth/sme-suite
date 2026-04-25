@@ -1,23 +1,34 @@
 import React from 'react';
 
 import { cn } from '../utils/cn';
-import { ImageAtom, type ImageAtomProps } from './ImageAtom';
-import { LinkAtom, type LinkAtomProps } from './LinkAtom';
-import { TextAtom, type TextAtomProps } from './TextAtom';
+import {
+  createRepeatableItem,
+  defineRepeatableFields,
+  imageRepeatableField,
+  linkRepeatableField,
+  mergeRepeatableFields,
+  normalizeRepeatableItems,
+  renderRepeatableField,
+  textRepeatableField,
+  type RepeatableField,
+  type RepeatableFieldTarget,
+  type RepeatableFieldsInput,
+  type RepeatableImageField,
+  type RepeatableImageValue,
+  type RepeatableItem,
+  type RepeatableItemValues,
+  type RepeatableItemsInput,
+  type RepeatableLinkField,
+  type RepeatableLinkValue,
+  type RepeatableRuntimeProps,
+  type RepeatableTextField,
+  type RepeatableTextValue,
+} from './repeatable';
 import type {
   CardsAlign,
   CardsAtomColumnCount,
   CardsGap,
   CardsVariant,
-  EyebrowSize,
-  HeadingSize,
-  ImageAspectRatio,
-  ImageObjectFit,
-  ImageRounded,
-  LinkSize,
-  LinkVariant,
-  ParagraphSize,
-  TextAlign,
 } from './options';
 
 export interface LegacyCardsAtomItem {
@@ -28,91 +39,89 @@ export interface LegacyCardsAtomItem {
   ctaLabel?: string;
 }
 
-export type CardsAtomFieldId = 'image' | 'eyebrow' | 'title' | 'body' | 'cta';
+const CARD_FIELD_IDS = ['image', 'eyebrow', 'title', 'body', 'cta'] as const;
 
-export interface CardsTextFieldSharedProps {
-  as: 'heading' | 'paragraph' | 'eyebrow';
-  size?: HeadingSize | ParagraphSize | EyebrowSize;
-  align?: TextAlign;
-  pretty?: boolean;
-}
+export type CardsAtomFieldId = (typeof CARD_FIELD_IDS)[number];
 
-export interface CardsImageFieldSharedProps {
-  aspectRatio?: ImageAspectRatio;
-  objectFit?: ImageObjectFit;
-  rounded?: ImageRounded;
-  width?: ImageAtomProps['width'];
-}
+export const DEFAULT_CARDS_ATOM_FIELDS = defineRepeatableFields({
+  image: imageRepeatableField({
+    label: 'Image',
+    enabled: false,
+    sharedProps: {
+      aspectRatio: '4/3',
+      objectFit: 'cover',
+      rounded: 'lg',
+      width: 'full',
+    },
+    defaultValue: {
+      alt: '',
+    },
+  }),
+  eyebrow: textRepeatableField({
+    label: 'Eyebrow',
+    enabled: true,
+    sharedProps: {
+      as: 'eyebrow',
+      size: 'Base',
+    },
+    defaultValue: {
+      content: 'New Card',
+    },
+  }),
+  title: textRepeatableField({
+    label: 'Title',
+    enabled: true,
+    sharedProps: {
+      as: 'heading',
+      size: 'lg',
+      pretty: true,
+    },
+    defaultValue: {
+      content: 'Card title',
+    },
+  }),
+  body: textRepeatableField({
+    label: 'Body',
+    enabled: true,
+    sharedProps: {
+      as: 'paragraph',
+      size: 'Base',
+      pretty: true,
+    },
+    defaultValue: {
+      content: 'Explain the value of this card.',
+    },
+  }),
+  cta: linkRepeatableField({
+    label: 'CTA',
+    enabled: true,
+    sharedProps: {
+      variant: 'default',
+      size: 'md',
+    },
+    defaultValue: {
+      label: 'Learn more',
+      href: '#',
+    },
+  }),
+} satisfies Record<CardsAtomFieldId, RepeatableField>);
 
-export interface CardsLinkFieldSharedProps {
-  variant?: LinkVariant;
-  size?: LinkSize;
-}
-
-export interface CardsTextValue {
-  content: string;
-}
-
-export interface CardsImageValue {
-  mediaId?: string;
-  mediaUrl?: string;
-  alt: string;
-  caption?: string;
-}
-
-export interface CardsLinkValue {
-  label: string;
-  href: string;
-  openInNewTab?: boolean;
-}
-
-export interface CardsTextField {
-  atomType: 'text';
-  label: string;
-  enabled?: boolean;
-  sharedProps: CardsTextFieldSharedProps;
-}
-
-export interface CardsImageField {
-  atomType: 'image';
-  label: string;
-  enabled?: boolean;
-  sharedProps: CardsImageFieldSharedProps;
-}
-
-export interface CardsLinkField {
-  atomType: 'link';
-  label: string;
-  enabled?: boolean;
-  sharedProps: CardsLinkFieldSharedProps;
-}
-
-export interface CardsAtomFields {
-  image?: CardsImageField;
-  eyebrow?: CardsTextField;
-  title?: CardsTextField;
-  body?: CardsTextField;
-  cta?: CardsLinkField;
-}
-
-export type NormalizedCardsAtomFields = Required<CardsAtomFields>;
-export type CardsAtomField = CardsImageField | CardsTextField | CardsLinkField;
-
-export interface CardsAtomItemValues {
-  image?: CardsImageValue;
-  eyebrow?: CardsTextValue;
-  title?: CardsTextValue;
-  body?: CardsTextValue;
-  cta?: CardsLinkValue;
-}
-
-export interface CardsAtomStructuredItem {
-  id: string;
-  values: CardsAtomItemValues;
-}
-
+export type CardsAtomFieldDefinitions = typeof DEFAULT_CARDS_ATOM_FIELDS;
+export type CardsAtomFields = RepeatableFieldsInput<CardsAtomFieldDefinitions>;
+export type NormalizedCardsAtomFields = CardsAtomFieldDefinitions;
+export type CardsAtomField = CardsAtomFieldDefinitions[CardsAtomFieldId];
+export type CardsAtomFieldTarget = RepeatableFieldTarget<CardsAtomFieldId>;
+export type CardsAtomItemValues = RepeatableItemValues<CardsAtomFieldDefinitions>;
+export type CardsAtomStructuredItem = RepeatableItem<CardsAtomFieldDefinitions>;
 export type CardsAtomItem = CardsAtomStructuredItem;
-export type CardsAtomItemsInput = Array<CardsAtomStructuredItem | LegacyCardsAtomItem>;
+export type CardsAtomItemsInput = RepeatableItemsInput<CardsAtomFieldDefinitions, LegacyCardsAtomItem>;
+export type CardsAtomRuntimeProps = RepeatableRuntimeProps<CardsAtomFieldDefinitions>;
+export type CardsTextField = RepeatableTextField;
+export type CardsImageField = RepeatableImageField;
+export type CardsLinkField = RepeatableLinkField;
+export type CardsTextValue = RepeatableTextValue;
+export type CardsImageValue = RepeatableImageValue;
+export type CardsLinkValue = RepeatableLinkValue;
 
 export interface CardsAtomProps {
   fields?: CardsAtomFields;
@@ -130,171 +139,36 @@ export interface CardsAtomProps {
   className?: string;
 }
 
-export interface CardsAtomFieldTarget {
-  itemId: string;
-  fieldId: CardsAtomFieldId;
-}
-
-export interface CardsAtomRuntimeProps {
-  selectedField?: CardsAtomFieldTarget | null;
-  onFieldSelect?: (target: CardsAtomFieldTarget) => void;
-  renderField?: (args: {
-    item: CardsAtomStructuredItem;
-    fieldId: CardsAtomFieldId;
-    field: CardsAtomField;
-    value: CardsTextValue | CardsImageValue | CardsLinkValue | undefined;
-  }) => React.ReactNode;
-}
-
-export const DEFAULT_CARDS_ATOM_FIELDS: NormalizedCardsAtomFields = {
-  image: {
-    atomType: 'image',
-    label: 'Image',
-    enabled: false,
-    sharedProps: {
-      aspectRatio: '4/3',
-      objectFit: 'cover',
-      rounded: 'lg',
-      width: 'full',
-    },
-  },
-  eyebrow: {
-    atomType: 'text',
-    label: 'Eyebrow',
-    enabled: true,
-    sharedProps: {
-      as: 'eyebrow',
-      size: 'Base',
-    },
-  },
-  title: {
-    atomType: 'text',
-    label: 'Title',
-    enabled: true,
-    sharedProps: {
-      as: 'heading',
-      size: 'lg',
-      pretty: true,
-    },
-  },
-  body: {
-    atomType: 'text',
-    label: 'Body',
-    enabled: true,
-    sharedProps: {
-      as: 'paragraph',
-      size: 'Base',
-      pretty: true,
-    },
-  },
-  cta: {
-    atomType: 'link',
-    label: 'CTA',
-    enabled: true,
-    sharedProps: {
-      variant: 'default',
-      size: 'md',
-    },
-  },
+export type NormalizedCardsAtomProps = Omit<CardsAtomProps, 'fields' | 'items'> & {
+  fields: NormalizedCardsAtomFields;
+  items: CardsAtomStructuredItem[];
 };
 
-const CARD_FIELD_IDS = ['image', 'eyebrow', 'title', 'body', 'cta'] as const;
-
-function generateCardItemId() {
-  return `card-${Math.random().toString(36).substring(2, 9)}`;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isStructuredCardItem(item: CardsAtomStructuredItem | LegacyCardsAtomItem): item is CardsAtomStructuredItem {
-  return isRecord(item) && typeof item.id === 'string' && isRecord(item.values);
-}
-
-function cloneCardFields(fields: NormalizedCardsAtomFields): NormalizedCardsAtomFields {
-  return {
-    image: { ...fields.image, sharedProps: { ...fields.image.sharedProps } },
-    eyebrow: { ...fields.eyebrow, sharedProps: { ...fields.eyebrow.sharedProps } },
-    title: { ...fields.title, sharedProps: { ...fields.title.sharedProps } },
-    body: { ...fields.body, sharedProps: { ...fields.body.sharedProps } },
-    cta: { ...fields.cta, sharedProps: { ...fields.cta.sharedProps } },
-  };
-}
-
 export function createDefaultCardsAtomFields(): NormalizedCardsAtomFields {
-  return cloneCardFields(DEFAULT_CARDS_ATOM_FIELDS);
+  return mergeCardsAtomFields();
 }
 
 export function mergeCardsAtomFields(fields?: CardsAtomFields): NormalizedCardsAtomFields {
-  const defaults = createDefaultCardsAtomFields();
-
-  if (!fields) {
-    return defaults;
-  }
-
-  return {
-    image: {
-      ...defaults.image,
-      ...fields.image,
-      sharedProps: {
-        ...defaults.image.sharedProps,
-        ...fields.image?.sharedProps,
-      },
-    },
-    eyebrow: {
-      ...defaults.eyebrow,
-      ...fields.eyebrow,
-      sharedProps: {
-        ...defaults.eyebrow.sharedProps,
-        ...fields.eyebrow?.sharedProps,
-      },
-    },
-    title: {
-      ...defaults.title,
-      ...fields.title,
-      sharedProps: {
-        ...defaults.title.sharedProps,
-        ...fields.title?.sharedProps,
-      },
-    },
-    body: {
-      ...defaults.body,
-      ...fields.body,
-      sharedProps: {
-        ...defaults.body.sharedProps,
-        ...fields.body?.sharedProps,
-      },
-    },
-    cta: {
-      ...defaults.cta,
-      ...fields.cta,
-      sharedProps: {
-        ...defaults.cta.sharedProps,
-        ...fields.cta?.sharedProps,
-      },
-    },
-  };
+  return mergeRepeatableFields(DEFAULT_CARDS_ATOM_FIELDS, fields);
 }
 
 export function createCardsAtomItem(
   values: Partial<CardsAtomItemValues> = {},
-  id = generateCardItemId(),
+  id?: string,
 ): CardsAtomStructuredItem {
-  return {
+  return createRepeatableItem(mergeCardsAtomFields(), values, {
     id,
-    values: {
-      image: values.image,
-      eyebrow: values.eyebrow ?? { content: 'New Card' },
-      title: values.title ?? { content: 'Card title' },
-      body: values.body ?? { content: 'Explain the value of this card.' },
-      cta: values.cta ?? { label: 'Learn more', href: '#' },
-    },
-  };
+    idPrefix: 'card',
+  });
 }
 
-function legacyCardToStructured(item: LegacyCardsAtomItem, index: number): CardsAtomStructuredItem {
-  return createCardsAtomItem(
+function legacyCardToStructured(
+  item: LegacyCardsAtomItem,
+  index: number,
+  fields: NormalizedCardsAtomFields,
+): CardsAtomStructuredItem {
+  return createRepeatableItem(
+    fields,
     {
       eyebrow: item.eyebrow ? { content: item.eyebrow } : undefined,
       title: { content: item.title },
@@ -307,17 +181,19 @@ function legacyCardToStructured(item: LegacyCardsAtomItem, index: number): Cards
             }
           : undefined,
     },
-    `card-${index + 1}`,
+    {
+      id: `card-${index + 1}`,
+    },
   );
 }
 
-export function normalizeCardsAtomProps(props: CardsAtomProps) {
+export function normalizeCardsAtomProps(props: CardsAtomProps): NormalizedCardsAtomProps {
+  const fields = mergeCardsAtomFields(props.fields);
+
   return {
     ...props,
-    fields: mergeCardsAtomFields(props.fields),
-    items: (props.items ?? []).map((item, index) =>
-      isStructuredCardItem(item) ? item : legacyCardToStructured(item, index),
-    ),
+    fields,
+    items: normalizeRepeatableItems(fields, props.items ?? [], legacyCardToStructured),
   };
 }
 
@@ -459,7 +335,7 @@ export const CardsAtom: React.FC<CardsAtomProps & CardsAtomRuntimeProps> = ({
           className={cn(
             'group relative flex h-full flex-col gap-6 overflow-hidden rounded-[30px] p-8 transition-transform duration-200 hover:-translate-y-1',
             ALIGN_CLASSES[align],
-            CARD_CLASSES[variant]
+            CARD_CLASSES[variant],
           )}
         >
           <div
@@ -474,14 +350,15 @@ export const CardsAtom: React.FC<CardsAtomProps & CardsAtomRuntimeProps> = ({
                 return null;
               }
 
-              const fieldNode = renderCardsField({
+              const fieldNode = renderRepeatableField({
                 item,
                 fieldId,
                 field,
-                align,
+                value: item.values[fieldId],
                 selectedField,
                 onFieldSelect,
                 renderField,
+                textFallbackAlign: align,
               });
 
               return fieldNode ? <React.Fragment key={fieldId}>{fieldNode}</React.Fragment> : null;
@@ -489,15 +366,16 @@ export const CardsAtom: React.FC<CardsAtomProps & CardsAtomRuntimeProps> = ({
           </div>
 
           {normalized.fields.cta.enabled ? (
-            renderCardsField({
+            renderRepeatableField({
               item,
               fieldId: 'cta',
               field: normalized.fields.cta,
-              align,
+              value: item.values.cta,
               selectedField,
               onFieldSelect,
               renderField,
               className: cn('relative z-10 mt-auto pt-2', align === 'center' && 'self-center'),
+              textFallbackAlign: align,
             })
           ) : null}
         </article>
@@ -505,114 +383,5 @@ export const CardsAtom: React.FC<CardsAtomProps & CardsAtomRuntimeProps> = ({
     </div>
   );
 };
-
-function renderCardsField({
-  item,
-  fieldId,
-  field,
-  align,
-  selectedField,
-  onFieldSelect,
-  renderField,
-  className,
-}: {
-  item: CardsAtomStructuredItem;
-  fieldId: CardsAtomFieldId;
-  field: CardsAtomField;
-  align: CardsAlign;
-  selectedField?: CardsAtomFieldTarget | null;
-  onFieldSelect?: (target: CardsAtomFieldTarget) => void;
-  renderField?: CardsAtomRuntimeProps['renderField'];
-  className?: string;
-}) {
-  const value = item.values[fieldId];
-  const customField = renderField?.({ item, fieldId, field, value });
-  if (customField !== undefined) {
-    return customField;
-  }
-
-  const isSelected = selectedField?.itemId === item.id && selectedField.fieldId === fieldId;
-  const interactiveProps = onFieldSelect
-    ? {
-        role: 'button',
-        tabIndex: 0,
-        'data-card-item-id': item.id,
-        'data-card-field-id': fieldId,
-        'data-selected': isSelected || undefined,
-        onClick: (event: React.MouseEvent) => {
-          event.preventDefault();
-          event.stopPropagation();
-          onFieldSelect({ itemId: item.id, fieldId });
-        },
-        onKeyDown: (event: React.KeyboardEvent) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            event.stopPropagation();
-            onFieldSelect({ itemId: item.id, fieldId });
-          }
-        },
-        className: cn(
-          'rounded-sm outline-none ring-page-editor-accent/0 transition-shadow focus-visible:ring-2',
-          isSelected && 'ring-2 ring-page-editor-accent',
-          className,
-        ),
-      }
-    : {
-        className,
-      };
-
-  if (field.atomType === 'image') {
-    const imageValue = value as CardsImageValue | undefined;
-    return (
-      <div {...interactiveProps}>
-        <ImageAtom
-          {...field.sharedProps}
-          mediaId={imageValue?.mediaId}
-          mediaUrl={imageValue?.mediaUrl}
-          alt={imageValue?.alt ?? ''}
-          caption={imageValue?.caption}
-        />
-      </div>
-    );
-  }
-
-  if (field.atomType === 'text') {
-    const textValue = value as CardsTextValue | undefined;
-    const textProps = {
-      ...field.sharedProps,
-      align: field.sharedProps.align ?? align,
-      content: textValue?.content ?? '',
-    } as TextAtomProps;
-
-    if (!textProps.content) {
-      return null;
-    }
-
-    return (
-      <div {...interactiveProps}>
-        <TextAtom {...textProps} />
-      </div>
-    );
-  }
-
-  const linkValue = value as CardsLinkValue | undefined;
-  if (!linkValue?.label) {
-    return null;
-  }
-
-  const linkProps = {
-    ...field.sharedProps,
-    label: linkValue.label,
-    href: linkValue.href || '#',
-    openInNewTab: linkValue.openInNewTab,
-    icon: <span aria-hidden="true">→</span>,
-  } satisfies LinkAtomProps;
-
-  return (
-    <div {...interactiveProps}>
-      <LinkAtom {...linkProps} />
-    </div>
-  );
-}
 
 export default CardsAtom;

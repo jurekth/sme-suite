@@ -23,6 +23,7 @@ export {
   createDefaultCardsAtomFields,
   mergeCardsAtomFields,
   normalizeCardsAtomProps,
+  type CardsAtomFieldDefinitions,
   type CardsAtomFieldId,
   type CardsAtomFieldTarget,
   type CardsAtomFields,
@@ -46,6 +47,7 @@ export { IconAtom, type IconAtomProps } from './IconAtom';
 export { DEFAULT_ICON_NAME, getIconifySvgUrl, normalizeIconName } from './iconify';
 export { DividerAtom, type DividerAtomProps } from './DividerAtom';
 export { LogoAtom, type LogoAtomProps } from './LogoAtom';
+export * from './repeatable';
 export * from './options';
 
 import type { ComponentType } from 'react';

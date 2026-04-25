@@ -14,34 +14,34 @@ import {
     TEXT_PARAGRAPH_SIZE_OPTIONS,
     createCardsAtomItem,
     normalizeCardsAtomProps,
+    patchRepeatableField,
+    patchRepeatableItemValue,
+    type CardsAtomFieldDefinitions,
     type CardsAtomFieldId,
     type CardsAtomFields,
-    type CardsAtomItemValues,
     type CardsAtomStructuredItem,
-    type CardsImageValue,
     type EyebrowSize,
     type HeadingSize,
     type LinkVariant,
     type ParagraphSize,
+    type RepeatableFieldPatch,
+    type RepeatableValueFor,
 } from "@sme-suite/editor-content";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ImageQuickSelect, type MediaImage } from "@/features/media/components/image-quick-select";
-import { useResolvedProjectId } from "@/hooks/use-project";
-import { useMediaUrl } from "@f/media/hooks/use-media";
-import { ChevronLeft, ImageIcon, PencilLine } from "lucide-react";
 
 import { BooleanInput } from "../../prop-editor/boolean-input";
 import { ButtonGroupInput } from "../../prop-editor/button-group-input";
-import { DebouncedInput } from "../../prop-editor/debounced-input";
 import { SelectInput } from "../../prop-editor/select-input";
-import { AtomEditorSection, LabeledTextarea } from "./shared";
+import { AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
-
-type CardsFieldPatch = {
-    enabled?: boolean;
-    sharedProps?: Record<string, unknown>;
-};
+import {
+    RepeatableImageValueEditor,
+    RepeatableItemEditorShell,
+    RepeatableItemList,
+    RepeatableLinkValueInputs,
+    RepeatableTextValueInput,
+    RepeatableTextValueTextarea,
+} from "./repeatable-atom-editor";
 
 export function CardsAtomEditor({ node, updateProps }: AtomEditorProps<"cards">) {
     const cards = useMemo(() => normalizeCardsAtomProps(node.props), [node.props]);
@@ -78,47 +78,22 @@ export function CardsAtomEditor({ node, updateProps }: AtomEditorProps<"cards">)
         });
     };
 
-    const updateField = (fieldId: CardsAtomFieldId, patch: CardsFieldPatch) => {
-        const currentField = cards.fields[fieldId];
-        const nextField = {
-            ...currentField,
-            ...patch,
-            sharedProps: {
-                ...currentField.sharedProps,
-                ...patch?.sharedProps,
-            },
-        };
-
+    const updateField = <TFieldId extends CardsAtomFieldId>(
+        fieldId: TFieldId,
+        patch: RepeatableFieldPatch<CardsAtomFieldDefinitions[TFieldId]>,
+    ) => {
         commitCardsPatch({
-            fields: {
-                ...cards.fields,
-                [fieldId]: nextField,
-            } as CardsAtomFields,
+            fields: patchRepeatableField(cards.fields, fieldId, patch),
         });
     };
 
-    const updateItemValue = (
+    const updateItemValue = <TFieldId extends CardsAtomFieldId>(
         itemId: string,
-        fieldId: CardsAtomFieldId,
-        patch: Partial<NonNullable<CardsAtomItemValues[CardsAtomFieldId]>>,
+        fieldId: TFieldId,
+        patch: Partial<RepeatableValueFor<CardsAtomFieldDefinitions, TFieldId>>,
     ) => {
         commitCardsPatch({
-            items: cards.items.map((item) => {
-                if (item.id !== itemId) {
-                    return item;
-                }
-
-                return {
-                    ...item,
-                    values: {
-                        ...item.values,
-                        [fieldId]: {
-                            ...item.values[fieldId],
-                            ...patch,
-                        },
-                    },
-                };
-            }),
+            items: patchRepeatableItemValue(cards.items, itemId, fieldId, patch),
         });
     };
 
@@ -261,8 +236,17 @@ export function CardsAtomEditor({ node, updateProps }: AtomEditorProps<"cards">)
                             onUpdateValue={(fieldId, patch) => updateItemValue(selectedItem.id, fieldId, patch)}
                         />
                     ) : (
-                        <CardItemList
+                        <RepeatableItemList
                             items={cards.items}
+                            itemLabel="Card"
+                            emptyTitle="No cards yet"
+                            emptyDescription="Add a card to start editing the list."
+                            getTitle={(item) => item.values.title?.content || "Untitled card"}
+                            getDescription={(item) =>
+                                item.values.eyebrow?.content ||
+                                item.values.cta?.label ||
+                                "No secondary label yet"
+                            }
                             onSelect={setSelectedItemId}
                             onRemove={removeItem}
                         />
@@ -273,82 +257,6 @@ export function CardsAtomEditor({ node, updateProps }: AtomEditorProps<"cards">)
                     </Button>
                 </div>
             </AtomEditorSection>
-        </>
-    );
-}
-
-function CardItemList({
-    items,
-    onSelect,
-    onRemove,
-}: {
-    items: CardsAtomStructuredItem[];
-    onSelect: (itemId: string) => void;
-    onRemove: (itemId: string) => void;
-}) {
-    if (items.length === 0) {
-        return (
-            <div className="rounded-2xl border border-dashed border-neutral-200 bg-neutral-50 px-4 py-6 text-center">
-                <p className="text-sm font-medium text-neutral-950">No cards yet</p>
-                <p className="mt-1 text-xs text-neutral-500">Add a card to start editing the list.</p>
-            </div>
-        );
-    }
-
-    return (
-        <>
-            {items.map((item, index) => (
-                <div
-                    key={item.id}
-                    role="button"
-                    tabIndex={0}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-left transition-colors hover:border-neutral-300 hover:bg-white"
-                    onClick={() => onSelect(item.id)}
-                    onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            onSelect(item.id);
-                        }
-                    }}
-                >
-                    <div className="min-w-0">
-                        <p className="text-xs font-semibold text-neutral-950">Card {index + 1}</p>
-                        <p className="truncate text-sm text-neutral-700">
-                            {item.values.title?.content || "Untitled card"}
-                        </p>
-                        <p className="truncate text-[11px] text-neutral-500">
-                            {item.values.eyebrow?.content || item.values.cta?.label || "No secondary label yet"}
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2 text-xs text-neutral-500 hover:text-neutral-950"
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onSelect(item.id);
-                            }}
-                        >
-                            <PencilLine className="mr-1 h-3.5 w-3.5" />
-                            Edit
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 px-2 text-xs text-neutral-500 hover:text-destructive"
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onRemove(item.id);
-                            }}
-                        >
-                            Remove
-                        </Button>
-                    </div>
-                </div>
-            ))}
         </>
     );
 }
@@ -364,161 +272,47 @@ function SelectedCardEditor({
     imageEnabled: boolean;
     onBack: () => void;
     onRemove: () => void;
-    onUpdateValue: (
-        fieldId: CardsAtomFieldId,
-        patch: Partial<NonNullable<CardsAtomItemValues[CardsAtomFieldId]>>,
+    onUpdateValue: <TFieldId extends CardsAtomFieldId>(
+        fieldId: TFieldId,
+        patch: Partial<RepeatableValueFor<CardsAtomFieldDefinitions, TFieldId>>,
     ) => void;
 }) {
     return (
-        <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3">
-            <div className="mb-3 flex items-center justify-between gap-3">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 px-2 text-xs text-neutral-500 hover:text-neutral-950"
-                    onClick={onBack}
-                >
-                    <ChevronLeft className="mr-1 h-3.5 w-3.5" />
-                    Back to cards
-                </Button>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 px-2 text-xs text-neutral-500 hover:text-destructive"
-                    onClick={onRemove}
-                >
-                    Remove
-                </Button>
-            </div>
-
-            <div className="mb-3">
-                <p className="text-xs font-semibold text-neutral-950">
-                    {item.values.title?.content || "Untitled card"}
-                </p>
-                <p className="text-[11px] text-neutral-500">Per-card values</p>
-            </div>
-
+        <RepeatableItemEditorShell
+            title={item.values.title?.content || "Untitled card"}
+            backLabel="Back to cards"
+            onBack={onBack}
+            onRemove={onRemove}
+        >
             {imageEnabled ? (
-                <CardImageValueEditor
+                <RepeatableImageValueEditor
                     value={item.values.image}
                     onChange={(patch) => onUpdateValue("image", patch)}
                 />
             ) : null}
 
-            <DebouncedInput
+            <RepeatableTextValueInput
                 label="Eyebrow"
-                value={item.values.eyebrow?.content ?? ""}
-                onChange={(content) => onUpdateValue("eyebrow", { content })}
+                value={item.values.eyebrow}
+                onChange={(patch) => onUpdateValue("eyebrow", patch)}
                 placeholder="Optional eyebrow"
             />
-            <DebouncedInput
+            <RepeatableTextValueInput
                 label="Title"
-                value={item.values.title?.content ?? ""}
-                onChange={(content) => onUpdateValue("title", { content })}
+                value={item.values.title}
+                onChange={(patch) => onUpdateValue("title", patch)}
                 placeholder="Card title"
             />
-            <LabeledTextarea
+            <RepeatableTextValueTextarea
                 label="Body"
-                value={item.values.body?.content ?? ""}
-                onChange={(content) => onUpdateValue("body", { content })}
+                value={item.values.body}
+                onChange={(patch) => onUpdateValue("body", patch)}
                 placeholder="Describe the offer or feature"
             />
-            <DebouncedInput
-                label="CTA Label"
-                value={item.values.cta?.label ?? ""}
-                onChange={(label) => onUpdateValue("cta", { label })}
-                placeholder="Learn more"
+            <RepeatableLinkValueInputs
+                value={item.values.cta}
+                onChange={(patch) => onUpdateValue("cta", patch)}
             />
-            <DebouncedInput
-                label="CTA URL"
-                value={item.values.cta?.href ?? ""}
-                onChange={(href) => onUpdateValue("cta", { href })}
-                placeholder="https://example.com"
-            />
-        </div>
-    );
-}
-
-function CardImageValueEditor({
-    value,
-    onChange,
-}: {
-    value?: CardsImageValue;
-    onChange: (patch: Partial<CardsImageValue>) => void;
-}) {
-    const projectId = useResolvedProjectId();
-    const [pickerOpen, setPickerOpen] = useState(false);
-    const { data: imageUrlData } = useMediaUrl({
-        projectId,
-        mediaId: value?.mediaId,
-        options: { width: 480, resizeType: "fit" },
-    });
-    const imageUrl = imageUrlData?.url ?? value?.mediaUrl;
-
-    const handleSelectImage = (image: MediaImage) => {
-        onChange({
-            mediaId: image.id,
-            mediaUrl: undefined,
-            alt: image.originalFilename,
-        });
-    };
-
-    return (
-        <div className="mb-3 space-y-2">
-            <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-                <PopoverTrigger asChild>
-                    <button
-                        type="button"
-                        className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-white"
-                    >
-                        {imageUrl ? (
-                            <img
-                                src={imageUrl}
-                                alt={value?.alt ?? ""}
-                                className="h-full w-full object-cover"
-                            />
-                        ) : (
-                            <div className="space-y-2 text-center text-neutral-500">
-                                <ImageIcon className="mx-auto h-6 w-6" />
-                                <p className="text-xs">No image selected</p>
-                            </div>
-                        )}
-                        <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
-                        <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
-                            Change
-                        </div>
-                    </button>
-                </PopoverTrigger>
-                <PopoverContent side="left" sideOffset={16} align="start" className="z-[300] w-[360px] p-4">
-                    <ImageQuickSelect
-                        projectId={projectId}
-                        open={pickerOpen}
-                        onOpenChange={setPickerOpen}
-                        onSelect={handleSelectImage}
-                        selectedId={value?.mediaId as never}
-                    />
-                </PopoverContent>
-            </Popover>
-
-            {value?.mediaId ? (
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 text-xs"
-                    onClick={() => onChange({ mediaId: undefined, mediaUrl: undefined })}
-                >
-                    Remove image
-                </Button>
-            ) : null}
-            <DebouncedInput
-                label="Alt text"
-                value={value?.alt ?? ""}
-                onChange={(alt) => onChange({ alt })}
-                placeholder="Describe the image"
-            />
-        </div>
+        </RepeatableItemEditorShell>
     );
 }
