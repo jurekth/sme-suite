@@ -5,9 +5,7 @@ export interface HeroCenteredSectionProps {
   fullHeight?: boolean;
   backgroundImage?: string;
   sectionSpacing?: SectionSpacingPreset;
-  /** @deprecated Use `sectionSpacing` instead. */
   paddingTop?: number;
-  /** @deprecated Use `sectionSpacing` instead. */
   paddingBottom?: number;
 }
 
