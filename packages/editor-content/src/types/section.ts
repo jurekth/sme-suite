@@ -1,10 +1,12 @@
 import type { ComponentType } from "react";
 import {
+    FooterSimple,
     FeaturesCards,
     HeroCentered,
     HeroSplit,
     NavbarCentered,
     TestimonialsGrid,
+    type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
@@ -96,7 +98,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Data to enrich your online business",
                                 as: "heading",
-                                size: "L",
+                                size: "2xl",
                                 align: "center",
                                 pretty: true,
                             },
@@ -181,7 +183,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Data to enrich your online business",
                                 as: "heading",
-                                size: "XL",
+                                size: "2xl",
                                 pretty: true,
                             },
                         },
@@ -280,7 +282,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Explain a complex offer with a single configurable card grid",
                                 as: "heading",
-                                size: "XL",
+                                size: "lg",
                                 align: "center",
                                 pretty: true,
                             },
@@ -437,7 +439,7 @@ export const sectionRegistry = {
                             props: {
                                 content: "Trusted by teams that need a site that actually converts",
                                 as: "heading",
-                                size: "XL",
+                                size: "lg",
                                 align: "center",
                                 pretty: true,
                             },
@@ -460,6 +462,89 @@ export const sectionRegistry = {
                                 pretty: true,
                             },
                         },
+                    ],
+                },
+            ],
+        }),
+    },
+    footer: {
+        simple: defineSectionEntry<FooterSimpleSectionProps, typeof FooterSimple, ["sectionSpacing"]>({
+            component: FooterSimple,
+            defaultProps: {
+                sectionSpacing: "medium",
+            },
+            baseProps: ["sectionSpacing"] as const,
+            label: "Footer",
+            slots: [
+                {
+                    name: "brand",
+                    label: "Brand",
+                    accepts: ["logo", "text", "image"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "logo",
+                            props: {
+                                text: "Studio North",
+                                type: "Text",
+                                size: "LG",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "description",
+                    label: "Description",
+                    accepts: ["text"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "A simpler way for small businesses to build a clear, credible online presence that turns attention into enquiries.",
+                                as: "paragraph",
+                                size: "Base",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "links",
+                    label: "Links",
+                    accepts: ["link"],
+                    maxItems: 8,
+                    defaultAtoms: [
+                        { atomType: "link", props: { label: "Services", href: "#", variant: "muted" } },
+                        { atomType: "link", props: { label: "Work", href: "#", variant: "muted" } },
+                        { atomType: "link", props: { label: "Pricing", href: "#", variant: "muted" } },
+                        { atomType: "link", props: { label: "Contact", href: "#", variant: "muted" } },
+                    ],
+                },
+                {
+                    name: "legal",
+                    label: "Legal copy",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "© 2026 Studio North. All rights reserved.",
+                                as: "paragraph",
+                                size: "SM",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "utilityLinks",
+                    label: "Utility links",
+                    accepts: ["link"],
+                    maxItems: 4,
+                    defaultAtoms: [
+                        { atomType: "link", props: { label: "Privacy", href: "#", variant: "muted" } },
+                        { atomType: "link", props: { label: "Terms", href: "#", variant: "muted" } },
                     ],
                 },
             ],

@@ -5,7 +5,7 @@ import {
   type SectionSpacingPreset,
 } from './section-spacing';
 
-type SectionSurfaceElement = 'article' | 'div' | 'header' | 'main' | 'section';
+type SectionSurfaceElement = 'article' | 'div' | 'footer' | 'header' | 'main' | 'section';
 type SectionSurfaceContentElement = 'article' | 'div' | 'main' | 'nav' | 'section';
 
 export const SECTION_CONTENT_WIDTHS = {
