@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useParams } from "@tanstack/react-router";
 import { useBuilderStore } from "../lib/store";
 import { PageRenderer } from "./section/section-renderer";
 import { SiteHeader } from "@/components/site-header";
@@ -7,11 +8,16 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { PageEditorSidebar } from "./page-editor-sidebar";
 import { PageCanvas } from "./page-canvas";
 import { PageEditorAtomEditorWindow } from "./atom";
-import { usePagePersistence } from "../hooks/use-page-persistence";
+import {
+    useEditorDocumentPersistence,
+    type EditorDocumentScope,
+} from "../hooks/use-editor-document-persistence";
 import { useBrandingPersistence } from "../hooks/use-branding-persistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar } from "./toolbar";
 import { SingletonFloatingWindow } from "./floating-menu/singleton-floating-window";
+import { parseBuilderDocument } from "../lib/page-content";
+import { PublicNodeTree } from "./public-page-renderer";
 
 // Viewport mode type
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
@@ -24,12 +30,33 @@ const VIEWPORT_WIDTHS: Record<ViewportMode, string> = {
 };
 
 export const PageEditorRoute = () => {
+    const { projectId } = useParams({
+        from: "/_authenticated/project/$projectId/page/$pageId",
+    });
     const selectNode = useBuilderStore((state) => state.selectNode);
     const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
+    const [documentScope, setDocumentScope] = useState<EditorDocumentScope>('page');
 
-    // Initialize persistence - loads content and enables auto-save
-    const { isInitialized, saveStatus, isSaving, saveNow } = usePagePersistence();
+    // Initialize persistence - loads the active document and enables auto-save.
+    const {
+        isInitialized,
+        saveStatus,
+        isSaving,
+        saveNow,
+        siteLayoutData,
+    } = useEditorDocumentPersistence({ scope: documentScope });
     useBrandingPersistence();
+
+    const headerDocument = parseBuilderDocument(siteLayoutData?.header?.content);
+    const footerDocument = parseBuilderDocument(siteLayoutData?.footer?.content);
+
+    const handleDocumentScopeChange = (scope: EditorDocumentScope) => {
+        if (scope === documentScope) return;
+
+        saveNow();
+        selectNode(null);
+        setDocumentScope(scope);
+    };
 
     // Show loading state until store is initialized with server data
     if (!isInitialized) {
@@ -48,6 +75,8 @@ export const PageEditorRoute = () => {
                     <MiddleToolbar
                         viewportMode={viewportMode}
                         onViewportChange={setViewportMode}
+                        documentScope={documentScope}
+                        onDocumentScopeChange={handleDocumentScopeChange}
                     />
                 }
                 right={
@@ -55,6 +84,7 @@ export const PageEditorRoute = () => {
                         saveStatus={saveStatus}
                         isSaving={isSaving}
                         onSave={saveNow}
+                        documentScope={documentScope}
                     />
                 }
             />
@@ -85,7 +115,25 @@ export const PageEditorRoute = () => {
                                     </div>
                                 )}
 
+                                {documentScope === 'page' && (
+                                    <div className="pointer-events-none">
+                                        <PublicNodeTree
+                                            projectId={projectId}
+                                            document={headerDocument}
+                                        />
+                                    </div>
+                                )}
+
                                 <PageRenderer />
+
+                                {documentScope === 'page' && (
+                                    <div className="pointer-events-none">
+                                        <PublicNodeTree
+                                            projectId={projectId}
+                                            document={footerDocument}
+                                        />
+                                    </div>
+                                )}
                             </PageCanvas>
                         </ScrollArea>
 
