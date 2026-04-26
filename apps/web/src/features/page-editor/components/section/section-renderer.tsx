@@ -71,15 +71,19 @@ const isCompactEmptySlot = (slotName: string, atomTypes: readonly AtomType[]) =>
   (atomTypes.length > 0 &&
     atomTypes.every((atomType) => atomType === 'button' || atomType === 'link'));
 
-interface EmptySlotPlaceholderProps {
+interface SlotAddControlProps {
   parentId: string;
   slotName: string;
+  childCount: number;
+  mode: 'empty' | 'append';
   className?: string;
 }
 
-const EmptySlotPlaceholder: React.FC<EmptySlotPlaceholderProps> = ({
+const SlotAddControl: React.FC<SlotAddControlProps> = ({
   parentId,
   slotName,
+  childCount,
+  mode,
   className,
 }) => {
   const parentNode = useNode(parentId);
@@ -93,6 +97,12 @@ const EmptySlotPlaceholder: React.FC<EmptySlotPlaceholderProps> = ({
 
   const slotDefinition = getSlotDefinition(parentNode.variantId, slotName);
   const allowedAtomTypes = slotDefinition?.accepts ?? [];
+  const isFull = slotDefinition?.maxItems !== undefined && childCount >= slotDefinition.maxItems;
+
+  if (allowedAtomTypes.length === 0 || isFull) {
+    return null;
+  }
+
   const compact = isCompactEmptySlot(slotName, allowedAtomTypes);
   const label = slotDefinition?.label ?? slotName;
 
@@ -104,12 +114,12 @@ const EmptySlotPlaceholder: React.FC<EmptySlotPlaceholderProps> = ({
       slotName,
     });
 
-    addNode(parentId, slotName, atom);
+    addNode(parentId, slotName, atom, childCount);
     selectNode(atom.id);
     setOpen(false);
   };
 
-  const trigger = compact ? (
+  const trigger = mode === 'append' || compact ? (
     <button
       type="button"
       className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-dashed border-page-editor-accent/50 bg-white/90 text-page-editor-accent shadow-sm transition-colors hover:bg-page-editor-accent hover:text-white"
@@ -135,9 +145,12 @@ const EmptySlotPlaceholder: React.FC<EmptySlotPlaceholderProps> = ({
     <div
       data-slot={slotName}
       data-parent-id={parentId}
-      data-empty="true"
+      data-empty={mode === 'empty' ? 'true' : undefined}
+      data-slot-add-control={mode}
       className={cn(
-        compact ? 'inline-flex items-center justify-center' : 'w-full',
+        mode === 'append'
+          ? 'inline-flex shrink-0 items-center justify-center'
+          : compact ? 'inline-flex items-center justify-center' : 'w-full',
         className,
       )}
     >
@@ -186,7 +199,15 @@ export const SlotRenderer: React.FC<SlotRendererProps> = ({
 
   // Empty slot - show add-atom placeholder with plus button
   if (childIds.length === 0) {
-    return <EmptySlotPlaceholder parentId={parentId} slotName={slotName} className={className} />;
+    return (
+      <SlotAddControl
+        parentId={parentId}
+        slotName={slotName}
+        childCount={0}
+        mode="empty"
+        className={className}
+      />
+    );
   }
 
   // Render children directly as a fragment - the parent section component
@@ -196,6 +217,12 @@ export const SlotRenderer: React.FC<SlotRendererProps> = ({
       {childIds.map((childId) => (
         <SlotChildRenderer key={childId} nodeId={childId} />
       ))}
+      <SlotAddControl
+        parentId={parentId}
+        slotName={slotName}
+        childCount={childIds.length}
+        mode="append"
+      />
     </>
   );
 };

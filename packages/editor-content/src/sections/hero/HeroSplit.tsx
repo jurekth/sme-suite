@@ -59,7 +59,7 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
               fugiat veniam occaecat.
             </p>
           )}
-          <div className="flex items-center gap-x-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {actionsSlot ?? (
               <>
                 <a

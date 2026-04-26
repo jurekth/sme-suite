@@ -134,7 +134,7 @@ export const sectionRegistry = {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
-                    maxItems: 2,
+                    maxItems: 3,
                     defaultAtoms: [
                         {
                             atomType: "button",
@@ -217,7 +217,7 @@ export const sectionRegistry = {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
-                    maxItems: 2,
+                    maxItems: 3,
                     defaultAtoms: [
                         {
                             atomType: "button",
@@ -282,7 +282,7 @@ export const sectionRegistry = {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
-                    maxItems: 2,
+                    maxItems: 3,
                     defaultAtoms: [
                         {
                             atomType: "button",
