@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -16,6 +16,11 @@ import { usePage } from "./use-page";
 import type { ProjectId } from "@sme-suite/domain";
 
 export type EditorDocumentScope = "header" | "page" | "footer";
+export type EditorSiteLayoutSlot = Extract<EditorDocumentScope, "header" | "footer">;
+export type EditorDocumentRef =
+  | { kind: "page"; pageId: string }
+  | { kind: "siteLayout"; slot: EditorSiteLayoutSlot };
+export type EditorDocumentKey = `page:${string}` | `site-layout:${EditorSiteLayoutSlot}`;
 export type SaveStatus = "idle" | "unsaved" | "saving" | "saved" | "error";
 
 const DOCUMENT_DRAFT_VERSION = 1;
@@ -27,29 +32,100 @@ interface StoredDocumentDraft {
 }
 
 interface SavePayload {
-  scope: EditorDocumentScope;
+  ref: EditorDocumentRef;
   content: BuilderDocumentContent;
-}
-
-interface PendingSave {
-  scope: EditorDocumentScope;
   contentString: string;
-  documentKey: string;
   storageKey: string;
 }
 
 interface UseEditorDocumentPersistenceOptions {
-  scope: EditorDocumentScope;
   autoSaveDelay?: number;
   autoSave?: boolean;
 }
 
+type DocumentMap = Record<EditorDocumentScope, BuilderDocumentContent>;
+type StringMap = Record<EditorDocumentScope, string | null>;
+type DirtyMap = Record<EditorDocumentScope, boolean>;
+
+export function createEditorDocumentRef(
+  scope: EditorDocumentScope,
+  pageId: string,
+): EditorDocumentRef {
+  return scope === "page"
+    ? { kind: "page", pageId }
+    : { kind: "siteLayout", slot: scope };
+}
+
+export function getEditorDocumentScope(ref: EditorDocumentRef): EditorDocumentScope {
+  return ref.kind === "page" ? "page" : ref.slot;
+}
+
+export function getEditorDocumentKey(ref: EditorDocumentRef): EditorDocumentKey {
+  return ref.kind === "page"
+    ? `page:${ref.pageId}`
+    : `site-layout:${ref.slot}`;
+}
+
+export function getEditorDocumentLabel(ref: EditorDocumentRef): string {
+  if (ref.kind === "page") return "page";
+  return `shared ${ref.slot}`;
+}
+
+function createEmptyDocument(): BuilderDocumentContent {
+  return {
+    rootOrder: [],
+    nodes: {},
+  };
+}
+
+function createDocumentMap(): DocumentMap {
+  return {
+    header: createEmptyDocument(),
+    page: createEmptyDocument(),
+    footer: createEmptyDocument(),
+  };
+}
+
+function createStringMap(): StringMap {
+  return {
+    header: null,
+    page: null,
+    footer: null,
+  };
+}
+
+function createDirtyMap(): DirtyMap {
+  return {
+    header: false,
+    page: false,
+    footer: false,
+  };
+}
+
+function cloneDocument(document: BuilderDocumentContent): BuilderDocumentContent {
+  return {
+    rootOrder: [...document.rootOrder],
+    nodes: JSON.parse(JSON.stringify(document.nodes)) as BuilderDocumentContent["nodes"],
+  };
+}
+
+function cloneDocumentMap(documents: DocumentMap): DocumentMap {
+  return {
+    header: cloneDocument(documents.header),
+    page: cloneDocument(documents.page),
+    footer: cloneDocument(documents.footer),
+  };
+}
+
+function documentToString(document: BuilderDocumentContent): string {
+  return JSON.stringify(document);
+}
+
 function getDocumentDraftStorageKey(
   projectId: string,
-  pageId: string,
-  scope: EditorDocumentScope,
+  ref: EditorDocumentRef,
 ) {
-  return `sme-suite:page-editor:${projectId}:${pageId}:${scope}:draft`;
+  return `sme-suite:page-editor:${projectId}:${getEditorDocumentKey(ref)}:draft`;
 }
 
 function readDocumentDraft(storageKey: string): StoredDocumentDraft | null {
@@ -119,16 +195,46 @@ function toPageContent(content: BuilderDocumentContent): PageContent {
   };
 }
 
-export function useEditorDocumentPersistence({
+function resolveDocumentWithDraft({
+  projectId,
+  pageId,
   scope,
+  serverDocument,
+}: {
+  projectId: string;
+  pageId: string;
+  scope: EditorDocumentScope;
+  serverDocument: BuilderDocumentContent | null;
+}) {
+  const ref = createEditorDocumentRef(scope, pageId);
+  const storageKey = getDocumentDraftStorageKey(projectId, ref);
+  const serverString = serverDocument ? documentToString(serverDocument) : null;
+  const draft = readDocumentDraft(storageKey);
+  const draftDocument = draft?.content ?? null;
+  const draftString = draftDocument ? documentToString(draftDocument) : null;
+  const usesDraft = !!draftDocument && draftString !== serverString;
+  const document = usesDraft
+    ? draftDocument
+    : serverDocument ?? createEmptyDocument();
+
+  return {
+    document: cloneDocument(document),
+    savedString: usesDraft ? serverString : documentToString(document),
+    previousString: documentToString(document),
+    usesDraft,
+    storageKey,
+  };
+}
+
+export function useEditorDocumentPersistence({
   autoSaveDelay = 2000,
   autoSave = true,
-}: UseEditorDocumentPersistenceOptions) {
+}: UseEditorDocumentPersistenceOptions = {}) {
   const { projectId, pageId } = useParams({
     from: "/_authenticated/project/$projectId/page/$pageId",
   });
   const { data: pageData } = usePage();
-  const { data: siteLayoutData, isLoading: isSiteLayoutLoading } = useQuery(
+  const { data: siteLayoutData } = useQuery(
     orpc.siteLayout.getAll.queryOptions({
       input: { projectId: projectId as ProjectId },
     }),
@@ -139,32 +245,71 @@ export function useEditorDocumentPersistence({
 
   const [isInitialized, setIsInitialized] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [activeDocumentRef, setActiveDocumentRef] = useState<EditorDocumentRef>(() =>
+    createEditorDocumentRef("page", pageId),
+  );
+  const [documents, setDocuments] = useState<DocumentMap>(() => cloneDocumentMap(createDocumentMap()));
 
+  const documentsRef = useRef<DocumentMap>(createDocumentMap());
+  const savedStringsRef = useRef<StringMap>(createStringMap());
+  const previousStringsRef = useRef<StringMap>(createStringMap());
+  const dirtyRef = useRef<DirtyMap>(createDirtyMap());
+  const activeScopeRef = useRef<EditorDocumentScope>("page");
+  const initializedPageKeyRef = useRef<string | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastSavedContentRef = useRef<string | null>(null);
-  const pendingSaveRef = useRef<PendingSave | null>(null);
-  const previousStateRef = useRef<string | null>(null);
-  const initializedDocumentKeyRef = useRef<string | null>(null);
-  const loadedScopeRef = useRef<EditorDocumentScope | null>(null);
-  const loadedStorageKeyRef = useRef<string | null>(null);
-  const scopeRef = useRef(scope);
+  const isHydratingRef = useRef(false);
+  const hasAppliedSiteLayoutRef = useRef(false);
   const pageIdRef = useRef(pageId);
   const projectIdRef = useRef(projectId);
 
-  scopeRef.current = scope;
   pageIdRef.current = pageId;
   projectIdRef.current = projectId;
 
-  const documentKey = `${pageId}:${scope}`;
-  const storageKey = getDocumentDraftStorageKey(projectId, pageId, scope);
-  const storageKeyRef = useRef(storageKey);
-  storageKeyRef.current = storageKey;
+  const pageKey = `${projectId}:${pageId}`;
+
+  const publishDocuments = useCallback(() => {
+    setDocuments(cloneDocumentMap(documentsRef.current));
+  }, []);
+
+  const flushActiveStoreDocument = useCallback(() => {
+    const activeScope = activeScopeRef.current;
+    const content = cloneDocument(getStoreDocument());
+    documentsRef.current[activeScope] = content;
+    previousStringsRef.current[activeScope] = documentToString(content);
+    dirtyRef.current[activeScope] = documentToString(content) !== savedStringsRef.current[activeScope];
+    return content;
+  }, []);
+
+  const hydrateScope = useCallback((nextScope: EditorDocumentScope) => {
+    isHydratingRef.current = true;
+
+    if (
+      nextScope === "page" &&
+      documentsRef.current.page.rootOrder.length === 0 &&
+      Object.keys(documentsRef.current.page.nodes).length === 0 &&
+      savedStringsRef.current.page === null
+    ) {
+      resetToDefault();
+      const defaultDocument = cloneDocument(getStoreDocument());
+      documentsRef.current.page = defaultDocument;
+      savedStringsRef.current.page = documentToString(defaultDocument);
+      previousStringsRef.current.page = documentToString(defaultDocument);
+      dirtyRef.current.page = false;
+    } else {
+      const document = cloneDocument(documentsRef.current[nextScope]);
+      setPage(document.nodes, document.rootOrder);
+      previousStringsRef.current[nextScope] = documentToString(document);
+    }
+
+    useBuilderStore.temporal.getState().clear();
+    isHydratingRef.current = false;
+  }, [resetToDefault, setPage]);
 
   const saveMutation = useMutation({
-    mutationFn: async ({ scope: saveScope, content }: SavePayload) => {
-      if (saveScope === "page") {
+    mutationFn: async ({ ref, content }: SavePayload) => {
+      if (ref.kind === "page") {
         return await orpc.page.update.call({
-          id: pageIdRef.current,
+          id: ref.pageId,
           projectId: projectIdRef.current,
           content: serializePageContent(toPageContent(content)),
         });
@@ -172,46 +317,27 @@ export function useEditorDocumentPersistence({
 
       return await orpc.siteLayout.upsert.call({
         projectId: projectIdRef.current as ProjectId,
-        slot: saveScope,
+        slot: ref.slot,
         content,
       });
     },
-    onSuccess: (data) => {
-      const pendingSave = pendingSaveRef.current;
-      const saveMatchesActiveDocument =
-        !!pendingSave && pendingSave.documentKey === initializedDocumentKeyRef.current;
+    onSuccess: (data, savedDocument) => {
+      const savedScope = getEditorDocumentScope(savedDocument.ref);
+      savedStringsRef.current[savedScope] = savedDocument.contentString;
+      const currentString = documentToString(documentsRef.current[savedScope]);
+      const isStillDirty = currentString !== savedDocument.contentString;
+      dirtyRef.current[savedScope] = isStillDirty;
 
-      if (pendingSave && saveMatchesActiveDocument) {
-        lastSavedContentRef.current = pendingSave.contentString;
-      }
-      pendingSaveRef.current = null;
-
-      const currentContent = getStoreDocument();
-      const currentString = JSON.stringify(currentContent);
-
-      if (
-        pendingSave &&
-        saveMatchesActiveDocument &&
-        currentString === pendingSave.contentString
-      ) {
-        removeDocumentDraft(pendingSave.storageKey);
-        setSaveStatus("saved");
-        window.setTimeout(() => setSaveStatus("idle"), 2000);
-      } else if (pendingSave && !saveMatchesActiveDocument) {
-        removeDocumentDraft(pendingSave.storageKey);
+      if (isStillDirty) {
+        writeDocumentDraft(savedDocument.storageKey, documentsRef.current[savedScope]);
       } else {
-        if (pendingSave) {
-          writeDocumentDraft(pendingSave.storageKey, currentContent);
-        }
-        if (saveMatchesActiveDocument) {
-          setSaveStatus("unsaved");
-        }
+        removeDocumentDraft(savedDocument.storageKey);
       }
 
-      if (pendingSave?.scope === "page") {
+      if (savedDocument.ref.kind === "page") {
         queryClient.setQueryData(
           orpc.page.getOne.key({
-            input: { projectId: projectIdRef.current, id: pageIdRef.current },
+            input: { projectId: projectIdRef.current, id: savedDocument.ref.pageId },
           }),
           data,
         );
@@ -222,10 +348,25 @@ export function useEditorDocumentPersistence({
           }),
         });
       }
+      publishDocuments();
+
+      if (activeScopeRef.current === savedScope) {
+        if (isStillDirty) {
+          setSaveStatus("unsaved");
+        } else {
+          setSaveStatus("saved");
+          window.setTimeout(() => {
+            if (activeScopeRef.current === savedScope) {
+              setSaveStatus("idle");
+            }
+          }, 2000);
+        }
+      }
     },
-    onError: (error) => {
-      pendingSaveRef.current = null;
-      setSaveStatus("error");
+    onError: (error, failedDocument) => {
+      if (activeScopeRef.current === getEditorDocumentScope(failedDocument.ref)) {
+        setSaveStatus("error");
+      }
       toast.error(`Failed to save: ${error.message}`);
     },
   });
@@ -233,159 +374,207 @@ export function useEditorDocumentPersistence({
   const mutateRef = useRef(saveMutation.mutate);
   mutateRef.current = saveMutation.mutate;
 
-  const saveRef = useRef(() => {
-    const content = getStoreDocument();
-    const contentString = JSON.stringify(content);
-    const saveStorageKey = loadedStorageKeyRef.current ?? storageKeyRef.current;
+  const saveScope = useCallback((saveScopeValue: EditorDocumentScope) => {
+    const ref = createEditorDocumentRef(saveScopeValue, pageIdRef.current);
+    const content = cloneDocument(
+      saveScopeValue === activeScopeRef.current
+        ? getStoreDocument()
+        : documentsRef.current[saveScopeValue],
+    );
+    documentsRef.current[saveScopeValue] = content;
+    const contentString = documentToString(content);
+    const storageKey = getDocumentDraftStorageKey(
+      projectIdRef.current,
+      ref,
+    );
 
-    if (contentString === lastSavedContentRef.current) {
-      removeDocumentDraft(saveStorageKey);
+    if (contentString === savedStringsRef.current[saveScopeValue]) {
+      dirtyRef.current[saveScopeValue] = false;
+      removeDocumentDraft(storageKey);
+      publishDocuments();
+      if (activeScopeRef.current === saveScopeValue) {
+        setSaveStatus("idle");
+      }
       return;
     }
 
-    const saveScope = loadedScopeRef.current ?? scopeRef.current;
-    pendingSaveRef.current = {
-      scope: saveScope,
-      contentString,
-      documentKey: initializedDocumentKeyRef.current ?? documentKey,
-      storageKey: saveStorageKey,
-    };
     setSaveStatus("saving");
-    mutateRef.current({ scope: saveScope, content });
-  });
-
-  saveRef.current = () => {
-    const content = getStoreDocument();
-    const contentString = JSON.stringify(content);
-    const saveStorageKey = loadedStorageKeyRef.current ?? storageKeyRef.current;
-
-    if (contentString === lastSavedContentRef.current) {
-      removeDocumentDraft(saveStorageKey);
-      return;
-    }
-
-    const saveScope = loadedScopeRef.current ?? scopeRef.current;
-    pendingSaveRef.current = {
-      scope: saveScope,
+    mutateRef.current({
+      ref,
+      content,
       contentString,
-      documentKey: initializedDocumentKeyRef.current ?? documentKey,
-      storageKey: saveStorageKey,
-    };
-    setSaveStatus("saving");
-    mutateRef.current({ scope: saveScope, content });
-  };
+      storageKey,
+    });
+  }, [publishDocuments]);
 
   const saveNow = useCallback(() => {
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
     }
-    saveRef.current();
-  }, []);
+
+    saveScope(activeScopeRef.current);
+  }, [saveScope]);
 
   useEffect(() => {
-    if (initializedDocumentKeyRef.current === documentKey) return;
+    if (!pageData || initializedPageKeyRef.current === pageKey) return;
+
+    documentsRef.current = createDocumentMap();
+    savedStringsRef.current = createStringMap();
+    previousStringsRef.current = createStringMap();
+    dirtyRef.current = createDirtyMap();
+    hasAppliedSiteLayoutRef.current = false;
+
+    const pageDocument = parsePageContent(pageData.content)?.page ?? null;
+    const resolvedPage = resolveDocumentWithDraft({
+      projectId,
+      pageId,
+      scope: "page",
+      serverDocument: pageDocument,
+    });
+
+    documentsRef.current.page = resolvedPage.document;
+    savedStringsRef.current.page = pageDocument || resolvedPage.usesDraft
+      ? resolvedPage.savedString
+      : null;
+    previousStringsRef.current.page = pageDocument || resolvedPage.usesDraft
+      ? resolvedPage.previousString
+      : null;
+    dirtyRef.current.page = resolvedPage.usesDraft;
+
+    for (const layoutScope of ["header", "footer"] as const) {
+      const resolvedLayout = resolveDocumentWithDraft({
+        projectId,
+        pageId,
+        scope: layoutScope,
+        serverDocument: parseBuilderDocument(siteLayoutData?.[layoutScope]?.content),
+      });
+
+      documentsRef.current[layoutScope] = resolvedLayout.document;
+      savedStringsRef.current[layoutScope] = resolvedLayout.savedString;
+      previousStringsRef.current[layoutScope] = resolvedLayout.previousString;
+      dirtyRef.current[layoutScope] = resolvedLayout.usesDraft;
+    }
+
+    const initialScope: EditorDocumentScope = "page";
+    const initialRef = createEditorDocumentRef(initialScope, pageId);
+    initializedPageKeyRef.current = pageKey;
+    activeScopeRef.current = initialScope;
+    setActiveDocumentRef(initialRef);
+    hydrateScope(initialScope);
+    publishDocuments();
+    setSaveStatus(dirtyRef.current[initialScope] ? "unsaved" : "idle");
+    setIsInitialized(true);
+  }, [hydrateScope, pageData, pageId, pageKey, projectId, publishDocuments, siteLayoutData]);
+
+  useEffect(() => {
+    if (!isInitialized || !siteLayoutData || hasAppliedSiteLayoutRef.current) return;
+
+    for (const layoutScope of ["header", "footer"] as const) {
+      if (dirtyRef.current[layoutScope]) continue;
+
+      const serverDocument = parseBuilderDocument(siteLayoutData[layoutScope]?.content);
+      if (!serverDocument) continue;
+
+      const document = cloneDocument(serverDocument);
+      const documentString = documentToString(document);
+      documentsRef.current[layoutScope] = document;
+      savedStringsRef.current[layoutScope] = documentString;
+      previousStringsRef.current[layoutScope] = documentString;
+
+      if (activeScopeRef.current === layoutScope) {
+        hydrateScope(layoutScope);
+      }
+    }
+
+    hasAppliedSiteLayoutRef.current = true;
+    publishDocuments();
+  }, [hydrateScope, isInitialized, publishDocuments, siteLayoutData]);
+
+  const enterDocument = useCallback((nextRef: EditorDocumentRef) => {
+    if (!isInitialized) return;
+
+    const nextScope = getEditorDocumentScope(nextRef);
+    if (activeScopeRef.current === nextScope) return;
 
     if (saveTimeoutRef.current) {
       clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = null;
-      saveRef.current();
     }
 
-    setIsInitialized(false);
-    setSaveStatus("idle");
-    lastSavedContentRef.current = null;
-    previousStateRef.current = null;
-    loadedScopeRef.current = null;
-    loadedStorageKeyRef.current = null;
-    useBuilderStore.temporal.getState().clear();
-  }, [documentKey]);
+    const previousScope = activeScopeRef.current;
+    flushActiveStoreDocument();
+    saveScope(previousScope);
 
-  useEffect(() => {
-    if (!pageData || initializedDocumentKeyRef.current === documentKey) return;
-    if (scope !== "page" && isSiteLayoutLoading) return;
-
-    const serverContent =
-      scope === "page"
-        ? parsePageContent(pageData.content)?.page ?? null
-        : parseBuilderDocument(siteLayoutData?.[scope]?.content);
-    const serverContentString = serverContent ? JSON.stringify(serverContent) : null;
-    const localDraft = readDocumentDraft(storageKey);
-    const localDraftContent = localDraft?.content ?? null;
-    const localDraftString = localDraftContent ? JSON.stringify(localDraftContent) : null;
-    const loadedLocalDraft = !!localDraftContent && localDraftString !== serverContentString;
-    const content = loadedLocalDraft ? localDraftContent : serverContent;
-
-    if (content) {
-      setPage(content.nodes, content.rootOrder);
-      const contentString = JSON.stringify(content);
-      lastSavedContentRef.current = loadedLocalDraft ? serverContentString : contentString;
-      previousStateRef.current = contentString;
-    } else if (scope === "page") {
-      resetToDefault();
-      const initialContent = getStoreDocument();
-      const initialString = JSON.stringify(initialContent);
-      lastSavedContentRef.current = initialString;
-      previousStateRef.current = initialString;
-    } else {
-      setPage({}, []);
-      const emptyString = JSON.stringify({ rootOrder: [], nodes: {} });
-      lastSavedContentRef.current = serverContentString ?? emptyString;
-      previousStateRef.current = emptyString;
-    }
-
-    initializedDocumentKeyRef.current = documentKey;
-    loadedScopeRef.current = scope;
-    loadedStorageKeyRef.current = storageKey;
-    setIsInitialized(true);
-
-    if (loadedLocalDraft) {
-      setSaveStatus("unsaved");
-      if (autoSave) {
-        saveTimeoutRef.current = setTimeout(() => {
-          saveRef.current();
-        }, autoSaveDelay);
-      }
-    } else {
-      removeDocumentDraft(storageKey);
-    }
+    activeScopeRef.current = nextScope;
+    setActiveDocumentRef(nextRef);
+    useBuilderStore.getState().selectNode(null);
+    hydrateScope(nextScope);
+    publishDocuments();
+    setSaveStatus(dirtyRef.current[nextScope] ? "unsaved" : "idle");
   }, [
-    autoSave,
-    autoSaveDelay,
-    documentKey,
-    isSiteLayoutLoading,
-    pageData,
-    resetToDefault,
-    scope,
-    setPage,
-    siteLayoutData,
-    storageKey,
+    flushActiveStoreDocument,
+    hydrateScope,
+    isInitialized,
+    publishDocuments,
+    saveScope,
   ]);
 
+  const enterScope = useCallback((nextScope: EditorDocumentScope) => {
+    enterDocument(createEditorDocumentRef(nextScope, pageIdRef.current));
+  }, [enterDocument]);
+
+  const exitToPage = useCallback(() => {
+    enterScope("page");
+  }, [enterScope]);
+
+  useLayoutEffect(() => {
+    const currentScope = getEditorDocumentScope(activeDocumentRef);
+    if (activeScopeRef.current !== currentScope) {
+      activeScopeRef.current = currentScope;
+    }
+  }, [activeDocumentRef]);
+
   useEffect(() => {
-    if (!autoSave) return;
+    if (!autoSave || !isInitialized) return;
 
     const unsubscribe = useBuilderStore.subscribe((state) => {
-      if (initializedDocumentKeyRef.current !== documentKey) return;
+      if (isHydratingRef.current) return;
 
+      const currentScope = activeScopeRef.current;
       const currentContent: BuilderDocumentContent = {
         rootOrder: state.page.rootOrder,
         nodes: state.page.nodes,
       };
-      const currentString = JSON.stringify(currentContent);
+      const currentString = documentToString(currentContent);
 
-      if (currentString !== previousStateRef.current) {
-        previousStateRef.current = currentString;
-        writeDocumentDraft(storageKeyRef.current, currentContent);
+      if (currentString === previousStringsRef.current[currentScope]) {
+        return;
+      }
+
+      documentsRef.current[currentScope] = cloneDocument(currentContent);
+      previousStringsRef.current[currentScope] = currentString;
+      dirtyRef.current[currentScope] = currentString !== savedStringsRef.current[currentScope];
+
+      const storageKey = getDocumentDraftStorageKey(
+        projectId,
+        createEditorDocumentRef(currentScope, pageId),
+      );
+
+      if (dirtyRef.current[currentScope]) {
+        writeDocumentDraft(storageKey, currentContent);
+        setSaveStatus("unsaved");
 
         if (saveTimeoutRef.current) {
           clearTimeout(saveTimeoutRef.current);
         }
 
-        setSaveStatus("unsaved");
         saveTimeoutRef.current = setTimeout(() => {
-          saveRef.current();
+          saveScope(currentScope);
         }, autoSaveDelay);
+      } else {
+        removeDocumentDraft(storageKey);
+        setSaveStatus("idle");
       }
     });
 
@@ -393,20 +582,24 @@ export function useEditorDocumentPersistence({
       unsubscribe();
       if (saveTimeoutRef.current) {
         clearTimeout(saveTimeoutRef.current);
-        saveRef.current();
+        saveTimeoutRef.current = null;
+        saveScope(activeScopeRef.current);
       }
     };
-  }, [autoSave, autoSaveDelay, documentKey]);
-
-  const isActiveDocumentInitialized =
-    isInitialized && initializedDocumentKeyRef.current === documentKey;
+  }, [autoSave, autoSaveDelay, isInitialized, pageId, projectId, saveScope]);
 
   return {
-    isInitialized: isActiveDocumentInitialized,
+    isInitialized,
+    activeDocumentRef,
+    activeScope: getEditorDocumentScope(activeDocumentRef),
+    activeDocumentLabel: getEditorDocumentLabel(activeDocumentRef),
+    documents,
+    enterDocument,
+    enterScope,
+    exitToPage,
     saveStatus,
     saveNow,
     isSaving: saveMutation.isPending,
     pageData,
-    siteLayoutData,
   };
 }

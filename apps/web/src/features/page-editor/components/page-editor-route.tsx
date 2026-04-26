@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { useBuilderStore } from "../lib/store";
-import { PageRenderer } from "./section/section-renderer";
 import { SiteHeader } from "@/components/site-header";
 import Loader from "@/components/loader";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,8 +15,7 @@ import { useBrandingPersistence } from "../hooks/use-branding-persistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
 import { MiddleToolbar, RightToolbar } from "./toolbar";
 import { SingletonFloatingWindow } from "./floating-menu/singleton-floating-window";
-import { parseBuilderDocument } from "../lib/page-content";
-import { PublicNodeTree } from "./public-page-renderer";
+import { ContextualSiteCanvas } from "./contextual-site-canvas";
 
 // Viewport mode type
 type ViewportMode = 'desktop' | 'tablet' | 'mobile';
@@ -35,27 +33,22 @@ export const PageEditorRoute = () => {
     });
     const selectNode = useBuilderStore((state) => state.selectNode);
     const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
-    const [documentScope, setDocumentScope] = useState<EditorDocumentScope>('page');
 
     // Initialize persistence - loads the active document and enables auto-save.
     const {
+        activeScope,
+        documents,
+        enterScope,
+        exitToPage,
         isInitialized,
         saveStatus,
         isSaving,
         saveNow,
-        siteLayoutData,
-    } = useEditorDocumentPersistence({ scope: documentScope });
+    } = useEditorDocumentPersistence();
     useBrandingPersistence();
 
-    const headerDocument = parseBuilderDocument(siteLayoutData?.header?.content);
-    const footerDocument = parseBuilderDocument(siteLayoutData?.footer?.content);
-
     const handleDocumentScopeChange = (scope: EditorDocumentScope) => {
-        if (scope === documentScope) return;
-
-        saveNow();
-        selectNode(null);
-        setDocumentScope(scope);
+        enterScope(scope);
     };
 
     // Show loading state until store is initialized with server data
@@ -75,7 +68,7 @@ export const PageEditorRoute = () => {
                     <MiddleToolbar
                         viewportMode={viewportMode}
                         onViewportChange={setViewportMode}
-                        documentScope={documentScope}
+                        documentScope={activeScope}
                         onDocumentScopeChange={handleDocumentScopeChange}
                     />
                 }
@@ -84,7 +77,7 @@ export const PageEditorRoute = () => {
                         saveStatus={saveStatus}
                         isSaving={isSaving}
                         onSave={saveNow}
-                        documentScope={documentScope}
+                        documentScope={activeScope}
                     />
                 }
             />
@@ -115,25 +108,13 @@ export const PageEditorRoute = () => {
                                     </div>
                                 )}
 
-                                {documentScope === 'page' && (
-                                    <div className="pointer-events-none">
-                                        <PublicNodeTree
-                                            projectId={projectId}
-                                            document={headerDocument}
-                                        />
-                                    </div>
-                                )}
-
-                                <PageRenderer />
-
-                                {documentScope === 'page' && (
-                                    <div className="pointer-events-none">
-                                        <PublicNodeTree
-                                            projectId={projectId}
-                                            document={footerDocument}
-                                        />
-                                    </div>
-                                )}
+                                <ContextualSiteCanvas
+                                    projectId={projectId}
+                                    activeScope={activeScope}
+                                    documents={documents}
+                                    onEnterScope={handleDocumentScopeChange}
+                                    onExitToPage={exitToPage}
+                                />
                             </PageCanvas>
                         </ScrollArea>
 
