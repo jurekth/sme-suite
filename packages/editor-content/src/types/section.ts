@@ -4,12 +4,14 @@ import {
     FeaturesCards,
     HeroCentered,
     HeroSplit,
+    MediaImage,
     NavbarCentered,
     TestimonialsGrid,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
+    type MediaImageSectionProps,
     type NavbarCenteredSectionProps,
     type SectionSurfaceBaseProps,
     type TestimonialsGridSectionProps,
@@ -342,6 +344,36 @@ export const sectionRegistry = {
                                         cta: { label: "See how", href: "#" },
                                     }, "card-3"),
                                 ],
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+    },
+    media: {
+        image: defineSectionEntry<MediaImageSectionProps, typeof MediaImage, ["sectionSpacing"]>({
+            component: MediaImage,
+            defaultProps: {
+                sectionSpacing: "large",
+            },
+            baseProps: ["sectionSpacing"] as const,
+            label: "Image",
+            slots: [
+                {
+                    name: "media",
+                    label: "Image",
+                    accepts: ["image"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "image",
+                            props: {
+                                alt: "Placeholder media image",
+                                aspectRatio: "16/9",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "full",
                             },
                         },
                     ],

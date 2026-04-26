@@ -8,6 +8,7 @@ const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
     hero: Sparkles,
     navbar: Navigation2,
     features: LayoutGrid,
+    media: Image,
     testimonials: MessageSquareQuote,
     stats: BarChart3,
     logos: Image,
@@ -23,6 +24,7 @@ const SECTION_TYPE_LABEL_MAP: Record<string, string> = {
     hero: "Hero",
     navbar: "Navigation",
     features: "Features",
+    media: "Media",
     testimonials: "Testimonials",
     stats: "Stats",
     logos: "Logos",
@@ -83,4 +85,3 @@ export function createSectionCatalogItems(
 
     return items;
 }
-

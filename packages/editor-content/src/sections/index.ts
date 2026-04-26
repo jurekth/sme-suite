@@ -7,6 +7,9 @@ export * from './features';
 // Footer sections
 export * from './footer';
 
+// Media sections
+export * from './media';
+
 // Shared section primitives
 export * from './shared';
 
