@@ -506,10 +506,10 @@ export function useEditorDocumentPersistence({
     flushActiveStoreDocument();
     saveScope(previousScope);
 
-    activeScopeRef.current = nextScope;
-    setActiveDocumentRef(nextRef);
     useBuilderStore.getState().selectNode(null);
     hydrateScope(nextScope);
+    activeScopeRef.current = nextScope;
+    setActiveDocumentRef(nextRef);
     publishDocuments();
     setSaveStatus(dirtyRef.current[nextScope] ? "unsaved" : "idle");
   }, [
