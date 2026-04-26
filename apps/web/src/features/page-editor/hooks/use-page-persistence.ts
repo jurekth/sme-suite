@@ -21,7 +21,64 @@ import { parsePageContent, serializePageContent, type PageContent } from '../lib
 // TYPES
 // =============================================================================
 
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+export type SaveStatus = 'idle' | 'unsaved' | 'saving' | 'saved' | 'error';
+
+const PAGE_DRAFT_VERSION = 1;
+
+interface StoredPageDraft {
+  version: typeof PAGE_DRAFT_VERSION;
+  updatedAt: number;
+  content: PageContent;
+}
+
+function getPageDraftStorageKey(projectId: string, pageId: string) {
+  return `sme-suite:page-editor:${projectId}:${pageId}:draft`;
+}
+
+function readPageDraft(storageKey: string): StoredPageDraft | null {
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return null;
+
+    const parsed = JSON.parse(raw) as Partial<StoredPageDraft>;
+    if (parsed.version !== PAGE_DRAFT_VERSION || !parsed.content?.page) {
+      window.localStorage.removeItem(storageKey);
+      return null;
+    }
+
+    return parsed as StoredPageDraft;
+  } catch {
+    window.localStorage.removeItem(storageKey);
+    return null;
+  }
+}
+
+function writePageDraft(storageKey: string, content: PageContent) {
+  if (typeof window === 'undefined') return;
+
+  try {
+    const draft: StoredPageDraft = {
+      version: PAGE_DRAFT_VERSION,
+      updatedAt: Date.now(),
+      content,
+    };
+
+    window.localStorage.setItem(storageKey, JSON.stringify(draft));
+  } catch {
+    // Server save still runs; local draft persistence is best-effort.
+  }
+}
+
+function removePageDraft(storageKey: string) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(storageKey);
+  } catch {
+    // Ignore storage cleanup failures.
+  }
+}
 
 // =============================================================================
 // HOOK
@@ -56,6 +113,7 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
   // Refs for auto-save - use refs to avoid dependency issues
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedContentRef = useRef<string | null>(null);
+  const pendingSaveContentRef = useRef<string | null>(null);
   const previousStateRef = useRef<string | null>(null);
   const isInitializedRef = useRef(false);
   // Track which page was initialized to detect page switches
@@ -67,6 +125,9 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
   pageIdRef.current = pageId;
   projectIdRef.current = projectId;
 
+  const storageKeyRef = useRef(getPageDraftStorageKey(projectId, pageId));
+  storageKeyRef.current = getPageDraftStorageKey(projectId, pageId);
+
   // =============================================================================
   // RESET STATE WHEN PAGE CHANGES
   // =============================================================================
@@ -77,6 +138,7 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
     isInitializedRef.current = false;
     initializedPageIdRef.current = null;
     lastSavedContentRef.current = null;
+    pendingSaveContentRef.current = null;
     previousStateRef.current = null;
 
     // Clear any pending save timeout
@@ -108,16 +170,38 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
       });
     },
     onSuccess: (data) => {
-      setSaveStatus('saved');
+      const savedString = pendingSaveContentRef.current;
+      if (savedString) {
+        lastSavedContentRef.current = savedString;
+      }
+      pendingSaveContentRef.current = null;
+
+      const state = useBuilderStore.getState();
+      const currentContent = serializePageContent({
+        page: {
+          rootOrder: state.page.rootOrder,
+          nodes: state.page.nodes,
+        },
+      });
+      const currentString = JSON.stringify(currentContent);
+
+      if (savedString && currentString === savedString) {
+        removePageDraft(storageKeyRef.current);
+        setSaveStatus('saved');
+        window.setTimeout(() => setSaveStatus('idle'), 2000);
+      } else {
+        writePageDraft(storageKeyRef.current, currentContent);
+        setSaveStatus('unsaved');
+      }
+
       // Update the query cache with new data
       queryClient.setQueryData(
         orpc.page.getOne.key({ input: { projectId: projectIdRef.current, id: pageIdRef.current } }),
         data
       );
-      // Reset to idle after 2 seconds
-      setTimeout(() => setSaveStatus('idle'), 2000);
     },
     onError: (error) => {
+      pendingSaveContentRef.current = null;
       setSaveStatus('error');
       toast.error(`Failed to save: ${error.message}`);
     },
@@ -144,10 +228,11 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
     // Only save if content has changed
     const contentString = JSON.stringify(content);
     if (contentString === lastSavedContentRef.current) {
+      removePageDraft(storageKeyRef.current);
       return;
     }
 
-    lastSavedContentRef.current = contentString;
+    pendingSaveContentRef.current = contentString;
     setSaveStatus('saving');
     mutateRef.current(content);
   });
@@ -166,10 +251,11 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
     // Only save if content has changed
     const contentString = JSON.stringify(content);
     if (contentString === lastSavedContentRef.current) {
+      removePageDraft(storageKeyRef.current);
       return;
     }
 
-    lastSavedContentRef.current = contentString;
+    pendingSaveContentRef.current = contentString;
     setSaveStatus('saving');
     mutateRef.current(content);
   };
@@ -195,14 +281,20 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
     // Skip if already initialized for this page
     if (!pageData || isInitializedRef.current) return;
 
-    const content = parsePageContent(pageData.content);
+    const serverContent = parsePageContent(pageData.content);
+    const serverContentString = serverContent ? JSON.stringify(serverContent) : null;
+    const localDraft = readPageDraft(storageKeyRef.current);
+    const localDraftContent = localDraft?.content ?? null;
+    const localDraftString = localDraftContent ? JSON.stringify(localDraftContent) : null;
+    const loadedLocalDraft = !!localDraftContent && localDraftString !== serverContentString;
+    const content = loadedLocalDraft ? localDraftContent : serverContent;
 
     if (content?.page) {
       // Load existing content
       setPage(content.page.nodes, content.page.rootOrder);
       // Store initial content for change detection
       const contentString = JSON.stringify(content);
-      lastSavedContentRef.current = contentString;
+      lastSavedContentRef.current = loadedLocalDraft ? serverContentString : contentString;
       previousStateRef.current = contentString;
     } else {
       // No content yet - reset store to default state
@@ -225,7 +317,21 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
     isInitializedRef.current = true;
     initializedPageIdRef.current = pageId;
     setIsInitialized(true);
-  }, [pageData, pageId, setPage, resetToDefault]);
+
+    if (loadedLocalDraft) {
+      setSaveStatus('unsaved');
+      if (autoSave) {
+        if (saveTimeoutRef.current) {
+          clearTimeout(saveTimeoutRef.current);
+        }
+        saveTimeoutRef.current = setTimeout(() => {
+          saveRef.current();
+        }, autoSaveDelay);
+      }
+    } else if (!loadedLocalDraft) {
+      removePageDraft(storageKeyRef.current);
+    }
+  }, [pageData, pageId, setPage, resetToDefault, autoSave, autoSaveDelay]);
 
   // =============================================================================
   // AUTO-SAVE ON STORE CHANGES
@@ -251,6 +357,7 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
       // Check if content actually changed
       if (currentString !== previousStateRef.current) {
         previousStateRef.current = currentString;
+        writePageDraft(storageKeyRef.current, currentContent);
 
         // Clear existing timeout
         if (saveTimeoutRef.current) {
@@ -258,7 +365,7 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
         }
 
         // Set new debounced save
-        setSaveStatus('saving');
+        setSaveStatus('unsaved');
         saveTimeoutRef.current = setTimeout(() => {
           saveRef.current();
         }, autoSaveDelay);
@@ -274,18 +381,6 @@ export function usePagePersistence(options: UsePagePersistenceOptions = {}) {
       }
     };
   }, [autoSave, autoSaveDelay]); // Stable dependencies only
-
-  // =============================================================================
-  // CLEANUP
-  // =============================================================================
-
-  useEffect(() => {
-    return () => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-      }
-    };
-  }, []);
 
   return {
     /** Whether the store has been initialized with loaded content */

@@ -38,6 +38,23 @@ function cloneSlots(slots: Record<string, string[]>): Record<string, string[]> {
   );
 }
 
+function applyNodePropsUpdate(
+  state: BuilderState,
+  nodeId: string,
+  data: Partial<SectionSettings> | Partial<ComponentProps>,
+  actionName: string,
+) {
+  const node = state.page.nodes[nodeId];
+  if (!node) {
+    console.warn(`[${actionName}] Node not found: ${nodeId}`);
+    return;
+  }
+
+  if (isSectionNode(node) || isAtomNode(node)) {
+    Object.assign(node.props, data);
+  }
+}
+
 // =============================================================================
 // 1. ACTION TYPES
 // =============================================================================
@@ -49,11 +66,16 @@ interface BuilderActions {
 
   // --- Content Updates ---
   /**
-   * Generic update for node settings (sections) or props (components).
+   * Generic update for node props.
    * Highly optimized for inline editing.
    * 
    * @param nodeId - ID of the node to update
-   * @param data - Partial settings/props to merge
+   * @param data - Partial props to merge
+   */
+  updateProps: (nodeId: string, data: Partial<SectionSettings> | Partial<ComponentProps>) => void;
+
+  /**
+   * @deprecated Use updateProps.
    */
   updateSettings: (nodeId: string, data: Partial<SectionSettings> | Partial<ComponentProps>) => void;
 
@@ -263,30 +285,17 @@ export const useBuilderStore = create<BuilderStore>()(
         }),
 
       // =========================================================================
-      // UPDATE SETTINGS/PROPS ACTION
+      // UPDATE NODE PROPS ACTIONS
       // =========================================================================
+
+      updateProps: (nodeId, data) =>
+        set((state) => {
+          applyNodePropsUpdate(state, nodeId, data, "updateProps");
+        }),
 
       updateSettings: (nodeId, data) =>
         set((state) => {
-          const node = state.page.nodes[nodeId];
-          if (!node) {
-            console.warn(`[updateSettings] Node not found: ${nodeId}`);
-            return;
-          }
-
-          /**
-           * LOGIC:
-           * - For SECTION nodes: merge into `settings` object
-           * - For COMPONENT nodes: merge into `props` object
-           * 
-           * We use Object.assign for shallow merge, preserving other fields.
-           * Immer handles the immutability under the hood.
-           */
-          if (isSectionNode(node)) {
-            Object.assign(node.props, data);
-          } else if (isAtomNode(node)) {
-            Object.assign(node.props, data);
-          }
+          applyNodePropsUpdate(state, nodeId, data, "updateSettings");
         }),
 
       // =========================================================================
@@ -605,7 +614,7 @@ export const useBuilderStore = create<BuilderStore>()(
 
           // Generate a new unique ID
           const generateId = (prefix: string) =>
-            `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            `${prefix}-${crypto.randomUUID()}`;
 
           // Map of old ID -> new ID for updating references
           const idMap: Record<string, string> = {};

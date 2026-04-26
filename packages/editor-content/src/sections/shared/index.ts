@@ -1,8 +1,8 @@
 export {
   SECTION_SPACING_PRESETS,
   SECTION_SPACING_PRESET_OPTIONS,
-  getSectionSpacingStyle,
-  resolveSectionSpacing,
+  getSectionAxisSpacingStyle,
+  resolveSectionSpacingPreset,
   type SectionSpacingPreset,
 } from './section-spacing';
 

@@ -7,7 +7,8 @@ import {
 
 export interface HeroCenteredSectionProps {
   fullHeight: boolean;
-  sectionSpacing: SectionSpacingPreset;
+  sectionSpacingTop: SectionSpacingPreset;
+  sectionSpacingBottom: SectionSpacingPreset;
 }
 
 export interface HeroCenteredProps extends HeroCenteredSectionProps {
@@ -19,7 +20,8 @@ export interface HeroCenteredProps extends HeroCenteredSectionProps {
 
 export const HeroCentered: React.FC<HeroCenteredProps> = ({
   fullHeight,
-  sectionSpacing,
+  sectionSpacingTop,
+  sectionSpacingBottom,
   announcementSlot,
   headingSlot,
   bodySlot,
@@ -27,7 +29,8 @@ export const HeroCentered: React.FC<HeroCenteredProps> = ({
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
     fullHeight,
-    sectionSpacing,
+    sectionSpacingTop,
+    sectionSpacingBottom,
   };
 
   return (

@@ -65,8 +65,8 @@
 }
 
 @theme inline {
-  --font-sans: "Raveo", sans-serif;
-  --font-display: "Cal Sans", sans-serif;
+  --font-sans: "Geist", sans-serif;
+  --font-display: "Geist", sans-serif;
 
   /* User theme colors (theme-* prefix for page builder canvas) */
   --color-theme-display: var(--color-theme-display);
@@ -171,12 +171,16 @@
   --color-theme-primary: var(--color-theme-primary);
   --color-theme-primary-foreground: var(--color-theme-primary-foreground);
 
+  --radius-theme-sm: calc(var(--radius-theme) * 0.625);
+  --radius-theme-md: calc(var(--radius-theme) * 1);
+  --radius-theme-lg: calc(var(--radius-theme) * 1.25);
+
 }
 
 :root {
   --text-theme-heading-1: 4.5rem;
-  --text-theme-heading-2: 3.75rem;
-  --text-theme-heading-3: 3rem;
+  --text-theme-heading-2: 3rem;
+  --text-theme-heading-3: 2.25rem;
 
   --text-theme-text-base: 1rem;
   --text-theme-text-lg: 1.125rem;
@@ -185,9 +189,11 @@
   --color-theme-primary: rgb(0, 0, 0);
   --color-theme-primary-foreground: rgb(255, 255, 255);
 
+  --radius-theme-sm: 8px;
 }
 
 .canvas-scroll-area [data-slot="scroll-area-viewport"] {
-  scrollbar-gutter: stable both-edges;
-  padding: 2px;
+  box-sizing: border-box;
+  padding-inline-end: 10px;
+  padding-block-end: 10px;
 }

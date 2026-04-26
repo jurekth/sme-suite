@@ -4,6 +4,7 @@ import {
     FeaturesCards,
     HeroCentered,
     HeroSplit,
+    HeroSplitCopy,
     MediaImage,
     NavbarCentered,
     TestimonialsGrid,
@@ -11,6 +12,7 @@ import {
     type FeaturesCardsSectionProps,
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
+    type HeroSplitCopySectionProps,
     type MediaImageSectionProps,
     type NavbarCenteredSectionProps,
     type SectionSurfaceBaseProps,
@@ -65,13 +67,14 @@ export function defineSectionEntry<
 
 export const sectionRegistry = {
     hero: {
-        centered: defineSectionEntry<HeroCenteredSectionProps, typeof HeroCentered, ["fullHeight", "sectionSpacing"]>({
+        centered: defineSectionEntry<HeroCenteredSectionProps, typeof HeroCentered, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
             component: HeroCentered,
             defaultProps: {
                 fullHeight: false,
-                sectionSpacing: "xl",
+                sectionSpacingTop: "xl",
+                sectionSpacingBottom: "xl",
             },
-            baseProps: ["fullHeight", "sectionSpacing"] as const,
+            baseProps: ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Hero",
             slots: [
                 {
@@ -248,14 +251,82 @@ export const sectionRegistry = {
                 },
             ],
         }),
+        "split-copy": defineSectionEntry<HeroSplitCopySectionProps, typeof HeroSplitCopy, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: HeroSplitCopy,
+            defaultProps: {
+                fullHeight: false,
+                sectionSpacingTop: "xl",
+                sectionSpacingBottom: "xl",
+            },
+            baseProps: ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Hero Split Copy",
+            slots: [
+                {
+                    name: "heading",
+                    label: "Heading",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Build a website that turns visitors into customers",
+                                as: "heading",
+                                size: "2xl",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "actions",
+                    label: "Actions",
+                    accepts: ["button", "link"],
+                    maxItems: 2,
+                    defaultAtoms: [
+                        {
+                            atomType: "button",
+                            props: {
+                                label: "Get started",
+                            },
+                        },
+                        {
+                            atomType: "link",
+                            props: {
+                                label: "Learn more",
+                                href: "#",
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "body",
+                    label: "Body",
+                    accepts: ["text"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Bring your services, proof points, and next steps into one clear presence that helps customers understand what you do and why they should get in touch.",
+                                as: "paragraph",
+                                size: "LG",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
     },
     features: {
-        cards: defineSectionEntry<FeaturesCardsSectionProps, typeof FeaturesCards, ["sectionSpacing"]>({
+        cards: defineSectionEntry<FeaturesCardsSectionProps, typeof FeaturesCards, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: FeaturesCards,
             defaultProps: {
-                sectionSpacing: "large",
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
             },
-            baseProps: ["sectionSpacing"] as const,
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Features",
             slots: [
                 {
@@ -327,19 +398,19 @@ export const sectionRegistry = {
                                 items: [
                                     createCardsAtomItem({
                                         eyebrow: { content: "Fast setup" },
-                                        title: { content: "Launch pages that already feel production-ready" },
+                                        title: { content: "Launch faster" },
                                         body: { content: "Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces." },
                                         cta: { label: "Explore", href: "#" },
                                     }, "card-1"),
                                     createCardsAtomItem({
                                         eyebrow: { content: "Clear structure" },
-                                        title: { content: "Keep complex offers understandable at a glance" },
+                                        title: { content: "Simplify offers" },
                                         body: { content: "Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size." },
                                         cta: { label: "View details", href: "#" },
                                     }, "card-2"),
                                     createCardsAtomItem({
                                         eyebrow: { content: "Stronger conversion" },
-                                        title: { content: "Give each feature a clear next step" },
+                                        title: { content: "Guide action" },
                                         body: { content: "Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight." },
                                         cta: { label: "See how", href: "#" },
                                     }, "card-3"),
@@ -352,12 +423,13 @@ export const sectionRegistry = {
         }),
     },
     media: {
-        image: defineSectionEntry<MediaImageSectionProps, typeof MediaImage, ["sectionSpacing"]>({
+        image: defineSectionEntry<MediaImageSectionProps, typeof MediaImage, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: MediaImage,
             defaultProps: {
-                sectionSpacing: "large",
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
             },
-            baseProps: ["sectionSpacing"] as const,
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Image",
             slots: [
                 {
@@ -432,12 +504,13 @@ export const sectionRegistry = {
         }),
     },
     testimonials: {
-        grid: defineSectionEntry<TestimonialsGridSectionProps, typeof TestimonialsGrid, ["sectionSpacing"]>({
+        grid: defineSectionEntry<TestimonialsGridSectionProps, typeof TestimonialsGrid, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: TestimonialsGrid,
             defaultProps: {
-                sectionSpacing: "large",
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
             },
-            baseProps: ["sectionSpacing"] as const,
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Testimonials",
             slots: [
                 {
@@ -531,12 +604,13 @@ export const sectionRegistry = {
         }),
     },
     footer: {
-        simple: defineSectionEntry<FooterSimpleSectionProps, typeof FooterSimple, ["sectionSpacing"]>({
+        simple: defineSectionEntry<FooterSimpleSectionProps, typeof FooterSimple, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: FooterSimple,
             defaultProps: {
-                sectionSpacing: "medium",
+                sectionSpacingTop: "medium",
+                sectionSpacingBottom: "medium",
             },
-            baseProps: ["sectionSpacing"] as const,
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Footer",
             slots: [
                 {
@@ -741,7 +815,7 @@ export function canAcceptAtomInSlot(
 }
 
 const generateId = (prefix: string) =>
-    `${prefix}-${Math.random().toString(36).substring(2, 9)}`;
+    `${prefix}-${crypto.randomUUID()}`;
 
 export function createSection<TVariantId extends SectionVariantId>(
     variantId: TVariantId,

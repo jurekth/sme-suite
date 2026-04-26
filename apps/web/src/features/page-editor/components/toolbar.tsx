@@ -3,6 +3,7 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import {
   Check,
+  AlertCircle,
   Copy,
   Eye,
   Loader2,
@@ -43,6 +44,7 @@ import { useProject } from "@/hooks/use-project";
 import { orpc, queryClient } from "@/utils/orpc";
 import { useBuilderStore, useTemporalStore } from "../lib/store";
 import type { Branding, BuilderNode } from "../lib/types";
+import type { SaveStatus } from "../hooks/use-page-persistence";
 
 type ViewportMode = "desktop" | "tablet" | "mobile";
 
@@ -146,7 +148,76 @@ export const MiddleToolbar = ({
   );
 };
 
-export const RightToolbar = () => {
+interface SaveStatusIndicatorProps {
+  status: SaveStatus;
+  isSaving: boolean;
+  onSave: () => void;
+}
+
+const saveStatusContent: Record<SaveStatus, { label: string; tooltip: string }> = {
+  idle: {
+    label: "Saved",
+    tooltip: "All changes are saved",
+  },
+  unsaved: {
+    label: "Unsaved",
+    tooltip: "Changes are stored locally and will be saved shortly",
+  },
+  saving: {
+    label: "Saving",
+    tooltip: "Saving changes",
+  },
+  saved: {
+    label: "Saved",
+    tooltip: "All changes are saved",
+  },
+  error: {
+    label: "Save failed",
+    tooltip: "Click to retry saving",
+  },
+};
+
+const SaveStatusIndicator = ({
+  status,
+  isSaving,
+  onSave,
+}: SaveStatusIndicatorProps) => {
+  const content = saveStatusContent[status];
+  const canSave = status === "unsaved" || status === "error";
+  const saving = isSaving || status === "saving";
+  const Icon = status === "error" ? AlertCircle : saving ? Loader2 : Check;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-8 gap-2 rounded-md px-2 text-xs text-muted-foreground"
+          disabled={!canSave || saving}
+          onClick={onSave}
+        >
+          <Icon className={saving ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
+          <span className="hidden sm:inline">{content.label}</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{content.tooltip}</TooltipContent>
+    </Tooltip>
+  );
+};
+
+interface RightToolbarProps {
+  saveStatus: SaveStatus;
+  isSaving: boolean;
+  onSave: () => void;
+}
+
+export const RightToolbar = ({
+  saveStatus,
+  isSaving,
+  onSave,
+}: RightToolbarProps) => {
   const { projectId, pageId } = useParams({
     from: "/_authenticated/project/$projectId/page/$pageId",
   });
@@ -226,6 +297,12 @@ export const RightToolbar = () => {
 
   return (
     <div className="flex items-center gap-2">
+      <SaveStatusIndicator
+        status={saveStatus}
+        isSaving={isSaving}
+        onSave={onSave}
+      />
+
       <Dialog open={isGenerateOpen} onOpenChange={setIsGenerateOpen}>
         <Tooltip>
           <TooltipTrigger asChild>

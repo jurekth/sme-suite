@@ -144,7 +144,7 @@ export function PageEditorSidebar() {
   return (
     <div className="flex flex-col bg-sidebar h-full">
 
-      <Sidebar collapsible="none" className={`${stack[0]?.id == "branding" ? "w-100" : "w-64"} animate-in slide-in-from-left-100 duration-300 ease-in-out border-r h-full bg-background overflow-hidden`}>
+      <Sidebar collapsible="none" className={`${stack[0]?.id == "branding" ? "w-100" : "w-64"} slide-in-from-left-100 duration-300 ease-in-out border-r h-full bg-background overflow-hidden`}>
 
         {/* HEADER */}
         <SidebarHeader className="px-5 overflow-hidden relative h-14  ">

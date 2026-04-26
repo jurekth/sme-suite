@@ -15,10 +15,10 @@ export function SelectInput<TValue extends string>({
     options,
 }: SelectInputProps<TValue>) {
     return (
-        <div className="space-y-1.5 mb-3">
-            <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
+        <div className="mb-3 items-center gap-2">
+            <Label className="text-xs font-medium text-muted-foreground mb-0">{label}</Label>
             <Select value={value || options[0]?.value} onValueChange={(nextValue) => onChange(nextValue as TValue)}>
-                <SelectTrigger className="h-8 text-xs bg-background">
+                <SelectTrigger className="h-8 text-xs">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

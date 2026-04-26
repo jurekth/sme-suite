@@ -5,6 +5,7 @@ export interface LogoAtomProps {
   text?: string;
   type: LogoType;
   size?: LogoSize;
+  showMark?: boolean;
 }
 
 const MARK_SIZE_CLASSES = {
@@ -23,6 +24,7 @@ export const LogoAtom: React.FC<LogoAtomProps> = ({
   text = 'Studio North',
   type = 'Text',
   size = 'Base',
+  showMark = true,
 }) => {
   const mark = text.trim().charAt(0).toUpperCase() || 'S';
 
@@ -32,15 +34,18 @@ export const LogoAtom: React.FC<LogoAtomProps> = ({
       data-atom="logo"
       data-logo-type={type}
       data-logo-size={size}
+      data-logo-show-mark={showMark}
     >
-      <span
-        className={cn(
-          'flex items-center justify-center rounded-2xl bg-neutral-950 font-semibold text-white shadow-sm',
-          MARK_SIZE_CLASSES[size]
-        )}
-      >
-        {mark}
-      </span>
+      {showMark ? (
+        <span
+          className={cn(
+            'flex items-center justify-center rounded-2xl bg-neutral-950 font-semibold text-white shadow-sm',
+            MARK_SIZE_CLASSES[size]
+          )}
+        >
+          {mark}
+        </span>
+      ) : null}
       <span
         className={cn(
           'font-semibold tracking-tight text-neutral-950',

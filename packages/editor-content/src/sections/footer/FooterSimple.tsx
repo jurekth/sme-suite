@@ -6,7 +6,8 @@ import {
 } from '../shared';
 
 export interface FooterSimpleSectionProps {
-  sectionSpacing?: SectionSpacingPreset;
+  sectionSpacingTop: SectionSpacingPreset;
+  sectionSpacingBottom: SectionSpacingPreset;
 }
 
 export interface FooterSimpleProps extends FooterSimpleSectionProps {
@@ -18,7 +19,8 @@ export interface FooterSimpleProps extends FooterSimpleSectionProps {
 }
 
 export const FooterSimple: React.FC<FooterSimpleProps> = ({
-  sectionSpacing = 'medium',
+  sectionSpacingTop,
+  sectionSpacingBottom,
   brandSlot,
   descriptionSlot,
   linksSlot,
@@ -26,7 +28,8 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
   utilityLinksSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
-    sectionSpacing,
+    sectionSpacingTop,
+    sectionSpacingBottom,
   };
 
   return (

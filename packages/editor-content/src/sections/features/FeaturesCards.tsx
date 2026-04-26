@@ -7,7 +7,8 @@ import {
 } from '../shared';
 
 export interface FeaturesCardsSectionProps {
-  sectionSpacing?: SectionSpacingPreset;
+  sectionSpacingTop: SectionSpacingPreset;
+  sectionSpacingBottom: SectionSpacingPreset;
 }
 
 export interface FeaturesCardsProps extends FeaturesCardsSectionProps {
@@ -48,14 +49,16 @@ const FALLBACK_CARDS: CardsAtomProps['items'] = [
 ];
 
 export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
-  sectionSpacing = 'large',
+  sectionSpacingTop,
+  sectionSpacingBottom,
   eyebrowSlot,
   headingSlot,
   bodySlot,
   cardsSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
-    sectionSpacing,
+    sectionSpacingTop,
+    sectionSpacingBottom,
   };
 
   return (

@@ -11,7 +11,6 @@ import {
     type SectionSpacingPreset,
 } from "@sme-suite/editor-content";
 import { useBuilderStore, useNode } from "../../lib/store";
-import { NumberInput } from "../prop-editor/number-input";
 
 const SectionBasePropsEditor = ({ section }: { section: SectionNode }) => {
     const updateSettings = useBuilderStore((state) => state.updateSettings);
@@ -63,32 +62,24 @@ const SectionBasePropsEditor = ({ section }: { section: SectionNode }) => {
                                 />
                             );
 
-                        case "sectionSpacing":
+                        case "sectionSpacingTop":
                             return (
                                 <SelectInput<SectionSpacingPreset>
                                     key={key}
-                                    label="Section spacing"
-                                    value={baseProps.sectionSpacing ?? ""}
+                                    label="Top spacing"
+                                    value={baseProps.sectionSpacingTop ?? ""}
                                     options={SECTION_SPACING_PRESET_OPTIONS}
                                     onChange={(value) => updateBaseProp(key, value)}
                                 />
                             );
 
-                        case "paddingBottom":
+                        case "sectionSpacingBottom":
                             return (
-                                <NumberInput
+                                <SelectInput<SectionSpacingPreset>
                                     key={key}
-                                    label="Padding bottom"
-                                    value={baseProps.paddingBottom ?? 0}
-                                    onChange={(value) => updateBaseProp(key, value)}
-                                />
-                            );
-                        case "paddingTop":
-                            return (
-                                <NumberInput
-                                    key={key}
-                                    label="Padding top"
-                                    value={baseProps.paddingTop ?? 0}
+                                    label="Bottom spacing"
+                                    value={baseProps.sectionSpacingBottom ?? ""}
+                                    options={SECTION_SPACING_PRESET_OPTIONS}
                                     onChange={(value) => updateBaseProp(key, value)}
                                 />
                             );

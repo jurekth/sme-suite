@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '../../utils/cn';
 import {
-  getSectionSpacingStyle,
+  getSectionAxisSpacingStyle,
   type SectionSpacingPreset,
 } from './section-spacing';
 
@@ -23,9 +23,8 @@ export type SectionContentWidth = keyof typeof SECTION_CONTENT_WIDTHS;
 export interface SectionSurfaceBaseProps {
   fullHeight?: boolean;
   backgroundImage?: string;
-  sectionSpacing?: SectionSpacingPreset;
-  paddingTop?: number;
-  paddingBottom?: number;
+  sectionSpacingTop?: SectionSpacingPreset;
+  sectionSpacingBottom?: SectionSpacingPreset;
 }
 
 export interface SectionSurfaceProps
@@ -49,9 +48,8 @@ export const SectionSurface: React.FC<SectionSurfaceProps> = ({
   fullHeight,
   backgroundImage,
   backgroundImageOverlay,
-  sectionSpacing,
-  paddingTop,
-  paddingBottom,
+  sectionSpacingTop,
+  sectionSpacingBottom,
   horizontalPadding = true,
   className,
   style,
@@ -68,11 +66,6 @@ export const SectionSurface: React.FC<SectionSurfaceProps> = ({
     }
     : undefined;
 
-  const paddingStyle = {
-    ...(paddingTop !== undefined ? { paddingTop } : {}),
-    ...(paddingBottom !== undefined ? { paddingBottom } : {}),
-  };
-
   const root = React.createElement(
     as,
     {
@@ -84,9 +77,8 @@ export const SectionSurface: React.FC<SectionSurfaceProps> = ({
         className,
       ),
       style: {
-        ...getSectionSpacingStyle(sectionSpacing),
+        ...getSectionAxisSpacingStyle(sectionSpacingTop, sectionSpacingBottom),
         ...backgroundStyle,
-        ...paddingStyle,
         ...style,
       },
     },

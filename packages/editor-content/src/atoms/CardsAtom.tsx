@@ -178,7 +178,7 @@ const ALIGN_CLASSES = {
 
 const CARD_CLASSES = {
   outline:
-    'border border-white/80 bg-white/85 shadow-[0_1px_1px_rgba(15,23,42,0.04),0_20px_48px_rgba(15,23,42,0.08)] backdrop-blur',
+    'border border-neutral-200 backdrop-blur',
   soft:
     'border border-transparent bg-neutral-50 shadow-[0_1px_1px_rgba(15,23,42,0.02),0_10px_30px_rgba(15,23,42,0.05)]',
   elevated:
@@ -227,12 +227,7 @@ export const CardsAtom: React.FC<CardsAtomProps & CardsAtomRuntimeProps> = ({
             CARD_CLASSES[variant],
           )}
         >
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-8 top-0 h-24 rounded-full bg-gradient-to-b from-indigo-100/80 to-transparent blur-2xl"
-          />
-
-          <div className="relative z-10 space-y-4">
+          <div className="relative z-10 flex flex-col gap-4">
             {CARD_FIELD_IDS.map((fieldId) => {
               const field = normalized.fields[fieldId];
               if (!field.enabled || fieldId === 'cta') {

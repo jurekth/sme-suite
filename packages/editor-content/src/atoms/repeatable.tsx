@@ -199,7 +199,7 @@ function mergeObject<TValue extends object>(
 }
 
 function generateRepeatableItemId(prefix: string) {
-  return `${prefix}-${Math.random().toString(36).substring(2, 9)}`;
+  return `${prefix}-${crypto.randomUUID()}`;
 }
 
 export function cloneRepeatableFields<TFields extends RepeatableFields>(

@@ -28,7 +28,7 @@ export const PageEditorRoute = () => {
     const [viewportMode, setViewportMode] = useState<ViewportMode>('desktop');
 
     // Initialize persistence - loads content and enables auto-save
-    const { isInitialized } = usePagePersistence();
+    const { isInitialized, saveStatus, isSaving, saveNow } = usePagePersistence();
     useBrandingPersistence();
 
     // Show loading state until store is initialized with server data
@@ -50,7 +50,13 @@ export const PageEditorRoute = () => {
                         onViewportChange={setViewportMode}
                     />
                 }
-                right={<RightToolbar />}
+                right={
+                    <RightToolbar
+                        saveStatus={saveStatus}
+                        isSaving={isSaving}
+                        onSave={saveNow}
+                    />
+                }
             />
 
             <SidebarNavProvider>

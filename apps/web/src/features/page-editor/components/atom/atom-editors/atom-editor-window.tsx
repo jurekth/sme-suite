@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useFloatingWindowController } from "@f/page-editor/hooks/use-floating-window";
 import {
     type AtomNode,
@@ -29,14 +30,14 @@ function createAtomPropPatch<TAtomType extends AtomType, TKey extends AtomPropKe
 function renderTypedAtomEditor<TAtomType extends AtomType>(
     node: AtomNode<TAtomType>,
     Editor: AtomEditorComponent<TAtomType>,
-    updateSettings: (nodeId: string, data: Record<string, unknown>) => void,
+    updateAtomProps: (nodeId: string, props: Record<string, unknown>) => void,
 ) {
     const updateProp = <TKey extends AtomPropKey<TAtomType>>(key: TKey, value: AtomPropsPatch<TAtomType>[TKey]) => {
-        updateSettings(node.id, createAtomPropPatch(key, value));
+        updateAtomProps(node.id, createAtomPropPatch(key, value));
     };
 
-    const updateProps = (patch: AtomPropsPatch<TAtomType>) => {
-        updateSettings(node.id, patch);
+    const updateProps = (propsPatch: AtomPropsPatch<TAtomType>) => {
+        updateAtomProps(node.id, propsPatch);
     };
 
     return (
@@ -50,31 +51,31 @@ function renderTypedAtomEditor<TAtomType extends AtomType>(
 
 function renderAtomEditor(
     node: AnyTypedAtomNode,
-    updateSettings: (nodeId: string, data: Record<string, unknown>) => void,
+    updateAtomProps: (nodeId: string, props: Record<string, unknown>) => void,
 ) {
     switch (node.atomType) {
         case "badge":
-            return renderTypedAtomEditor(node, atomEditorRegistry.badge, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.badge, updateAtomProps);
         case "button":
-            return renderTypedAtomEditor(node, atomEditorRegistry.button, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.button, updateAtomProps);
         case "cards":
-            return renderTypedAtomEditor(node, atomEditorRegistry.cards, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.cards, updateAtomProps);
         case "divider":
-            return renderTypedAtomEditor(node, atomEditorRegistry.divider, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.divider, updateAtomProps);
         case "icon":
-            return renderTypedAtomEditor(node, atomEditorRegistry.icon, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.icon, updateAtomProps);
         case "image":
-            return renderTypedAtomEditor(node, atomEditorRegistry.image, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.image, updateAtomProps);
         case "link":
-            return renderTypedAtomEditor(node, atomEditorRegistry.link, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.link, updateAtomProps);
         case "logo":
-            return renderTypedAtomEditor(node, atomEditorRegistry.logo, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.logo, updateAtomProps);
         case "testimonials":
-            return renderTypedAtomEditor(node, atomEditorRegistry.testimonials, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.testimonials, updateAtomProps);
         case "text":
-            return renderTypedAtomEditor(node, atomEditorRegistry.text, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.text, updateAtomProps);
         case "video":
-            return renderTypedAtomEditor(node, atomEditorRegistry.video, updateSettings);
+            return renderTypedAtomEditor(node, atomEditorRegistry.video, updateAtomProps);
         default:
             return null;
     }
@@ -84,7 +85,7 @@ export function PageEditorAtomEditorWindow() {
     const selectedNode = useSelectedNode();
     const removeNode = useBuilderStore((state) => state.removeNode);
     const selectNode = useBuilderStore((state) => state.selectNode);
-    const updateSettings = useBuilderStore((state) => state.updateSettings);
+    const updateAtomProps = useBuilderStore((state) => state.updateProps);
 
     const selectedAtom = selectedNode && isAtomNode(selectedNode) ? (selectedNode as AnyTypedAtomNode) : null;
 
@@ -151,8 +152,15 @@ export function PageEditorAtomEditorWindow() {
             return null;
         }
 
-        return <div className="max-h-[min(74vh,760px)] overflow-y-auto">{renderAtomEditor(selectedAtom, updateSettings)}</div>;
-    }, [selectedAtom, updateSettings]);
+        return <ScrollArea
+            className="h-[min(74vh,760px)] w-full"
+            viewportClassName="[&>div]:!block [&>div]:w-full"
+        >
+            <div className="min-w-0 w-full">
+                {renderAtomEditor(selectedAtom, updateAtomProps)}
+            </div>
+        </ScrollArea>;
+    }, [selectedAtom, updateAtomProps]);
 
     useFloatingWindowController({
         owner: OWNER,
@@ -164,7 +172,7 @@ export function PageEditorAtomEditorWindow() {
         width: 360,
         estimatedHeight: 560,
         className: "overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl",
-        contentClassName: "space-y-0 p-0",
+        contentClassName: "space-y-0 overflow-hidden p-0",
     });
 
     return null;

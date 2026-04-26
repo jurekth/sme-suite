@@ -19,23 +19,25 @@ export const SECTION_SPACING_PRESET_OPTIONS: ReadonlyArray<{
   { value: 'xl', label: 'XL' },
 ] as const;
 
-export function resolveSectionSpacing(
-  sectionSpacing?: SectionSpacingPreset,
+export function resolveSectionSpacingPreset(
+  preset?: SectionSpacingPreset,
 ): string | undefined {
-  return sectionSpacing ? SECTION_SPACING_PRESETS[sectionSpacing] : undefined;
+  return preset ? SECTION_SPACING_PRESETS[preset] : undefined;
 }
 
-export function getSectionSpacingStyle(
-  sectionSpacing?: SectionSpacingPreset,
+export function getSectionAxisSpacingStyle(
+  spacingTop?: SectionSpacingPreset,
+  spacingBottom?: SectionSpacingPreset,
 ): CSSProperties | undefined {
-  const resolvedSpacing = resolveSectionSpacing(sectionSpacing);
+  const resolvedTop = resolveSectionSpacingPreset(spacingTop);
+  const resolvedBottom = resolveSectionSpacingPreset(spacingBottom);
 
-  if (!resolvedSpacing) {
+  if (!resolvedTop && !resolvedBottom) {
     return undefined;
   }
 
   return {
-    paddingTop: resolvedSpacing,
-    paddingBottom: resolvedSpacing,
+    ...(resolvedTop ? { paddingTop: resolvedTop } : {}),
+    ...(resolvedBottom ? { paddingBottom: resolvedBottom } : {}),
   };
 }

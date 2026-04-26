@@ -7,7 +7,8 @@ import {
 } from '../shared';
 
 export interface MediaImageSectionProps {
-  sectionSpacing?: SectionSpacingPreset;
+  sectionSpacingTop: SectionSpacingPreset;
+  sectionSpacingBottom: SectionSpacingPreset;
 }
 
 export interface MediaImageProps extends MediaImageSectionProps {
@@ -15,11 +16,13 @@ export interface MediaImageProps extends MediaImageSectionProps {
 }
 
 export const MediaImage: React.FC<MediaImageProps> = ({
-  sectionSpacing = 'large',
+  sectionSpacingTop,
+  sectionSpacingBottom,
   mediaSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
-    sectionSpacing,
+    sectionSpacingTop,
+    sectionSpacingBottom,
   };
 
   return (

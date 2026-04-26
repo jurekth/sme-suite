@@ -11,7 +11,8 @@ import {
 } from '../shared';
 
 export interface TestimonialsGridSectionProps {
-  sectionSpacing?: SectionSpacingPreset;
+  sectionSpacingTop: SectionSpacingPreset;
+  sectionSpacingBottom: SectionSpacingPreset;
 }
 
 export interface TestimonialsGridProps extends TestimonialsGridSectionProps {
@@ -49,14 +50,16 @@ const FALLBACK_TESTIMONIALS: TestimonialsAtomProps['items'] = [
 ];
 
 export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
-  sectionSpacing = 'large',
+  sectionSpacingTop,
+  sectionSpacingBottom,
   eyebrowSlot,
   headingSlot,
   bodySlot,
   testimonialsSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
-    sectionSpacing,
+    sectionSpacingTop,
+    sectionSpacingBottom,
   };
 
   return (

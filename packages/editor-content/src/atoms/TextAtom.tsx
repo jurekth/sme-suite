@@ -29,7 +29,7 @@ export type TextAtomProps =
   });
 
 const HEADING_SIZE_CLASSES = {
-  lg: 'text-theme-heading-3 tracking-tight leading-[1.05] font-medium font-theme-body',
+  lg: 'text-theme-heading-3 tracking-tight leading-[1.2] font-medium font-theme-body',
   xl: 'text-theme-heading-2 tracking-tight leading-[1.05] font-medium font-theme-body',
   '2xl': 'text-theme-heading-1 tracking-tight leading-[1.05] font-medium font-theme-display',
 } satisfies Record<HeadingSize, string>;
@@ -41,8 +41,8 @@ const PARAGRAPH_SIZE_CLASSES = {
 } satisfies Record<ParagraphSize, string>;
 
 const EYEBROW_SIZE_CLASSES = {
-  SM: 'text-[length:var(--text-theme-sm)]',
-  Base: 'text-[length:var(--text-theme-base)]',
+  SM: 'text-sm',
+  Base: 'text-md',
 } satisfies Record<EyebrowSize, string>;
 
 const ALIGN_CLASSES = {
@@ -83,7 +83,7 @@ export function getTextAtomRenderSpec(props: TextAtomProps): TextAtomRenderSpec 
     return {
       element: 'p',
       className: cn(
-        'm-0 font-semibold uppercase tracking-[0.18em]',
+        'm-0 font-medium',
         EYEBROW_SIZE_CLASSES[resolvedSize],
         align && ALIGN_CLASSES[align],
         className,

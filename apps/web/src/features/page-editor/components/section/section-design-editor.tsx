@@ -39,9 +39,6 @@ export const SectionDesignEditor = () => {
                 <p className="text-sm font-semibold text-neutral-950">
                     Swap {formatSectionTypeLabel(type)} Layout
                 </p>
-                <p className="text-xs leading-relaxed text-neutral-500">
-                    Content, slot items, and section props stay attached. Only the layout changes.
-                </p>
             </div>
 
             <div className="grid gap-3">

@@ -220,6 +220,7 @@ export const atomRegistry = {
       type: 'Text',
       text: 'Studio North',
       size: 'Base',
+      showMark: true,
     },
     label: 'Logo',
   }),
@@ -260,7 +261,7 @@ export type AtomSeed<T extends AtomType = AtomType> =
     : never;
 
 function generateAtomId(atomType: AtomType) {
-  return `${atomType}-${Math.random().toString(36).substring(2, 9)}`;
+  return `${atomType}-${crypto.randomUUID()}`;
 }
 
 export function createAtom<T extends AtomType>(

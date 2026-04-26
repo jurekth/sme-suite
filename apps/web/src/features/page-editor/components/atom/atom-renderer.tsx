@@ -363,14 +363,6 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
                         </div>
                     )}
                 </div>
-                {
-                    isSelected && !isEditing && (
-                        <div className="flex justify-center mt-1 absolute -bottom-10 left-1/2 -translate-x-1/2">
-                            {/*<ComponentPicker parentId={node.parentId} slotName={node.slotName} />*/}
-                            {/* <p>abc</p> */}
-                        </div>
-                    )
-                }
             </div>
 
         </>
