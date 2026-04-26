@@ -3,6 +3,12 @@ import { orpc, queryClient } from '@/utils/orpc'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import {
+    DEFAULT_BRANDING,
+    mergeBrandingWithDefaults,
+    type Branding,
+} from '@sme-suite/editor-content'
+import type { PageId, ProjectId } from '@sme-suite/domain'
 
 import Loader from '@/components/loader'
 import {
@@ -15,9 +21,7 @@ import {
     Copy,
     Filter,
     Folder,
-    Layout,
     ExternalLink,
-    Globe
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -54,10 +58,19 @@ import { SiteWrapper } from '@/components/site-wrapper'
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useProjectPages } from '@f/page-editor/hooks/use-page'
+import { parsePageContent } from '@f/page-editor/lib/page-content'
+import { PublicPageRenderer } from '@f/page-editor/components/public-page-renderer'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/pages')({
     component: RouteComponent,
 })
+
+type PageCardPage = {
+    id: PageId | string
+    name: string
+    slug: string
+    content: unknown | null
+}
 
 function RouteComponent() {
     const { projectId } = Route.useParams()
@@ -65,9 +78,20 @@ function RouteComponent() {
     const [activeTab, setActiveTab] = useState<'active' | 'archive'>('active')
 
     const { data: pages, isLoading, error } = useProjectPages(projectId)
+    const {
+        data: project,
+        isLoading: isProjectLoading,
+        error: projectError,
+    } = useQuery(orpc.project.getOne.queryOptions({
+        input: { id: projectId as ProjectId },
+    }))
 
-    if (isLoading) return <div className="h-full flex items-center justify-center"><Loader message="Loading..." /></div>
-    if (error) return <div className="p-8 text-center text-red-500">Error loading pages</div>
+    if (isLoading || isProjectLoading) return <div className="h-full flex items-center justify-center"><Loader message="Loading..." /></div>
+    if (error || projectError || !project) return <div className="p-8 text-center text-red-500">Error loading pages</div>
+
+    const branding: Branding = project.settings?.branding
+        ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
+        : DEFAULT_BRANDING
 
     return (
         <SiteWrapper title="Pages">
@@ -127,7 +151,12 @@ function RouteComponent() {
                     {/* --- The Grid --- */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
                         {pages?.map((page) => (
-                            <PageCard key={page.id} page={page} projectId={projectId} />
+                            <PageCard
+                                key={page.id}
+                                page={page}
+                                projectId={projectId}
+                                branding={branding}
+                            />
                         ))}
 
                         {/* "Create" Placeholder Card */}
@@ -152,7 +181,15 @@ function RouteComponent() {
 }
 
 // --- Component: Visual Page Card ---
-function PageCard({ page, projectId }: { page: any, projectId: string }) {
+function PageCard({
+    page,
+    projectId,
+    branding,
+}: {
+    page: PageCardPage
+    projectId: string
+    branding: Branding
+}) {
     const [deleteOpen, setDeleteOpen] = useState(false)
     const [isNavigating, setIsNavigating] = useState(false)
     const navigate = useNavigate()
@@ -186,7 +223,7 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
 
                     {/* Loading overlay */}
                     {isNavigating && (
-                        <div className="absolute inset-0 bg-background/80 flex items-center justify-center">
+                        <div className="absolute inset-0 z-20 bg-background/80 flex items-center justify-center">
                             <Loader2 className="h-6 w-6 animate-spin text-primary" />
                         </div>
                     )}
@@ -200,18 +237,11 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
                     />
 
 
-                    < div className="w-full h-full bg-background relative flex flex-col">
-                        <div className="h-8 w-full border-b bg-muted/20 flex items-center px-3 gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-muted-foreground/30"></div>
-                            <div className="w-2 h-2 rounded-full bg-muted-foreground/30"></div>
-                        </div>
-
-                        <div className="flex-1 p-6 flex flex-col items-center justify-center gap-2 opacity-20 transition-opacity">
-                            <Layout className="h-12 w-12 text-muted-foreground" strokeWidth={1} />
-                            <div className="w-1/2 h-2 bg-muted-foreground/20 rounded-full"></div>
-                            <div className="w-1/3 h-2 bg-muted-foreground/20 rounded-full"></div>
-                        </div>
-                    </div>
+                    <PageThumbnailPreview
+                        page={page}
+                        projectId={projectId}
+                        branding={branding}
+                    />
 
                 </div>
 
@@ -280,7 +310,7 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
                     <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
-                            onClick={(e) => { e.preventDefault(); deletePage.mutate({ projectId, id: page.id }) }}
+                            onClick={(e) => { e.preventDefault(); deletePage.mutate({ projectId: projectId as ProjectId, id: page.id as PageId }) }}
                             disabled={deletePage.isPending}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
@@ -290,6 +320,47 @@ function PageCard({ page, projectId }: { page: any, projectId: string }) {
                 </AlertDialogContent>
             </AlertDialog >
         </>
+    )
+}
+
+function PageThumbnailPreview({
+    page,
+    projectId,
+    branding,
+}: {
+    page: PageCardPage
+    projectId: string
+    branding: Branding
+}) {
+    const content = parsePageContent(page.content)
+
+    if (!content?.page || content.page.rootOrder.length === 0) {
+        return (
+            <div className="absolute inset-0 flex items-center justify-center bg-muted/30 text-xs font-medium text-muted-foreground">
+                No saved content
+            </div>
+        )
+    }
+
+    return (
+        <div className="absolute inset-0 overflow-hidden bg-white" aria-hidden="true">
+            <div
+                className="pointer-events-none origin-top-left"
+                style={{
+                    width: '400%',
+                    minHeight: '400%',
+                    transform: 'scale(0.25)',
+                }}
+            >
+                <PublicPageRenderer
+                    projectId={projectId}
+                    rootOrder={content.page.rootOrder}
+                    nodes={content.page.nodes}
+                    branding={branding}
+                    className="min-h-0"
+                />
+            </div>
+        </div>
     )
 }
 

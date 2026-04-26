@@ -1,0 +1,334 @@
+import React from "react";
+
+import { useMediaUrl } from "@f/media/hooks/use-media";
+import {
+  ATOM_REGISTRY,
+  CardsAtom,
+  ImageAtom,
+  TestimonialsAtom,
+  VideoAtom,
+  getSlotPropName,
+  getRegistryEntry,
+  isAtomNode,
+  isSectionNode,
+  normalizeCardsAtomProps,
+  normalizeTestimonialsAtomProps,
+  type AtomNode,
+  type Branding,
+  type BuilderNode,
+  type CardsAtomProps,
+  type ImageAtomProps,
+  type RepeatableFields,
+  type RepeatableImageField,
+  type RepeatableImageValue,
+  type RepeatableItem,
+  type RepeatableRenderField,
+  type SectionNode,
+  type TestimonialsAtomProps,
+  type VideoAtomProps,
+} from "@sme-suite/editor-content";
+import { generateThemeVariables } from "@sme-suite/editor-content";
+import type { ProjectId } from "@sme-suite/domain";
+
+import { cn } from "@/lib/utils";
+
+interface PublicPageRendererProps {
+  projectId: ProjectId | string;
+  rootOrder: string[];
+  nodes: Record<string, BuilderNode>;
+  branding: Branding;
+  className?: string;
+}
+
+interface PublicRendererNodeProps {
+  projectId: ProjectId | string;
+  nodeId: string;
+  nodes: Record<string, BuilderNode>;
+}
+
+interface PublicAtomRendererProps {
+  projectId: ProjectId | string;
+  node: AtomNode;
+}
+
+interface PublicSlotRendererProps {
+  projectId: ProjectId | string;
+  nodeIds: string[];
+  nodes: Record<string, BuilderNode>;
+}
+
+interface ImageWithPresignedUrlProps extends ImageAtomProps {
+  projectId: ProjectId | string;
+}
+
+const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
+  projectId,
+  mediaId,
+  mediaUrl,
+  ...rest
+}) => {
+  const { data: urlData } = useMediaUrl({
+    projectId,
+    mediaId,
+    options: { width: 1920, resizeType: "fit" },
+  });
+
+  return (
+    <ImageAtom
+      mediaId={mediaId}
+      mediaUrl={urlData?.url ?? mediaUrl}
+      {...rest}
+    />
+  );
+};
+
+interface VideoWithPresignedUrlProps extends VideoAtomProps {
+  projectId: ProjectId | string;
+}
+
+const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
+  projectId,
+  mediaId,
+  mediaUrl,
+  posterMediaId,
+  posterUrl,
+  ...rest
+}) => {
+  const { data: mediaUrlData } = useMediaUrl({
+    projectId,
+    mediaId,
+  });
+  const { data: posterUrlData } = useMediaUrl({
+    projectId,
+    mediaId: posterMediaId,
+  });
+
+  return (
+    <VideoAtom
+      mediaId={mediaId}
+      mediaUrl={mediaUrlData?.url ?? mediaUrl}
+      posterMediaId={posterMediaId}
+      posterUrl={posterUrlData?.url ?? posterUrl}
+      {...rest}
+    />
+  );
+};
+
+function createPublicRepeatableFieldRenderer<TFields extends RepeatableFields>(
+  projectId: ProjectId | string,
+): RepeatableRenderField<TFields> {
+  return ({ field, value }) => {
+    if (field.atomType !== "image") {
+      return undefined;
+    }
+
+    const imageField = field as RepeatableImageField;
+    const imageValue = value as RepeatableImageValue | undefined;
+
+    return (
+      <ImageWithPresignedUrl
+        projectId={projectId}
+        {...imageField.sharedProps}
+        mediaId={imageValue?.mediaId}
+        mediaUrl={imageValue?.mediaUrl}
+        alt={imageValue?.alt ?? ""}
+        caption={imageValue?.caption}
+      />
+    );
+  };
+}
+
+const CardsWithPresignedUrls: React.FC<{
+  projectId: ProjectId | string;
+  props: CardsAtomProps;
+}> = ({ projectId, props }) => {
+  const cards = normalizeCardsAtomProps(props);
+
+  return (
+    <CardsAtom
+      {...props}
+      fields={cards.fields}
+      items={cards.items as RepeatableItem<typeof cards.fields>[]}
+      renderField={createPublicRepeatableFieldRenderer(projectId)}
+    />
+  );
+};
+
+const TestimonialsWithPresignedUrls: React.FC<{
+  projectId: ProjectId | string;
+  props: TestimonialsAtomProps;
+}> = ({ projectId, props }) => {
+  const testimonials = normalizeTestimonialsAtomProps(props);
+
+  return (
+    <TestimonialsAtom
+      {...props}
+      fields={testimonials.fields}
+      items={testimonials.items as RepeatableItem<typeof testimonials.fields>[]}
+      renderField={createPublicRepeatableFieldRenderer(projectId)}
+    />
+  );
+};
+
+const PublicAtomRenderer: React.FC<PublicAtomRendererProps> = ({
+  projectId,
+  node,
+}) => {
+  if (node.atomType === "image") {
+    return (
+      <ImageWithPresignedUrl
+        projectId={projectId}
+        {...(node.props as ImageAtomProps)}
+      />
+    );
+  }
+
+  if (node.atomType === "video") {
+    return (
+      <VideoWithPresignedUrl
+        projectId={projectId}
+        {...(node.props as VideoAtomProps)}
+      />
+    );
+  }
+
+  if (node.atomType === "cards") {
+    return (
+      <CardsWithPresignedUrls
+        projectId={projectId}
+        props={node.props as CardsAtomProps}
+      />
+    );
+  }
+
+  if (node.atomType === "testimonials") {
+    return (
+      <TestimonialsWithPresignedUrls
+        projectId={projectId}
+        props={node.props as TestimonialsAtomProps}
+      />
+    );
+  }
+
+  const AtomComponent = ATOM_REGISTRY[node.atomType];
+
+  if (!AtomComponent) {
+    return null;
+  }
+
+  return React.createElement(
+    AtomComponent as React.ComponentType<Record<string, unknown>>,
+    node.props as Record<string, unknown>,
+  );
+};
+
+const PublicSlotRenderer: React.FC<PublicSlotRendererProps> = ({
+  projectId,
+  nodeIds,
+  nodes,
+}) => {
+  if (nodeIds.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      {nodeIds.map((nodeId) => (
+        <PublicRendererNode
+          key={nodeId}
+          projectId={projectId}
+          nodeId={nodeId}
+          nodes={nodes}
+        />
+      ))}
+    </>
+  );
+};
+
+const PublicSectionRenderer: React.FC<{
+  projectId: ProjectId | string;
+  node: SectionNode;
+  nodes: Record<string, BuilderNode>;
+}> = ({ projectId, node, nodes }) => {
+  const entry = getRegistryEntry(node.variantId);
+
+  if (!entry) {
+    return null;
+  }
+
+  const SectionComponent = entry.component;
+  const slotProps = Object.fromEntries(
+    Object.entries(node.slots).map(([slotName, childIds]) => [
+      getSlotPropName(slotName),
+      (
+        <PublicSlotRenderer
+          key={slotName}
+          projectId={projectId}
+          nodeIds={childIds}
+          nodes={nodes}
+        />
+      ),
+    ]),
+  );
+
+  return (
+    <SectionComponent
+      {...slotProps}
+      {...node.props}
+    />
+  );
+};
+
+const PublicRendererNode: React.FC<PublicRendererNodeProps> = ({
+  projectId,
+  nodeId,
+  nodes,
+}) => {
+  const node = nodes[nodeId];
+
+  if (!node) {
+    return null;
+  }
+
+  if (isSectionNode(node)) {
+    return <PublicSectionRenderer projectId={projectId} node={node} nodes={nodes} />;
+  }
+
+  if (isAtomNode(node)) {
+    return <PublicAtomRenderer projectId={projectId} node={node} />;
+  }
+
+  return null;
+};
+
+export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
+  projectId,
+  rootOrder,
+  nodes,
+  branding,
+  className,
+}) => {
+  return (
+    <main
+      className={cn(
+        "min-h-screen bg-theme-background font-theme-body text-theme-foreground",
+        className,
+      )}
+      style={{
+        ...generateThemeVariables(branding),
+        fontSize: "var(--text-theme-base)",
+        fontFamily: "var(--font-theme-body)",
+      }}
+      data-public-page-root="true"
+    >
+      {rootOrder.map((nodeId) => (
+        <PublicRendererNode
+          key={nodeId}
+          projectId={projectId}
+          nodeId={nodeId}
+          nodes={nodes}
+        />
+      ))}
+    </main>
+  );
+};
