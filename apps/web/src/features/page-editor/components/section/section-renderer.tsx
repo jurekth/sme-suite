@@ -12,11 +12,15 @@ import { useBuilderStore, useNode, useSlotChildIds } from '@f/page-editor/lib/st
 
 // Import the component registries from editor-content
 import {
+  createAtom,
   sectionRegistry,
+  type AtomType,
   type SectionNode,
   isSectionNode,
   isAtomNode,
+  getAtomEntry,
   getRegistryEntry,
+  getSlotDefinition,
   getSlotPropName,
   createSection,
   toVariantId,
@@ -48,13 +52,130 @@ const SectionSettingsContext = createContext<SectionSettingsContextValue | null>
 /**
  * Renders all children within a named slot.
  * Maps the flat array of node IDs into rendered AtomRenderer elements.
- * Shows a ComponentPicker when the slot is empty.
+ * Shows an add-atom placeholder when the slot is empty.
  */
 interface SlotRendererProps {
   parentId: string;
   slotName: string;
   className?: string;
 }
+
+const COMPACT_EMPTY_SLOT_NAMES = new Set([
+  'actions',
+  'links',
+  'utilityLinks',
+]);
+
+const isCompactEmptySlot = (slotName: string, atomTypes: readonly AtomType[]) =>
+  COMPACT_EMPTY_SLOT_NAMES.has(slotName) ||
+  (atomTypes.length > 0 &&
+    atomTypes.every((atomType) => atomType === 'button' || atomType === 'link'));
+
+interface EmptySlotPlaceholderProps {
+  parentId: string;
+  slotName: string;
+  className?: string;
+}
+
+const EmptySlotPlaceholder: React.FC<EmptySlotPlaceholderProps> = ({
+  parentId,
+  slotName,
+  className,
+}) => {
+  const parentNode = useNode(parentId);
+  const addNode = useBuilderStore((state) => state.addNode);
+  const selectNode = useBuilderStore((state) => state.selectNode);
+  const [open, setOpen] = useState(false);
+
+  if (!parentNode || !isSectionNode(parentNode)) {
+    return null;
+  }
+
+  const slotDefinition = getSlotDefinition(parentNode.variantId, slotName);
+  const allowedAtomTypes = slotDefinition?.accepts ?? [];
+  const compact = isCompactEmptySlot(slotName, allowedAtomTypes);
+  const label = slotDefinition?.label ?? slotName;
+
+  const handleAddAtom = (atomType: AtomType, event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+
+    const atom = createAtom(atomType, {
+      parentId,
+      slotName,
+    });
+
+    addNode(parentId, slotName, atom);
+    selectNode(atom.id);
+    setOpen(false);
+  };
+
+  const trigger = compact ? (
+    <button
+      type="button"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-dashed border-page-editor-accent/50 bg-white/90 text-page-editor-accent shadow-sm transition-colors hover:bg-page-editor-accent hover:text-white"
+      aria-label={`Add ${label}`}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <Plus className="h-4 w-4" />
+    </button>
+  ) : (
+    <button
+      type="button"
+      className="flex min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-page-editor-accent/45 bg-page-editor-accent/5 text-page-editor-accent transition-colors hover:border-page-editor-accent hover:bg-page-editor-accent/10"
+      aria-label={`Add ${label}`}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-page-editor-accent/20">
+        <Plus className="h-5 w-5" />
+      </span>
+    </button>
+  );
+
+  return (
+    <div
+      data-slot={slotName}
+      data-parent-id={parentId}
+      data-empty="true"
+      className={cn(
+        compact ? 'inline-flex items-center justify-center' : 'w-full',
+        className,
+      )}
+    >
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          {trigger}
+        </PopoverTrigger>
+        <PopoverContent
+          align="center"
+          sideOffset={8}
+          className="z-[300] w-56 p-2"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="flex flex-col gap-1">
+            <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+              Add atom
+            </div>
+            {allowedAtomTypes.map((atomType) => {
+              const entry = getAtomEntry(atomType);
+
+              return (
+                <button
+                  key={atomType}
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted"
+                  onClick={(event) => handleAddAtom(atomType, event)}
+                >
+                  <Plus className="h-4 w-4 text-muted-foreground" />
+                  {entry.label}
+                </button>
+              );
+            })}
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+};
 
 export const SlotRenderer: React.FC<SlotRendererProps> = ({
   parentId,
@@ -63,19 +184,9 @@ export const SlotRenderer: React.FC<SlotRendererProps> = ({
 }) => {
   const childIds = useSlotChildIds(parentId, slotName);
 
-  // Empty slot - show component picker with plus button
+  // Empty slot - show add-atom placeholder with plus button
   if (childIds.length === 0) {
-    return (
-      <div
-        data-slot={slotName}
-        data-parent-id={parentId}
-        data-empty="true"
-        className={`flex items-center justify-center ${className}`}
-      >
-        <p>Empty: {slotName}</p>
-        {/*<ComponentPicker parentId={parentId} slotName={slotName} />*/}
-      </div>
-    );
+    return <EmptySlotPlaceholder parentId={parentId} slotName={slotName} className={className} />;
   }
 
   // Render children directly as a fragment - the parent section component
