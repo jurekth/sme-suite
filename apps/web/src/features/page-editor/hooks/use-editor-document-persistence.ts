@@ -23,19 +23,10 @@ export type EditorDocumentRef =
 export type EditorDocumentKey = `page:${string}` | `site-layout:${EditorSiteLayoutSlot}`;
 export type SaveStatus = "idle" | "unsaved" | "saving" | "saved" | "error";
 
-const DOCUMENT_DRAFT_VERSION = 1;
-
-interface StoredDocumentDraft {
-  version: typeof DOCUMENT_DRAFT_VERSION;
-  updatedAt: number;
-  content: BuilderDocumentContent;
-}
-
 interface SavePayload {
   ref: EditorDocumentRef;
   content: BuilderDocumentContent;
   contentString: string;
-  storageKey: string;
 }
 
 interface UseEditorDocumentPersistenceOptions {
@@ -121,62 +112,6 @@ function documentToString(document: BuilderDocumentContent): string {
   return JSON.stringify(document);
 }
 
-function getDocumentDraftStorageKey(
-  projectId: string,
-  ref: EditorDocumentRef,
-) {
-  return `sme-suite:page-editor:${projectId}:${getEditorDocumentKey(ref)}:draft`;
-}
-
-function readDocumentDraft(storageKey: string): StoredDocumentDraft | null {
-  if (typeof window === "undefined") return null;
-
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw) as Partial<StoredDocumentDraft>;
-    if (
-      parsed.version !== DOCUMENT_DRAFT_VERSION ||
-      !parsed.content ||
-      !Array.isArray(parsed.content.rootOrder)
-    ) {
-      window.localStorage.removeItem(storageKey);
-      return null;
-    }
-
-    return parsed as StoredDocumentDraft;
-  } catch {
-    window.localStorage.removeItem(storageKey);
-    return null;
-  }
-}
-
-function writeDocumentDraft(storageKey: string, content: BuilderDocumentContent) {
-  if (typeof window === "undefined") return;
-
-  try {
-    const draft: StoredDocumentDraft = {
-      version: DOCUMENT_DRAFT_VERSION,
-      updatedAt: Date.now(),
-      content,
-    };
-
-    window.localStorage.setItem(storageKey, JSON.stringify(draft));
-  } catch {
-    // Server save still runs; local draft persistence is best-effort.
-  }
-}
-
-function removeDocumentDraft(storageKey: string) {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(storageKey);
-  } catch {
-    // Ignore storage cleanup failures.
-  }
-}
-
 function getStoreDocument(): BuilderDocumentContent {
   const state = useBuilderStore.getState();
 
@@ -195,34 +130,17 @@ function toPageContent(content: BuilderDocumentContent): PageContent {
   };
 }
 
-function resolveDocumentWithDraft({
-  projectId,
-  pageId,
-  scope,
+function resolveServerDocument({
   serverDocument,
 }: {
-  projectId: string;
-  pageId: string;
-  scope: EditorDocumentScope;
   serverDocument: BuilderDocumentContent | null;
 }) {
-  const ref = createEditorDocumentRef(scope, pageId);
-  const storageKey = getDocumentDraftStorageKey(projectId, ref);
-  const serverString = serverDocument ? documentToString(serverDocument) : null;
-  const draft = readDocumentDraft(storageKey);
-  const draftDocument = draft?.content ?? null;
-  const draftString = draftDocument ? documentToString(draftDocument) : null;
-  const usesDraft = !!draftDocument && draftString !== serverString;
-  const document = usesDraft
-    ? draftDocument
-    : serverDocument ?? createEmptyDocument();
+  const document = serverDocument ?? createEmptyDocument();
 
   return {
     document: cloneDocument(document),
-    savedString: usesDraft ? serverString : documentToString(document),
+    savedString: documentToString(document),
     previousString: documentToString(document),
-    usesDraft,
-    storageKey,
   };
 }
 
@@ -328,12 +246,6 @@ export function useEditorDocumentPersistence({
       const isStillDirty = currentString !== savedDocument.contentString;
       dirtyRef.current[savedScope] = isStillDirty;
 
-      if (isStillDirty) {
-        writeDocumentDraft(savedDocument.storageKey, documentsRef.current[savedScope]);
-      } else {
-        removeDocumentDraft(savedDocument.storageKey);
-      }
-
       if (savedDocument.ref.kind === "page") {
         queryClient.setQueryData(
           orpc.page.getOne.key({
@@ -383,14 +295,9 @@ export function useEditorDocumentPersistence({
     );
     documentsRef.current[saveScopeValue] = content;
     const contentString = documentToString(content);
-    const storageKey = getDocumentDraftStorageKey(
-      projectIdRef.current,
-      ref,
-    );
 
     if (contentString === savedStringsRef.current[saveScopeValue]) {
       dirtyRef.current[saveScopeValue] = false;
-      removeDocumentDraft(storageKey);
       publishDocuments();
       if (activeScopeRef.current === saveScopeValue) {
         setSaveStatus("idle");
@@ -403,7 +310,6 @@ export function useEditorDocumentPersistence({
       ref,
       content,
       contentString,
-      storageKey,
     });
   }, [publishDocuments]);
 
@@ -426,34 +332,24 @@ export function useEditorDocumentPersistence({
     hasAppliedSiteLayoutRef.current = false;
 
     const pageDocument = parsePageContent(pageData.content)?.page ?? null;
-    const resolvedPage = resolveDocumentWithDraft({
-      projectId,
-      pageId,
-      scope: "page",
+    const resolvedPage = resolveServerDocument({
       serverDocument: pageDocument,
     });
 
     documentsRef.current.page = resolvedPage.document;
-    savedStringsRef.current.page = pageDocument || resolvedPage.usesDraft
-      ? resolvedPage.savedString
-      : null;
-    previousStringsRef.current.page = pageDocument || resolvedPage.usesDraft
-      ? resolvedPage.previousString
-      : null;
-    dirtyRef.current.page = resolvedPage.usesDraft;
+    savedStringsRef.current.page = pageDocument ? resolvedPage.savedString : null;
+    previousStringsRef.current.page = pageDocument ? resolvedPage.previousString : null;
+    dirtyRef.current.page = false;
 
     for (const layoutScope of ["header", "footer"] as const) {
-      const resolvedLayout = resolveDocumentWithDraft({
-        projectId,
-        pageId,
-        scope: layoutScope,
+      const resolvedLayout = resolveServerDocument({
         serverDocument: parseBuilderDocument(siteLayoutData?.[layoutScope]?.content),
       });
 
       documentsRef.current[layoutScope] = resolvedLayout.document;
       savedStringsRef.current[layoutScope] = resolvedLayout.savedString;
       previousStringsRef.current[layoutScope] = resolvedLayout.previousString;
-      dirtyRef.current[layoutScope] = resolvedLayout.usesDraft;
+      dirtyRef.current[layoutScope] = false;
     }
 
     const initialScope: EditorDocumentScope = "page";
@@ -556,13 +452,7 @@ export function useEditorDocumentPersistence({
       previousStringsRef.current[currentScope] = currentString;
       dirtyRef.current[currentScope] = currentString !== savedStringsRef.current[currentScope];
 
-      const storageKey = getDocumentDraftStorageKey(
-        projectId,
-        createEditorDocumentRef(currentScope, pageId),
-      );
-
       if (dirtyRef.current[currentScope]) {
-        writeDocumentDraft(storageKey, currentContent);
         setSaveStatus("unsaved");
 
         if (saveTimeoutRef.current) {
@@ -573,7 +463,6 @@ export function useEditorDocumentPersistence({
           saveScope(currentScope);
         }, autoSaveDelay);
       } else {
-        removeDocumentDraft(storageKey);
         setSaveStatus("idle");
       }
     });

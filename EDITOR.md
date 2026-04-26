@@ -397,7 +397,6 @@ The hook:
 - Parses stored content through `parsePageContent` and `parseBuilderDocument`.
 - Hydrates the builder store with `setPage`.
 - Keeps per-scope document refs for `page`, `header`, and `footer`.
-- Saves local drafts in `localStorage`.
 - Auto-saves after a delay when the active scope's document changes.
 - Clears temporal undo/redo history after hydration.
 - Falls back to `resetToDefault` for a brand-new empty page document.

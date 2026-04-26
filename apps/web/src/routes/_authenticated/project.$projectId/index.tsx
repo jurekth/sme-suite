@@ -76,14 +76,10 @@ function useBrandingVisited(projectId: string) {
   const [hasVisited, setHasVisited] = useState(false)
 
   useEffect(() => {
-    const key = `branding_visited_${projectId}`
-    const visited = localStorage.getItem(key) === 'true'
-    setHasVisited(visited)
+    setHasVisited(false)
   }, [projectId])
 
   const markVisited = () => {
-    const key = `branding_visited_${projectId}`
-    localStorage.setItem(key, 'true')
     setHasVisited(true)
   }
 
