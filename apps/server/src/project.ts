@@ -1,7 +1,12 @@
 import { db } from "@sme-suite/db"
 import { protectedProcedure } from "./auth"
-import { project, page } from "@sme-suite/db/schema/project"
+import { project, page, siteLayout } from "@sme-suite/db/schema/project"
 import { eq, and } from "drizzle-orm";
+import {
+    createDefaultFooterContent,
+    createDefaultHeaderContent,
+    createDefaultHomePageContent,
+} from "./default-builder-documents";
 
 export const createProject = protectedProcedure.project.create
     .handler(async ({ input, context }) => {
@@ -51,20 +56,21 @@ export const createProject = protectedProcedure.project.create
                 projectId: newProject.id,
                 name: "Home",
                 slug: "",
-                content: {
-                    rootOrder: ["section-hero"],
-                    nodes: {
-                        "section-hero": {
-                            id: "section-hero",
-                            type: "SECTION",
-                            sectionType: "hero",
-                            variantId: "hero-centered",
-                            settings: { alignment: "center" },
-                            slots: { body: [], actions: [] }
-                        }
-                    }
-                } as any
+                content: createDefaultHomePageContent(name)
             })
+
+            await db.insert(siteLayout).values([
+                {
+                    projectId: newProject.id,
+                    slot: "header",
+                    content: createDefaultHeaderContent(name),
+                },
+                {
+                    projectId: newProject.id,
+                    slot: "footer",
+                    content: createDefaultFooterContent(name),
+                },
+            ])
         }
 
         return newProject

@@ -58,8 +58,12 @@ import { SiteWrapper } from '@/components/site-wrapper'
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useProjectPages } from '@f/page-editor/hooks/use-page'
-import { parsePageContent } from '@f/page-editor/lib/page-content'
-import { PublicPageRenderer } from '@f/page-editor/components/public-page-renderer'
+import {
+    parseBuilderDocument,
+    parsePageContent,
+    type BuilderDocumentContent,
+} from '@f/page-editor/lib/page-content'
+import { PublicSiteRenderer } from '@f/page-editor/components/public-page-renderer'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/pages')({
     component: RouteComponent,
@@ -85,13 +89,22 @@ function RouteComponent() {
     } = useQuery(orpc.project.getOne.queryOptions({
         input: { id: projectId as ProjectId },
     }))
+    const {
+        data: siteLayout,
+        isLoading: isSiteLayoutLoading,
+        error: siteLayoutError,
+    } = useQuery(orpc.siteLayout.getAll.queryOptions({
+        input: { projectId: projectId as ProjectId },
+    }))
 
-    if (isLoading || isProjectLoading) return <div className="h-full flex items-center justify-center"><Loader message="Loading..." /></div>
-    if (error || projectError || !project) return <div className="p-8 text-center text-red-500">Error loading pages</div>
+    if (isLoading || isProjectLoading || isSiteLayoutLoading) return <div className="h-full flex items-center justify-center"><Loader message="Loading..." /></div>
+    if (error || projectError || siteLayoutError || !project) return <div className="p-8 text-center text-red-500">Error loading pages</div>
 
     const branding: Branding = project.settings?.branding
         ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
         : DEFAULT_BRANDING
+    const header = parseBuilderDocument(siteLayout?.header?.content)
+    const footer = parseBuilderDocument(siteLayout?.footer?.content)
 
     return (
         <SiteWrapper title="Pages">
@@ -156,6 +169,8 @@ function RouteComponent() {
                                 page={page}
                                 projectId={projectId}
                                 branding={branding}
+                                header={header}
+                                footer={footer}
                             />
                         ))}
 
@@ -185,10 +200,14 @@ function PageCard({
     page,
     projectId,
     branding,
+    header,
+    footer,
 }: {
     page: PageCardPage
     projectId: string
     branding: Branding
+    header: BuilderDocumentContent | null
+    footer: BuilderDocumentContent | null
 }) {
     const [deleteOpen, setDeleteOpen] = useState(false)
     const [isNavigating, setIsNavigating] = useState(false)
@@ -241,6 +260,8 @@ function PageCard({
                         page={page}
                         projectId={projectId}
                         branding={branding}
+                        header={header}
+                        footer={footer}
                     />
 
                 </div>
@@ -327,10 +348,14 @@ function PageThumbnailPreview({
     page,
     projectId,
     branding,
+    header,
+    footer,
 }: {
     page: PageCardPage
     projectId: string
     branding: Branding
+    header: BuilderDocumentContent | null
+    footer: BuilderDocumentContent | null
 }) {
     const content = parsePageContent(page.content)
 
@@ -352,10 +377,11 @@ function PageThumbnailPreview({
                     transform: 'scale(0.25)',
                 }}
             >
-                <PublicPageRenderer
+                <PublicSiteRenderer
                     projectId={projectId}
-                    rootOrder={content.page.rootOrder}
-                    nodes={content.page.nodes}
+                    page={content.page}
+                    header={header}
+                    footer={footer}
                     branding={branding}
                     className="min-h-0"
                 />

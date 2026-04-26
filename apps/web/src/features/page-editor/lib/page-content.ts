@@ -1,10 +1,12 @@
 import { type BuilderNode } from './types';
 
+export interface BuilderDocumentContent {
+    rootOrder: string[];
+    nodes: Record<string, BuilderNode>;
+}
+
 export interface PageContent {
-    page: {
-        rootOrder: string[];
-        nodes: Record<string, BuilderNode>;
-    };
+    page: BuilderDocumentContent;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -17,16 +19,24 @@ export function parsePageContent(raw: unknown): PageContent | null {
     }
 
     const nestedPage = isRecord(raw.page) ? raw.page : raw;
-    const rootOrder = Array.isArray(nestedPage.rootOrder)
-        ? nestedPage.rootOrder.filter((value): value is string => typeof value === 'string')
+    const page = parseBuilderDocument(nestedPage);
+
+    return page ? { page } : null;
+}
+
+export function parseBuilderDocument(raw: unknown): BuilderDocumentContent | null {
+    if (!isRecord(raw)) {
+        return null;
+    }
+
+    const rootOrder = Array.isArray(raw.rootOrder)
+        ? raw.rootOrder.filter((value): value is string => typeof value === 'string')
         : [];
-    const rawNodes = isRecord(nestedPage.nodes) ? (nestedPage.nodes as Record<string, BuilderNode>) : {};
+    const rawNodes = isRecord(raw.nodes) ? (raw.nodes as Record<string, BuilderNode>) : {};
 
     return {
-        page: {
-            rootOrder,
-            nodes: rawNodes,
-        },
+        rootOrder,
+        nodes: rawNodes,
     };
 }
 

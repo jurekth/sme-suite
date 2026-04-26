@@ -5,6 +5,7 @@ import { pageRouter } from "./page";
 import { analyticsRouter } from "./analytics";
 import { mediaRouter } from "./media";
 import { blogRouter } from "./blog";
+import { siteLayoutRouter } from "./site-layout";
 
 export const appRouter = publicProcedure.router({
     project: {
@@ -15,6 +16,7 @@ export const appRouter = publicProcedure.router({
         publish: publishProject
     },
     page: pageRouter,
+    siteLayout: siteLayoutRouter,
     analytics: analyticsRouter,
     media: mediaRouter,
     blog: blogRouter,

@@ -8,6 +8,7 @@ import {
   TestimonialsAtom,
   VideoAtom,
   getSlotPropName,
+  getSlotDefinitions,
   getRegistryEntry,
   isAtomNode,
   isSectionNode,
@@ -37,6 +38,31 @@ interface PublicPageRendererProps {
   rootOrder: string[];
   nodes: Record<string, BuilderNode>;
   branding: Branding;
+  className?: string;
+}
+
+export interface PublicBuilderDocument {
+  rootOrder: string[];
+  nodes: Record<string, BuilderNode>;
+}
+
+interface PublicThemeRootProps {
+  branding: Branding;
+  className?: string;
+  children: React.ReactNode;
+}
+
+interface PublicNodeTreeProps {
+  projectId: ProjectId | string;
+  document: PublicBuilderDocument | null | undefined;
+}
+
+interface PublicSiteRendererProps {
+  projectId: ProjectId | string;
+  branding: Branding;
+  page: PublicBuilderDocument;
+  header?: PublicBuilderDocument | null;
+  footer?: PublicBuilderDocument | null;
   className?: string;
 }
 
@@ -228,7 +254,7 @@ const PublicSlotRenderer: React.FC<PublicSlotRendererProps> = ({
   nodes,
 }) => {
   if (nodeIds.length === 0) {
-    return null;
+    return <></>;
   }
 
   return (
@@ -257,14 +283,19 @@ const PublicSectionRenderer: React.FC<{
   }
 
   const SectionComponent = entry.component;
+  const slotDefinitions = getSlotDefinitions(node.variantId);
+  const slotNames = slotDefinitions.length > 0
+    ? slotDefinitions.map((slot) => slot.name)
+    : Object.keys(node.slots);
+
   const slotProps = Object.fromEntries(
-    Object.entries(node.slots).map(([slotName, childIds]) => [
+    slotNames.map((slotName) => [
       getSlotPropName(slotName),
       (
         <PublicSlotRenderer
           key={slotName}
           projectId={projectId}
-          nodeIds={childIds}
+          nodeIds={node.slots[slotName] ?? []}
           nodes={nodes}
         />
       ),
@@ -301,15 +332,13 @@ const PublicRendererNode: React.FC<PublicRendererNodeProps> = ({
   return null;
 };
 
-export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
-  projectId,
-  rootOrder,
-  nodes,
+const PublicThemeRoot: React.FC<PublicThemeRootProps> = ({
   branding,
   className,
+  children,
 }) => {
   return (
-    <main
+    <div
       className={cn(
         "min-h-screen bg-theme-background font-theme-body text-theme-foreground",
         className,
@@ -321,14 +350,71 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
       }}
       data-public-page-root="true"
     >
-      {rootOrder.map((nodeId) => (
+      {children}
+    </div>
+  );
+};
+
+export const PublicNodeTree: React.FC<PublicNodeTreeProps> = ({
+  projectId,
+  document,
+}) => {
+  if (!document || document.rootOrder.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      {document.rootOrder.map((nodeId) => (
         <PublicRendererNode
           key={nodeId}
           projectId={projectId}
           nodeId={nodeId}
-          nodes={nodes}
+          nodes={document.nodes}
         />
       ))}
-    </main>
+    </>
+  );
+};
+
+export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
+  projectId,
+  rootOrder,
+  nodes,
+  branding,
+  className,
+}) => {
+  return (
+    <PublicThemeRoot branding={branding} className={className}>
+      <main>
+        {rootOrder.map((nodeId) => (
+          <PublicRendererNode
+            key={nodeId}
+            projectId={projectId}
+            nodeId={nodeId}
+            nodes={nodes}
+          />
+        ))}
+      </main>
+    </PublicThemeRoot>
+  );
+};
+
+export const PublicSiteRenderer: React.FC<PublicSiteRendererProps> = ({
+  projectId,
+  branding,
+  page,
+  header,
+  footer,
+  className,
+}) => {
+  return (
+    <PublicThemeRoot branding={branding} className={className}>
+      <PublicNodeTree projectId={projectId} document={header} />
+      <main>
+        <PublicNodeTree projectId={projectId} document={page} />
+      </main>
+      <PublicNodeTree projectId={projectId} document={footer} />
+    </PublicThemeRoot>
   );
 };

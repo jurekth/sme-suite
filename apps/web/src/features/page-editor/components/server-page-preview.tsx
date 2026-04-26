@@ -7,8 +7,8 @@ import { orpc } from "@/utils/orpc";
 import { DEFAULT_BRANDING, mergeBrandingWithDefaults, type Branding } from "@sme-suite/editor-content";
 import type { ProjectId } from "@sme-suite/domain";
 
-import { parsePageContent } from "../lib/page-content";
-import { PublicPageRenderer } from "./public-page-renderer";
+import { parseBuilderDocument, parsePageContent } from "../lib/page-content";
+import { PublicSiteRenderer } from "./public-page-renderer";
 
 interface ServerPagePreviewProps {
   projectId: ProjectId | string;
@@ -25,6 +25,13 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
   const { data: page, isLoading: isPageLoading } = useQuery(
     orpc.page.getBySlug.queryOptions({
       input: { projectId: projectId as ProjectId, slug },
+      staleTime: 0,
+    }),
+  );
+
+  const { data: siteLayout, isLoading: isSiteLayoutLoading } = useQuery(
+    orpc.siteLayout.getAll.queryOptions({
+      input: { projectId: projectId as ProjectId },
       staleTime: 0,
     }),
   );
@@ -51,7 +58,7 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
     });
   }, [projectId, slug]);
 
-  if (isProjectLoading || isPageLoading) {
+  if (isProjectLoading || isPageLoading || isSiteLayoutLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader message="Loading page..." />
@@ -68,6 +75,8 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
   }
 
   const content = parsePageContent(page.content);
+  const header = parseBuilderDocument(siteLayout?.header?.content);
+  const footer = parseBuilderDocument(siteLayout?.footer?.content);
   const branding: Branding = project.settings?.branding
     ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
     : DEFAULT_BRANDING;
@@ -81,10 +90,11 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
   }
 
   return (
-    <PublicPageRenderer
+    <PublicSiteRenderer
       projectId={projectId}
-      rootOrder={content.page.rootOrder}
-      nodes={content.page.nodes}
+      page={content.page}
+      header={header}
+      footer={footer}
       branding={branding}
     />
   );
