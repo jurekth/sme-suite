@@ -51,7 +51,26 @@ jobs:
       - name: Install dependencies
         run: bun ci
 
+      - name: Validate web build variables
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ vars.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          missing=0
+          for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Set the ${name} repository variable for the production web build."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Build deployable apps
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ vars.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: bunx turbo run build --filter=web... --filter=@sme-suite/server...
 
   publish-images:
@@ -89,13 +108,29 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Validate web build variables
+        if: matrix.app == 'web'
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ vars.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          missing=0
+          for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Set the ${name} repository variable for the production web image."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
           tags: |
-            type=sha
+            type=raw,value=sha-${{ github.sha }}
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push
@@ -108,3 +143,113 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          build-args: |
+            VITE_SERVER_URL=${{ vars.VITE_SERVER_URL }}
+            VITE_PUBLIC_DOMAIN=${{ vars.VITE_PUBLIC_DOMAIN }}
+            VITE_STRIPE_PUBLISHABLE_KEY=${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
+
+  deploy:
+    name: Deploy to VPS
+    needs: publish-images
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Write deploy image metadata
+        run: |
+          {
+            echo "WEB_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/sme-suite/web"
+            echo "SERVER_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/sme-suite/server"
+            echo "IMAGE_TAG=sha-${{ github.sha }}"
+          } > deploy.env
+
+      - name: Configure SSH
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT || '22' }}
+          SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          missing=0
+          for name in SSH_HOST SSH_USER SSH_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Set the ${name#SSH_} VPS secret for deployment."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit "$missing"
+          fi
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/sme_suite_deploy
+          chmod 600 ~/.ssh/sme_suite_deploy
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload production compose files
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH || '/opt/sme-suite' }}
+        run: |
+          set -euo pipefail
+
+          remote="${SSH_USER}@${SSH_HOST}"
+          ssh_args=(-i ~/.ssh/sme_suite_deploy -p "$SSH_PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+          scp_args=(-i ~/.ssh/sme_suite_deploy -P "$SSH_PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+
+          ssh "${ssh_args[@]}" "$remote" "mkdir -p '$DEPLOY_PATH'"
+          scp "${scp_args[@]}" docker-compose.prod.yml "$remote:$DEPLOY_PATH/docker-compose.prod.yml"
+          scp "${scp_args[@]}" infra/caddy/Caddyfile.prod "$remote:$DEPLOY_PATH/Caddyfile.prod"
+          scp "${scp_args[@]}" production.env.example "$remote:$DEPLOY_PATH/production.env.example"
+          scp "${scp_args[@]}" deploy.env "$remote:$DEPLOY_PATH/.deploy.env"
+          ssh "${ssh_args[@]}" "$remote" "chmod 600 '$DEPLOY_PATH/.deploy.env'"
+
+      - name: Log in to GHCR on VPS
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PAT || secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+
+          remote="${SSH_USER}@${SSH_HOST}"
+          ssh_args=(-i ~/.ssh/sme_suite_deploy -p "$SSH_PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+          printf '%s' "$GHCR_TOKEN" | ssh "${ssh_args[@]}" "$remote" "docker login $REGISTRY -u '$GHCR_USER' --password-stdin"
+
+      - name: Deploy production stack
+        env:
+          SSH_HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          SSH_PORT: ${{ secrets.VPS_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH || '/opt/sme-suite' }}
+        run: |
+          set -euo pipefail
+
+          remote="${SSH_USER}@${SSH_HOST}"
+          ssh_args=(-i ~/.ssh/sme_suite_deploy -p "$SSH_PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes)
+
+          ssh "${ssh_args[@]}" "$remote" "DEPLOY_PATH='$DEPLOY_PATH' bash -s" <<'REMOTE'
+          set -euo pipefail
+
+          cd "$DEPLOY_PATH"
+          if [ ! -f .env ]; then
+            echo "Missing $DEPLOY_PATH/.env on the VPS. Create it from production.env.example before deploying."
+            exit 1
+          fi
+
+          docker compose --env-file .env --env-file .deploy.env -f docker-compose.prod.yml pull
+          docker compose --env-file .env --env-file .deploy.env -f docker-compose.prod.yml up -d --remove-orphans
+          docker compose --env-file .env --env-file .deploy.env -f docker-compose.prod.yml ps
+          docker image prune -f --filter "until=168h"
+          REMOTE
