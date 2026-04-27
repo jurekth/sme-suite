@@ -10,15 +10,9 @@ FROM oven/bun:1.3.5 AS build
 
 WORKDIR /app
 
-COPY package.json bun.lock turbo.json ./
-COPY apps/server/package.json ./apps/server/
-COPY apps/web/package.json ./apps/web/
-COPY apps/renderer/package.json ./apps/renderer/
-COPY packages/ ./packages/
+COPY . .
 
 RUN bun install --frozen-lockfile
-
-COPY apps/server/ ./apps/server/
 
 RUN bun run --filter @sme-suite/server build
 
