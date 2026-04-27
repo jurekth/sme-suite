@@ -38,20 +38,17 @@ function SharedLayoutEditOverlay({
       type="button"
       aria-label={`Edit ${sharedScopeLabels[scope]}`}
       className={cn(
-        "absolute inset-0 z-30 flex items-center justify-center",
-        "bg-neutral-950/10 text-neutral-950 transition-colors",
-        "hover:bg-neutral-950/15",
+        "group absolute inset-0 z-30 flex items-center justify-center",
+        "bg-neutral-950/0 text-neutral-950 transition-colors",
+        "hover:bg-neutral-950/15 focus-visible:bg-neutral-950/15 focus-visible:outline-none",
       )}
       onClick={(event) => {
-        event.stopPropagation();
-      }}
-      onDoubleClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
         onEnterScope(scope);
       }}
     >
-      <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/95 px-4 py-2 text-sm font-medium shadow-sm backdrop-blur">
+      <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/95 px-4 py-2 text-sm font-medium opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         <Icon className="h-4 w-4 text-page-editor-accent" />
         Edit shared component
       </span>
@@ -117,7 +114,7 @@ function DocumentRegion(props: DocumentRegionProps) {
     <div
       className={cn(
         "relative",
-        scope === "page" ? "min-h-[420px]" : "min-h-24",
+        scope === "page" ? "min-h-[420px]" : "min-h-10",
       )}
       data-document-scope={scope}
       data-document-active={isActive || undefined}

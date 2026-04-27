@@ -9,18 +9,14 @@ export interface HeroSplitSectionProps {
 }
 
 export interface HeroSplitProps extends HeroSplitSectionProps {
-  announcementSlot?: React.ReactNode;
-  headingSlot?: React.ReactNode;
-  bodySlot?: React.ReactNode;
+  contentSlot?: React.ReactNode;
   actionsSlot?: React.ReactNode;
   mediaSlot?: React.ReactNode;
 }
 
 export const HeroSplit: React.FC<HeroSplitProps> = ({
   fullHeight,
-  announcementSlot,
-  headingSlot,
-  bodySlot,
+  contentSlot,
   actionsSlot,
   mediaSlot,
 }) => {
@@ -36,28 +32,24 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
       contentClassName="flex flex-col items-center gap-x-8 gap-y-10 lg:flex-row"
     >
       <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56 lg:w-1/2">
-        <div className="hidden sm:mb-8 sm:flex sm:justify-center">
-          {announcementSlot ?? (
-            <div className="relative rounded-full px-3 py-1 text-sm/6 text-gray-600 ring-1 ring-gray-900/10 hover:ring-gray-900/20">
-              Announcing our next round of funding.{' '}
-              <a href="#" className="font-semibold text-indigo-600">
-                <span aria-hidden="true" className="absolute inset-0" />
-                Read more <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          )}
-        </div>
         <div className="flex flex-col items-start gap-8">
-          {headingSlot ?? (
-            <h1 className="text-5xl font-semibold tracking-tight text-balance text-gray-900 sm:text-7xl">
-              Data to enrich your online business
-            </h1>
-          )}
-          {bodySlot ?? (
-            <p className="text-lg text-pretty text-gray-500 sm:text-xl/8">
-              Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet
-              fugiat veniam occaecat.
-            </p>
+          {contentSlot ?? (
+            <>
+              <p className="hidden sm:flex sm:justify-center relative rounded-full px-3 py-1 text-sm/6 text-gray-600 ring-1 ring-gray-900/10 hover:ring-gray-900/20">
+                Announcing our next round of funding.{' '}
+                <a href="#" className="font-semibold text-indigo-600">
+                  <span aria-hidden="true" className="absolute inset-0" />
+                  Read more <span aria-hidden="true">&rarr;</span>
+                </a>
+              </p>
+              <h1 className="text-5xl font-semibold tracking-tight text-balance text-gray-900 sm:text-7xl">
+                Data to enrich your online business
+              </h1>
+              <p className="text-lg text-pretty text-gray-500 sm:text-xl/8">
+                Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet
+                fugiat veniam occaecat.
+              </p>
+            </>
           )}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             {actionsSlot ?? (

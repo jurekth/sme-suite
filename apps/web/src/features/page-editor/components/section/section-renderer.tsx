@@ -317,8 +317,19 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
   };
 
 
-  // Get slot names for this section
-  const slotNames = Object.keys(section.slots);
+  const entry = getRegistryEntry(section.variantId);
+  const SectionComponent = entry?.component;
+
+  // Render registry-defined slots even when older/sparse documents are missing
+  // the slot key. Otherwise the section component falls back to static markup
+  // and that content cannot be selected or edited.
+  const slotNames = Array.from(
+    new Set([
+      ...(entry?.slots ?? []).map((slot) => slot.name),
+      ...Object.keys(section.slots),
+    ]),
+  );
+  const slotNamesKey = slotNames.join(',');
 
   // Pre-resolve slots for injection into variant component
   // eslint-disable-next-line react-hooks/rules-of-hooks
@@ -334,15 +345,12 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
       );
     }
     return slots;
-  }, [nodeId, slotNames.join(',')]);
+  }, [nodeId, slotNamesKey]);
 
   // Try to get the section variant from the registry
   console.debug("Available Sections: ", sectionRegistry);
   console.debug("Section: ", section);
   console.debug("Section Variant: ", section.variantId);
-
-  const entry = getRegistryEntry(section.variantId);
-  const SectionComponent = entry!.component;
 
   console.debug("Section Component: ", SectionComponent);
 
@@ -675,7 +683,7 @@ export const PageRenderer: React.FC = () => {
   }
 
   return (
-    <div onClick={handleCanvasClick} className="min-h-full pb-8">
+    <div onClick={handleCanvasClick} className="min-h-full">
       {rootOrder.map((sectionId, index) => (
         <SectionRenderer
           key={sectionId}

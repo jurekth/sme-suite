@@ -4,7 +4,7 @@ import {
     FeaturesCards,
     HeroCentered,
     HeroSplit,
-    HeroSplitCopy,
+    HeroTextSplit,
     MediaImage,
     NavbarCentered,
     TestimonialsGrid,
@@ -12,7 +12,7 @@ import {
     type FeaturesCardsSectionProps,
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
-    type HeroSplitCopySectionProps,
+    type HeroTextSplitSectionProps,
     type MediaImageSectionProps,
     type NavbarCenteredSectionProps,
     type SectionSurfaceBaseProps,
@@ -78,10 +78,10 @@ export const sectionRegistry = {
             label: "Hero",
             slots: [
                 {
-                    name: "announcement",
-                    label: "Announcement",
+                    name: "content",
+                    label: "Content",
                     accepts: ["text"],
-                    maxItems: 1,
+                    maxItems: 4,
                     defaultAtoms: [
                         {
                             atomType: "text",
@@ -92,14 +92,6 @@ export const sectionRegistry = {
                                 align: "center",
                             },
                         },
-                    ],
-                },
-                {
-                    name: "heading",
-                    label: "Heading",
-                    accepts: ["text"],
-                    maxItems: 1,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {
@@ -110,14 +102,6 @@ export const sectionRegistry = {
                                 pretty: true,
                             },
                         },
-                    ],
-                },
-                {
-                    name: "body",
-                    label: "Body",
-                    accepts: ["text"],
-                    maxItems: 2,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {
@@ -164,10 +148,10 @@ export const sectionRegistry = {
             label: "Hero Split",
             slots: [
                 {
-                    name: "announcement",
-                    label: "Announcement",
+                    name: "content",
+                    label: "Content",
                     accepts: ["text"],
-                    maxItems: 1,
+                    maxItems: 4,
                     defaultAtoms: [
                         {
                             atomType: "text",
@@ -177,14 +161,6 @@ export const sectionRegistry = {
                                 size: "Base",
                             },
                         },
-                    ],
-                },
-                {
-                    name: "heading",
-                    label: "Heading",
-                    accepts: ["text"],
-                    maxItems: 1,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {
@@ -194,14 +170,6 @@ export const sectionRegistry = {
                                 pretty: true,
                             },
                         },
-                    ],
-                },
-                {
-                    name: "body",
-                    label: "Body",
-                    accepts: ["text"],
-                    maxItems: 2,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {
@@ -251,15 +219,15 @@ export const sectionRegistry = {
                 },
             ],
         }),
-        "split-copy": defineSectionEntry<HeroSplitCopySectionProps, typeof HeroSplitCopy, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
-            component: HeroSplitCopy,
+        "split-copy": defineSectionEntry<HeroTextSplitSectionProps, typeof HeroTextSplit, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: HeroTextSplit,
             defaultProps: {
                 fullHeight: false,
                 sectionSpacingTop: "xl",
                 sectionSpacingBottom: "xl",
             },
             baseProps: ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"] as const,
-            label: "Hero Split Copy",
+            label: "Hero Text Split",
             slots: [
                 {
                     name: "heading",
@@ -330,10 +298,10 @@ export const sectionRegistry = {
             label: "Features",
             slots: [
                 {
-                    name: "eyebrow",
-                    label: "Eyebrow",
+                    name: "content",
+                    label: "Content",
                     accepts: ["text"],
-                    maxItems: 1,
+                    maxItems: 4,
                     defaultAtoms: [
                         {
                             atomType: "text",
@@ -344,14 +312,6 @@ export const sectionRegistry = {
                                 align: "center",
                             },
                         },
-                    ],
-                },
-                {
-                    name: "heading",
-                    label: "Heading",
-                    accepts: ["text"],
-                    maxItems: 1,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {
@@ -362,14 +322,6 @@ export const sectionRegistry = {
                                 pretty: true,
                             },
                         },
-                    ],
-                },
-                {
-                    name: "body",
-                    label: "Body",
-                    accepts: ["text"],
-                    maxItems: 2,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {
@@ -514,10 +466,10 @@ export const sectionRegistry = {
             label: "Testimonials",
             slots: [
                 {
-                    name: "eyebrow",
-                    label: "Eyebrow",
+                    name: "content",
+                    label: "Content",
                     accepts: ["text"],
-                    maxItems: 1,
+                    maxItems: 4,
                     defaultAtoms: [
                         {
                             atomType: "text",
@@ -528,14 +480,6 @@ export const sectionRegistry = {
                                 align: "center",
                             },
                         },
-                    ],
-                },
-                {
-                    name: "heading",
-                    label: "Heading",
-                    accepts: ["text"],
-                    maxItems: 1,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {
@@ -546,14 +490,6 @@ export const sectionRegistry = {
                                 pretty: true,
                             },
                         },
-                    ],
-                },
-                {
-                    name: "body",
-                    label: "Body",
-                    accepts: ["text"],
-                    maxItems: 2,
-                    defaultAtoms: [
                         {
                             atomType: "text",
                             props: {

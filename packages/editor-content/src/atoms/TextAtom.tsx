@@ -47,8 +47,8 @@ const EYEBROW_SIZE_CLASSES = {
 
 const ALIGN_CLASSES = {
   left: 'text-left',
-  center: 'text-center',
-  right: 'text-right',
+  center: 'text-center w-full',
+  right: 'text-right w-full',
 } satisfies Record<TextAlign, string>;
 
 export interface TextAtomRenderSpec {

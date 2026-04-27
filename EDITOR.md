@@ -11,8 +11,8 @@ from:
 
 - **Sections**: layout containers such as heroes, navbars, feature grids,
   testimonials, media blocks, and footers.
-- **Slots**: named regions inside a section, such as `heading`, `body`,
-  `actions`, `media`, `links`, or `brand`.
+- **Slots**: named regions inside a section, such as `content`, `actions`,
+  `media`, `links`, or `brand`.
 - **Atoms**: leaf content elements that render inside slots, such as `text`,
   `button`, `link`, `image`, `video`, `cards`, or `testimonials`.
 
@@ -452,8 +452,8 @@ Keep pure atom components independent of the builder store.
    `sectionSpacingTop`, or `sectionSpacingBottom`.
 6. Define `slots`, including `accepts`, `maxItems`, and optional
    `defaultAtoms`.
-7. Use slot prop names in the component, such as `headingSlot`,
-   `bodySlot`, `actionsSlot`, or `mediaSlot`.
+7. Use slot prop names in the component, such as `contentSlot`,
+    `actionsSlot`, or `mediaSlot`.
 8. Verify the section works in editable rendering and public rendering.
 
 Section components should render sensible fallbacks when slot props are absent,

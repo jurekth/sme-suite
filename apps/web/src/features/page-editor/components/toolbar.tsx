@@ -6,11 +6,8 @@ import {
   AlertCircle,
   Copy,
   Eye,
-  FileText,
   Loader2,
   Monitor,
-  PanelBottom,
-  PanelTop,
   Redo2,
   Rocket,
   Smartphone,
@@ -54,8 +51,6 @@ type ViewportMode = "desktop" | "tablet" | "mobile";
 interface MiddleToolbarProps {
   viewportMode: ViewportMode;
   onViewportChange: (viewportMode: ViewportMode) => void;
-  documentScope: EditorDocumentScope;
-  onDocumentScopeChange: (scope: EditorDocumentScope) => void;
 }
 
 const viewportOptions: Array<{
@@ -68,21 +63,9 @@ const viewportOptions: Array<{
     { icon: Smartphone, label: "Mobile", value: "mobile" },
   ];
 
-const documentScopeOptions: Array<{
-  icon: typeof FileText;
-  label: string;
-  value: EditorDocumentScope;
-}> = [
-    { icon: PanelTop, label: "Header", value: "header" },
-    { icon: FileText, label: "Page", value: "page" },
-    { icon: PanelBottom, label: "Footer", value: "footer" },
-  ];
-
 export const MiddleToolbar = ({
   viewportMode,
   onViewportChange,
-  documentScope,
-  onDocumentScopeChange,
 }: MiddleToolbarProps) => {
   const { projectId, pageId } = useParams({
     from: "/_authenticated/project/$projectId/page/$pageId",
@@ -101,30 +84,6 @@ export const MiddleToolbar = ({
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex h-8 items-center rounded-md bg-neutral-100 p-0.5">
-        {documentScopeOptions.map(({ icon: Icon, label, value }) => (
-          <Tooltip key={value}>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className={
-                  documentScope === value
-                    ? "h-7 gap-1.5 rounded bg-background px-2 text-xs shadow-sm"
-                    : "h-7 gap-1.5 rounded px-2 text-xs text-muted-foreground hover:text-foreground"
-                }
-                onClick={() => onDocumentScopeChange(value)}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">{label}</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">Edit {label.toLowerCase()}</TooltipContent>
-          </Tooltip>
-        ))}
-      </div>
-
       <Tooltip>
         <TooltipTrigger asChild>
           <Button

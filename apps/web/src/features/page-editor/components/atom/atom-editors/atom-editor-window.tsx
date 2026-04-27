@@ -1,7 +1,8 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+
 import { useFloatingWindowController } from "@f/page-editor/hooks/use-floating-window";
 import {
     type AtomNode,
@@ -81,6 +82,36 @@ function renderAtomEditor(
     }
 }
 
+const MAX_HEIGHT_CSS = "min(74vh, 760px)";
+
+function DynamicScrollArea({ children }: { children: React.ReactNode }) {
+    const contentRef = useRef<HTMLDivElement>(null);
+    const [contentHeight, setContentHeight] = useState<number | null>(null);
+
+    useEffect(() => {
+        const el = contentRef.current;
+        if (!el) return;
+
+        const observer = new ResizeObserver(([entry]) => {
+            setContentHeight(entry.contentRect.height);
+        });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <ScrollArea
+            style={contentHeight !== null ? { height: contentHeight, maxHeight: MAX_HEIGHT_CSS } : undefined}
+            className="w-full"
+            viewportClassName="[&>div]:!block [&>div]:w-full"
+        >
+            <div ref={contentRef} className="min-w-0 w-full">
+                {children}
+            </div>
+        </ScrollArea>
+    );
+}
+
 export function PageEditorAtomEditorWindow() {
     const selectedNode = useSelectedNode();
     const removeNode = useBuilderStore((state) => state.removeNode);
@@ -152,14 +183,9 @@ export function PageEditorAtomEditorWindow() {
             return null;
         }
 
-        return <ScrollArea
-            className="h-[min(74vh,760px)] w-full"
-            viewportClassName="[&>div]:!block [&>div]:w-full"
-        >
-            <div className="min-w-0 w-full">
-                {renderAtomEditor(selectedAtom, updateAtomProps)}
-            </div>
-        </ScrollArea>;
+        return <DynamicScrollArea>
+            {renderAtomEditor(selectedAtom, updateAtomProps)}
+        </DynamicScrollArea>;
     }, [selectedAtom, updateAtomProps]);
 
     useFloatingWindowController({

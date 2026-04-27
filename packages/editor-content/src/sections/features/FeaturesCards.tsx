@@ -12,9 +12,7 @@ export interface FeaturesCardsSectionProps {
 }
 
 export interface FeaturesCardsProps extends FeaturesCardsSectionProps {
-  eyebrowSlot?: React.ReactNode;
-  headingSlot?: React.ReactNode;
-  bodySlot?: React.ReactNode;
+  contentSlot?: React.ReactNode;
   cardsSlot?: React.ReactNode;
 }
 
@@ -51,9 +49,7 @@ const FALLBACK_CARDS: CardsAtomProps['items'] = [
 export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
-  eyebrowSlot,
-  headingSlot,
-  bodySlot,
+  contentSlot,
   cardsSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
@@ -68,20 +64,18 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
       className="overflow-hidden bg-white"
     >
       <div className="mx-auto max-w-2xl text-center flex flex-col gap-4">
-        {eyebrowSlot ?? (
-          <p className="text-sm/6 font-semibold text-indigo-600">
-            Features
-          </p>
-        )}
-        {headingSlot ?? (
-          <h2 className="mt-2 text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
-            A flexible feature grid powered by one typed cards atom
-          </h2>
-        )}
-        {bodySlot ?? (
-          <p className="mt-6 text-lg text-pretty text-gray-600 sm:text-xl/8">
-            Keep the section layout stable while the editor controls the actual card content through structured props.
-          </p>
+        {contentSlot ?? (
+          <>
+            <p className="text-sm/6 font-semibold text-indigo-600">
+              Features
+            </p>
+            <h2 className="text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
+              A flexible feature grid powered by one typed cards atom
+            </h2>
+            <p className="text-lg text-pretty text-gray-600 sm:text-xl/8">
+              Keep the section layout stable while the editor controls the actual card content through structured props.
+            </p>
+          </>
         )}
       </div>
 

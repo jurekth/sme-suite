@@ -16,9 +16,7 @@ export interface TestimonialsGridSectionProps {
 }
 
 export interface TestimonialsGridProps extends TestimonialsGridSectionProps {
-  eyebrowSlot?: React.ReactNode;
-  headingSlot?: React.ReactNode;
-  bodySlot?: React.ReactNode;
+  contentSlot?: React.ReactNode;
   testimonialsSlot?: React.ReactNode;
 }
 
@@ -52,9 +50,7 @@ const FALLBACK_TESTIMONIALS: TestimonialsAtomProps['items'] = [
 export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
-  eyebrowSlot,
-  headingSlot,
-  bodySlot,
+  contentSlot,
   testimonialsSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
@@ -68,17 +64,17 @@ export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
       className="overflow-hidden bg-gray-50"
     >
       <div className="mx-auto max-w-2xl text-center">
-        {eyebrowSlot ?? <p className="text-sm/6 font-semibold text-indigo-600">Testimonials</p>}
-        {headingSlot ?? (
-          <h2 className="mt-2 text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
-            Trusted by teams that need a site that actually converts
-          </h2>
-        )}
-        {bodySlot ?? (
-          <p className="mt-6 text-lg text-pretty text-gray-600 sm:text-xl/8">
-            A clean, credible presence helps small businesses turn attention into enquiries, bookings, and repeat
-            customers.
-          </p>
+        {contentSlot ?? (
+          <>
+            <p className="text-sm/6 font-semibold text-indigo-600">Testimonials</p>
+            <h2 className="text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
+              Trusted by teams that need a site that actually converts
+            </h2>
+            <p className="text-lg text-pretty text-gray-600 sm:text-xl/8">
+              A clean, credible presence helps small businesses turn attention into enquiries, bookings, and repeat
+              customers.
+            </p>
+          </>
         )}
       </div>
 

@@ -9,7 +9,6 @@ import { PageCanvas } from "./page-canvas";
 import { PageEditorAtomEditorWindow } from "./atom";
 import {
     useEditorDocumentPersistence,
-    type EditorDocumentScope,
 } from "../hooks/use-editor-document-persistence";
 import { useBrandingPersistence } from "../hooks/use-branding-persistence";
 import { SidebarNavProvider } from "../lib/sidebar-nav-context";
@@ -47,10 +46,6 @@ export const PageEditorRoute = () => {
     } = useEditorDocumentPersistence();
     useBrandingPersistence();
 
-    const handleDocumentScopeChange = (scope: EditorDocumentScope) => {
-        enterScope(scope);
-    };
-
     // Show loading state until store is initialized with server data
     if (!isInitialized) {
         return (
@@ -68,8 +63,6 @@ export const PageEditorRoute = () => {
                     <MiddleToolbar
                         viewportMode={viewportMode}
                         onViewportChange={setViewportMode}
-                        documentScope={activeScope}
-                        onDocumentScopeChange={handleDocumentScopeChange}
                     />
                 }
                 right={
@@ -112,7 +105,7 @@ export const PageEditorRoute = () => {
                                     projectId={projectId}
                                     activeScope={activeScope}
                                     documents={documents}
-                                    onEnterScope={handleDocumentScopeChange}
+                                    onEnterScope={enterScope}
                                     onExitToPage={exitToPage}
                                 />
                             </PageCanvas>
