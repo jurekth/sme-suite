@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+*.local
+.git
+.github
+.vscode
+.idea
+*.md
+infra/caddy/caddy_data
+infra/caddy/caddy_config
