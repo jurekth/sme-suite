@@ -158,14 +158,19 @@ app.use(logger());
 app.use(
   "/*",
   cors({
-    origin: env.CORS_ORIGIN,
-    allowMethods: ["GET", "POST", "OPTIONS"],
+    origin: (origin) => {
+      if (!origin) return env.CORS_ORIGIN.split(",")[0];
+      const allowedOrigins = env.CORS_ORIGIN.split(",").map(o => o.trim());
+      if (allowedOrigins.includes(origin)) return origin;
+      return allowedOrigins[0];
+    },
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowHeaders: ["Content-Type", "Authorization", "x-return-url"],
     credentials: true,
   }),
 );
 
-app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+app.on(["POST", "GET", "OPTIONS"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 app.get("/api/stripe/price", async (c) => {
   try {
