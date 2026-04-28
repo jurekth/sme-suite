@@ -217,7 +217,7 @@ export function UpgradeDialog({
       <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
         <DialogContent
           showCloseButton={false}
-          className="z-[90] max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] overflow-hidden rounded-3xl border-0 bg-white p-0 text-black/80 shadow-lg sm:max-w-[840px] md:max-h-[85dvh]"
+          className="max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] overflow-hidden rounded-3xl border-0 bg-white p-0 text-black/80 shadow-lg sm:max-w-[840px] md:max-h-[85dvh]"
         >
           <div className="sr-only">
             <DialogTitle>Upgrade plan</DialogTitle>

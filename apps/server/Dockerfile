@@ -21,6 +21,7 @@ FROM oven/bun:1.3.5 AS runtime
 
 WORKDIR /app
 
+COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/apps/server/dist ./dist
 COPY --from=build /app/apps/server/package.json ./package.json
 

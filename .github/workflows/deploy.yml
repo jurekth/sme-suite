@@ -248,8 +248,15 @@ jobs:
             exit 1
           fi
 
-          docker compose --env-file .env --env-file .deploy.env -f docker-compose.prod.yml pull
-          docker compose --env-file .env --env-file .deploy.env -f docker-compose.prod.yml up -d --remove-orphans
-          docker compose --env-file .env --env-file .deploy.env -f docker-compose.prod.yml ps
+          compose="docker compose --env-file .env --env-file .deploy.env -f docker-compose.prod.yml"
+
+          $compose pull
+          if ! $compose up -d --remove-orphans; then
+            $compose ps
+            $compose logs --tail=200 server web clickhouse imgproxy caddy
+            exit 1
+          fi
+
+          $compose ps
           docker image prune -f --filter "until=168h"
           REMOTE
