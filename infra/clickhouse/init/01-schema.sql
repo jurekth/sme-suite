@@ -5,10 +5,16 @@ CREATE DATABASE IF NOT EXISTS analytics;
 CREATE TABLE IF NOT EXISTS analytics.events
 (
     project_id UUID,
+    session_id String,
     event_type LowCardinality(String),
+    event_name String,
     url String,
     referrer String,
     user_agent String,
+    country_code String,
+    device_type String,
+    browser String,
+    os String,
     ts DateTime64(3)
 )
 ENGINE = MergeTree
