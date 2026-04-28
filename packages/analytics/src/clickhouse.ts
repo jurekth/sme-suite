@@ -6,6 +6,8 @@ export const clickhouse = createClient({
     database: "analytics",
     username: env.CLICKHOUSE_USER,
     password: env.CLICKHOUSE_PASSWORD,
+    max_open_connections: 100, // Increased to support 8 parallel queries per dashboard load
+    request_timeout: 30000,    // 30 seconds to prevent indefinite hanging
 });
 
 export interface AnalyticsEvent {
