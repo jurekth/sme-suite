@@ -11,6 +11,7 @@ export const authClient = createAuthClient({
   ],
   fetchOptions: {
     cache: "reload",
+    credentials: "include",
   },
   session: {
     cookieCache: {
