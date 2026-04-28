@@ -1,12 +1,11 @@
 # ==========================================================================
 # SME Suite Server – Production Docker Image
 # ==========================================================================
-# Multi-stage build using Bun. Copies full monorepo for workspace resolution,
-# runs tsdown, and produces a minimal runtime image.
+# Bun runs TypeScript natively — no bundling needed. Install workspace
+# dependencies and run the source directly, exactly like local dev.
 # ==========================================================================
 
-# ---------- Build stage ----------
-FROM oven/bun:1.3.5 AS build
+FROM oven/bun:1.3.5
 
 WORKDIR /app
 
@@ -14,20 +13,9 @@ COPY . .
 
 RUN bun install --frozen-lockfile
 
-RUN bun run --filter @sme-suite/server build
-
-# ---------- Runtime stage ----------
-FROM oven/bun:1.3.5 AS runtime
-
-WORKDIR /app
-
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/apps/server/dist ./dist
-COPY --from=build /app/apps/server/package.json ./package.json
-
 ENV NODE_ENV=production
 ENV PORT=3000
 
 EXPOSE 3000
 
-CMD ["bun", "run", "dist/index.mjs"]
+CMD ["bun", "run", "apps/server/src/index.ts"]
