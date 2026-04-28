@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as SuccessRouteImport } from './routes/success'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
@@ -40,6 +41,11 @@ const TermsOfServiceRoute = TermsOfServiceRouteImport.update({
 const SuccessRoute = SuccessRouteImport.update({
   id: '/success',
   path: '/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RefundPolicyRoute = RefundPolicyRouteImport.update({
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/signup': typeof SignupRoute
   '/success': typeof SuccessRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/projects': typeof AuthenticatedProjectsRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/signup': typeof SignupRoute
   '/success': typeof SuccessRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/projects': typeof AuthenticatedProjectsRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/signup': typeof SignupRoute
   '/success': typeof SuccessRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/refund-policy'
+    | '/signup'
     | '/success'
     | '/terms-of-service'
     | '/projects'
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/refund-policy'
+    | '/signup'
     | '/success'
     | '/terms-of-service'
     | '/projects'
@@ -274,6 +285,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/login'
     | '/refund-policy'
+    | '/signup'
     | '/success'
     | '/terms-of-service'
     | '/_authenticated/projects'
@@ -299,6 +311,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
+  SignupRoute: typeof SignupRoute
   SuccessRoute: typeof SuccessRoute
   TermsOfServiceRoute: typeof TermsOfServiceRoute
 }
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/success'
       fullPath: '/success'
       preLoaderRoute: typeof SuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refund-policy': {
@@ -536,6 +556,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   RefundPolicyRoute: RefundPolicyRoute,
+  SignupRoute: SignupRoute,
   SuccessRoute: SuccessRoute,
   TermsOfServiceRoute: TermsOfServiceRoute,
 }

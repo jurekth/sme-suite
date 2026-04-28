@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
 import { useForm } from "@tanstack/react-form"
 import { toast } from "sonner"
-import { useNavigate } from "@tanstack/react-router"
+import { Link, useNavigate } from "@tanstack/react-router"
 import Loader from "@/components/loader"
 import z from "zod"
 
@@ -174,7 +174,7 @@ export default function LoginForm({
                                                 {state.isSubmitting ? "Submitting..." : "Login"}
                                             </Button>
                                             <FieldDescription className="text-center">
-                                                Don&apos;t have an account? <a href="#">Sign up</a>
+                                                Don&apos;t have an account? <Link to="/signup" className="underline hover:text-primary">Sign up</Link>
                                             </FieldDescription>
                                         </Field>
                                     )}
