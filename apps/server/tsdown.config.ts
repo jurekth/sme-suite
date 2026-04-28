@@ -5,5 +5,5 @@ export default defineConfig({
   format: "esm",
   outDir: "./dist",
   clean: true,
-  noExternal: [/@sme-suite\/.*/],
+  noExternal: [/@sme-suite\/.*/, /@orpc\/.*/],
 });
