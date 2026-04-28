@@ -6,7 +6,7 @@ export const clickhouse = createClient({
     database: "analytics",
     username: env.CLICKHOUSE_USER,
     password: env.CLICKHOUSE_PASSWORD,
-    max_open_connections: 100, // Increased to support 8 parallel queries per dashboard load
+    max_open_connections: 500, // Increased to support 8 parallel queries per dashboard load
     request_timeout: 30000,    // 30 seconds to prevent indefinite hanging
 });
 
@@ -27,7 +27,7 @@ export interface AnalyticsEvent {
 export async function trackEvent(event: AnalyticsEvent) {
     const timestamp = formatDate(new Date());
     console.log(`Tracking event: ${event.eventType} at ${timestamp}`);
-    
+
     await clickhouse.insert({
         table: 'events',
         values: [{
