@@ -18,9 +18,10 @@ ENV VITE_SERVER_URL=$VITE_SERVER_URL
 ENV VITE_PUBLIC_DOMAIN=$VITE_PUBLIC_DOMAIN
 ENV VITE_STRIPE_PUBLISHABLE_KEY=$VITE_STRIPE_PUBLISHABLE_KEY
 
-RUN test -n "$VITE_SERVER_URL" \
-  && test -n "$VITE_STRIPE_PUBLISHABLE_KEY" \
-  || (echo "Missing required Vite build args for the web image. Pass VITE_SERVER_URL and VITE_STRIPE_PUBLISHABLE_KEY when building; VITE_* values are baked into the browser bundle." >&2; exit 1)
+RUN missing="" \
+  && if [ -z "$VITE_SERVER_URL" ]; then missing="$missing VITE_SERVER_URL"; fi \
+  && if [ -z "$VITE_STRIPE_PUBLISHABLE_KEY" ]; then missing="$missing VITE_STRIPE_PUBLISHABLE_KEY"; fi \
+  && if [ -n "$missing" ]; then echo "Missing required Vite build args for the web image:$missing. VITE_* values are baked into the browser bundle." >&2; exit 1; fi
 
 COPY . .
 
