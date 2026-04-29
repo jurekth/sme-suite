@@ -136,7 +136,8 @@ jobs:
             type=raw,value=sha-${{ github.sha }}
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: Build and push
+      - name: Build and push web
+        if: matrix.app == 'web'
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -146,7 +147,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
-          build-args: ${{ matrix.app == 'web' && format('VITE_SERVER_URL={0}\nVITE_PUBLIC_DOMAIN={1}\nVITE_STRIPE_PUBLISHABLE_KEY={2}', vars.VITE_SERVER_URL, vars.VITE_PUBLIC_DOMAIN, vars.VITE_STRIPE_PUBLISHABLE_KEY) || '' }}
+          build-args: |
+            VITE_SERVER_URL=${{ vars.VITE_SERVER_URL }}
+            VITE_PUBLIC_DOMAIN=${{ vars.VITE_PUBLIC_DOMAIN }}
+            VITE_STRIPE_PUBLISHABLE_KEY=${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
+
+      - name: Build and push non-web
+        if: matrix.app != 'web'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.context }}/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   deploy:
     name: Deploy to VPS
