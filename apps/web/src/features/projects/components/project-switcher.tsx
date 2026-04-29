@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useState } from "react"
-import { ChevronsUpDown, Plus } from "lucide-react"
+import { ChevronsUpDown, Loader, Plus } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -41,17 +41,11 @@ export function ProjectSwitcher() {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:bg-neutral-200/60 rounded-xl"
+              className="bg-layer-3 data-[state=open]:bg-layer-4 hover:bg-layer-4 rounded-xl"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <IconFolder className="size-4" />
-              </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">
-                  {activeProject?.name || "Select Project"}
-                </span>
-                <span className="truncate text-xs">
-                  {activeProject ? "Project" : "No project selected"}
+              <div className="grid flex-1 pl-1 text-left text-base leading-tight">
+                <span className="truncate font-bold flex gap-2 items-center">
+                  <Loader className="size-6" /> {activeProject?.name || "Select Project"}
                 </span>
               </div>
               <ChevronsUpDown className="ml-auto" />

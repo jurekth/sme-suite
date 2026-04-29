@@ -1,4 +1,4 @@
-import { PanelBottom, PanelTop } from "lucide-react";
+import { Edit, PanelBottom, PanelTop, Pen } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -6,6 +6,7 @@ import type { BuilderDocumentContent } from "../lib/page-content";
 import type { EditorDocumentScope } from "../hooks/use-editor-document-persistence";
 import { PublicNodeTree } from "./public-page-renderer";
 import { PageRenderer } from "./section/section-renderer";
+import { Button } from "@/components/ui/button";
 
 interface ContextualSiteCanvasProps {
   projectId: string;
@@ -31,8 +32,6 @@ function SharedLayoutEditOverlay({
   scope: Extract<EditorDocumentScope, "header" | "footer">;
   onEnterScope: (scope: EditorDocumentScope) => void;
 }) {
-  const Icon = scope === "header" ? PanelTop : PanelBottom;
-
   return (
     <button
       type="button"
@@ -40,7 +39,7 @@ function SharedLayoutEditOverlay({
       className={cn(
         "group absolute inset-0 z-30 flex items-center justify-center",
         "bg-neutral-950/0 text-neutral-950 transition-colors",
-        "hover:bg-neutral-950/15 focus-visible:bg-neutral-950/15 focus-visible:outline-none",
+        "hover:bg-overlay-back focus-visible:bg-neutral-950/15 focus-visible:outline-none",
       )}
       onClick={(event) => {
         event.preventDefault();
@@ -48,10 +47,10 @@ function SharedLayoutEditOverlay({
         onEnterScope(scope);
       }}
     >
-      <span className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/95 px-4 py-2 text-sm font-medium opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-        <Icon className="h-4 w-4 text-page-editor-accent" />
-        Edit shared component
-      </span>
+      <Button variant="overlay" className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+        <Pen className="size-3" />
+        Edit shared {scope}
+      </Button>
     </button>
   );
 }
@@ -74,14 +73,28 @@ function SharedEditingBanner({
   activeScope: Exclude<EditorDocumentScope, "page">;
   onExitToPage: () => void;
 }) {
+  const isHeader = activeScope === "header";
+  const translate = isHeader ? "-bottom-12" : "-top-12";
+
   return (
-    <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-page-editor-accent/20 bg-white/95 px-4 py-2 text-sm shadow-sm backdrop-blur">
-      <div className="min-w-0">
+    <div
+      className={cn(
+        "absolute left-1/2 z-40 -translate-x-1/2",
+        translate,
+        "flex items-center gap-3 rounded-lg border border-page-editor-accent/20 bg-white/95 px-4 py-2 text-sm shadow-md backdrop-blur",
+      )}
+    >
+      <div className="min-w-0 hidden sm:block">
         <p className="font-medium text-neutral-950">
           Editing {sharedScopeLabels[activeScope]}
         </p>
         <p className="text-xs text-neutral-500">
           The page remains visible as a read-only preview.
+        </p>
+      </div>
+      <div className="min-w-0 sm:hidden">
+        <p className="font-medium text-neutral-950">
+          Editing {sharedScopeLabels[activeScope]}
         </p>
       </div>
       <button
@@ -103,12 +116,14 @@ function DocumentRegion(props: DocumentRegionProps) {
     activeScope,
     documents,
     onEnterScope,
+    onExitToPage,
     projectId,
     scope,
   } = props;
   const isActive = scope === activeScope;
   const isSharedScope = scope === "header" || scope === "footer";
   const isSharedEditing = activeScope !== "page";
+  const showSharedEditingBanner = isSharedEditing && scope === activeScope;
 
   return (
     <div
@@ -128,6 +143,13 @@ function DocumentRegion(props: DocumentRegionProps) {
         />
       )}
 
+      {showSharedEditingBanner ? (
+        <SharedEditingBanner
+          activeScope={activeScope}
+          onExitToPage={onExitToPage}
+        />
+      ) : null}
+
       {!isActive && isSharedScope && activeScope === "page" ? (
         <SharedLayoutEditOverlay
           scope={scope}
@@ -145,17 +167,8 @@ function DocumentRegion(props: DocumentRegionProps) {
 }
 
 export function ContextualSiteCanvas(props: ContextualSiteCanvasProps) {
-  const { activeScope, onExitToPage } = props;
-
   return (
     <div className="relative min-h-full">
-      {activeScope !== "page" ? (
-        <SharedEditingBanner
-          activeScope={activeScope}
-          onExitToPage={onExitToPage}
-        />
-      ) : null}
-
       <DocumentRegion {...props} scope="header" />
       <DocumentRegion {...props} scope="page" />
       <DocumentRegion {...props} scope="footer" />

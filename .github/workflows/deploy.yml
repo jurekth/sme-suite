@@ -93,6 +93,9 @@ jobs:
           - app: web
             context: apps/web
             image: sme-suite/web
+          - app: renderer
+            context: apps/renderer
+            image: sme-suite/renderer
 
     steps:
       - name: Checkout
@@ -143,10 +146,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
-          build-args: |
-            VITE_SERVER_URL=${{ vars.VITE_SERVER_URL }}
-            VITE_PUBLIC_DOMAIN=${{ vars.VITE_PUBLIC_DOMAIN }}
-            VITE_STRIPE_PUBLISHABLE_KEY=${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
+          build-args: ${{ matrix.app == 'web' && format('VITE_SERVER_URL={0}\nVITE_PUBLIC_DOMAIN={1}\nVITE_STRIPE_PUBLISHABLE_KEY={2}', vars.VITE_SERVER_URL, vars.VITE_PUBLIC_DOMAIN, vars.VITE_STRIPE_PUBLISHABLE_KEY) || '' }}
 
   deploy:
     name: Deploy to VPS
@@ -167,6 +167,7 @@ jobs:
           {
             echo "WEB_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/sme-suite/web"
             echo "SERVER_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/sme-suite/server"
+            echo "RENDERER_IMAGE=${{ env.REGISTRY }}/${{ github.repository_owner }}/sme-suite/renderer"
             echo "IMAGE_TAG=sha-${{ github.sha }}"
           } > deploy.env
 
@@ -253,7 +254,7 @@ jobs:
           $compose pull
           if ! $compose up -d --remove-orphans; then
             $compose ps
-            $compose logs --tail=200 server web clickhouse imgproxy caddy
+            $compose logs --tail=200 server web renderer clickhouse imgproxy caddy
             exit 1
           fi
 

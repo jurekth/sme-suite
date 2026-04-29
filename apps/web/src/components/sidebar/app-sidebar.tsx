@@ -20,6 +20,7 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { NavFooter } from "./nav-footer"
 
@@ -80,10 +81,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }
 
   return (
-    // 3. CHANGE collapsible="offcanvas" TO "icon"
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <ProjectSwitcher />
+        <div className="flex items-center gap-2">
+          <ProjectSwitcher />
+          <SidebarTrigger />
+        </div>
       </SidebarHeader>
 
       <SidebarContent>
@@ -93,9 +96,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarFooter>
         {!session ? <p>invalid session</p> : <NavFooter user={session.user} />}
       </SidebarFooter>
-
-      {/* 4. ADD THE RAIL (Handles the resize/collapse interaction) */}
-      <SidebarRail />
     </Sidebar>
   )
 }

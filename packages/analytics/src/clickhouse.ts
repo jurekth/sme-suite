@@ -82,24 +82,28 @@ export async function getTrafficData(projectId: string, from: Date, to: Date) {
     const resultSet = await clickhouse.query({
         query: `
             SELECT
-                formatDateTime(bucket, '%Y-%m-%d %H:00:00') as date,
-                uniq(session_id) as visitors,
-                countIf(event_type = 'pageview') as sessions
+                formatDateTime(toStartOfInterval(min_ts, INTERVAL 6 HOUR), '%Y-%m-%d %H:00:00') as date,
+                count() as visitors,
+                sum(views) as sessions,
+                countIf(views = 1) / count() as bounce_rate,
+                avg(duration) as avg_duration
             FROM (
                 SELECT
-                    toStartOfInterval(ts, INTERVAL 6 HOUR) as bucket,
                     session_id,
-                    event_type
+                    min(ts) as min_ts,
+                    countIf(event_type = 'pageview') as views,
+                    dateDiff('second', min(ts), max(ts)) as duration
                 FROM analytics.events
                 WHERE project_id = {projectId:UUID} AND ts BETWEEN {from:DateTime64} AND {to:DateTime64}
+                GROUP BY session_id
             )
-            GROUP BY bucket
-            ORDER BY bucket
+            GROUP BY toStartOfInterval(min_ts, INTERVAL 6 HOUR)
+            ORDER BY toStartOfInterval(min_ts, INTERVAL 6 HOUR)
         `,
         query_params: { projectId, from: formatDate(from), to: formatDate(to) },
         format: "JSON"
     });
-    return (await resultSet.json<{ date: string, visitors: number, sessions: number }>()).data;
+    return (await resultSet.json<{ date: string, visitors: number, sessions: number, bounce_rate: number, avg_duration: number }>()).data;
 }
 
 export async function getHourlyActivity(projectId: string, from: Date, to: Date) {

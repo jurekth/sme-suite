@@ -68,6 +68,8 @@ export const getDashboardStats = protectedProcedure.analytics.getDashboardStats.
                 date: entry.date,
                 visitors: Number(entry.visitors),
                 sessions: Number(entry.sessions),
+                bounceRate: Number(entry.bounce_rate || 0),
+                avgDuration: Number(entry.avg_duration || 0),
             })),
             activity: activityData.map((entry) => ({
                 slot: Number(entry.slot),

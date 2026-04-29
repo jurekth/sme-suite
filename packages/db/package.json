@@ -25,9 +25,7 @@
     "drizzle-orm": "catalog:",
     "@neondatabase/serverless": "^1.0.2",
     "ws": "^8.18.3",
-    "dotenv": "catalog:",
     "zod": "catalog:",
-    "@sme-suite/env": "workspace:*",
     "@sme-suite/domain": "workspace:*"
   }
 }

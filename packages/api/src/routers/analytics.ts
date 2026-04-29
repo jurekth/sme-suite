@@ -37,7 +37,9 @@ const getDashboardStats = authorizedContractBase
         traffic: z.array(z.object({
             date: z.string(),
             visitors: z.number(),
-            sessions: z.number()
+            sessions: z.number(),
+            bounceRate: z.number(),
+            avgDuration: z.number()
         })),
         activity: z.array(z.object({
             slot: z.number(),

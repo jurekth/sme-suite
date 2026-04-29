@@ -6,6 +6,7 @@ import Loader from '@/components/loader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { MetricCard } from "@/components/metric-card"
 import {
     Download,
     Share2,
@@ -367,11 +368,17 @@ export function AnalyticsScreen() {
         const bucketHours = getTrafficBucketHours(timeRange);
         let visitors = 0;
         let sessions = 0;
+        let bounceRateNumerator = 0;
+        let avgDurationNumerator = 0;
 
         if (bucketHours <= 6) {
             const entry = trafficDataMap.get(formatTrafficBucketKey(bucket, bucketHours));
             visitors = entry?.visitors || 0;
             sessions = entry?.sessions || 0;
+            if (entry && visitors > 0) {
+                bounceRateNumerator = entry.bounceRate * visitors;
+                avgDurationNumerator = entry.avgDuration * visitors;
+            }
         } else {
             // Aggregate all 6-hour sub-buckets that fall within this display bucket
             let current = new Date(bucket);
@@ -379,8 +386,13 @@ export function AnalyticsScreen() {
             while (current < bucketEnd) {
                 const key = `${current.getUTCFullYear()}-${String(current.getUTCMonth() + 1).padStart(2, "0")}-${String(current.getUTCDate()).padStart(2, "0")} ${String(current.getUTCHours()).padStart(2, "0")}:00:00`;
                 const entry = trafficDataMap.get(key);
-                visitors += entry?.visitors || 0;
+                const v = entry?.visitors || 0;
+                visitors += v;
                 sessions += entry?.sessions || 0;
+                if (entry && v > 0) {
+                    bounceRateNumerator += entry.bounceRate * v;
+                    avgDurationNumerator += entry.avgDuration * v;
+                }
                 current = new Date(current.getTime() + 6 * 3600000);
             }
         }
@@ -389,6 +401,8 @@ export function AnalyticsScreen() {
             date: formatTrafficBucketLabel(bucket, timeRange),
             visitors,
             sessions,
+            bounceRate: visitors > 0 ? bounceRateNumerator / visitors : 0,
+            avgDuration: visitors > 0 ? avgDurationNumerator / visitors : 0,
         };
     });
 
@@ -497,11 +511,11 @@ export function AnalyticsScreen() {
 
             {/* --- 1. KPI Grid --- */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                <KpiCard title="Total Visitors" value={stats.visitors.toLocaleString()} change="N/A" icon={Eye} />
-                <KpiCard title="Total Page Views" value={stats.pageviews.toLocaleString()} change="N/A" icon={Eye} />
-                <KpiCard title="Avg. Session" value={durationStr} change="N/A" icon={Clock} />
-                <KpiCard title="Bounce Rate" value={`${(stats.bounceRate * 100).toFixed(1)}%`} change="N/A" icon={MousePointerClick} />
-                <KpiCard title="Active Now" value={stats.activeNow} change="" icon={Monitor} isLive />
+                <MetricCard title="Total Visitors" value={stats.visitors.toLocaleString()} change="N/A" icon={Eye} data={trafficData.map(d => d.visitors)} />
+                <MetricCard title="Total Page Views" value={stats.pageviews.toLocaleString()} change="N/A" icon={Eye} data={trafficData.map(d => d.sessions)} />
+                <MetricCard title="Avg. Session" value={durationStr} change="N/A" icon={Clock} data={trafficData.map(d => d.avgDuration)} />
+                <MetricCard title="Bounce Rate" value={`${(stats.bounceRate * 100).toFixed(1)}%`} change="N/A" icon={MousePointerClick} data={trafficData.map(d => d.bounceRate)} trend="down" />
+                <MetricCard title="Active Now" value={stats.activeNow} change="" icon={Monitor} isLive data={trafficData.map(d => d.sessions)} />
             </div>
 
             {/* --- 2. Traffic and Activity Charts --- */}
@@ -582,19 +596,6 @@ export function AnalyticsScreen() {
                                 </div>
                             </div>
                         </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle>Engagement Quality</CardTitle>
-                        <CardDescription>Visitors who continue beyond one page.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <KpiCard title="Engagement Rate" value={engagementScore.toLocaleString()} change="N/A" icon={Eye} />
-                        <p className="mt-2 text-center text-sm text-muted-foreground">
-                            Bounce rate is {(stats.bounceRate * 100).toFixed(1)}%.
-                        </p>
                     </CardContent>
                 </Card>
             </div>
@@ -848,37 +849,4 @@ function RadialMetricCard({ title, note, ...chartProps }: RadialMetricCardProps)
     )
 }
 
-// --- Helper Component: KPI Card ---
-interface KpiCardProps {
-    title: string;
-    value: string | number;
-    change: string;
-    icon: React.ComponentType<{ className?: string }>;
-    trend?: "up" | "down";
-    isLive?: boolean;
-}
 
-function KpiCard({ title, value, change, icon: Icon, trend = "up", isLive = false }: KpiCardProps) {
-    const isPositive = trend === "up";
-    return (
-        <Card className="relative overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {title}
-                </CardTitle>
-                <Icon className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-                <div className="text-2xl font-bold">{value}</div>
-                <p className={`text-xs mt-1 flex items-center ${isLive ? 'text-green-600' : 'text-muted-foreground'}`}>
-                    {!isLive && (
-                        <span className={isPositive ? "text-green-600 mr-1" : "text-red-600 mr-1"}>
-                            {change}
-                        </span>
-                    )}
-                    {isLive ? "Live user count" : "from last month"}
-                </p>
-            </CardContent>
-        </Card>
-    )
-}
