@@ -2,6 +2,8 @@ import '@sme-suite/env/renderer';
 import { Hono } from 'hono';
 import { logger } from 'hono/logger';
 import { serveStatic } from 'hono/bun';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { db } from '@sme-suite/db';
 import { page, project, siteLayout, media } from '@sme-suite/db/schema/index';
 import { eq, and, inArray } from 'drizzle-orm';
@@ -19,11 +21,13 @@ import {
 } from './render';
 
 const app = new Hono();
+const rendererDir = path.dirname(fileURLToPath(import.meta.url));
+const assetsRoot = path.resolve(rendererDir, '../assets');
 
 app.use('*', logger());
 
 app.use('/_assets/*', serveStatic({
-  root: './assets',
+  root: assetsRoot,
   rewriteRequestPath: (path) => path.replace(/^\/_assets/, ''),
 }));
 
