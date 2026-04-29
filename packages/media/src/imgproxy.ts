@@ -12,7 +12,7 @@
  */
 
 import { createHmac } from "crypto";
-import { env } from "@sme-suite/env/server";
+import { env } from "@sme-suite/env/renderer";
 
 /**
  * Encode a string as base64url (URL-safe base64 without padding).
@@ -122,7 +122,6 @@ function signPath(path: string): string {
     throw new Error("IMGPROXY_KEY and IMGPROXY_SALT must be configured");
   }
 
-  // Decode hex-encoded key and salt to binary
   const key = Buffer.from(env.IMGPROXY_KEY, "hex");
   const salt = Buffer.from(env.IMGPROXY_SALT, "hex");
 
