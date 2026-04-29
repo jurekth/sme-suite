@@ -16,6 +16,7 @@ import { env } from "@sme-suite/env/server";
 //   S3_PUBLIC_URL=https://f{bucketId}.backblazeb2.com/file/{bucketName} (optional, for friendly URLs)
 export const s3Client = new S3Client({
     region: env.S3_REGION,
+    requestChecksumCalculation: "WHEN_REQUIRED",
     credentials: {
         accessKeyId: env.S3_ACCESS_KEY_ID,
         secretAccessKey: env.S3_SECRET_ACCESS_KEY,
