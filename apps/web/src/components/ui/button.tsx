@@ -22,6 +22,8 @@ const buttonVariants = cva(
           "bg-gradient-to-b from-purple-500 to-purple-600 text-white hover:bg-purple-700 focus-visible:ring-purple-600/20 dark:focus-visible:ring-purple-600/40 dark:bg-purple-600/60",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+        overlay:
+          "bg-overlay-front text-overlay-front-foreground border",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

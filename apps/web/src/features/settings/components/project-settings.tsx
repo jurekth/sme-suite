@@ -4,19 +4,17 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { useParams } from "@tanstack/react-router"
 import { toast } from "sonner"
+import { z } from "zod"
 import Loader from "@/components/loader"
 import {
   Globe,
   LayoutDashboard,
   CreditCard,
-  Languages,
   Rocket,
   Phone,
   LogOut,
   Loader2,
   ExternalLink,
-  Plus,
-  X,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -33,38 +31,182 @@ import {
 } from "@/components/ui/form"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { orpc, queryClient } from "@/utils/orpc"
 import { env } from "@sme-suite/env/web"
 import { BillingScreen } from "@/features/billing/components/billing-screen"
-import {
-  SETTINGS_CONFIG,
-  settingsFormSchema,
-  type SettingsFormValues,
-} from "@sme-suite/db/schema/settings"
+import { SETTINGS_CONFIG } from "@sme-suite/db/schema/settings"
 import { useProject } from "@/hooks/use-project"
 import { useSettingsStore } from "@/features/settings/lib/store"
 import { SidebarDialog } from "@/components/sidebar-dialog"
 import type { SidebarDialogItem } from "@/components/sidebar-dialog"
 
+// ---------------------------------------------------------------------------
+// Per-tab schemas — each tab validates only its own fields
+// ---------------------------------------------------------------------------
+
+const generalSchema = z.object({
+  name: z.string().min(1, "Project name is required"),
+  description: z.string().optional(),
+})
+
+const domainSchema = z.object({
+  subdomain: z.string()
+    .min(3, "Subdomain must be at least 3 characters")
+    .max(63, "Subdomain must be at most 63 characters")
+    .regex(
+      /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/,
+      "Subdomain can only contain lowercase letters, numbers, and hyphens",
+    )
+    .optional()
+    .or(z.literal("")),
+})
+
+const contactSchema = z.object({
+  email: z.string().email("Invalid email").optional().or(z.literal("")),
+  phone: z.string().optional(),
+  address: z.string().optional(),
+})
+
+type GeneralFormValues = z.infer<typeof generalSchema>
+type DomainFormValues = z.infer<typeof domainSchema>
+type ContactFormValues = z.infer<typeof contactSchema>
+
+// ---------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------
+
 type SettingsTab = keyof typeof SETTINGS_CONFIG
-type SettingsJson = Partial<SettingsFormValues> & Record<string, unknown>
 
-export function ProjectSettings() {
-  const params = useParams({ strict: false })
-  const projectId = useSettingsStore((state) => state.projectId) ?? params.projectId
-  const isOpen = useSettingsStore((state) => state.isOpen)
-  const closeSettings = useSettingsStore((state) => state.closeSettings)
-  const [activeTab, setActiveTab] = useState<SettingsTab>("general")
-  const [newLocale, setNewLocale] = useState("")
+function getSettingsJson(settings: unknown): Record<string, unknown> {
+  if (settings && typeof settings === "object" && !Array.isArray(settings)) {
+    return settings as Record<string, unknown>
+  }
+  return {}
+}
 
-  const { data: project, refetch: refetchProject, isLoading: isProjectLoading } = useProject(projectId)
+interface TabFormProps {
+  projectId: string
+  project: {
+    name: string
+    subdomain?: string | null
+    settings?: unknown | null
+    isPublished: boolean
+    publishedAt?: Date | null
+  }
+  refetchProject: () => void
+}
+
+const inputClassName =
+  "h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+const labelClassName = "text-[14px] font-semibold leading-none text-[#666]"
+const textareaClassName =
+  "min-h-[58px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+
+function SaveButton({ isPending }: { isPending: boolean }) {
+  return (
+    <div className="mt-8 flex justify-end">
+      <Button type="submit" disabled={isPending} className="h-9 rounded-full px-5">
+        {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+        {isPending ? "Saving..." : "Save changes"}
+      </Button>
+    </div>
+  )
+}
+
+function TabHeader({ title, description }: { title: string; description: string }) {
+  return (
+    <>
+      <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">{title}</h1>
+      <p className="mb-[28px] text-[15px] font-semibold leading-5 text-[#666]">{description}</p>
+    </>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// General Tab
+// ---------------------------------------------------------------------------
+
+function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
+  const updateProject = useMutation(
+    orpc.project.update.mutationOptions({
+      onSuccess: () => {
+        toast.success("Settings updated successfully")
+        refetchProject()
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  )
+
+  const form = useForm<GeneralFormValues>({
+    resolver: zodResolver(generalSchema),
+    defaultValues: {
+      name: project.name,
+      description: (getSettingsJson(project.settings).description as string) || "",
+    },
+  })
+
+  useEffect(() => {
+    const settings = getSettingsJson(project.settings)
+    form.reset({
+      name: project.name,
+      description: (settings.description as string) || "",
+    })
+  }, [project, form])
+
+  function onSubmit(data: GeneralFormValues) {
+    updateProject.mutate({
+      id: projectId,
+      name: data.name,
+      settings: { description: data.description },
+    })
+  }
+
+  const config = SETTINGS_CONFIG.general
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
+        <TabHeader title={config.title} description={config.description} />
+        <div className="space-y-[22px]">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem className="space-y-[8px]">
+                <FormLabel className={labelClassName}>Project Name</FormLabel>
+                <FormControl>
+                  <Input className={inputClassName} {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem className="space-y-[8px]">
+                <FormLabel className={labelClassName}>Description</FormLabel>
+                <FormControl>
+                  <Textarea className={textareaClassName} {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <SaveButton isPending={updateProject.isPending} />
+      </form>
+    </Form>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Domain Tab
+// ---------------------------------------------------------------------------
+
+function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
+  const publicDomain = env.VITE_PUBLIC_DOMAIN
 
   const updateProject = useMutation(
     orpc.project.update.mutationOptions({
@@ -76,283 +218,42 @@ export function ProjectSettings() {
     }),
   )
 
-  const publishProject = useMutation(
-    orpc.project.publish.mutationOptions({
-      onSuccess: (data) => {
-        toast.success(data.isPublished ? "Site published successfully!" : "Site unpublished")
-        refetchProject()
-        queryClient.invalidateQueries({ queryKey: ["project"] })
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  )
-
-  const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(settingsFormSchema),
+  const form = useForm<DomainFormValues>({
+    resolver: zodResolver(domainSchema),
     defaultValues: {
-      name: "",
-      subdomain: "",
-      description: "",
-      contact: { email: "", phone: "", address: "" },
-      i18n: { defaultLocale: "en", locales: ["en"] },
+      subdomain: project.subdomain || "",
     },
   })
 
   useEffect(() => {
-    if (project) {
-      const projectSettings = getSettingsJson(project.settings)
-      form.reset({
-        name: project.name,
-        subdomain: project.subdomain || "",
-        description: projectSettings.description || "",
-        contact: projectSettings.contact || { email: "", phone: "", address: "" },
-        i18n: {
-          defaultLocale: projectSettings.i18n?.defaultLocale || "en",
-          locales:
-            projectSettings.i18n?.locales?.filter((locale: unknown): locale is string => typeof locale === "string" && locale.length > 0) || ["en"],
-        },
-      })
-    }
+    form.reset({ subdomain: project.subdomain || "" })
   }, [project, form])
 
-  const locales = form.watch("i18n.locales") || ["en"]
-  const defaultLocale = form.watch("i18n.defaultLocale") || locales[0] || "en"
-
-  function normalizeLocaleCode(value: string) {
-    return value.trim().toLowerCase().replace(/_/g, "-")
-  }
-
-  function addLocale() {
-    const normalized = normalizeLocaleCode(newLocale)
-    if (!normalized) return
-    if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(normalized)) {
-      toast.error("Use a valid locale code like en, de, or en-us")
-      return
-    }
-    if (locales.includes(normalized)) {
-      toast.error("Locale already added")
-      return
-    }
-    const nextLocales = [...locales, normalized]
-    form.setValue("i18n.locales", nextLocales, { shouldDirty: true, shouldValidate: true })
-    if (!defaultLocale) {
-      form.setValue("i18n.defaultLocale", normalized, { shouldDirty: true, shouldValidate: true })
-    }
-    setNewLocale("")
-  }
-
-  function removeLocale(localeToRemove: string) {
-    if (locales.length === 1) {
-      toast.error("At least one locale is required")
-      return
-    }
-    const nextLocales = locales.filter((l) => l !== localeToRemove)
-    form.setValue("i18n.locales", nextLocales, { shouldDirty: true, shouldValidate: true })
-    if (defaultLocale === localeToRemove) {
-      form.setValue("i18n.defaultLocale", nextLocales[0], { shouldDirty: true, shouldValidate: true })
-    }
-  }
-
-  function onSubmit(data: SettingsFormValues) {
-    const { name, subdomain, ...settings } = data
-    const projectSettings = getSettingsJson(project?.settings)
-
-    if (!projectId) return
-
+  function onSubmit(data: DomainFormValues) {
     updateProject.mutate({
       id: projectId,
-      name,
-      subdomain: subdomain || null,
-      settings: {
-        ...projectSettings,
-        ...settings,
-      },
+      subdomain: data.subdomain || null,
     })
   }
 
-  function handlePublish() {
-    if (!projectId) return
-    publishProject.mutate({ id: projectId, publish: true })
-  }
+  const config = SETTINGS_CONFIG.domain
 
-  function handleUnpublish() {
-    if (!projectId) return
-    publishProject.mutate({ id: projectId, publish: false })
-  }
-
-  if (!projectId) return null
-
-  const activeSection = SETTINGS_CONFIG[activeTab]
-  const isPublished = project?.isPublished ?? false
-  const publicDomain = env.VITE_PUBLIC_DOMAIN
-  const siteUrl = project?.subdomain ? `http://${project.subdomain}.${publicDomain}` : null
-
-  const languagesContent = (
+  return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
-          Languages
-        </h1>
-        <p className="text-[15px] leading-5 text-[#666] font-semibold">
-          Configure which content languages are available in the editor and on published pages.
-        </p>
-
-        <div className="my-[28px] space-y-[22px]">
-          <FormField
-            control={form.control}
-            name="i18n.defaultLocale"
-            render={({ field }) => (
-              <FormItem className="space-y-[8px]">
-                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                  Default language
-                </FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <SelectTrigger className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666]">
-                    <SelectValue placeholder="Select default locale" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {locales.map((locale) => (
-                      <SelectItem key={locale} value={locale}>
-                        {locale}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="space-y-[12px]">
-            <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-              Supported languages
-            </FormLabel>
-            <div className="flex flex-wrap gap-2">
-              {locales.map((locale) => (
-                <Badge
-                  key={locale}
-                  variant={locale === defaultLocale ? "default" : "secondary"}
-                  className="gap-1 px-3 py-1 text-sm"
-                >
-                  {locale}
-                  {locale !== defaultLocale && (
-                    <button
-                      type="button"
-                      onClick={() => removeLocale(locale)}
-                      className="ml-1 hover:text-destructive"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  )}
-                </Badge>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Input
-                placeholder="e.g. de, fr, en-us"
-                value={newLocale}
-                onChange={(e) => setNewLocale(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLocale())}
-                className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-              />
-              <Button type="button" variant="outline" onClick={addLocale} className="rounded-full">
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-8 flex justify-end">
-          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
-            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            {updateProject.isPending ? "Saving..." : "Save changes"}
-          </Button>
-        </div>
-      </form>
-    </Form>
-  )
-
-  const generalContent = (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
-          {activeSection.title}
-        </h1>
-        <p className="text-[15px] leading-5 text-[#666] font-semibold mb-[28px]">
-          {activeSection.description}
-        </p>
-
-        <div className="space-y-[22px]">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem className="space-y-[8px]">
-                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                  Project Name
-                </FormLabel>
-                <FormControl>
-                  <Input className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="description"
-            render={({ field }) => (
-              <FormItem className="space-y-[8px]">
-                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                  Description
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    className="min-h-[58px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-                    {...field}
-                    value={field.value ?? ""}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="mt-8 flex justify-end">
-          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
-            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            {updateProject.isPending ? "Saving..." : "Save changes"}
-          </Button>
-        </div>
-      </form>
-    </Form>
-  )
-
-  const domainContent = (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
-          {activeSection.title}
-        </h1>
-        <p className="text-[15px] leading-5 text-[#666] font-semibold mb-[28px]">
-          {activeSection.description}
-        </p>
-
+        <TabHeader title={config.title} description={config.description} />
         <div className="space-y-[22px]">
           <FormField
             control={form.control}
             name="subdomain"
             render={({ field }) => (
               <FormItem className="space-y-[8px]">
-                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">
-                  Subdomain
-                </FormLabel>
+                <FormLabel className={labelClassName}>Subdomain</FormLabel>
                 <FormControl>
                   <div className="flex">
                     <Input
                       placeholder="mysite"
-                      className="rounded-r-none border-r-0 h-[38px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+                      className="h-[38px] rounded-r-none border-r-0 border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
                       {...field}
                       value={field.value ?? ""}
                       onChange={(e) => {
@@ -360,7 +261,7 @@ export function ProjectSettings() {
                         field.onChange(value)
                       }}
                     />
-                    <div className="flex items-center px-3 bg-muted border border-l-0 rounded-r-md text-sm text-muted-foreground">
+                    <div className="flex items-center rounded-r-md border border-l-0 bg-muted px-3 text-sm text-muted-foreground">
                       .{publicDomain}
                     </div>
                   </div>
@@ -370,7 +271,7 @@ export function ProjectSettings() {
                 </FormDescription>
                 <FormMessage />
                 {form.watch("subdomain") && (
-                  <div className="p-3 bg-muted rounded-lg">
+                  <div className="rounded-lg bg-muted p-3">
                     <p className="text-sm">
                       Your site will be available at:{" "}
                       <span className="font-medium text-primary">
@@ -383,37 +284,79 @@ export function ProjectSettings() {
             )}
           />
         </div>
-
-        <div className="mt-8 flex justify-end">
-          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
-            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            {updateProject.isPending ? "Saving..." : "Save changes"}
-          </Button>
-        </div>
+        <SaveButton isPending={updateProject.isPending} />
       </form>
     </Form>
   )
+}
 
-  const contactContent = (
+// ---------------------------------------------------------------------------
+// Contact Tab
+// ---------------------------------------------------------------------------
+
+function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
+  const updateProject = useMutation(
+    orpc.project.update.mutationOptions({
+      onSuccess: () => {
+        toast.success("Settings updated successfully")
+        refetchProject()
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  )
+
+  const contactSettings = () => {
+    const c = getSettingsJson(project.settings).contact as Record<string, string> | undefined
+    return c || {}
+  }
+
+  const form = useForm<ContactFormValues>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      email: contactSettings().email || "",
+      phone: contactSettings().phone || "",
+      address: contactSettings().address || "",
+    },
+  })
+
+  useEffect(() => {
+    const c = contactSettings()
+    form.reset({
+      email: c.email || "",
+      phone: c.phone || "",
+      address: c.address || "",
+    })
+  }, [project, form])
+
+  function onSubmit(data: ContactFormValues) {
+    updateProject.mutate({
+      id: projectId,
+      settings: {
+        contact: {
+          email: data.email,
+          phone: data.phone,
+          address: data.address,
+        },
+      },
+    })
+  }
+
+  const config = SETTINGS_CONFIG.contact
+
+  return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-        <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
-          {activeSection.title}
-        </h1>
-        <p className="text-[15px] leading-5 text-[#666] font-semibold mb-[28px]">
-          {activeSection.description}
-        </p>
-
+        <TabHeader title={config.title} description={config.description} />
         <div className="space-y-[22px]">
           <div className="grid grid-cols-2 gap-[16px]">
             <FormField
               control={form.control}
-              name="contact.email"
+              name="email"
               render={({ field }) => (
                 <FormItem className="space-y-[8px]">
-                  <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Email Address</FormLabel>
+                  <FormLabel className={labelClassName}>Email Address</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="contact@example.com" className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
+                    <Input type="email" placeholder="contact@example.com" className={inputClassName} {...field} value={field.value ?? ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -421,12 +364,12 @@ export function ProjectSettings() {
             />
             <FormField
               control={form.control}
-              name="contact.phone"
+              name="phone"
               render={({ field }) => (
                 <FormItem className="space-y-[8px]">
-                  <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Phone Number</FormLabel>
+                  <FormLabel className={labelClassName}>Phone Number</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="+1 (555) 000-0000" className="h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0" {...field} value={field.value ?? ""} />
+                    <Input type="tel" placeholder="+1 (555) 000-0000" className={inputClassName} {...field} value={field.value ?? ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -435,10 +378,10 @@ export function ProjectSettings() {
           </div>
           <FormField
             control={form.control}
-            name="contact.address"
+            name="address"
             render={({ field }) => (
               <FormItem className="space-y-[8px]">
-                <FormLabel className="text-[14px] font-semibold leading-none text-[#666]">Address</FormLabel>
+                <FormLabel className={labelClassName}>Address</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="123 Main St..."
@@ -452,25 +395,41 @@ export function ProjectSettings() {
             )}
           />
         </div>
-
-        <div className="mt-8 flex justify-end">
-          <Button type="submit" disabled={updateProject.isPending} className="h-9 rounded-full px-5">
-            {updateProject.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            {updateProject.isPending ? "Saving..." : "Save changes"}
-          </Button>
-        </div>
+        <SaveButton isPending={updateProject.isPending} />
       </form>
     </Form>
   )
+}
 
-  const billingContent = (
-    <div className="max-w-[628px]">
-      <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Billing</h1>
-      <BillingScreen hideHeader />
-    </div>
+// ---------------------------------------------------------------------------
+// Publishing Tab
+// ---------------------------------------------------------------------------
+
+function PublishingTab({ projectId, project, refetchProject }: TabFormProps) {
+  const publicDomain = env.VITE_PUBLIC_DOMAIN
+  const isPublished = project.isPublished
+  const siteUrl = project.subdomain ? `http://${project.subdomain}.${publicDomain}` : null
+
+  const publishProject = useMutation(
+    orpc.project.publish.mutationOptions({
+      onSuccess: (data) => {
+        toast.success(data.isPublished ? "Site published successfully!" : "Site unpublished")
+        refetchProject()
+        queryClient.invalidateQueries({ queryKey: ["project"] })
+      },
+      onError: (error) => toast.error(error.message),
+    }),
   )
 
-  const publishingContent = (
+  function handlePublish() {
+    publishProject.mutate({ id: projectId, publish: true })
+  }
+
+  function handleUnpublish() {
+    publishProject.mutate({ id: projectId, publish: false })
+  }
+
+  return (
     <div className="max-w-[628px]">
       <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Publishing</h1>
       <Card>
@@ -489,27 +448,27 @@ export function ProjectSettings() {
         </CardHeader>
         <CardContent className="space-y-4">
           {isPublished && siteUrl && (
-            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+            <div className="flex items-center gap-2 rounded-lg bg-muted p-3">
               <Globe className="h-4 w-4 text-muted-foreground" />
               <a
                 href={siteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-primary hover:underline flex items-center gap-1"
+                className="flex items-center gap-1 text-sm text-primary hover:underline"
               >
                 {siteUrl}
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
           )}
-          {!project?.subdomain && (
-            <div className="p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+          {!project.subdomain && (
+            <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3">
               <p className="text-sm text-yellow-600 dark:text-yellow-500">
                 Set up a subdomain in the Domain section before publishing your site.
               </p>
             </div>
           )}
-          {project?.publishedAt && isPublished && (
+          {project.publishedAt && isPublished && (
             <p className="text-sm text-muted-foreground">
               Published on{" "}
               {new Date(project.publishedAt).toLocaleDateString("en-US", {
@@ -529,7 +488,7 @@ export function ProjectSettings() {
               Unpublish Site
             </Button>
           ) : (
-            <Button type="button" onClick={handlePublish} disabled={publishProject.isPending || !project?.subdomain}>
+            <Button type="button" onClick={handlePublish} disabled={publishProject.isPending || !project.subdomain}>
               {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Publish Site
             </Button>
@@ -538,34 +497,92 @@ export function ProjectSettings() {
       </Card>
     </div>
   )
+}
+
+// ---------------------------------------------------------------------------
+// Main Settings Shell
+// ---------------------------------------------------------------------------
+
+export function ProjectSettings() {
+  const params = useParams({ strict: false })
+  const projectId = useSettingsStore((state) => state.projectId) ?? params.projectId
+  const isOpen = useSettingsStore((state) => state.isOpen)
+  const closeSettings = useSettingsStore((state) => state.closeSettings)
+  const [activeTab, setActiveTab] = useState<SettingsTab>("general")
+
+  const { data: project, refetch: refetchProject, isLoading: isProjectLoading } = useProject(projectId)
+
+  if (!projectId) return null
+
+  const tabProps: TabFormProps | null = project
+    ? { projectId, project, refetchProject }
+    : null
 
   const items: SidebarDialogItem[] = [
-    { id: "general", label: "General", icon: LayoutDashboard, content: generalContent },
-    { id: "domain", label: "Domain", icon: Globe, content: domainContent },
-    { id: "contact", label: "Contact", icon: Phone, content: contactContent },
-    { id: "languages", label: "Languages", icon: Languages, content: languagesContent },
-    { id: "billing", label: "Billing", icon: CreditCard, content: billingContent },
-    { id: "publishing", label: "Publishing", icon: Rocket, content: publishingContent },
+    {
+      id: "general",
+      label: "General",
+      icon: LayoutDashboard,
+      content: tabProps ? <GeneralTabForm {...tabProps} /> : null,
+    },
+    {
+      id: "domain",
+      label: "Domain",
+      icon: Globe,
+      content: tabProps ? <DomainTabForm {...tabProps} /> : null,
+    },
+    {
+      id: "contact",
+      label: "Contact",
+      icon: Phone,
+      content: tabProps ? <ContactTabForm {...tabProps} /> : null,
+    },
+    {
+      id: "billing",
+      label: "Billing",
+      icon: CreditCard,
+      content: (
+        <div className="max-w-[628px]">
+          <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Billing</h1>
+          <BillingScreen hideHeader />
+        </div>
+      ),
+    },
+    {
+      id: "publishing",
+      label: "Publishing",
+      icon: Rocket,
+      content: tabProps ? <PublishingTab {...tabProps} /> : null,
+    },
   ]
+
+  const footer = (
+    <button
+      type="button"
+      className="flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
+    >
+      <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
+      <span>Logout</span>
+    </button>
+  )
 
   if (isProjectLoading) {
     return (
       <SidebarDialog
         open={isOpen}
         onOpenChange={(open) => !open && closeSettings()}
-        items={items.map((item) => ({ ...item, content: <div className="flex h-full items-center justify-center"><Loader message="Loading..." /></div> }))}
+        items={items.map((item) => ({
+          ...item,
+          content: (
+            <div className="flex h-full items-center justify-center">
+              <Loader message="Loading..." />
+            </div>
+          ),
+        }))}
         title={project?.name || "Business"}
         activeItemId={activeTab}
         onActiveItemChange={(id) => setActiveTab(id as SettingsTab)}
-        footer={
-          <button
-            type="button"
-            className="flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
-          >
-            <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
-            <span>Logout</span>
-          </button>
-        }
+        footer={footer}
         dialogTitle="Settings"
       />
     )
@@ -579,23 +596,8 @@ export function ProjectSettings() {
       title={project?.name || "Business"}
       activeItemId={activeTab}
       onActiveItemChange={(id) => setActiveTab(id as SettingsTab)}
-      footer={
-        <button
-          type="button"
-          className="flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
-        >
-          <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
-          <span>Logout</span>
-        </button>
-      }
+      footer={footer}
       dialogTitle="Settings"
     />
   )
-}
-
-function getSettingsJson(settings: unknown): SettingsJson {
-  if (settings && typeof settings === "object" && !Array.isArray(settings)) {
-    return settings as SettingsJson
-  }
-  return {}
 }

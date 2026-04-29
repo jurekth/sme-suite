@@ -9,8 +9,8 @@ export const Route = createFileRoute('/_authenticated/project/$projectId')({
   notFoundComponent: WorkInProgress,
   loader: ({ context: { queryClient }, params: { projectId } }) => {
     return queryClient.ensureQueryData(
-      orpc.project.getOne.queryOptions({ 
-        input: { id: projectId } 
+      orpc.project.getOne.queryOptions({
+        input: { id: projectId }
       })
     )
   },
@@ -32,7 +32,7 @@ function RouteComponent() {
   const isPreviewRoute =
     location.pathname.includes('/preview') &&
     !location.pathname.includes('/preview-builder')
-  
+
   if (isPreviewRoute) {
     return <Outlet />
   }
@@ -45,7 +45,7 @@ function RouteComponent() {
       } as React.CSSProperties
     }
   >
-    <AppSidebar variant='inset'></AppSidebar>
+    <AppSidebar variant="sidebar"></AppSidebar>
     <SidebarInset>
       <Outlet />
     </SidebarInset>

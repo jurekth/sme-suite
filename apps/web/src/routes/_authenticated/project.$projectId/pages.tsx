@@ -119,7 +119,7 @@ function RouteComponent() {
                             <h1 className="text-2xl font-bold tracking-tight">Pages</h1>
 
                             {/* Tabs implemented with standard Button variants */}
-                            <Tabs>
+                            {/*<Tabs>
                                 <TabsList className=''>
                                     <TabsTrigger
                                         onClick={() => setActiveTab('active')}
@@ -136,23 +136,11 @@ function RouteComponent() {
                                         Archive
                                     </TabsTrigger>
                                 </TabsList>
-                            </Tabs>
+                            </Tabs>*/}
                         </div>
 
                         {/* Right: Actions Toolbar */}
                         <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-2 mr-2">
-                                <Button variant="secondary" size="icon">
-                                    <Search className="h-4 w-4" />
-                                </Button>
-                                <Button variant="secondary" size="icon">
-                                    <Filter className="h-4 w-4" />
-                                </Button>
-                                <Button variant="secondary" size="icon">
-                                    <Folder className="h-4 w-4" />
-                                </Button>
-                            </div>
-
                             <Button onClick={() => setIsCreateOpen(true)}>
                                 <Plus className="h-4 w-4" /> Create Page
                             </Button>

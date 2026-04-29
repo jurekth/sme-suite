@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { GripVertical, Trash2, Plus } from 'lucide-react';
+import { GripVertical, Trash2, Plus, type LucideIcon, Sparkles, Navigation2, LayoutGrid, Image, MessageSquareQuote, Footprints, LayoutTemplate } from 'lucide-react';
 import {
   DndContext,
   closestCenter,
@@ -21,6 +21,25 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useBuilderStore } from '../lib/store';
 import { isSectionNode, type SectionNode } from '../lib/types';
+import { fromVariantId, getRegistryEntry, type SectionType } from '@sme-suite/editor-content';
+
+const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
+  hero: Sparkles,
+  navbar: Navigation2,
+  features: LayoutGrid,
+  media: Image,
+  testimonials: MessageSquareQuote,
+  footer: Footprints,
+};
+
+const SECTION_TYPE_LABEL_MAP: Record<string, string> = {
+  hero: "Hero",
+  navbar: "Navigation",
+  features: "Features",
+  media: "Media",
+  testimonials: "Testimonials",
+  footer: "Footer",
+};
 
 function SortableSectionItem({
   section,
@@ -50,8 +69,10 @@ function SortableSectionItem({
     zIndex: isDragging ? 50 : undefined,
   };
 
-  const category = section.sectionType;
-  const CategoryIcon = '';
+  const { type: sectionType } = fromVariantId(section.variantId);
+  const entry = getRegistryEntry(section.variantId);
+  const SectionIcon = SECTION_TYPE_ICON_MAP[sectionType] ?? LayoutTemplate;
+  const label = entry?.label ?? SECTION_TYPE_LABEL_MAP[sectionType] ?? sectionType;
 
   return (
     <div
@@ -76,10 +97,10 @@ function SortableSectionItem({
       </button>
 
       <div className="flex items-center gap-2 flex-1 min-w-0">
-        <CategoryIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+        <SectionIcon className="h-4 w-4 text-muted-foreground shrink-0" />
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium truncate capitalize">
-            {section.sectionType}
+          <div className="text-sm font-medium truncate">
+            {label}
           </div>
           <div className="text-xs text-muted-foreground truncate">
             {section.variantId}
