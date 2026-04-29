@@ -1,4 +1,4 @@
-import '@sme-suite/env/renderer';
+import '@sme-suite/env/server';
 import { Hono } from 'hono';
 import { logger } from 'hono/logger';
 import { serveStatic } from 'hono/bun';

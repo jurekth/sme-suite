@@ -232,6 +232,8 @@
       "dependencies": {
         "@neondatabase/serverless": "^1.0.2",
         "@sme-suite/domain": "workspace:*",
+        "@sme-suite/env": "workspace:*",
+        "dotenv": "catalog:",
         "drizzle-orm": "catalog:",
         "ws": "^8.18.3",
         "zod": "catalog:",
@@ -293,6 +295,9 @@
     "packages/media": {
       "name": "@sme-suite/media",
       "version": "0.0.0",
+      "dependencies": {
+        "@sme-suite/env": "workspace:*",
+      },
       "devDependencies": {
         "@sme-suite/config": "workspace:*",
         "@types/node": "^22",

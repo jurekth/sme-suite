@@ -12,6 +12,7 @@
  */
 
 import { createHmac } from "crypto";
+import { env } from "@sme-suite/env/server";
 
 /**
  * Encode a string as base64url (URL-safe base64 without padding).
@@ -68,9 +69,9 @@ let hasLoggedConfigStatus = false;
  * Check if imgproxy is configured
  */
 export function isImgproxyConfigured(): boolean {
-  const hasUrl = !!process.env.IMGPROXY_URL;
-  const hasKey = !!process.env.IMGPROXY_KEY;
-  const hasSalt = !!process.env.IMGPROXY_SALT;
+  const hasUrl = !!env.IMGPROXY_URL;
+  const hasKey = !!env.IMGPROXY_KEY;
+  const hasSalt = !!env.IMGPROXY_SALT;
   const isConfigured = hasUrl && hasKey && hasSalt;
 
   // Log configuration status once on first check
@@ -78,7 +79,7 @@ export function isImgproxyConfigured(): boolean {
     hasLoggedConfigStatus = true;
 
     if (isConfigured) {
-      console.log("[media] imgproxy configured", { url: process.env.IMGPROXY_URL });
+      console.log("[media] imgproxy configured", { url: env.IMGPROXY_URL });
     } else {
       console.warn("[media] imgproxy NOT configured - using presigned S3 URLs as fallback", {
         hasUrl,
@@ -96,14 +97,14 @@ export function isImgproxyConfigured(): boolean {
  * Get the imgproxy base URL
  */
 export function getImgproxyBaseUrl(): string | null {
-  return process.env.IMGPROXY_URL ?? null;
+  return env.IMGPROXY_URL ?? null;
 }
 
 /**
  * Get the S3 bucket name
  */
 export function getS3Bucket(): string {
-  return process.env.S3_BUCKET!;
+  return env.S3_BUCKET;
 }
 
 // =============================================================================
@@ -117,13 +118,13 @@ export function getS3Bucket(): string {
  * @returns Base64URL encoded signature
  */
 function signPath(path: string): string {
-  if (!process.env.IMGPROXY_KEY || !process.env.IMGPROXY_SALT) {
+  if (!env.IMGPROXY_KEY || !env.IMGPROXY_SALT) {
     throw new Error("IMGPROXY_KEY and IMGPROXY_SALT must be configured");
   }
 
   // Decode hex-encoded key and salt to binary
-  const key = Buffer.from(process.env.IMGPROXY_KEY, "hex");
-  const salt = Buffer.from(process.env.IMGPROXY_SALT, "hex");
+  const key = Buffer.from(env.IMGPROXY_KEY, "hex");
+  const salt = Buffer.from(env.IMGPROXY_SALT, "hex");
 
   // Create HMAC-SHA256 with salt prepended to path
   const hmac = createHmac("sha256", key);
@@ -190,8 +191,8 @@ export function getOptimizedImageUrl(
     return null;
   }
 
-  const baseUrl = process.env.IMGPROXY_URL!;
-  const bucket = process.env.S3_BUCKET!;
+  const baseUrl = env.IMGPROXY_URL!;
+  const bucket = env.S3_BUCKET;
 
   // Build the source URL (s3://bucket/key)
   const sourceUrl = `s3://${bucket}/${s3Key}`;
