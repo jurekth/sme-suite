@@ -1,5 +1,5 @@
 import { neon, neonConfig } from "@neondatabase/serverless";
-import { env } from "@sme-suite/env/server";
+import { env } from "@sme-suite/env/renderer";
 import { drizzle } from "drizzle-orm/neon-http";
 import ws from "ws";
 
