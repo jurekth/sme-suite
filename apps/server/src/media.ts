@@ -107,7 +107,6 @@ export const requestUploadUrl = protectedProcedure.media.requestUploadUrl.handle
         const uploadUrl = await generatePresignedUploadUrl({
             s3Key,
             contentType: input.mimeType,
-            contentLength: input.size,
             expiresIn,
         });
 

@@ -111,7 +111,6 @@ export function getPublicUrl(s3Key: string): string {
 interface GeneratePresignedUploadUrlParams {
     s3Key: string;
     contentType: string;
-    contentLength: number;
     expiresIn?: number;
 }
 
@@ -121,14 +120,12 @@ interface GeneratePresignedUploadUrlParams {
 export async function generatePresignedUploadUrl({
     s3Key,
     contentType,
-    contentLength,
     expiresIn = DEFAULT_EXPIRATION,
 }: GeneratePresignedUploadUrlParams): Promise<string> {
     const command = new PutObjectCommand({
         Bucket: env.S3_BUCKET,
         Key: s3Key,
         ContentType: contentType,
-        ContentLength: contentLength,
     });
 
     return getSignedUrl(s3Client, command, { expiresIn });
