@@ -5,8 +5,7 @@
   "type": "module",
   "exports": {
     "./server": "./src/server.ts",
-    "./web": "./src/web.ts",
-    "./renderer": "./src/renderer.ts"
+    "./web": "./src/web.ts"
   },
   "dependencies": {
     "zod": "catalog:",

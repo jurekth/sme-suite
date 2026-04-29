@@ -14,7 +14,9 @@
   "scripts": {
     "check-types": "tsc -b"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@sme-suite/env": "workspace:*"
+  },
   "devDependencies": {
     "typescript": "catalog:",
     "@types/node": "^22",
