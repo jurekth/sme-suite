@@ -351,7 +351,7 @@ export function renderPageToHtml(options: {
       }),
       React.createElement('link', {
         rel: 'stylesheet',
-        href: '/_assets/render.v1.css'
+        href: '/assets/render.v1.css'
       })
     ),
     React.createElement('body', null, bodyContent),

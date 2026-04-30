@@ -26,9 +26,9 @@ const assetsRoot = path.resolve(rendererDir, '../assets');
 
 app.use('*', logger());
 
-app.use('/_assets/*', serveStatic({
+app.use('/assets/*', serveStatic({
   root: assetsRoot,
-  rewriteRequestPath: (path) => path.replace(/^\/_assets/, ''),
+  rewriteRequestPath: (path) => path.replace(/^\/assets/, ''),
 }));
 
 app.get('/health', (c) => {
