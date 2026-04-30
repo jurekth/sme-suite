@@ -1,12 +1,13 @@
-import '@sme-suite/env/renderer';
-import { Hono } from 'hono';
+import { env } from '@sme-suite/env/renderer';
+import { Hono, type Context as HonoContext } from 'hono';
 import { logger } from 'hono/logger';
 import { serveStatic } from 'hono/bun';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db } from '@sme-suite/db';
-import { page, project, siteLayout, media } from '@sme-suite/db/schema/index';
+import { page, project, siteLayout, media, projectDomain } from '@sme-suite/db/schema/index';
 import { eq, and, inArray } from 'drizzle-orm';
+import { isHostnameUnderDomain, normalizeRequestHostname } from '@sme-suite/domain/custom-domain';
 import {
   type Branding,
   DEFAULT_BRANDING,
@@ -23,6 +24,8 @@ import {
 const app = new Hono();
 const rendererDir = path.dirname(fileURLToPath(import.meta.url));
 const assetsRoot = path.resolve(rendererDir, '../assets');
+const normalizedPublicDomain = normalizeRequestHostname(env.PUBLIC_DOMAIN);
+const publicDomain = normalizedPublicDomain.ok ? normalizedPublicDomain.hostname : 'localhost';
 
 app.use('*', logger());
 
@@ -128,6 +131,25 @@ async function getPageByProjectSubdomain(subdomain: string, pageSlug: string = '
   return result[0] || null;
 }
 
+async function getPageByCustomDomain(hostname: string, pageSlug: string = '') {
+  const result = await db
+    .select({ page, project })
+    .from(page)
+    .innerJoin(project, eq(page.projectId, project.id))
+    .innerJoin(projectDomain, eq(projectDomain.projectId, project.id))
+    .where(
+      and(
+        eq(projectDomain.hostname, hostname),
+        eq(projectDomain.status, 'active'),
+        eq(project.isPublished, true),
+        eq(page.slug, pageSlug),
+      ),
+    )
+    .limit(1);
+
+  return result[0] || null;
+}
+
 async function getPageByProjectId(projectId: string, pageSlug: string) {
   const result = await db
     .select({ page, project })
@@ -144,14 +166,52 @@ async function getPageByProjectId(projectId: string, pageSlug: string) {
   return result[0] || null;
 }
 
-app.get('/', async (c) => {
-  const projectSlug = c.req.header('X-Project-Slug');
-  if (!projectSlug) {
-    return c.json({ error: 'Missing X-Project-Slug header' }, 400);
+function isPlatformHost(hostname: string): boolean {
+  return (
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    isHostnameUnderDomain(hostname, publicDomain)
+  );
+}
+
+function getRouteHost(c: HonoContext): string | null {
+  const normalized = normalizeRequestHostname(c.req.header('host'));
+  return normalized.ok ? normalized.hostname : null;
+}
+
+async function getPublishedPageForRequest(c: HonoContext, pageSlug: string) {
+  const hostname = getRouteHost(c);
+  const projectSlugHeader = c.req.header('X-Project-Slug')?.trim();
+  const projectSlug = hostname && projectSlugHeader && isPlatformHost(hostname)
+    ? projectSlugHeader
+    : null;
+
+  if (projectSlug) {
+    return {
+      row: await getPageByProjectSubdomain(projectSlug, pageSlug),
+      missingProjectSlug: false,
+    };
   }
 
+  if (hostname && !isPlatformHost(hostname)) {
+    return {
+      row: await getPageByCustomDomain(hostname, pageSlug),
+      missingProjectSlug: false,
+    };
+  }
+
+  return {
+    row: null,
+    missingProjectSlug: true,
+  };
+}
+
+app.get('/', async (c) => {
   try {
-    const row = await getPageByProjectSubdomain(projectSlug, '');
+    const { row, missingProjectSlug } = await getPublishedPageForRequest(c, '');
+    if (missingProjectSlug) {
+      return c.json({ error: 'Missing X-Project-Slug header' }, 400);
+    }
     if (!row) return c.notFound();
 
     const ctx = await buildRenderContext(row.page, row.project);
@@ -171,19 +231,17 @@ app.get('/', async (c) => {
 });
 
 app.get('/:pageSlug', async (c) => {
-  const projectSlug = c.req.header('X-Project-Slug');
   const pageSlug = c.req.param('pageSlug');
 
   if (pageSlug === 'health' || pageSlug === 'preview' || pageSlug.startsWith('_legacy')) {
     return c.notFound();
   }
 
-  if (!projectSlug) {
-    return c.json({ error: 'Missing X-Project-Slug header' }, 400);
-  }
-
   try {
-    const row = await getPageByProjectSubdomain(projectSlug, pageSlug);
+    const { row, missingProjectSlug } = await getPublishedPageForRequest(c, pageSlug);
+    if (missingProjectSlug) {
+      return c.json({ error: 'Missing X-Project-Slug header' }, 400);
+    }
     if (!row) return c.notFound();
 
     const ctx = await buildRenderContext(row.page, row.project);

@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { inspect } from "node:util";
 import Stripe from "stripe";
+import { handleCaddyAsk } from "./project-domain";
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
   apiVersion: "2026-03-25.dahlia",
@@ -171,6 +172,8 @@ app.use(
 );
 
 app.on(["POST", "GET", "OPTIONS"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+app.get("/internal/caddy/ask", handleCaddyAsk);
 
 app.get("/api/stripe/price", async (c) => {
   try {

@@ -119,16 +119,24 @@ function RouteComponent() {
       }
     })
   )
+  const { data: customDomainData } = useQuery(
+    orpc.project.getDomain.queryOptions({ input: { projectId } })
+  )
 
   if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader message="Loading..." /></div>
   if (error || !project) return <div className="p-8 text-center text-red-500">Error loading project</div>
+
+  const activeCustomDomain = customDomainData?.domain?.status === "active"
+    ? customDomainData.domain.hostname
+    : null
+  const liveSiteHost = activeCustomDomain ?? (project.subdomain ? `${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}` : null)
 
   // Calculate real onboarding progress based on project state
   const onboardingSteps = [
     { id: 1, label: "Create your account", completed: true },
     { id: 2, label: "Generate your first site", completed: project.pages.length > 0 },
     { id: 3, label: "Customize your branding", completed: hasVisitedBranding },
-    { id: 4, label: "Connect a custom domain", completed: !!project.subdomain },
+    { id: 4, label: "Connect a custom domain", completed: customDomainData?.domain?.status === "active" },
     { id: 5, label: "Publish your site", completed: project.isPublished },
   ]
 
@@ -198,9 +206,9 @@ function RouteComponent() {
             <p className="text-muted-foreground">Here's what's happening with <span className="font-medium text-foreground">{project.name || 'your site'}</span> today.</p>
           </div>
           <div className="flex gap-2">
-            {project.isPublished && project.subdomain && (
+            {project.isPublished && liveSiteHost && (
               <Button asChild variant="secondary" className="h-9">
-                <a href={`https://${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}`} target="_blank" rel="noreferrer">
+                <a href={`https://${liveSiteHost}`} target="_blank" rel="noreferrer">
                   <ExternalLink className="h-4 w-4" />
                   View Live Site
                 </a>
@@ -267,8 +275,8 @@ function RouteComponent() {
                     Live
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {project.subdomain
-                      ? `Live at ${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}`
+                    {liveSiteHost
+                      ? `Live at ${liveSiteHost}`
                       : "Your site is online and reachable."}
                   </p>
                 </>

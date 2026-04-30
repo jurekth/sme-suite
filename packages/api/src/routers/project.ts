@@ -1,6 +1,6 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
-import { PageIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
+import { PageIdSchema, ProjectDomainIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
 import { brandingSchema } from "@sme-suite/db/schema/settings";
 
 const projectSettingsSchema = z.object({
@@ -30,6 +30,50 @@ const projectSelectSchema = z.object({
     subdomain: z.string().nullable().optional(),
     isPublished: z.boolean(),
     publishedAt: z.date().nullable().optional(),
+});
+
+const projectDomainSchema = z.object({
+    id: ProjectDomainIdSchema,
+    projectId: ProjectIdSchema,
+    hostname: z.string(),
+    kind: z.literal("apex"),
+    status: z.enum(["pending_dns", "active", "error", "disabled"]),
+    verificationToken: z.string(),
+    verifiedAt: z.date().nullable().optional(),
+    lastCheckedAt: z.date().nullable().optional(),
+    createdAt: z.date(),
+    updatedAt: z.date(),
+});
+
+const domainDnsRecordSchema = z.object({
+    type: z.enum(["TXT", "A"]),
+    name: z.string(),
+    value: z.string(),
+    purpose: z.string(),
+    required: z.boolean(),
+});
+
+const domainDnsConfigSchema = z.object({
+    ipv4: z.array(z.string()),
+});
+
+const domainCheckSchema = z.object({
+    kind: z.enum(["txt", "target"]),
+    status: z.enum(["valid", "missing", "error"]),
+    message: z.string(),
+    expected: z.array(z.string()),
+    actual: z.array(z.string()),
+});
+
+const domainResponseSchema = z.object({
+    domain: projectDomainSchema.nullable(),
+    instructions: z.array(domainDnsRecordSchema),
+    dnsConfig: domainDnsConfigSchema,
+});
+
+const domainCheckResponseSchema = domainResponseSchema.extend({
+    checks: z.array(domainCheckSchema),
+    checkedAt: z.date(),
 });
 
 export const pageSelectSchema = z.object({
@@ -135,10 +179,89 @@ const publishProject = authorizedContractBase
     }))
     .output(projectSelectSchema)
 
+const getProjectDomain = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(domainResponseSchema)
+
+const upsertProjectDomain = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        },
+        BAD_REQUEST: {
+            message: "Invalid domain"
+        },
+        CONFLICT: {
+            message: "Domain is already connected to another project"
+        },
+        RATE_LIMITED: {
+            message: "Too many domain changes. Try again later"
+        },
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+        hostname: z.string().min(1).max(253),
+    }))
+    .output(domainResponseSchema)
+
+const checkProjectDomain = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Domain not found"
+        },
+        RATE_LIMITED: {
+            message: "Too many DNS checks. Try again later"
+        },
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(domainCheckResponseSchema)
+
+const deleteProjectDomain = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Domain not found"
+        },
+        RATE_LIMITED: {
+            message: "Too many domain changes. Try again later"
+        },
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(z.object({ success: z.boolean() }))
+
+const deleteProject = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        },
+        FAILED_TO_DELETE: {
+            message: "Failed to delete project"
+        }
+    })
+    .input(z.object({
+        id: ProjectIdSchema,
+    }))
+    .output(z.object({ success: z.boolean() }))
+
 export const projectContract = {
     getAll: getAllProjects,
     create: createProject,
     update: updateProject,
     getOne: getOneProject,
-    publish: publishProject
+    publish: publishProject,
+    getDomain: getProjectDomain,
+    upsertDomain: upsertProjectDomain,
+    checkDomain: checkProjectDomain,
+    deleteDomain: deleteProjectDomain,
+    delete: deleteProject
 }

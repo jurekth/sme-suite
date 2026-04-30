@@ -144,6 +144,25 @@ export const updateProject = protectedProcedure.project.update
         return updatedProject
     })
 
+export const deleteProject = protectedProcedure.project.delete
+    .handler(async ({ input, context, errors }) => {
+        const { id } = input
+
+        const [deleted] = await db
+            .delete(project)
+            .where(and(
+                eq(project.id, id),
+                eq(project.userOwnerId, context.session.user.id)
+            ))
+            .returning()
+
+        if (!deleted) {
+            throw errors.NOT_FOUND()
+        }
+
+        return { success: true }
+    })
+
 export const publishProject = protectedProcedure.project.publish
     .handler(async ({ input, context, errors }) => {
         const { id, publish } = input

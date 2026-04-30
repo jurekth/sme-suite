@@ -31,6 +31,8 @@ export const env = createEnv({
     OPENROUTER_API_KEY: z.string().min(1).optional(),
     OPENROUTER_MODEL: z.string().min(1).default("x-ai/grok-4-fast"),
     OPENROUTER_HTTP_REFERER: z.string().url().optional(),
+    PUBLIC_DOMAIN: z.string().min(1).default("localhost"),
+    CUSTOM_DOMAIN_IPV4S: z.string().default(""),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

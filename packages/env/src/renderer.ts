@@ -16,6 +16,7 @@ export const env = createEnv({
     IMGPROXY_KEY: z.string().min(1).optional(),
     IMGPROXY_SALT: z.string().min(1).optional(),
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+    PUBLIC_DOMAIN: z.string().min(1).default("localhost"),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

@@ -1,11 +1,17 @@
 import { type RouterClient } from "@orpc/server";
 import { publicProcedure } from "./auth";
-import { createProject, getAllProjects, getOneProject, updateProject, publishProject } from "./project";
+import { createProject, getAllProjects, getOneProject, updateProject, publishProject, deleteProject } from "./project";
 import { pageRouter } from "./page";
 import { analyticsRouter } from "./analytics";
 import { mediaRouter } from "./media";
 import { blogRouter } from "./blog";
 import { siteLayoutRouter } from "./site-layout";
+import {
+    checkProjectDomain,
+    deleteProjectDomain,
+    getProjectDomain,
+    upsertProjectDomain,
+} from "./project-domain";
 
 export const appRouter = publicProcedure.router({
     project: {
@@ -13,7 +19,12 @@ export const appRouter = publicProcedure.router({
         getAll: getAllProjects,
         getOne: getOneProject,
         update: updateProject,
-        publish: publishProject
+        publish: publishProject,
+        getDomain: getProjectDomain,
+        upsertDomain: upsertProjectDomain,
+        checkDomain: checkProjectDomain,
+        deleteDomain: deleteProjectDomain,
+        delete: deleteProject
     },
     page: pageRouter,
     siteLayout: siteLayoutRouter,

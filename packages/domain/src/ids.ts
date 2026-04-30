@@ -3,6 +3,9 @@ import z from "zod";
 export const ProjectIdSchema = z.uuid().brand("ProjectId");
 export type ProjectId = z.infer<typeof ProjectIdSchema>;
 
+export const ProjectDomainIdSchema = z.uuid().brand("ProjectDomainId");
+export type ProjectDomainId = z.infer<typeof ProjectDomainIdSchema>;
+
 export const UserIdSchema = z.string().brand("UserId")
 export type UserId = z.infer<typeof UserIdSchema>
 
