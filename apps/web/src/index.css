@@ -204,3 +204,8 @@
   padding-inline-end: 10px;
   padding-block-end: 10px;
 }
+
+
+.squircle {
+  corner-shape: superellipse(1.2);
+}

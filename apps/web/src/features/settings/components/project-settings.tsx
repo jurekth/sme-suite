@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { useParams } from "@tanstack/react-router"
+import { useParams, useNavigate } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { z } from "zod"
 import Loader from "@/components/loader"
@@ -15,6 +15,12 @@ import {
   LogOut,
   Loader2,
   ExternalLink,
+  Trash2,
+  CheckCircle2,
+  Copy,
+  RefreshCw,
+  AlertCircle,
+  XCircle,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -31,6 +37,17 @@ import {
 } from "@/components/ui/form"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { orpc, queryClient } from "@/utils/orpc"
 import { env } from "@sme-suite/env/web"
 import { BillingScreen } from "@/features/billing/components/billing-screen"
@@ -61,6 +78,12 @@ const domainSchema = z.object({
     .or(z.literal("")),
 })
 
+const customDomainSchema = z.object({
+  hostname: z.string()
+    .min(1, "Domain is required")
+    .max(253, "Domain must be 253 characters or fewer"),
+})
+
 const contactSchema = z.object({
   email: z.string().email("Invalid email").optional().or(z.literal("")),
   phone: z.string().optional(),
@@ -69,6 +92,7 @@ const contactSchema = z.object({
 
 type GeneralFormValues = z.infer<typeof generalSchema>
 type DomainFormValues = z.infer<typeof domainSchema>
+type CustomDomainFormValues = z.infer<typeof customDomainSchema>
 type ContactFormValues = z.infer<typeof contactSchema>
 
 // ---------------------------------------------------------------------------
@@ -96,11 +120,34 @@ interface TabFormProps {
   refetchProject: () => void
 }
 
+type DomainStatus = "pending_dns" | "active" | "error" | "disabled"
+type DomainCheckStatus = "valid" | "missing" | "error"
+type DomainCheckKind = "txt" | "target"
+
+interface DomainCheckState {
+  checks: Array<{
+    kind: DomainCheckKind
+    status: DomainCheckStatus
+    message: string
+    expected: string[]
+    actual: string[]
+  }>
+  checkedAt: Date | string
+}
+
+interface DnsInstruction {
+  type: "TXT" | "A"
+  name: string
+  value: string
+  purpose: string
+  required: boolean
+}
+
 const inputClassName =
   "h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
 const labelClassName = "text-[14px] font-semibold leading-none text-[#666]"
 const textareaClassName =
-  "min-h-[58px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+  "min-h-[58px] resize-none rounded-2xl border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
 
 function SaveButton({ isPending }: { isPending: boolean }) {
   return (
@@ -122,11 +169,120 @@ function TabHeader({ title, description }: { title: string; description: string 
   )
 }
 
+function copyText(value: string) {
+  navigator.clipboard.writeText(value)
+    .then(() => toast.success("Copied"))
+    .catch(() => toast.error("Could not copy"))
+}
+
+function getCheck(checks: DomainCheckState | null, kind: DomainCheckKind) {
+  return checks?.checks.find((check) => check.kind === kind) ?? null
+}
+
+function getCustomDomainStatus(domain: { status: DomainStatus } | null | undefined, checks: DomainCheckState | null) {
+  if (!domain) {
+    return { label: "Not connected", variant: "secondary" as const }
+  }
+
+  if (domain.status === "active") {
+    return { label: "Active", variant: "default" as const }
+  }
+
+  if (domain.status === "error" || domain.status === "disabled") {
+    return { label: domain.status === "disabled" ? "Disabled" : "Error", variant: "destructive" as const }
+  }
+
+  const txtCheck = getCheck(checks, "txt")
+  const targetCheck = getCheck(checks, "target")
+
+  if (txtCheck && txtCheck.status !== "valid") {
+    return { label: "Waiting for TXT", variant: "secondary" as const }
+  }
+
+  if (targetCheck && targetCheck.status !== "valid") {
+    return { label: "Waiting for DNS target", variant: "secondary" as const }
+  }
+
+  return { label: "Waiting for DNS", variant: "secondary" as const }
+}
+
+function DnsRecordRow({ record }: { record: DnsInstruction }) {
+  return (
+    <div className="grid gap-3 rounded-xl border border-[#e5e5e5] bg-white p-3 sm:grid-cols-[72px_minmax(0,1fr)_minmax(0,1fr)]">
+      <Badge variant="outline" className="h-6 justify-center">{record.type}</Badge>
+      <div className="min-w-0">
+        <div className="mb-1 text-[11px] font-semibold uppercase text-[#999]">Name</div>
+        <button
+          type="button"
+          className="flex max-w-full items-start gap-2 text-left font-mono text-[12px] font-semibold text-[#333]"
+          onClick={() => copyText(record.name)}
+        >
+          <span className="break-all">{record.name}</span>
+          <Copy className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#999]" />
+        </button>
+      </div>
+      <div className="min-w-0">
+        <div className="mb-1 text-[11px] font-semibold uppercase text-[#999]">Value</div>
+        <button
+          type="button"
+          className="flex max-w-full items-start gap-2 text-left font-mono text-[12px] font-semibold text-[#333]"
+          onClick={() => copyText(record.value)}
+        >
+          <span className="break-all">{record.value}</span>
+          <Copy className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#999]" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function DomainCheckRow({
+  label,
+  check,
+}: {
+  label: string
+  check: DomainCheckState["checks"][number] | null
+}) {
+  const status = check?.status ?? "missing"
+  const Icon = status === "valid" ? CheckCircle2 : status === "error" ? XCircle : AlertCircle
+  const colorClass = status === "valid"
+    ? "text-emerald-600"
+    : status === "error"
+      ? "text-destructive"
+      : "text-yellow-600"
+
+  return (
+    <div className="flex items-start gap-2 text-sm">
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${colorClass}`} />
+      <div>
+        <div className="font-semibold text-[#333]">{label}</div>
+        <div className="text-[#666]">{check?.message ?? "Waiting for DNS check."}</div>
+      </div>
+    </div>
+  )
+}
+
 // ---------------------------------------------------------------------------
 // General Tab
 // ---------------------------------------------------------------------------
 
 function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
+  const navigate = useNavigate()
+  const closeSettings = useSettingsStore((state) => state.closeSettings)
+  const [deleteConfirmName, setDeleteConfirmName] = useState("")
+
+  const deleteProjectMutation = useMutation(
+    orpc.project.delete.mutationOptions({
+      onSuccess: () => {
+        toast.success("Project deleted successfully")
+        closeSettings()
+        navigate({ to: "/" })
+        queryClient.invalidateQueries({ queryKey: ["project"] })
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  )
+
   const updateProject = useMutation(
     orpc.project.update.mutationOptions({
       onSuccess: () => {
@@ -197,6 +353,62 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
         </div>
         <SaveButton isPending={updateProject.isPending} />
       </form>
+
+      <div className="mt-12 max-w-[628px]">
+        <Card className="border-destructive/50">
+          <CardHeader>
+            <CardTitle className="text-destructive">Delete Project</CardTitle>
+            <CardDescription>
+              This will permanently delete your project and all its pages, media, and data. This action cannot be undone.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Type <span className="font-semibold text-foreground">"{project.name}"</span> to confirm.
+            </p>
+            <Input
+              className="mt-2"
+              placeholder={project.name}
+              value={deleteConfirmName}
+              onChange={(e) => setDeleteConfirmName(e.target.value)}
+            />
+          </CardContent>
+          <CardFooter>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                  disabled={deleteConfirmName !== project.name}
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete Project
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete <span className="font-semibold">{project.name}</span> and all associated data. This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    disabled={deleteProjectMutation.isPending}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      deleteProjectMutation.mutate({ id: projectId })
+                    }}
+                  >
+                    {deleteProjectMutation.isPending ? "Deleting..." : "Delete Project"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </CardFooter>
+        </Card>
+      </div>
     </Form>
   )
 }
@@ -207,6 +419,7 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
 
 function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
   const publicDomain = env.VITE_PUBLIC_DOMAIN
+  const [latestCheck, setLatestCheck] = useState<DomainCheckState | null>(null)
 
   const updateProject = useMutation(
     orpc.project.update.mutationOptions({
@@ -217,6 +430,23 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
       onError: (error) => toast.error(error.message),
     }),
   )
+
+  const customDomainQuery = useQuery(
+    orpc.project.getDomain.queryOptions({ input: { projectId } }),
+  )
+
+  const customDomain = customDomainQuery.data?.domain ?? null
+  const instructions = customDomainQuery.data?.instructions ?? []
+  const domainStatus = getCustomDomainStatus(customDomain, latestCheck)
+  const txtCheck = getCheck(latestCheck, "txt")
+  const targetCheck = getCheck(latestCheck, "target")
+
+  const customDomainForm = useForm<CustomDomainFormValues>({
+    resolver: zodResolver(customDomainSchema),
+    defaultValues: {
+      hostname: customDomain?.hostname ?? "",
+    },
+  })
 
   const form = useForm<DomainFormValues>({
     resolver: zodResolver(domainSchema),
@@ -229,6 +459,11 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
     form.reset({ subdomain: project.subdomain || "" })
   }, [project, form])
 
+  useEffect(() => {
+    customDomainForm.reset({ hostname: customDomain?.hostname ?? "" })
+    setLatestCheck(null)
+  }, [customDomain?.hostname, customDomainForm])
+
   function onSubmit(data: DomainFormValues) {
     updateProject.mutate({
       id: projectId,
@@ -236,57 +471,202 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
     })
   }
 
+  const upsertDomain = useMutation(
+    orpc.project.upsertDomain.mutationOptions({
+      onSuccess: () => {
+        toast.success("Custom domain saved")
+        setLatestCheck(null)
+        customDomainQuery.refetch()
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  )
+
+  const checkDomain = useMutation(
+    orpc.project.checkDomain.mutationOptions({
+      onSuccess: (data) => {
+        setLatestCheck({ checks: data.checks, checkedAt: data.checkedAt })
+        customDomainQuery.refetch()
+        toast.success(data.domain?.status === "active" ? "Custom domain is active" : "DNS check complete")
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  )
+
+  const deleteDomain = useMutation(
+    orpc.project.deleteDomain.mutationOptions({
+      onSuccess: () => {
+        toast.success("Custom domain removed")
+        setLatestCheck(null)
+        customDomainForm.reset({ hostname: "" })
+        customDomainQuery.refetch()
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  )
+
+  function onCustomDomainSubmit(data: CustomDomainFormValues) {
+    upsertDomain.mutate({
+      projectId,
+      hostname: data.hostname.trim().toLowerCase(),
+    })
+  }
+
   const config = SETTINGS_CONFIG.domain
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-        <TabHeader title={config.title} description={config.description} />
-        <div className="space-y-[22px]">
-          <FormField
-            control={form.control}
-            name="subdomain"
-            render={({ field }) => (
-              <FormItem className="space-y-[8px]">
-                <FormLabel className={labelClassName}>Subdomain</FormLabel>
-                <FormControl>
-                  <div className="flex">
-                    <Input
-                      placeholder="mysite"
-                      className="h-[38px] rounded-r-none border-r-0 border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-                      {...field}
-                      value={field.value ?? ""}
-                      onChange={(e) => {
-                        const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
-                        field.onChange(value)
-                      }}
-                    />
-                    <div className="flex items-center rounded-r-md border border-l-0 bg-muted px-3 text-sm text-muted-foreground">
-                      .{publicDomain}
+    <div className="max-w-[628px] space-y-8">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <TabHeader title={config.title} description={config.description} />
+          <div className="space-y-[22px]">
+            <FormField
+              control={form.control}
+              name="subdomain"
+              render={({ field }) => (
+                <FormItem className="space-y-[8px]">
+                  <FormLabel className={labelClassName}>Platform subdomain</FormLabel>
+                  <FormControl>
+                    <div className="flex">
+                      <Input
+                        placeholder="mysite"
+                        className="h-[38px] rounded-r-none border-r-0 border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
+                        {...field}
+                        value={field.value ?? ""}
+                        onChange={(e) => {
+                          const value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")
+                          field.onChange(value)
+                        }}
+                      />
+                      <div className="flex items-center rounded-r-md border border-l-0 bg-muted px-3 text-sm text-muted-foreground">
+                        .{publicDomain}
+                      </div>
                     </div>
-                  </div>
-                </FormControl>
-                <FormDescription>
-                  Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens.
-                </FormDescription>
-                <FormMessage />
-                {form.watch("subdomain") && (
-                  <div className="rounded-lg bg-muted p-3">
-                    <p className="text-sm">
-                      Your site will be available at:{" "}
-                      <span className="font-medium text-primary">
-                        https://{form.watch("subdomain")}.{publicDomain}
-                      </span>
-                    </p>
+                  </FormControl>
+                  <FormDescription>
+                    Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens.
+                  </FormDescription>
+                  <FormMessage />
+                  {form.watch("subdomain") && (
+                    <div className="rounded-lg bg-muted p-3">
+                      <p className="text-sm">
+                        Your site will be available at:{" "}
+                        <span className="font-medium text-primary">
+                          https://{form.watch("subdomain")}.{publicDomain}
+                        </span>
+                      </p>
+                    </div>
+                  )}
+                </FormItem>
+              )}
+            />
+          </div>
+          <SaveButton isPending={updateProject.isPending} />
+        </form>
+      </Form>
+
+      <Card className="border border-[#e5e5e5]">
+        <CardHeader>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <CardTitle>Custom root domain</CardTitle>
+              <CardDescription className="mt-2">
+                Connect one apex domain such as example.com.
+              </CardDescription>
+            </div>
+            <Badge variant={domainStatus.variant}>{domainStatus.label}</Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <Form {...customDomainForm}>
+            <form onSubmit={customDomainForm.handleSubmit(onCustomDomainSubmit)} className="space-y-4">
+              <FormField
+                control={customDomainForm.control}
+                name="hostname"
+                render={({ field }) => (
+                  <FormItem className="space-y-[8px]">
+                    <FormLabel className={labelClassName}>Root domain</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="example.com"
+                        className={inputClassName}
+                        {...field}
+                        value={field.value ?? ""}
+                        onChange={(e) => field.onChange(e.target.value.toLowerCase())}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Only root domains are supported for custom domains. Leave www and other subdomains unconfigured.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={upsertDomain.isPending}>
+                  {upsertDomain.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {customDomain ? "Replace domain" : "Save domain"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!customDomain || checkDomain.isPending}
+                  onClick={() => checkDomain.mutate({ projectId })}
+                >
+                  {checkDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                  Check DNS
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={!customDomain || deleteDomain.isPending}
+                  onClick={() => deleteDomain.mutate({ projectId })}
+                >
+                  {deleteDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                  Remove
+                </Button>
+              </div>
+            </form>
+          </Form>
+
+          {customDomainQuery.isLoading && (
+            <div className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Loading domain status...</div>
+          )}
+
+          {customDomain && (
+            <div className="space-y-4 rounded-2xl bg-[#f7f7f7] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-[13px] font-semibold text-[#666]">Current domain</div>
+                  <div className="font-mono text-[15px] font-semibold text-[#111]">{customDomain.hostname}</div>
+                </div>
+                {customDomain.lastCheckedAt && (
+                  <div className="text-right text-xs font-semibold text-[#777]">
+                    Last checked {new Date(customDomain.lastCheckedAt).toLocaleString()}
                   </div>
                 )}
-              </FormItem>
-            )}
-          />
-        </div>
-        <SaveButton isPending={updateProject.isPending} />
-      </form>
-    </Form>
+              </div>
+
+              <div className="space-y-2">
+                {instructions.map((record) => (
+                  <DnsRecordRow key={`${record.type}-${record.name}-${record.value}`} record={record} />
+                ))}
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-[#e5e5e5] bg-white p-3">
+                <DomainCheckRow label="Ownership TXT" check={txtCheck} />
+                <DomainCheckRow label="A record target" check={targetCheck} />
+                {latestCheck?.checkedAt && (
+                  <div className="text-xs font-semibold text-[#777]">
+                    Checked {new Date(latestCheck.checkedAt).toLocaleString()}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 
@@ -408,7 +788,17 @@ function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
 function PublishingTab({ projectId, project, refetchProject }: TabFormProps) {
   const publicDomain = env.VITE_PUBLIC_DOMAIN
   const isPublished = project.isPublished
-  const siteUrl = project.subdomain ? `http://${project.subdomain}.${publicDomain}` : null
+  const { data: customDomainData } = useQuery(
+    orpc.project.getDomain.queryOptions({ input: { projectId } }),
+  )
+  const activeCustomDomain = customDomainData?.domain?.status === "active"
+    ? customDomainData.domain.hostname
+    : null
+  const siteUrl = activeCustomDomain
+    ? `https://${activeCustomDomain}`
+    : project.subdomain
+      ? `https://${project.subdomain}.${publicDomain}`
+      : null
 
   const publishProject = useMutation(
     orpc.project.publish.mutationOptions({
@@ -461,10 +851,10 @@ function PublishingTab({ projectId, project, refetchProject }: TabFormProps) {
               </a>
             </div>
           )}
-          {!project.subdomain && (
+          {!siteUrl && (
             <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3">
               <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                Set up a subdomain in the Domain section before publishing your site.
+                Set up a platform subdomain or active custom domain before publishing your site.
               </p>
             </div>
           )}
@@ -488,7 +878,7 @@ function PublishingTab({ projectId, project, refetchProject }: TabFormProps) {
               Unpublish Site
             </Button>
           ) : (
-            <Button type="button" onClick={handlePublish} disabled={publishProject.isPending || !project.subdomain}>
+            <Button type="button" onClick={handlePublish} disabled={publishProject.isPending || !siteUrl}>
               {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Publish Site
             </Button>
