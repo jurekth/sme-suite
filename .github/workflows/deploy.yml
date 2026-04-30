@@ -170,9 +170,16 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL || 'https://jrth.dev' }}
+    concurrency:
+      group: production
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: read
+      deployments: write
 
     steps:
       - name: Checkout
@@ -275,5 +282,14 @@ jobs:
           fi
 
           $compose ps
-          docker image prune -f --filter "until=168h"
+
+          echo "Docker disk usage before cleanup:"
+          docker system df
+
+          docker container prune -f --filter "until=24h"
+          docker image prune -a -f --filter "until=168h"
+          docker builder prune -a -f --filter "until=168h" || true
+
+          echo "Docker disk usage after cleanup:"
+          docker system df
           REMOTE

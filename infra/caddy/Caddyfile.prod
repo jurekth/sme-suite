@@ -17,7 +17,11 @@
 {$MEDIA_DOMAIN} {
 	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
 	encode zstd gzip
-	reverse_proxy imgproxy:8080
+
+	reverse_proxy imgproxy:8080 {
+		header_down Cache-Control "public, max-age=31536000, immutable"
+		header_down +Vary Accept
+	}
 }
 
 {$SITES_DOMAIN} {
@@ -29,13 +33,21 @@
 	# Adjust the index if SITES_DOMAIN has more parts (e.g. *.sites.example.com → labels.3).
 	request_header X-Project-Slug {labels.2}
 
-	header {
-		Cache-Control "public, max-age=1209600, stale-while-revalidate=5, stale-if-error=86400"
+	handle /assets/* {
+		reverse_proxy renderer:3003 {
+			header_down Cache-Control "public, max-age=1209600, stale-while-revalidate=86400, stale-if-error=86400"
+		}
 	}
 
-	reverse_proxy renderer:3003 {
-		health_uri /health
-		health_interval 30s
-		health_timeout 5s
+	handle {
+		header {
+			Cache-Control "public, max-age=1209600, stale-while-revalidate=5, stale-if-error=86400"
+		}
+
+		reverse_proxy renderer:3003 {
+			health_uri /health
+			health_interval 30s
+			health_timeout 5s
+		}
 	}
 }
