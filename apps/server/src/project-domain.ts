@@ -1,20 +1,17 @@
 import { randomBytes } from "node:crypto";
-import { resolve4, resolveTxt } from "node:dns/promises";
+import { resolveCname } from "node:dns/promises";
 import { and, eq } from "drizzle-orm";
 import type { Context as HonoContext } from "hono";
 
 import { db } from "@sme-suite/db";
 import { project, projectDomain, type ProjectDomainStatus } from "@sme-suite/db/schema/project";
 import type { ProjectId, UserId } from "@sme-suite/domain";
-import {
-  buildDnsChallengeName,
-  normalizeCustomHostname,
-} from "@sme-suite/domain/custom-domain";
+import { normalizeCustomHostname } from "@sme-suite/domain/custom-domain";
 import { env } from "@sme-suite/env/server";
 
 import { assertOwnedProject, protectedProcedure } from "./auth";
 
-type DnsRecordType = "TXT" | "A";
+type DnsRecordType = "CNAME";
 type DomainCheckStatus = "valid" | "missing" | "error";
 
 interface DnsInstruction {
@@ -26,11 +23,11 @@ interface DnsInstruction {
 }
 
 interface DnsConfig {
-  ipv4: string[];
+  cnameTarget: string;
 }
 
 interface DomainCheck {
-  kind: "txt" | "target";
+  kind: "target";
   status: DomainCheckStatus;
   message: string;
   expected: string[];
@@ -49,16 +46,9 @@ function logDomainEvent(event: string, fields: Record<string, unknown>) {
   console.info("[project-domain]", event, fields);
 }
 
-function splitCsv(value: string): string[] {
-  return value
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
-
 function getDnsConfig(): DnsConfig {
   return {
-    ipv4: splitCsv(env.CUSTOM_DOMAIN_IPV4S),
+    cnameTarget: env.CUSTOM_DOMAIN_CNAME_TARGET.trim().replace(/\.$/, "").toLowerCase(),
   };
 }
 
@@ -70,27 +60,15 @@ function buildInstructions(domain: typeof projectDomain.$inferSelect | null): Dn
   if (!domain) return [];
 
   const dnsConfig = getDnsConfig();
-  const instructions: DnsInstruction[] = [
+  return [
     {
-      type: "TXT",
-      name: buildDnsChallengeName(domain.hostname),
-      value: domain.verificationToken,
-      purpose: "Verify domain ownership",
+      type: "CNAME",
+      name: domain.hostname,
+      value: dnsConfig.cnameTarget,
+      purpose: "Point www to SME Suite",
       required: true,
     },
   ];
-
-  for (const value of dnsConfig.ipv4) {
-    instructions.push({
-      type: "A",
-      name: domain.hostname,
-      value,
-      purpose: "Point the root domain to SME Suite",
-      required: true,
-    });
-  }
-
-  return instructions;
 }
 
 function buildDomainResponse(domain: typeof projectDomain.$inferSelect | null) {
@@ -146,54 +124,18 @@ async function resolveDns<T>(resolver: () => Promise<T[]>): Promise<{ records: T
   }
 }
 
-async function verifyTxtRecord(domain: typeof projectDomain.$inferSelect): Promise<DomainCheck> {
-  const name = buildDnsChallengeName(domain.hostname);
-  const { records, error } = await resolveDns(() => resolveTxt(name));
-  const flattened = records.map((record) => record.join(""));
-  const valid = flattened.includes(domain.verificationToken);
-
-  if (error) {
-    return {
-      kind: "txt",
-      status: "error",
-      message: "TXT verification lookup failed.",
-      expected: [domain.verificationToken],
-      actual: flattened,
-    };
-  }
-
-  return {
-    kind: "txt",
-    status: valid ? "valid" : "missing",
-    message: valid ? "Ownership TXT record found." : "Waiting for the ownership TXT record.",
-    expected: [domain.verificationToken],
-    actual: flattened,
-  };
-}
-
-async function verifyApexTarget(domain: typeof projectDomain.$inferSelect): Promise<DomainCheck> {
+async function verifyCnameTarget(domain: typeof projectDomain.$inferSelect): Promise<DomainCheck> {
   const dnsConfig = getDnsConfig();
-  const expected = dnsConfig.ipv4;
+  const expected = [dnsConfig.cnameTarget];
+  const cnameRecords = await resolveDns(() => resolveCname(domain.hostname));
+  const actual = cnameRecords.records.map((record) => record.trim().replace(/\.$/, "").toLowerCase());
+  const valid = actual.includes(dnsConfig.cnameTarget);
 
-  if (expected.length === 0) {
+  if (cnameRecords.error) {
     return {
       kind: "target",
       status: "error",
-      message: "Origin IP records are not configured on the server.",
-      expected: [],
-      actual: [],
-    };
-  }
-
-  const aRecords = await resolveDns(() => resolve4(domain.hostname));
-  const actual = aRecords.records;
-  const missingExpected = expected.filter((value) => !actual.includes(value));
-
-  if (aRecords.error) {
-    return {
-      kind: "target",
-      status: "error",
-      message: "A record lookup failed.",
+      message: "CNAME lookup failed.",
       expected,
       actual,
     };
@@ -201,18 +143,17 @@ async function verifyApexTarget(domain: typeof projectDomain.$inferSelect): Prom
 
   return {
     kind: "target",
-    status: missingExpected.length === 0 ? "valid" : "missing",
-    message: missingExpected.length === 0 ? "A records are correct." : "Waiting for A records.",
+    status: valid ? "valid" : "missing",
+    message: valid ? "CNAME target is correct." : "Waiting for the CNAME target.",
     expected,
     actual,
   };
 }
 
 async function verifyDomainDns(domain: typeof projectDomain.$inferSelect): Promise<DomainCheck[]> {
-  const txtCheck = await verifyTxtRecord(domain);
-  const targetCheck = await verifyApexTarget(domain);
+  const targetCheck = await verifyCnameTarget(domain);
 
-  return [txtCheck, targetCheck];
+  return [targetCheck];
 }
 
 async function getOwnedProjectDomain(projectId: ProjectId, userId: UserId, notFound: () => unknown) {
@@ -319,7 +260,6 @@ export const checkProjectDomain = protectedProcedure.project.checkDomain
 
     const checkedAt = new Date();
     const checks = await verifyDomainDns(domain);
-    const txtIsValid = checks.some((check) => check.kind === "txt" && check.status === "valid");
     const isActive = checks.every((check) => check.status === "valid");
     const hasError = checks.some((check) => check.status === "error");
     const nextStatus: ProjectDomainStatus = isActive ? "active" : hasError ? "error" : "pending_dns";
@@ -328,7 +268,7 @@ export const checkProjectDomain = protectedProcedure.project.checkDomain
       .update(projectDomain)
       .set({
         status: nextStatus,
-        verifiedAt: txtIsValid ? domain.verifiedAt ?? checkedAt : null,
+        verifiedAt: isActive ? domain.verifiedAt ?? checkedAt : null,
         lastCheckedAt: checkedAt,
         updatedAt: checkedAt,
       })
@@ -337,7 +277,7 @@ export const checkProjectDomain = protectedProcedure.project.checkDomain
 
     if (!updatedDomain) throw errors.NOT_FOUND();
 
-    if (txtIsValid && !domain.verifiedAt) {
+    if (isActive && !domain.verifiedAt) {
       logDomainEvent("verified", {
         projectId: input.projectId,
         hostname: domain.hostname,

@@ -32,7 +32,7 @@ export const env = createEnv({
     OPENROUTER_MODEL: z.string().min(1).default("x-ai/grok-4-fast"),
     OPENROUTER_HTTP_REFERER: z.string().url().optional(),
     PUBLIC_DOMAIN: z.string().min(1).default("localhost"),
-    CUSTOM_DOMAIN_IPV4S: z.string().default(""),
+    CUSTOM_DOMAIN_CNAME_TARGET: z.string().min(1).default("sites.jrth.dev"),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

@@ -6,7 +6,7 @@ import type { ProjectSettings } from "./settings";
 import { blogPost } from "./blog";
 
 export type SiteLayoutSlot = "header" | "footer";
-export type ProjectDomainKind = "apex";
+export type ProjectDomainKind = "www";
 export type ProjectDomainStatus = "pending_dns" | "active" | "error" | "disabled";
 
 export const project = pgTable("project", {
