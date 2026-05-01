@@ -1,4 +1,4 @@
-export type ProjectDomainKind = "apex";
+export type ProjectDomainKind = "www";
 
 export interface HostnameValidationSuccess {
   ok: true;
@@ -93,7 +93,7 @@ export function buildDnsChallengeName(hostname: string): string {
 
 export function classifyHostname(hostname: string): ProjectDomainKind {
   void hostname;
-  return "apex";
+  return "www";
 }
 
 export function normalizeHostname(
@@ -166,8 +166,8 @@ export function normalizeCustomHostname(
   });
 
   if (!normalized.ok) return normalized;
-  if (normalized.hostname.split(".").length !== 2) {
-    return fail("Only root domains like yourdomain.com are supported.");
+  if (!normalized.hostname.startsWith("www.")) {
+    return fail("Only www domains like www.yourdomain.com are supported.");
   }
 
   return normalized;

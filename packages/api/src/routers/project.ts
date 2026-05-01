@@ -36,7 +36,7 @@ const projectDomainSchema = z.object({
     id: ProjectDomainIdSchema,
     projectId: ProjectIdSchema,
     hostname: z.string(),
-    kind: z.literal("apex"),
+    kind: z.literal("www"),
     status: z.enum(["pending_dns", "active", "error", "disabled"]),
     verificationToken: z.string(),
     verifiedAt: z.date().nullable().optional(),
@@ -46,7 +46,7 @@ const projectDomainSchema = z.object({
 });
 
 const domainDnsRecordSchema = z.object({
-    type: z.enum(["TXT", "A"]),
+    type: z.literal("CNAME"),
     name: z.string(),
     value: z.string(),
     purpose: z.string(),
@@ -54,11 +54,11 @@ const domainDnsRecordSchema = z.object({
 });
 
 const domainDnsConfigSchema = z.object({
-    ipv4: z.array(z.string()),
+    cnameTarget: z.string(),
 });
 
 const domainCheckSchema = z.object({
-    kind: z.enum(["txt", "target"]),
+    kind: z.literal("target"),
     status: z.enum(["valid", "missing", "error"]),
     message: z.string(),
     expected: z.array(z.string()),

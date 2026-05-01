@@ -122,7 +122,7 @@ interface TabFormProps {
 
 type DomainStatus = "pending_dns" | "active" | "error" | "disabled"
 type DomainCheckStatus = "valid" | "missing" | "error"
-type DomainCheckKind = "txt" | "target"
+type DomainCheckKind = "target"
 
 interface DomainCheckState {
   checks: Array<{
@@ -136,7 +136,7 @@ interface DomainCheckState {
 }
 
 interface DnsInstruction {
-  type: "TXT" | "A"
+  type: "CNAME"
   name: string
   value: string
   purpose: string
@@ -192,18 +192,13 @@ function getCustomDomainStatus(domain: { status: DomainStatus } | null | undefin
     return { label: domain.status === "disabled" ? "Disabled" : "Error", variant: "destructive" as const }
   }
 
-  const txtCheck = getCheck(checks, "txt")
   const targetCheck = getCheck(checks, "target")
 
-  if (txtCheck && txtCheck.status !== "valid") {
-    return { label: "Waiting for TXT", variant: "secondary" as const }
-  }
-
   if (targetCheck && targetCheck.status !== "valid") {
-    return { label: "Waiting for DNS target", variant: "secondary" as const }
+    return { label: "Waiting for CNAME", variant: "secondary" as const }
   }
 
-  return { label: "Waiting for DNS", variant: "secondary" as const }
+  return { label: "Waiting for CNAME", variant: "secondary" as const }
 }
 
 function DnsRecordRow({ record }: { record: DnsInstruction }) {
@@ -438,7 +433,6 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
   const customDomain = customDomainQuery.data?.domain ?? null
   const instructions = customDomainQuery.data?.instructions ?? []
   const domainStatus = getCustomDomainStatus(customDomain, latestCheck)
-  const txtCheck = getCheck(latestCheck, "txt")
   const targetCheck = getCheck(latestCheck, "target")
 
   const customDomainForm = useForm<CustomDomainFormValues>({
@@ -569,9 +563,9 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <CardTitle>Custom root domain</CardTitle>
+              <CardTitle>Custom www domain</CardTitle>
               <CardDescription className="mt-2">
-                Connect one apex domain such as example.com.
+                Connect one `www` domain such as www.example.com.
               </CardDescription>
             </div>
             <Badge variant={domainStatus.variant}>{domainStatus.label}</Badge>
@@ -585,10 +579,10 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
                 name="hostname"
                 render={({ field }) => (
                   <FormItem className="space-y-[8px]">
-                    <FormLabel className={labelClassName}>Root domain</FormLabel>
+                    <FormLabel className={labelClassName}>www domain</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="example.com"
+                        placeholder="www.example.com"
                         className={inputClassName}
                         {...field}
                         value={field.value ?? ""}
@@ -596,7 +590,7 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
                       />
                     </FormControl>
                     <FormDescription>
-                      Only root domains are supported for custom domains. Leave www and other subdomains unconfigured.
+                      Only `www` domains are supported. Leave other subdomains unconfigured.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -654,8 +648,7 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
               </div>
 
               <div className="space-y-3 rounded-xl border border-[#e5e5e5] bg-white p-3">
-                <DomainCheckRow label="Ownership TXT" check={txtCheck} />
-                <DomainCheckRow label="A record target" check={targetCheck} />
+                <DomainCheckRow label="CNAME target" check={targetCheck} />
                 {latestCheck?.checkedAt && (
                   <div className="text-xs font-semibold text-[#777]">
                     Checked {new Date(latestCheck.checkedAt).toLocaleString()}
