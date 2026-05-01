@@ -1,8 +1,5 @@
 {
 	email {$CADDY_EMAIL}
-	on_demand_tls {
-		ask {$CADDY_ASK_URL}
-	}
 }
 
 {$APP_DOMAIN} {
@@ -66,11 +63,10 @@
 }
 
 :443 {
-	tls {
-		on_demand
-	}
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
 	encode zstd gzip
 
+	# Customer custom domains are expected to arrive through Cloudflare.
 	request_header -X-Project-Slug
 
 	handle /assets/fonts/* {

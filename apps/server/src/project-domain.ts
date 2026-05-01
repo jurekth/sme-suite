@@ -27,7 +27,7 @@ interface DnsConfig {
 }
 
 interface DomainCheck {
-  kind: "target";
+  kind: "target" | "edge";
   status: DomainCheckStatus;
   message: string;
   expected: string[];
@@ -65,7 +65,7 @@ function buildInstructions(domain: typeof projectDomain.$inferSelect | null): Dn
       type: "CNAME",
       name: domain.hostname,
       value: dnsConfig.cnameTarget,
-      purpose: "Point www to SME Suite",
+      purpose: "Point www to SME Suite through Cloudflare",
       required: true,
     },
   ];
@@ -150,10 +150,49 @@ async function verifyCnameTarget(domain: typeof projectDomain.$inferSelect): Pro
   };
 }
 
-async function verifyDomainDns(domain: typeof projectDomain.$inferSelect): Promise<DomainCheck[]> {
-  const targetCheck = await verifyCnameTarget(domain);
+async function verifyCloudflareProxy(domain: typeof projectDomain.$inferSelect): Promise<DomainCheck> {
+  const expected = ["HTTPS response through Cloudflare"];
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
 
-  return [targetCheck];
+  try {
+    const response = await fetch(`https://${domain.hostname}`, {
+      method: "GET",
+      redirect: "manual",
+      signal: controller.signal,
+    });
+
+    return {
+      kind: "edge",
+      status: "valid",
+      message: `Cloudflare proxy is working (${response.status}).`,
+      expected,
+      actual: [`HTTP ${response.status}`],
+    };
+  } catch (error) {
+    const actual = error instanceof Error
+      ? [error.name, error.message].filter(Boolean)
+      : ["HTTPS request failed"];
+
+    return {
+      kind: "edge",
+      status: "missing",
+      message: "Waiting for the Cloudflare proxy.",
+      expected,
+      actual,
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function verifyDomainDns(domain: typeof projectDomain.$inferSelect): Promise<DomainCheck[]> {
+  const [targetCheck, edgeCheck] = await Promise.all([
+    verifyCnameTarget(domain),
+    verifyCloudflareProxy(domain),
+  ]);
+
+  return [targetCheck, edgeCheck];
 }
 
 async function getOwnedProjectDomain(projectId: ProjectId, userId: UserId, notFound: () => unknown) {

@@ -122,7 +122,7 @@ interface TabFormProps {
 
 type DomainStatus = "pending_dns" | "active" | "error" | "disabled"
 type DomainCheckStatus = "valid" | "missing" | "error"
-type DomainCheckKind = "target"
+type DomainCheckKind = "target" | "edge"
 
 interface DomainCheckState {
   checks: Array<{
@@ -193,12 +193,17 @@ function getCustomDomainStatus(domain: { status: DomainStatus } | null | undefin
   }
 
   const targetCheck = getCheck(checks, "target")
+  const edgeCheck = getCheck(checks, "edge")
 
-  if (targetCheck && targetCheck.status !== "valid") {
+  if (!targetCheck || targetCheck.status !== "valid") {
     return { label: "Waiting for CNAME", variant: "secondary" as const }
   }
 
-  return { label: "Waiting for CNAME", variant: "secondary" as const }
+  if (!edgeCheck || edgeCheck.status !== "valid") {
+    return { label: "Waiting for Cloudflare proxy", variant: "secondary" as const }
+  }
+
+  return { label: "Active", variant: "default" as const }
 }
 
 function DnsRecordRow({ record }: { record: DnsInstruction }) {
@@ -565,7 +570,7 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
             <div>
               <CardTitle>Custom www domain</CardTitle>
               <CardDescription className="mt-2">
-                Connect one `www` domain such as www.example.com.
+                Connect one `www` domain such as www.example.com through Cloudflare.
               </CardDescription>
             </div>
             <Badge variant={domainStatus.variant}>{domainStatus.label}</Badge>
@@ -590,7 +595,7 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
                       />
                     </FormControl>
                     <FormDescription>
-                      Only `www` domains are supported. Leave other subdomains unconfigured.
+                      Only `www` domains are supported. Enable the Cloudflare proxy on the CNAME record.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -649,6 +654,7 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
 
               <div className="space-y-3 rounded-xl border border-[#e5e5e5] bg-white p-3">
                 <DomainCheckRow label="CNAME target" check={targetCheck} />
+                <DomainCheckRow label="Cloudflare proxy" check={getCheck(latestCheck, "edge")} />
                 {latestCheck?.checkedAt && (
                   <div className="text-xs font-semibold text-[#777]">
                     Checked {new Date(latestCheck.checkedAt).toLocaleString()}

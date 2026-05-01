@@ -58,7 +58,7 @@ const domainDnsConfigSchema = z.object({
 });
 
 const domainCheckSchema = z.object({
-    kind: z.literal("target"),
+    kind: z.enum(["target", "edge"]),
     status: z.enum(["valid", "missing", "error"]),
     message: z.string(),
     expected: z.array(z.string()),
