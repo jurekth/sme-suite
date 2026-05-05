@@ -1,7 +1,8 @@
-FROM node:22-bookworm
+FROM oven/bun:1.3.5-debian
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
+  ca-certificates \
   git \
   curl \
   jq \
@@ -15,18 +16,22 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
   && apt-get update && apt-get install -y gh \
   && rm -rf /var/lib/apt/lists/*
 
-# Rename the base image's "node" user (UID 1000) to "agent".
-# This keeps UID 1000 so that --userns=keep-id (Podman) and
-# --user 1000:1000 (Docker) map to the correct home directory owner.
-RUN usermod -d /home/agent -m -l agent node
+# Normalize the base image's UID 1000 user to "agent".
+# Sandcastle runs containers as the host UID/GID and sets HOME=/home/agent.
+RUN if id agent >/dev/null 2>&1; then \
+    usermod -d /home/agent -m agent; \
+  elif id bun >/dev/null 2>&1; then \
+    usermod -d /home/agent -m -l agent bun; \
+  elif getent passwd 1000 >/dev/null 2>&1; then \
+    usermod -d /home/agent -m -l agent "$(getent passwd 1000 | cut -d: -f1)"; \
+  else \
+    useradd -m -u 1000 -d /home/agent -s /bin/bash agent; \
+  fi
 
-ENV BUN_INSTALL=/usr/local/bun
-ENV PATH="${BUN_INSTALL}/bin:${PATH}"
-
-# Install Bun and OpenCode CLI (run as root before USER agent)
-RUN curl -fsSL https://bun.sh/install | bash -s "bun-v1.3.5" \
-  && chmod -R a+rx /usr/local/bun \
-  && bun add -g opencode-ai@latest
+# Install OpenCode CLI (run as root before USER agent)
+RUN bun add -g opencode-ai@latest \
+  && command -v bun \
+  && command -v opencode
 
 USER agent
 
