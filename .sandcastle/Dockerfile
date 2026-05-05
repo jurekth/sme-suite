@@ -16,8 +16,8 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
   && apt-get update && apt-get install -y gh \
   && rm -rf /var/lib/apt/lists/*
 
-# Normalize the base image's UID 1000 user to "agent".
-# Sandcastle runs containers as the host UID/GID and sets HOME=/home/agent.
+# Normalize the base image's UID 1000 user to "agent" and make the home
+# directory writable for git config and OpenCode auth writes.
 RUN if id agent >/dev/null 2>&1; then \
     usermod -d /home/agent -m agent; \
   elif id bun >/dev/null 2>&1; then \
@@ -26,7 +26,9 @@ RUN if id agent >/dev/null 2>&1; then \
     usermod -d /home/agent -m -l agent "$(getent passwd 1000 | cut -d: -f1)"; \
   else \
     useradd -m -u 1000 -d /home/agent -s /bin/bash agent; \
-  fi
+  fi \
+  && mkdir -p /home/agent \
+  && chown -R agent:agent /home/agent
 
 # Install OpenCode CLI (run as root before USER agent)
 RUN bun add -g opencode-ai@latest \

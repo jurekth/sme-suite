@@ -75,11 +75,6 @@ const hooks = {
   },
 };
 
-// Copy node_modules from the host into the worktree before each sandbox
-// starts. Avoids a full Bun install from scratch; the hook above handles
-// platform-specific binaries and any packages added since the last copy.
-const copyToWorktree = ["node_modules"];
-
 // Sandcastle should be run from the branch you want completed work merged into.
 // This repo's normal integration branch is staging.
 const TARGET_BRANCH = process.env.SANDCASTLE_TARGET_BRANCH ?? "staging";
@@ -162,7 +157,6 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   // -------------------------------------------------------------------------
   const implement = await sandcastle.run({
     hooks,
-    copyToWorktree,
     sandbox,
     branchStrategy: { type: "branch", branch, baseBranch: TARGET_BRANCH },
     name: "implementer",
@@ -190,7 +184,6 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
   // -------------------------------------------------------------------------
   await sandcastle.run({
     hooks,
-    copyToWorktree,
     sandbox,
     branchStrategy: { type: "branch", branch },
     name: "reviewer",
