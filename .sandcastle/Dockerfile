@@ -16,25 +16,22 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
   && apt-get update && apt-get install -y gh \
   && rm -rf /var/lib/apt/lists/*
 
-# Normalize the base image's UID 1000 user to "agent" and make the home
-# directory writable for git config and OpenCode auth writes.
-RUN if id agent >/dev/null 2>&1; then \
-    usermod -d /home/agent -m agent; \
-  elif id bun >/dev/null 2>&1; then \
-    usermod -d /home/agent -m -l agent bun; \
-  elif getent passwd 1000 >/dev/null 2>&1; then \
-    usermod -d /home/agent -m -l agent "$(getent passwd 1000 | cut -d: -f1)"; \
-  else \
-    useradd -m -u 1000 -d /home/agent -s /bin/bash agent; \
-  fi \
-  && mkdir -p /home/agent \
-  && chown -R agent:"$(id -g agent)"
+# Rename the base image's "bun" user (UID 1000) to "agent".
+RUN usermod -d /home/agent -m -l agent bun
 
-# Install OpenCode CLI (run as root before USER agent)
-RUN bun add -g opencode-ai@latest \
+ENV HOME=/home/agent
+ENV BUN_INSTALL=/home/agent/.bun
+ENV PATH="/home/agent/.bun/bin:${PATH}"
+
+RUN mkdir -p /home/agent/.bun
+
+# Install OpenCode CLI globally as root into the agent-owned prefix, then fix ownership
+RUN BUN_INSTALL=/home/agent/.bun bun add -g opencode-ai@latest \
   && command -v bun \
-  && command -v opencode
+  && command -v opencode \
+  && chown -R agent:bun /home/agent/.bun
 
+# Switch to agent for runtime
 USER agent
 
 WORKDIR /home/agent
