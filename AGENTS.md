@@ -14,6 +14,20 @@ This repository is a monorepo managed with **Turbo** and **Bun**. It contains a 
 - Visual design, component usage, and UX consistency must follow `DESIGN.md`.
 - If implementation details conflict with assumptions, update work to match `PRODUCT.md` or ask the user.
 
+## Agent skills
+
+### Issue tracker
+
+Issues and PRDs are tracked in GitHub Issues for `jurekth/sme-suite`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Use the canonical triage vocabulary mapped to this repo's GitHub labels, with `needs-review` as the evaluation inbox label. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+This repo uses a single-context domain-doc layout. See `docs/agents/domain.md`.
+
 ## Hard Safety Rule: Database Migrations
 - Agents must **never** run Drizzle/database migration commands on their own.
 - Prohibited agent commands include (not exhaustive):
@@ -33,6 +47,7 @@ This repository is a monorepo managed with **Turbo** and **Bun**. It contains a 
 - **Development Server:** `bun run dev` (starts all apps via Turbo)
 - **Build All:** `bun run build`
 - **Type Check:** `bun run check-types`
+- **Test All:** `bun run test`
 
 ### Specific Package Commands
 Use `turbo` filters to target specific packages or apps.
@@ -55,8 +70,7 @@ Use `turbo` filters to target specific packages or apps.
 - Note: these commands are for manual user execution only (see migration safety rule above).
 
 ### Testing
-*Note: No explicit test scripts were found in the root `package.json` at the time of writing. If tests are added, they should follow the pattern `bun test` or `turbo test`.*
-
+- **Run all tests:** `bun run test`
 - **Run a single test file (Bun default):** `bun test <path-to-file>`
 - **Run a single test by name:** `bun test -t "test name"`
 
