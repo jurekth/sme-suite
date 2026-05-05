@@ -28,7 +28,7 @@ RUN if id agent >/dev/null 2>&1; then \
     useradd -m -u 1000 -d /home/agent -s /bin/bash agent; \
   fi \
   && mkdir -p /home/agent \
-  && chown -R agent:agent /home/agent
+  && chown -R agent:"$(id -g agent)"
 
 # Install OpenCode CLI (run as root before USER agent)
 RUN bun add -g opencode-ai@latest \
