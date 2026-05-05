@@ -12,11 +12,10 @@
     "check-types": "tsc -b",
     "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "bun run --hot src/index.ts",
-    "start": "bun run dist/index.js"
+    "start": "bun run dist/index.js",
+    "test": "bun test src --path-ignore-patterns='dist/**'"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.978.0",
-    "@aws-sdk/s3-request-presigner": "^3.978.0",
     "@hocuspocus/server": "^3.4.3",
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
@@ -38,8 +37,10 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@types/pg": "^8.15.6",
     "@types/bun": "catalog:",
     "typescript": "catalog:",
+    "pg": "^8.16.3",
     "tsdown": "^0.16.5",
     "@sme-suite/config": "workspace:*"
   }

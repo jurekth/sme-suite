@@ -22,6 +22,38 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 
 :root {
   --background: oklch(1 0 0);
@@ -30,7 +62,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.34 0 0);
+  --primary: oklch(0.23 0 0);
   --primary-slight-variant: oklch(0.26 0 0);
   --primary-foreground: oklch(0.97 0 0);
   --secondary: oklch(0.9612 0 0);
@@ -50,7 +82,7 @@
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
   --radius: 0.75rem;
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -65,7 +97,7 @@
 
 @theme inline {
   --font-sans: "Raveo", sans-serif;
-  --font-display: "Geist", sans-serif;
+  --font-display: "Overused Grotesk", sans-serif;
 
   /* User theme colors (theme-* prefix for page builder canvas) */
   --color-theme-display: var(--color-theme-display);

@@ -36,19 +36,21 @@ export function ProjectSwitcher() {
 
   return (
     <SidebarMenu>
-      <SidebarMenuItem>
+      <SidebarMenuItem className="w-full">
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+          <DropdownMenuTrigger className="w-full" asChild>
             <SidebarMenuButton
-              size="lg"
-              className="bg-layer-3 data-[state=open]:bg-layer-4 hover:bg-layer-4 rounded-xl"
+              size="default"
+              className="bg-layer-3 data-[state=open]:bg-layer-4 hover:bg-layer-4 rounded-xl w-full flex"
             >
-              <div className="grid flex-1 pl-1 text-left text-base leading-tight">
-                <span className="truncate font-bold flex gap-2 items-center">
-                  <Loader className="size-6" /> {activeProject?.name || "Select Project"}
-                </span>
+              <div className="flex gap-1 w-full justify-between">
+                <div className="flex gap-2 items-center pl-1 text-left text-sm leading-tight">
+                  <p className="break-keep font-bold truncate">
+                    {activeProject?.name || "Select Project"}
+                  </p>
+                </div>
+                <ChevronsUpDown className="size-5" />
               </div>
-              <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

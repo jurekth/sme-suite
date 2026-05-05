@@ -28,6 +28,8 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "check-types": "turbo check-types",
+    "test": "bun test --path-ignore-patterns='**/dist/**'",
+    "sandcastle": "bun .sandcastle/main.ts",
     "dev:web": "turbo -F web dev",
     "dev:server": "turbo -F server dev",
     "dev:web:server": "turbo -F web dev -F server dev",
@@ -38,6 +40,7 @@
     "infra:dev": "docker compose -f docker-compose.yml up -d"
   },
   "dependencies": {
+    "@ai-hero/sandcastle": "^0.5.7",
     "@better-auth/stripe": "^1.6.4",
     "@hookform/resolvers": "^5.2.2",
     "@sme-suite/env": "workspace:*",

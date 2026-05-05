@@ -30,16 +30,16 @@ export function NavMain({
               <SidebarMenuButton
                 tooltip={item.title} // 1. This prop handles the collapsed tooltip automatically
                 asChild
-                className="w-full group/menu-btn hover:bg-layer-2 data-[active=true]:bg-layer-3  transition-all duration-200 ease-in-out" // Keep your custom group
+                className="group/menu-btn hover:bg-layer-2 data-[active=true]:bg-layer-3 transition-all duration-200 ease-in-out" // Keep your custom group
               >
                 <Link
                   to={item.url}
                   activeProps={{ className: "bg-layer-3 text-sidebar-accent-foreground font-medium" }}
                   activeOptions={{ exact: item.exact }}
-                  className="flex items-center gap-2 w-full"
+                  className="flex items-center gap-2 w-full font-semibold"
                 >
                   {item.icon && <item.icon />}
-                  <span className="transition-transform duration-200">
+                  <span className="transition-transform duration-200 pr-1">
                     {item.title}
                   </span>
                 </Link>

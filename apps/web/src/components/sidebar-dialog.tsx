@@ -19,6 +19,7 @@ export interface SidebarDialogProps {
   onOpenChange: (open: boolean) => void
   items: SidebarDialogItem[]
   title?: React.ReactNode
+
   activeItemId?: string
   defaultItemId?: string
   onActiveItemChange?: (id: string) => void
@@ -66,7 +67,7 @@ export function SidebarDialog({
         <DialogTitle className="sr-only">
           {dialogTitle ?? (typeof title === "string" ? title : "Panel")}
         </DialogTitle>
-        <div className="grid h-full grid-cols-[220px_minmax(0,1fr)] bg-white">
+        <div className="grid max-h-full overflow-hidden items-stretch grid-cols-[220px_minmax(0,1fr)] bg-white">
           <aside className="flex min-h-0 flex-col bg-[#f2f2f2] border-r border-sidebar-border px-[14px] pb-[18px] pt-[26px]">
             {title && (
               <div className="mb-[22px] px-3 text-[14px] font-bold leading-none text-[#111]">
@@ -100,7 +101,7 @@ export function SidebarDialog({
             {footer && <div className="mt-auto">{footer}</div>}
           </aside>
 
-          <main className="relative min-h-0 overflow-y-auto px-[56px] pb-10 pt-[64px]">
+          <main className="relative h-full overflow-y-scroll px-[56px] pb-10 pt-[64px]">
             {activeItem?.content}
           </main>
         </div>

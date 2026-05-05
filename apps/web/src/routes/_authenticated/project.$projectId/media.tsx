@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
 import { 
     DropdownMenu,
@@ -99,41 +100,14 @@ function RouteComponent() {
               <div className="flex items-center gap-6">
                   <h1 className="text-2xl font-bold tracking-tight">Media Library</h1>
                   
-                  {/* Filter Tabs */}
-                  <div className="flex items-center gap-2">
-                      <Button 
-                        variant={filterType === 'all' ? 'outline' : 'ghost'} 
-                        size="sm"
-                        onClick={() => setFilterType('all')}
-                        className={`h-8 rounded-full px-4 border ${filterType === 'all' ? 'bg-background border-border font-medium' : 'border-transparent text-muted-foreground'}`}
-                      >
-                          All Files
-                      </Button>
-                      <Button 
-                        variant={filterType === 'image' ? 'outline' : 'ghost'} 
-                        size="sm"
-                        onClick={() => setFilterType('image')}
-                        className={`h-8 rounded-full px-4 border ${filterType === 'image' ? 'bg-background border-border font-medium' : 'border-transparent text-muted-foreground'}`}
-                      >
-                          Images
-                      </Button>
-                      <Button 
-                        variant={filterType === 'video' ? 'outline' : 'ghost'} 
-                        size="sm"
-                        onClick={() => setFilterType('video')}
-                        className={`h-8 rounded-full px-4 border ${filterType === 'video' ? 'bg-background border-border font-medium' : 'border-transparent text-muted-foreground'}`}
-                      >
-                          Videos
-                      </Button>
-                      <Button 
-                        variant={filterType === 'document' ? 'outline' : 'ghost'} 
-                        size="sm"
-                        onClick={() => setFilterType('document')}
-                        className={`h-8 rounded-full px-4 border ${filterType === 'document' ? 'bg-background border-border font-medium' : 'border-transparent text-muted-foreground'}`}
-                      >
-                          Documents
-                      </Button>
-                  </div>
+                  <Tabs value={filterType} onValueChange={(v) => setFilterType(v as typeof filterType)}>
+                    <TabsList>
+                      <TabsTrigger value="all">All Files</TabsTrigger>
+                      <TabsTrigger value="image">Images</TabsTrigger>
+                      <TabsTrigger value="video">Videos</TabsTrigger>
+                      <TabsTrigger value="document">Documents</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
               </div>
               
               {/* Right: Actions Toolbar */}
