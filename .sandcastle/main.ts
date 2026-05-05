@@ -19,7 +19,11 @@
 import * as sandcastle from "@ai-hero/sandcastle";
 import { docker } from "@ai-hero/sandcastle/sandboxes/docker";
 import { execFile } from "node:child_process";
+import { resolve } from "node:path";
 import { promisify } from "node:util";
+import { config } from "dotenv";
+
+config({ path: resolve(import.meta.dirname, ".env") });
 
 const execFileAsync = promisify(execFile);
 
@@ -31,11 +35,41 @@ const execFileAsync = promisify(execFile);
 // Each cycle works on one issue. Raise this to process more issues per run.
 const MAX_ITERATIONS = 10;
 
+const OPENCODE_MODEL = process.env.OPENCODE_MODEL ?? "zai-coding-plan/glm-5.1";
+const OPENCODE_PROVIDER =
+  process.env.OPENCODE_PROVIDER ?? OPENCODE_MODEL.split("/")[0];
+const OPENCODE_API_KEY = process.env.OPENCODE_API_KEY;
+
+if (!OPENCODE_API_KEY) {
+  throw new Error(
+    "Missing OPENCODE_API_KEY. Add it to .sandcastle/.env before running Sandcastle.",
+  );
+}
+
+if (!OPENCODE_PROVIDER) {
+  throw new Error(
+    "Missing OPENCODE_PROVIDER. Set OPENCODE_MODEL to '<provider>/<model>' or set OPENCODE_PROVIDER explicitly.",
+  );
+}
+
+const OPENCODE_AUTH_JSON = JSON.stringify({
+  [OPENCODE_PROVIDER]: {
+    type: "api",
+    key: OPENCODE_API_KEY,
+  },
+});
+
+const openCodeAuthHook = {
+  command:
+    'mkdir -p /home/agent/.local/share/opencode && printf \'%s\' "$OPENCODE_AUTH_JSON" > /home/agent/.local/share/opencode/auth.json',
+};
+
 // Hooks run inside the sandbox before the agent starts each iteration.
 // Bun install ensures the sandbox always has fresh dependencies.
 const hooks = {
   sandbox: {
     onSandboxReady: [
+      openCodeAuthHook,
       { command: "bun install --frozen-lockfile", timeoutMs: 120_000 },
     ],
   },
@@ -50,8 +84,12 @@ const copyToWorktree = ["node_modules"];
 // This repo's normal integration branch is staging.
 const TARGET_BRANCH = process.env.SANDCASTLE_TARGET_BRANCH ?? "staging";
 
-const agent = sandcastle.opencode("ollama/deepseek-v4-pro:cloud");
-const sandbox = docker();
+const agent = sandcastle.opencode(OPENCODE_MODEL);
+const sandbox = docker({
+  env: {
+    OPENCODE_AUTH_JSON,
+  },
+});
 
 async function git(args: string[]) {
   const { stdout } = await execFileAsync("git", args, { encoding: "utf8" });
