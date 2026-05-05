@@ -28,7 +28,7 @@ import { docker } from "@ai-hero/sandcastle/sandboxes/docker";
 const MAX_ITERATIONS = 10;
 
 const OLLAMA_MODEL = "kimi-k2.6:cloud";
-const OPENCODE_MODEL = `ollama/${OLLAMA_MODEL}`;
+const OPENCODE_MODEL = `ollama-cloud/${OLLAMA_MODEL}`;
 const OLLAMA_BASE_URL =
   process.env.OPENCODE_OLLAMA_BASE_URL ?? "http://localhost:11434/v1";
 
@@ -121,7 +121,7 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     sandbox,
     branchStrategy: { type: "branch", branch },
     name: "reviewer",
-    maxIterations: 1,
+    maxIterations: 10,
     agent,
     promptFile: "./.sandcastle/review-prompt.md",
     // Prompt arguments substitute {{BRANCH}} in review-prompt.md before the
@@ -129,6 +129,9 @@ for (let iteration = 1; iteration <= MAX_ITERATIONS; iteration++) {
     promptArgs: {
       BRANCH: branch,
     },
+    logging: {
+      type: "stdout",
+    }
   });
 
   console.log("\nReview complete.");
