@@ -273,6 +273,7 @@ export const RightToolbar = ({
           queryKey: orpc.siteLayout.getAll.key({
             input: { projectId: project.id },
           }),
+          refetchType: "all",
         });
       }
       setGenerationPrompt("");

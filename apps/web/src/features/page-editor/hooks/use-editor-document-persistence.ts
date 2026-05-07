@@ -176,7 +176,7 @@ export function useEditorDocumentPersistence({
   const initializedPageKeyRef = useRef<string | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isHydratingRef = useRef(false);
-  const hasAppliedSiteLayoutRef = useRef(false);
+  const siteLayoutDataKeyRef = useRef<string | null>(null);
   const pageIdRef = useRef(pageId);
   const projectIdRef = useRef(projectId);
 
@@ -329,7 +329,7 @@ export function useEditorDocumentPersistence({
     savedStringsRef.current = createStringMap();
     previousStringsRef.current = createStringMap();
     dirtyRef.current = createDirtyMap();
-    hasAppliedSiteLayoutRef.current = false;
+    siteLayoutDataKeyRef.current = null;
 
     const pageDocument = parsePageContent(pageData.content)?.page ?? null;
     const resolvedPage = resolveServerDocument({
@@ -364,7 +364,12 @@ export function useEditorDocumentPersistence({
   }, [hydrateScope, pageData, pageId, pageKey, projectId, publishDocuments, siteLayoutData]);
 
   useEffect(() => {
-    if (!isInitialized || !siteLayoutData || hasAppliedSiteLayoutRef.current) return;
+    if (!isInitialized || !siteLayoutData) return;
+
+    const dataKey = JSON.stringify(siteLayoutData);
+    if (dataKey === siteLayoutDataKeyRef.current) return;
+
+    siteLayoutDataKeyRef.current = dataKey;
 
     for (const layoutScope of ["header", "footer"] as const) {
       if (dirtyRef.current[layoutScope]) continue;
@@ -383,7 +388,6 @@ export function useEditorDocumentPersistence({
       }
     }
 
-    hasAppliedSiteLayoutRef.current = true;
     publishDocuments();
   }, [hydrateScope, isInitialized, publishDocuments, siteLayoutData]);
 
