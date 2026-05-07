@@ -1,6 +1,5 @@
 import * as React from "react"
 import { useCallback } from "react"
-import { motion, AnimatePresence, type Transition } from "motion/react"
 import {
   ArrowLeft,
   Home,
@@ -47,32 +46,6 @@ const menu: SidebarMenuItemType[] = [
 ] as const
 
 // =============================================================================
-// ANIMATION CONFIG
-// =============================================================================
-
-const snappyTransition: Transition = {
-  type: "spring",
-  stiffness: 500,
-  damping: 45,
-  mass: 1
-}
-
-const slideVariants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? "100%" : "-100%",
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
-  exit: (direction: number) => ({
-    x: direction < 0 ? "100%" : "-100%",
-    opacity: 0,
-  }),
-}
-
-// =============================================================================
 // PAGES PANEL - Shows list of pages
 // =============================================================================
 
@@ -102,7 +75,7 @@ function PagesPanel() {
 
 export function PageEditorSidebar() {
   // Get navigation from context (provided by SidebarNavProvider in page-editor-route)
-  const { push, pop, stack, direction } = useSidebarNav()
+  const { push, pop, stack } = useSidebarNav()
 
   const isRoot = stack.length === 0
   const currentItem = stack[stack.length - 1] ?? null
@@ -132,9 +105,6 @@ export function PageEditorSidebar() {
     }
   }, [push])
 
-  // Generate a unique key for animation based on stack
-  const stackKey = stack.map(item => item.id).join("/") || "root"
-
   // Get the header title
   const headerTitle = isRoot ? "Settings" : currentItem?.title ?? ""
 
@@ -144,89 +114,67 @@ export function PageEditorSidebar() {
   return (
     <div className="flex flex-col bg-sidebar h-full">
 
-      <Sidebar collapsible="none" className={`${stack[0]?.id == "branding" ? "w-100" : "w-64"} slide-in-from-left-100 duration-300 ease-in-out border-r h-full bg-background overflow-hidden`}>
+      <Sidebar collapsible="none" className={`${stack[0]?.id == "branding" ? "w-100" : "w-64"} border-r h-full bg-background overflow-hidden`}>
 
         {/* HEADER */}
         <SidebarHeader className="px-5 overflow-hidden relative h-14  ">
-          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-            <motion.div
-              key={stackKey + "-header"}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={snappyTransition}
-              className="flex items-center gap-2 w-full h-full absolute inset-0 px-5 rounded-br-2xl border-b border-border"
-            >
-              {canGoBack ? (
-                <Button
-                  variant="secondary"
-                  onClick={pop}
-                  size="sm"
-                >
-                  <ArrowLeft className="size-4" />
-                  <span className="font-medium text-sm text-sidebar-foreground">
-                    Back
-                  </span>
-                </Button>
-              ) : (
-                <h3 className="text-xl font-medium text-sidebar-foreground">
-                  {headerTitle}
-                </h3>
-              )}
-            </motion.div>
-          </AnimatePresence>
+          <div className="flex items-center gap-2 w-full h-full absolute inset-0 px-5 rounded-br-2xl border-b border-border">
+            {canGoBack ? (
+              <Button
+                variant="secondary"
+                onClick={pop}
+                size="sm"
+              >
+                <ArrowLeft className="size-4" />
+                <span className="font-medium text-sm text-sidebar-foreground">
+                  Back
+                </span>
+              </Button>
+            ) : (
+              <h3 className="text-xl font-medium text-sidebar-foreground">
+                {headerTitle}
+              </h3>
+            )}
+          </div>
         </SidebarHeader>
 
         {/* CONTENT */}
         <SidebarContent className="relative overflow-hidden">
-          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-            <motion.div
-              key={stackKey + "-content"}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={snappyTransition}
-              className="w-full h-full absolute inset-0 overflow-y-auto"
-            >
-              {isRoot ? (
-                // Root menu
-                <SidebarGroup>
-                  <SidebarGroupContent>
-                    <SidebarMenu className="px-2">
-                      {menu.map((item, index) => {
-                        const uniqueKey = item.id || index
-                        return (
-                          <SidebarMenuItem key={uniqueKey}>
-                            <SidebarMenuButton
-                              tooltip={item.title}
-                              onClick={() => handleRootNavigate(item.id)}
-                              className="group/menu-btn justify-between flex items-center gap-2"
-                            >
-                              <div className="flex items-center gap-2">
-                                {item.icon && <item.icon className="w-[20px]" />}
-                                <span className="transition-transform duration-200 group-hover/menu-btn:translate-x-1">
-                                  {item.title}
-                                </span>
-                              </div>
-                            </SidebarMenuButton>
-                          </SidebarMenuItem>
-                        )
-                      })}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
-              ) : (
-                // Current panel content
-                <div className="p-4">
-                  {currentItem?.component}
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+          <div className="w-full h-full absolute inset-0 overflow-y-auto">
+            {isRoot ? (
+              // Root menu
+              <SidebarGroup>
+                <SidebarGroupContent>
+                  <SidebarMenu className="px-2">
+                    {menu.map((item, index) => {
+                      const uniqueKey = item.id || index
+                      return (
+                        <SidebarMenuItem key={uniqueKey}>
+                          <SidebarMenuButton
+                            tooltip={item.title}
+                            onClick={() => handleRootNavigate(item.id)}
+                            className="group/menu-btn justify-between flex items-center gap-2"
+                          >
+                            <div className="flex items-center gap-2">
+                              {item.icon && <item.icon className="w-[20px]" />}
+                              <span className="transition-transform duration-200 group-hover/menu-btn:translate-x-1">
+                                {item.title}
+                              </span>
+                            </div>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      )
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            ) : (
+              // Current panel content
+              <div className="p-4">
+                {currentItem?.component}
+              </div>
+            )}
+          </div>
         </SidebarContent>
       </Sidebar>
     </div>

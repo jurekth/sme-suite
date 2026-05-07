@@ -197,7 +197,7 @@ function RouteComponent() {
 
   return (
     <SiteWrapper title="Overview">
-      <div className="space-y-6 p-6 max-w-7xl mx-auto w-full animate-in fade-in duration-500">
+      <div className="space-y-6 p-6 max-w-7xl mx-auto w-full">
 
         {/* --- Header Actions --- */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

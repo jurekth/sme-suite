@@ -19,7 +19,7 @@ function ProjectSuccessPage() {
       <Card className="w-full max-w-md shadow-lg border-green-200">
         <CardHeader className="text-center pb-2">
           <div className="flex justify-center mb-6">
-            <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center animate-in zoom-in duration-500">
+            <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center">
               <CheckCircle2 className="h-12 w-12 text-green-600" />
             </div>
           </div>

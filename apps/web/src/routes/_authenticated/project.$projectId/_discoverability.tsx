@@ -95,7 +95,7 @@ function RouteComponent() {
 
   return (
     <SiteWrapper title="Discoverability">
-      <div className="p-4 md:p-8 max-w-7xl mx-auto w-full space-y-8 animate-in fade-in duration-500">
+      <div className="p-4 md:p-8 max-w-7xl mx-auto w-full space-y-8">
         
         {/* Header */}
         <header className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b pb-6">

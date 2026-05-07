@@ -121,7 +121,7 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
 
   return (
     <SiteWrapper title="Blog">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6 animate-in fade-in duration-500">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
 
         {/* Header Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

@@ -44,11 +44,20 @@ export function InlineTextEditable<TTarget extends InlineTextTarget>({
     const elementRef = useRef<HTMLElement | null>(null);
     const composingRef = useRef(false);
     const isEditingRef = useRef(false);
+    const draftValueRef = useRef(value);
     const [isEmpty, setIsEmpty] = useState(value.length === 0);
     const spec = getTextAtomRenderSpec(textProps);
 
     useLayoutEffect(() => {
         if (isEditingRef.current) {
+            if (
+                elementRef.current &&
+                elementRef.current.textContent === "" &&
+                draftValueRef.current.length > 0
+            ) {
+                elementRef.current.textContent = draftValueRef.current;
+            }
+
             return;
         }
 
@@ -56,13 +65,17 @@ export function InlineTextEditable<TTarget extends InlineTextTarget>({
             elementRef.current.textContent = value;
         }
 
+        draftValueRef.current = value;
         setIsEmpty(value.length === 0);
-    }, [value]);
+    }, [value, spec.element]);
 
     const readCurrentText = () =>
-        normalizeEditableText(elementRef.current?.textContent ?? value);
+        isEditingRef.current
+            ? draftValueRef.current
+            : normalizeEditableText(elementRef.current?.textContent ?? value);
 
     const updateEmptyState = (nextValue: string) => {
+        draftValueRef.current = nextValue;
         const nextIsEmpty = nextValue.length === 0;
         setIsEmpty((currentIsEmpty) =>
             currentIsEmpty === nextIsEmpty ? currentIsEmpty : nextIsEmpty,
@@ -119,6 +132,7 @@ export function InlineTextEditable<TTarget extends InlineTextTarget>({
             },
             onFocus: () => {
                 isEditingRef.current = true;
+                draftValueRef.current = normalizeEditableText(elementRef.current?.textContent ?? value);
                 onTargetFocus?.(target);
             },
             onBlur: () => {
