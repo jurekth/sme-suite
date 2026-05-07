@@ -4,6 +4,8 @@ import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function LinkAtomEditor(props: AtomEditorProps<"link">) {
+    const linkType = props.node.props.linkType === "page" ? "page" : "url";
+
     return (
         <>
             <AtomEditorSection title="Content">
@@ -16,12 +18,40 @@ export function LinkAtomEditor(props: AtomEditorProps<"link">) {
                             type: "text",
                             placeholder: "Learn more",
                         },
+                    ]}
+                />
+            </AtomEditorSection>
+
+            <AtomEditorSection title="Destination">
+                <AtomEditorFieldList
+                    {...props}
+                    fields={[
                         {
-                            key: "href",
-                            label: "URL",
-                            type: "text",
-                            placeholder: "https://example.com",
+                            key: "linkType",
+                            label: "Link Type",
+                            type: "link-type",
                         },
+                        linkType === "page"
+                            ? {
+                                key: "pageId",
+                                label: "Page",
+                                type: "page-select",
+                            }
+                            : {
+                                key: "href",
+                                label: "URL",
+                                type: "text",
+                                placeholder: "https://example.com",
+                            },
+                        ...(linkType === "url"
+                            ? [
+                                {
+                                    key: "openInNewTab",
+                                    label: "Open in new tab",
+                                    type: "boolean",
+                                } as const,
+                            ]
+                            : []),
                     ]}
                 />
             </AtomEditorSection>
@@ -41,11 +71,6 @@ export function LinkAtomEditor(props: AtomEditorProps<"link">) {
                             label: "Size",
                             type: "select",
                             options: LINK_SIZE_OPTIONS,
-                        },
-                        {
-                            key: "openInNewTab",
-                            label: "Open in new tab",
-                            type: "boolean",
                         },
                     ]}
                 />

@@ -86,6 +86,9 @@ export const atomRegistry = {
       variant: 'primary',
       size: 'md',
       disabled: false,
+      linkType: 'url',
+      href: '',
+      openInNewTab: false,
     },
     label: 'Button',
   }),
@@ -173,6 +176,7 @@ export const atomRegistry = {
     component: LinkAtom,
     defaultProps: {
       label: 'Learn more',
+      linkType: 'url',
       href: '#',
       variant: 'default',
       size: 'md',

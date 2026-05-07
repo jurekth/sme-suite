@@ -3,6 +3,7 @@ import React from 'react';
 import { ImageAtom, type ImageAtomProps } from './ImageAtom';
 import { LinkAtom, type LinkAtomProps } from './LinkAtom';
 import { TextAtom, type TextAtomProps } from './TextAtom';
+import type { LinkTargetType } from './link-target';
 import type {
   EyebrowSize,
   HeadingSize,
@@ -51,6 +52,9 @@ export interface RepeatableImageValue {
 export interface RepeatableLinkValue {
   label: string;
   href: string;
+  linkType?: LinkTargetType;
+  pageId?: string;
+  pageSlug?: string;
   openInNewTab?: boolean;
 }
 
@@ -463,7 +467,9 @@ export function renderRepeatableField<TFields extends RepeatableFields>({
   const linkProps = {
     ...field.sharedProps,
     label: linkValue.label,
+    linkType: linkValue.linkType,
     href: linkValue.href || '#',
+    pageSlug: linkValue.pageSlug,
     openInNewTab: linkValue.openInNewTab,
     icon: <span aria-hidden="true">→</span>,
   } satisfies LinkAtomProps;

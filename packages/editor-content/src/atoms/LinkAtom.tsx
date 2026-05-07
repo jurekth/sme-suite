@@ -1,12 +1,11 @@
 import { cn } from '../utils/cn';
+import { resolveLinkTarget, type LinkTargetProps } from './link-target';
 import type { LinkSize, LinkVariant } from './options';
 
-export interface LinkAtomProps {
+export interface LinkAtomProps extends LinkTargetProps {
   label: string;
-  href: string;
   variant?: LinkVariant;
   size?: LinkSize;
-  openInNewTab?: boolean;
   icon?: React.ReactNode;
   className?: string;
 }
@@ -30,14 +29,18 @@ export const LinkAtom: React.FC<LinkAtomProps> = ({
   variant = 'default',
   size = 'md',
   openInNewTab = false,
+  linkType = 'url',
+  pageSlug,
   icon,
   className,
 }) => {
+  const target = resolveLinkTarget({ linkType, href, pageSlug, openInNewTab });
+
   return (
     <a
-      href={href}
-      target={openInNewTab ? '_blank' : undefined}
-      rel={openInNewTab ? 'noopener noreferrer' : undefined}
+      href={target.href ?? '#'}
+      target={target.target}
+      rel={target.rel}
       className={cn(
         'inline-flex items-center gap-1.5 transition-colors',
         SIZE_CLASSES[size],

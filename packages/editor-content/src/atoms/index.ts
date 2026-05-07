@@ -16,6 +16,15 @@
  */
 
 export { ButtonAtom, type ButtonAtomProps } from './ButtonAtom';
+export {
+  isExternalHref,
+  normalizeUrlHref,
+  resolveLinkTarget,
+  resolvePageHref,
+  type LinkTargetProps,
+  type LinkTargetType,
+  type ResolvedLinkTarget,
+} from './link-target';
 export { BadgeAtom, type BadgeAtomProps } from './BadgeAtom';
 export {
   CardsAtom,

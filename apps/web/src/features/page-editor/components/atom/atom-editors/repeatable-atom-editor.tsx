@@ -14,7 +14,10 @@ import type {
 } from "@sme-suite/editor-content";
 import { ChevronLeft, ImageIcon, PencilLine } from "lucide-react";
 
+import { BooleanInput } from "../../prop-editor/boolean-input";
 import { DebouncedInput } from "../../prop-editor/debounced-input";
+import { LinkTypeSwitcherInput } from "../../prop-editor/link-type-switcher-input";
+import { PageSelectInput } from "../../prop-editor/page-select-input";
 import { LabeledTextarea } from "./shared";
 
 export function RepeatableItemList<TFields extends RepeatableFields>({
@@ -205,6 +208,8 @@ export function RepeatableLinkValueInputs({
     labelLabel?: string;
     hrefLabel?: string;
 }) {
+    const linkType = value?.linkType === "page" ? "page" : "url";
+
     return (
         <>
             <DebouncedInput
@@ -213,12 +218,48 @@ export function RepeatableLinkValueInputs({
                 onChange={(label) => onChange({ label })}
                 placeholder="Learn more"
             />
-            <DebouncedInput
-                label={hrefLabel}
-                value={value?.href ?? ""}
-                onChange={(href) => onChange({ href })}
-                placeholder="https://example.com"
+            <LinkTypeSwitcherInput
+                value={linkType}
+                onChange={(nextLinkType) => {
+                    if (nextLinkType === "page") {
+                        onChange({ linkType: "page" });
+                        return;
+                    }
+
+                    onChange({
+                        linkType: "url",
+                        pageId: undefined,
+                        pageSlug: undefined,
+                    });
+                }}
             />
+            {linkType === "page" ? (
+                <PageSelectInput
+                    label="Page"
+                    value={value?.pageId ?? ""}
+                    onChange={(pageId, pageSlug) => {
+                        onChange({
+                            pageId,
+                            pageSlug,
+                            href: pageSlug === "" ? "/" : `/${pageSlug}`,
+                        });
+                    }}
+                />
+            ) : (
+                <>
+                    <DebouncedInput
+                        label={hrefLabel}
+                        value={value?.href ?? ""}
+                        onChange={(href) => onChange({ href })}
+                        placeholder="https://example.com"
+                    />
+                    <BooleanInput
+                        label="Open in new tab"
+                        value={value?.openInNewTab ?? false}
+                        onChange={(openInNewTab) => onChange({ openInNewTab })}
+                    />
+                </>
+            )}
         </>
     );
 }

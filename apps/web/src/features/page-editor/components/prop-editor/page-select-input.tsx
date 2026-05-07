@@ -11,7 +11,7 @@ interface PageSelectInputProps {
 }
 
 export const PageSelectInput: React.FC<PageSelectInputProps> = ({ value, onChange, label }) => {
-    const { projectId } = useParams({ from: '/_authenticated/project/$projectId/page/$pageId' });
+    const { projectId } = useParams({ strict: false });
     const { data: pages = [], isLoading } = useProjectPages(projectId);
     const [selectedPageId, setSelectedPageId] = useState(value || '');
 

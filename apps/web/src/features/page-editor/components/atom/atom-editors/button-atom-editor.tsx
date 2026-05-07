@@ -4,6 +4,8 @@ import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function ButtonAtomEditor(props: AtomEditorProps<"button">) {
+    const linkType = props.node.props.linkType === "page" ? "page" : "url";
+
     return (
         <>
             <AtomEditorSection title="Content">
@@ -16,6 +18,40 @@ export function ButtonAtomEditor(props: AtomEditorProps<"button">) {
                             type: "text",
                             placeholder: "Get started",
                         },
+                    ]}
+                />
+            </AtomEditorSection>
+
+            <AtomEditorSection title="Destination">
+                <AtomEditorFieldList
+                    {...props}
+                    fields={[
+                        {
+                            key: "linkType",
+                            label: "Link Type",
+                            type: "link-type",
+                        },
+                        linkType === "page"
+                            ? {
+                                key: "pageId",
+                                label: "Page",
+                                type: "page-select",
+                            }
+                            : {
+                                key: "href",
+                                label: "URL",
+                                type: "text",
+                                placeholder: "https://example.com",
+                            },
+                        ...(linkType === "url"
+                            ? [
+                                {
+                                    key: "openInNewTab",
+                                    label: "Open in new tab",
+                                    type: "boolean",
+                                } as const,
+                            ]
+                            : []),
                     ]}
                 />
             </AtomEditorSection>
