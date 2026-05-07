@@ -32,6 +32,11 @@ bun run dev
 By default, the web app runs at `http://localhost:3001` and the server runs at
 `http://localhost:3000`.
 
+The server only accepts browser requests from origins listed in `CORS_ORIGIN`.
+For local development, set it to `http://localhost:3001`; if you need both a
+deployed app and the local app to call the same server, use a comma-separated
+list such as `https://jrth.dev,http://localhost:3001`.
+
 ## Database
 
 This project uses PostgreSQL with Drizzle ORM. Configure local database

@@ -1,6 +1,11 @@
 import "dotenv/config";
 import { createEnv } from "@t3-oss/env-core";
 import { z } from "zod";
+import { isOriginList } from "./origins";
+
+const originList = z.string().min(1).refine(isOriginList, {
+  message: "Expected one or more comma-separated URL origins",
+});
 
 export const env = createEnv({
   server: {
@@ -11,7 +16,7 @@ export const env = createEnv({
     STRIPE_WEBHOOK_SECRET: z.string().min(1),
     STRIPE_PRO_PRICE_ID: z.string().min(1),
     STRIPE_PRO_YEARLY_PRICE_ID: z.string().min(1),
-    CORS_ORIGIN: z.url(),
+    CORS_ORIGIN: originList,
     CLICKHOUSE_USER: z.string().min(1),
     CLICKHOUSE_PASSWORD: z.string().min(1),
     CLICKHOUSE_HOST: z.string().min(1).default("http://localhost:18123"),

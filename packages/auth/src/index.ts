@@ -6,6 +6,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { stripe } from "@better-auth/stripe";
 import Stripe from "stripe";
 import { env } from "@sme-suite/env/server"
+import { parseOriginList } from "@sme-suite/env/origins";
 
 const stripeClient = new Stripe(env.STRIPE_SECRET_KEY, {
   apiVersion: "2026-03-25.dahlia",
@@ -20,7 +21,7 @@ export const auth = betterAuth({
       ...subscriptionSchema,
     },
   }),
-  trustedOrigins: [env.CORS_ORIGIN],
+  trustedOrigins: parseOriginList(env.CORS_ORIGIN),
   emailAndPassword: {
     enabled: true,
   },
