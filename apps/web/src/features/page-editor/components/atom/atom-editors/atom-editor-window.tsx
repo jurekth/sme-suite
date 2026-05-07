@@ -2,12 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
 import { useFloatingWindowController } from "@f/page-editor/hooks/use-floating-window";
 import {
+    TEXT_ROLE_OPTIONS,
     type AtomNode,
     type AtomType,
+    type TextRole,
+    getDefaultTextSize,
     getAtomEntry,
+    isTextSizeForRole,
     isAtomNode,
 } from "@sme-suite/editor-content";
 import { Trash2, X } from "lucide-react";
@@ -133,6 +144,47 @@ export function PageEditorAtomEditorWindow() {
             return null;
         }
 
+        if (selectedAtom.atomType === "text") {
+            const textType = selectedAtom.props.as ?? "paragraph";
+
+            return (
+                <div
+                    className="min-w-0"
+                    onMouseDown={(event) => event.stopPropagation()}
+                >
+                    <Select
+                        value={textType}
+                        onValueChange={(nextRole) => {
+                            const role = nextRole as TextRole;
+                            const nextSize = isTextSizeForRole(role, selectedAtom.props.size)
+                                ? selectedAtom.props.size
+                                : getDefaultTextSize(role);
+
+                            updateAtomProps(selectedAtom.id, {
+                                as: role,
+                                size: nextSize,
+                            });
+                        }}
+                    >
+                        <SelectTrigger
+                            aria-label="Text role"
+                            size="sm"
+                            className="h-8 w-36 bg-neutral-100 text-xs font-semibold"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="start">
+                            {TEXT_ROLE_OPTIONS.map((option) => (
+                                <SelectItem key={option.value} value={option.value} className="text-xs">
+                                    {option.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            );
+        }
+
         const entry = getAtomEntry(selectedAtom.atomType);
 
         return (
@@ -141,7 +193,7 @@ export function PageEditorAtomEditorWindow() {
                 <p className="truncate text-[11px] text-neutral-500">{selectedAtom.atomType}</p>
             </div>
         );
-    }, [selectedAtom]);
+    }, [selectedAtom, updateAtomProps]);
 
     const actions = useMemo(() => {
         if (!selectedAtom) {
