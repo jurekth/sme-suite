@@ -32,6 +32,28 @@ const authMiddleware = implement(appContract)
 
 export const publicProcedure = implement(appContract).$context<Context>()
 export const protectedProcedure = publicProcedure.use(authMiddleware)
+export const ownedProjectProcedure = protectedProcedure.use(async ({ input, context, errors, next }) => {
+    if (!('FORBIDDEN' in errors)) {
+        throw new Error('Contract is missing FORBIDDEN error')
+    }
+
+    if (!input || typeof input !== "object" || !("projectId" in input)) {
+        throw new Error("ownedProjectProcedure requires input.projectId")
+    }
+
+    const ownedProject = await assertOwnedProject(
+        input.projectId as ProjectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    )
+
+    return next({
+        context: {
+            ...context,
+            project: ownedProject,
+        },
+    })
+})
 
 export async function assertOwnedProject(
     projectId: ProjectId,

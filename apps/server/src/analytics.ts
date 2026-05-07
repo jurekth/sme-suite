@@ -10,7 +10,7 @@ import {
     trackEvent as chTrackEvent,
 } from "@sme-suite/analytics";
 
-import { assertOwnedProject, protectedProcedure, publicProcedure } from "./auth";
+import { ownedProjectProcedure, publicProcedure } from "./auth";
 
 export const trackEvent = publicProcedure.analytics.trackEvent.handler(async ({ input, context }) => {
         const cfCountry = (context.headers as Headers).get("CF-IPCountry") || "";
@@ -33,17 +33,11 @@ export const trackEvent = publicProcedure.analytics.trackEvent.handler(async ({ 
         return { success: true };
     });
 
-export const getDashboardStats = protectedProcedure.analytics.getDashboardStats.handler(async ({ input, context, errors }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getDashboardStats = ownedProjectProcedure.analytics.getDashboardStats.handler(async ({ input, context }) => {
         const to = input.to ? new Date(input.to) : new Date();
         const from = input.from ? new Date(input.from) : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
         const activityFrom = new Date(Math.max(from.getTime(), to.getTime() - 30 * 24 * 60 * 60 * 1000));
-        const projectId = ownedProject.id;
+        const projectId = context.project.id;
 
         const [kpiData, trafficData, activityData, sourcesData, pagesData, deviceData, countriesData, activeVisitors] = await Promise.all([
             chGetStats(projectId, from, to),

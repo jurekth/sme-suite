@@ -14,7 +14,7 @@ import { env } from "@sme-suite/env/server";
 import { MediaIdSchema, ProjectIdSchema } from "@sme-suite/domain";
 import { and, count, desc, eq } from "drizzle-orm";
 
-import { assertOwnedProject, protectedProcedure } from "./auth";
+import { ownedProjectProcedure } from "./auth";
 import { getOptimizedImageUrl } from "./imgproxy";
 import {
     checkFileExists,
@@ -36,17 +36,11 @@ function transformMediaResponse<T extends { id: string; projectId: string }>(
     };
 }
 
-export const requestMediaUrl = protectedProcedure.media.requestMediaUrl.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const requestMediaUrl = ownedProjectProcedure.media.requestMediaUrl.handler(async ({ input, errors, context }) => {
         const existingMedia = await db.query.media.findFirst({
             where: and(
                 eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
+                eq(media.projectId, context.project.id),
             ),
         });
 
@@ -68,13 +62,7 @@ export const requestMediaUrl = protectedProcedure.media.requestMediaUrl.handler(
         return { url };
     });
 
-export const requestUploadUrl = protectedProcedure.media.requestUploadUrl.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const requestUploadUrl = ownedProjectProcedure.media.requestUploadUrl.handler(async ({ input, errors, context }) => {
         const validation = validateFile(input.mimeType, input.size);
         if (!validation.valid) {
             if (validation.error.includes("type")) {
@@ -84,11 +72,11 @@ export const requestUploadUrl = protectedProcedure.media.requestUploadUrl.handle
             throw errors.FILE_TOO_LARGE();
         }
 
-        const s3Key = generateS3Key(ownedProject.id, input.filename);
+        const s3Key = generateS3Key(context.project.id, input.filename);
         const mediaType = getMediaType(input.mimeType);
 
         const [newMedia] = await db.insert(media).values({
-            projectId: ownedProject.id,
+            projectId: context.project.id,
             filename: s3Key.split("/").pop()!,
             originalFilename: input.filename,
             mimeType: input.mimeType,
@@ -118,17 +106,11 @@ export const requestUploadUrl = protectedProcedure.media.requestUploadUrl.handle
         };
     });
 
-export const confirmUpload = protectedProcedure.media.confirmUpload.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const confirmUpload = ownedProjectProcedure.media.confirmUpload.handler(async ({ input, errors, context }) => {
         const existingMedia = await db.query.media.findFirst({
             where: and(
                 eq(media.id, input.mediaId),
-                eq(media.projectId, ownedProject.id),
+                eq(media.projectId, context.project.id),
             ),
         });
 
@@ -143,7 +125,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload.handler(asyn
                 .where(
                     and(
                         eq(media.id, input.mediaId),
-                        eq(media.projectId, ownedProject.id),
+                        eq(media.projectId, context.project.id),
                     ),
                 );
 
@@ -161,7 +143,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload.handler(asyn
             .where(
                 and(
                     eq(media.id, input.mediaId),
-                    eq(media.projectId, ownedProject.id),
+                    eq(media.projectId, context.project.id),
                 ),
             )
             .returning();
@@ -173,15 +155,9 @@ export const confirmUpload = protectedProcedure.media.confirmUpload.handler(asyn
         return transformMediaResponse(updatedMedia);
     });
 
-export const getAllMedia = protectedProcedure.media.getAll.handler(async ({ input, context, errors }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getAllMedia = ownedProjectProcedure.media.getAll.handler(async ({ input, context }) => {
         const conditions = [
-            eq(media.projectId, ownedProject.id),
+            eq(media.projectId, context.project.id),
             eq(media.status, "uploaded"),
         ];
 
@@ -207,17 +183,11 @@ export const getAllMedia = protectedProcedure.media.getAll.handler(async ({ inpu
         };
     });
 
-export const getOneMedia = protectedProcedure.media.getOne.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getOneMedia = ownedProjectProcedure.media.getOne.handler(async ({ input, errors, context }) => {
         const foundMedia = await db.query.media.findFirst({
             where: and(
                 eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
+                eq(media.projectId, context.project.id),
             ),
         });
 
@@ -228,13 +198,7 @@ export const getOneMedia = protectedProcedure.media.getOne.handler(async ({ inpu
         return transformMediaResponse(foundMedia);
     });
 
-export const updateMedia = protectedProcedure.media.update.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const updateMedia = ownedProjectProcedure.media.update.handler(async ({ input, errors, context }) => {
         const [updatedMedia] = await db.update(media)
             .set({
                 alt: input.alt ?? null,
@@ -243,7 +207,7 @@ export const updateMedia = protectedProcedure.media.update.handler(async ({ inpu
             .where(
                 and(
                     eq(media.id, input.id),
-                    eq(media.projectId, ownedProject.id),
+                    eq(media.projectId, context.project.id),
                 ),
             )
             .returning();
@@ -255,17 +219,11 @@ export const updateMedia = protectedProcedure.media.update.handler(async ({ inpu
         return transformMediaResponse(updatedMedia);
     });
 
-export const deleteMedia = protectedProcedure.media.delete.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const deleteMedia = ownedProjectProcedure.media.delete.handler(async ({ input, errors, context }) => {
         const existingMedia = await db.query.media.findFirst({
             where: and(
                 eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
+                eq(media.projectId, context.project.id),
             ),
         });
 
@@ -282,7 +240,7 @@ export const deleteMedia = protectedProcedure.media.delete.handler(async ({ inpu
         await db.delete(media).where(
             and(
                 eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
+                eq(media.projectId, context.project.id),
             ),
         );
 

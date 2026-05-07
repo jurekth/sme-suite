@@ -2,33 +2,21 @@ import { db } from "@sme-suite/db";
 import { blogPost } from "@sme-suite/db/schema/blog";
 import { and, desc, eq } from "drizzle-orm";
 
-import { assertOwnedProject, protectedProcedure } from "./auth";
+import { ownedProjectProcedure } from "./auth";
 
-export const getAllBlogPosts = protectedProcedure.blog.getAll.handler(async ({ input, context, errors }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getAllBlogPosts = ownedProjectProcedure.blog.getAll.handler(async ({ context }) => {
         return await db
             .select()
             .from(blogPost)
-            .where(eq(blogPost.projectId, ownedProject.id))
+            .where(eq(blogPost.projectId, context.project.id))
             .orderBy(desc(blogPost.updatedAt), desc(blogPost.createdAt));
     });
 
-export const getOneBlogPost = protectedProcedure.blog.getOne.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getOneBlogPost = ownedProjectProcedure.blog.getOne.handler(async ({ input, errors, context }) => {
         const foundPost = await db.query.blogPost.findFirst({
             where: and(
                 eq(blogPost.id, input.id),
-                eq(blogPost.projectId, ownedProject.id),
+                eq(blogPost.projectId, context.project.id),
             ),
         });
 
@@ -39,15 +27,9 @@ export const getOneBlogPost = protectedProcedure.blog.getOne.handler(async ({ in
         return foundPost;
     });
 
-export const createBlogPost = protectedProcedure.blog.create.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const createBlogPost = ownedProjectProcedure.blog.create.handler(async ({ input, errors, context }) => {
         const created = await db.insert(blogPost).values({
-            projectId: ownedProject.id,
+            projectId: context.project.id,
             title: input.title,
             slug: input.slug,
             excerpt: "",
@@ -62,13 +44,7 @@ export const createBlogPost = protectedProcedure.blog.create.handler(async ({ in
         return created[0];
     });
 
-export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const updateBlogPost = ownedProjectProcedure.blog.update.handler(async ({ input, errors, context }) => {
         const updated = await db.update(blogPost)
             .set({
                 title: input.title,
@@ -82,7 +58,7 @@ export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ in
             .where(
                 and(
                     eq(blogPost.id, input.id),
-                    eq(blogPost.projectId, ownedProject.id),
+                    eq(blogPost.projectId, context.project.id),
                 ),
             )
             .returning();
@@ -94,18 +70,12 @@ export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ in
         return updated[0];
     });
 
-export const deleteBlogPost = protectedProcedure.blog.delete.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const deleteBlogPost = ownedProjectProcedure.blog.delete.handler(async ({ input, errors, context }) => {
         const deleted = await db.delete(blogPost)
             .where(
                 and(
                     eq(blogPost.id, input.id),
-                    eq(blogPost.projectId, ownedProject.id),
+                    eq(blogPost.projectId, context.project.id),
                 ),
             )
             .returning();
