@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   buildAiGenerationResponseSchema,
+  flattenAiGeneratedSections,
   flattenAiGeneratedWebsite,
   getAiGenerationSectionManifest,
   type AiGeneratedWebsite,
@@ -38,11 +39,18 @@ describe("page generation schema", () => {
     expect(manifest.map((section) => section.variantId)).toContain("hero-centered");
     expect(manifest.map((section) => section.variantId)).toContain("features-cards");
     expect(variantEnum).toEqual(manifest.map((section) => section.variantId));
+
+    const required = schema.required;
+    expect(required).toContain("header");
+    expect(required).toContain("footer");
+    expect(required).toContain("sections");
+    expect(required).toContain("branding");
   });
 
   test("compiles an AI page plan into canonical section and atom nodes", () => {
-    const page = flattenAiGeneratedWebsite({
+    const result = flattenAiGeneratedWebsite({
       branding,
+      header: null,
       sections: [
         {
           variantId: "hero-centered",
@@ -89,7 +97,10 @@ describe("page generation schema", () => {
           },
         },
       ],
+      footer: null,
     });
+
+    const page = result.page;
 
     expect(page.rootOrder).toHaveLength(2);
 
@@ -129,8 +140,9 @@ describe("page generation schema", () => {
   });
 
   test("drops atoms that are not accepted by a slot", () => {
-    const page = flattenAiGeneratedWebsite({
+    const result = flattenAiGeneratedWebsite({
       branding,
+      header: null,
       sections: [
         {
           variantId: "hero-centered",
@@ -143,17 +155,88 @@ describe("page generation schema", () => {
           },
         },
       ],
+      footer: null,
     });
 
-    const hero = page.nodes[page.rootOrder[0]!];
+    const hero = result.page.nodes[result.page.rootOrder[0]!];
     if (hero?.type !== "section") {
       throw new Error("Expected hero section");
     }
 
     expect(hero.slots.content).toHaveLength(1);
-    expect(page.nodes[hero.slots.content![0]!]).toMatchObject({
+    expect(result.page.nodes[hero.slots.content![0]!]).toMatchObject({
       type: "atom",
       atomType: "text",
+    });
+  });
+
+  test("flattens header and footer sections separately", () => {
+    const result = flattenAiGeneratedWebsite({
+      branding,
+      header: [
+        {
+          variantId: "navbar-centered",
+          props: {},
+          slots: {
+            logo: [{ atomType: "logo", props: { text: "Test Biz" } }],
+            links: [
+              { atomType: "link", props: { label: "Home", href: "#" } },
+            ],
+            actions: [],
+          },
+        },
+      ],
+      sections: [
+        {
+          variantId: "hero-centered",
+          props: {},
+          slots: {
+            content: [{ atomType: "text", props: { content: "Hello" } }],
+            actions: [],
+          },
+        },
+      ],
+      footer: [
+        {
+          variantId: "footer-simple",
+          props: {},
+          slots: {
+            brand: [{ atomType: "logo", props: { text: "Test Biz" } }],
+            description: [],
+            links: [],
+            legal: [{ atomType: "text", props: { content: "© 2025" } }],
+            utilityLinks: [],
+          },
+        },
+      ],
+    });
+
+    expect(result.header).not.toBeNull();
+    expect(result.header!.rootOrder).toHaveLength(1);
+    expect(result.footer).not.toBeNull();
+    expect(result.footer!.rootOrder).toHaveLength(1);
+    expect(result.page.rootOrder).toHaveLength(1);
+  });
+
+  test("flattenAiGeneratedSections works independently", () => {
+    const flat = flattenAiGeneratedSections([
+      {
+        variantId: "hero-centered",
+        props: {},
+        slots: {
+          content: [
+            { atomType: "text", props: { content: "Header hero", as: "heading" } },
+          ],
+          actions: [],
+        },
+      },
+    ]);
+
+    expect(flat.rootOrder).toHaveLength(1);
+    const heroId = flat.rootOrder[0]!;
+    expect(flat.nodes[heroId]).toMatchObject({
+      type: "section",
+      variantId: "hero-centered",
     });
   });
 });

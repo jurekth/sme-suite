@@ -55,7 +55,9 @@ export interface AiGeneratedSection {
 
 export interface AiGeneratedWebsite {
   branding: AiGeneratedBranding;
+  header: AiGeneratedSection[] | null;
   sections: AiGeneratedSection[];
+  footer: AiGeneratedSection[] | null;
 }
 
 export interface AiGenerationSlotManifest {
@@ -184,85 +186,36 @@ export function buildAiGenerationSectionGuide(): string {
     .join("\n\n");
 }
 
-export function buildAiGenerationResponseSchema() {
+function buildSectionArraySchema(description: string) {
   const variantIds = getAiGenerationSectionManifest().map((section) => section.variantId);
-
   return {
-    type: "object",
-    additionalProperties: false,
-    required: ["sections", "branding"],
-    properties: {
-      branding: {
-        type: "object",
-        additionalProperties: false,
-        required: ["colors", "typography", "borderRadius", "buttonStyle", "spacing"],
-        properties: {
-          colors: {
-            type: "object",
-            additionalProperties: false,
-            required: ["primary", "secondary", "accent", "background", "foreground"],
-            properties: {
-              primary: { type: "string", description: "Brand primary hex, e.g. '#2563eb'." },
-              secondary: { type: "string", description: "Brand secondary hex, e.g. '#64748b'." },
-              accent: { type: "string", description: "Brand accent hex, e.g. '#f59e0b'." },
-              background: { type: "string", description: "Page background hex." },
-              foreground: { type: "string", description: "Main text hex." },
-            },
-          },
-          typography: {
-            type: "object",
-            additionalProperties: false,
-            required: ["headingFont", "bodyFont", "baseSize", "typeScale"],
-            properties: {
-              headingFont: { type: "string", enum: ALLOWED_HEADING_FONTS },
-              bodyFont: { type: "string", enum: ALLOWED_BODY_FONTS },
-              baseSize: { type: "number" },
-              typeScale: { type: "string", enum: ALLOWED_TYPE_SCALES },
-            },
-          },
-          borderRadius: { type: "string" },
-          buttonStyle: { type: "string", enum: ALLOWED_BUTTON_STYLES },
-          spacing: {
-            type: "object",
-            additionalProperties: false,
-            required: ["containerPadding", "sectionGap"],
-            properties: {
-              containerPadding: { type: "string" },
-              sectionGap: { type: "string" },
-            },
-          },
+    type: "array" as const,
+    description,
+    items: {
+      type: "object" as const,
+      additionalProperties: false,
+      required: ["variantId", "props", "slots"] as const,
+      properties: {
+        variantId: { type: "string" as const, enum: variantIds },
+        props: {
+          type: "object" as const,
+          description: "Section props. Use {} when no custom section props are needed.",
+          additionalProperties: true,
         },
-      },
-      sections: {
-        type: "array",
-        description: "Ordered page sections from top to bottom.",
-        items: {
-          type: "object",
-          additionalProperties: false,
-          required: ["variantId", "props", "slots"],
-          properties: {
-            variantId: { type: "string", enum: variantIds },
-            props: {
-              type: "object",
-              description: "Section props. Use {} when no custom section props are needed.",
-              additionalProperties: true,
-            },
-            slots: {
-              type: "object",
-              description: "Map of slot name to atom entries.",
-              additionalProperties: {
-                type: "array",
-                items: {
-                  type: "object",
-                  additionalProperties: false,
-                  required: ["atomType", "props"],
-                  properties: {
-                    atomType: { type: "string", enum: ATOM_TYPES },
-                    props: {
-                      type: "object",
-                      additionalProperties: true,
-                    },
-                  },
+        slots: {
+          type: "object" as const,
+          description: "Map of slot name to atom entries.",
+          additionalProperties: {
+            type: "array" as const,
+            items: {
+              type: "object" as const,
+              additionalProperties: false,
+              required: ["atomType", "props"] as const,
+              properties: {
+                atomType: { type: "string" as const, enum: ATOM_TYPES },
+                props: {
+                  type: "object" as const,
+                  additionalProperties: true,
                 },
               },
             },
@@ -270,7 +223,61 @@ export function buildAiGenerationResponseSchema() {
         },
       },
     },
-  } as const;
+  };
+}
+
+export function buildAiGenerationResponseSchema() {
+  return {
+    type: "object" as const,
+    additionalProperties: false,
+    required: ["sections", "branding", "header", "footer"] as const,
+    properties: {
+      branding: {
+        type: "object" as const,
+        additionalProperties: false,
+        required: ["colors", "typography", "borderRadius", "buttonStyle", "spacing"] as const,
+        properties: {
+          colors: {
+            type: "object" as const,
+            additionalProperties: false,
+            required: ["primary", "secondary", "accent", "background", "foreground"] as const,
+            properties: {
+              primary: { type: "string" as const, description: "Brand primary hex, e.g. '#2563eb'." },
+              secondary: { type: "string" as const, description: "Brand secondary hex, e.g. '#64748b'." },
+              accent: { type: "string" as const, description: "Brand accent hex, e.g. '#f59e0b'." },
+              background: { type: "string" as const, description: "Page background hex." },
+              foreground: { type: "string" as const, description: "Main text hex." },
+            },
+          },
+          typography: {
+            type: "object" as const,
+            additionalProperties: false,
+            required: ["headingFont", "bodyFont", "baseSize", "typeScale"] as const,
+            properties: {
+              headingFont: { type: "string" as const, enum: ALLOWED_HEADING_FONTS },
+              bodyFont: { type: "string" as const, enum: ALLOWED_BODY_FONTS },
+              baseSize: { type: "number" as const },
+              typeScale: { type: "string" as const, enum: ALLOWED_TYPE_SCALES },
+            },
+          },
+          borderRadius: { type: "string" as const },
+          buttonStyle: { type: "string" as const, enum: ALLOWED_BUTTON_STYLES },
+          spacing: {
+            type: "object" as const,
+            additionalProperties: false,
+            required: ["containerPadding", "sectionGap"] as const,
+            properties: {
+              containerPadding: { type: "string" as const },
+              sectionGap: { type: "string" as const },
+            },
+          },
+        },
+      },
+      header: buildSectionArraySchema("Site header sections. Typically a single navbar-centered section with logo, navigation links, and a CTA button."),
+      sections: buildSectionArraySchema("Ordered page sections from top to bottom."),
+      footer: buildSectionArraySchema("Site footer sections. Typically a single footer-simple section with brand, description, links, and legal copy."),
+    },
+  };
 }
 
 export function sanitizeAiGeneratedBranding(raw: AiGeneratedBranding | undefined): Partial<DefinitionBranding> {
@@ -512,11 +519,11 @@ function sanitizeSectionProps(variantId: DefinitionSectionVariantId, rawProps: u
   };
 }
 
-export function flattenAiGeneratedWebsite(website: AiGeneratedWebsite): FlatPageData {
+export function flattenAiGeneratedSections(rawSections: AiGeneratedSection[]): FlatPageData {
   const rootOrder: string[] = [];
   const nodes: Record<string, DefinitionBuilderNode> = {};
 
-  for (const sectionData of website.sections ?? []) {
+  for (const sectionData of rawSections) {
     if (!isRecord(sectionData)) {
       continue;
     }
@@ -565,6 +572,21 @@ export function flattenAiGeneratedWebsite(website: AiGeneratedWebsite): FlatPage
   }
 
   return { rootOrder, nodes };
+}
+
+export function flattenAiGeneratedWebsite(website: AiGeneratedWebsite): {
+  page: FlatPageData;
+  header: FlatPageData | null;
+  footer: FlatPageData | null;
+} {
+  const headerSections = Array.isArray(website.header) ? website.header : [];
+  const footerSections = Array.isArray(website.footer) ? website.footer : [];
+
+  return {
+    page: flattenAiGeneratedSections(website.sections ?? []),
+    header: headerSections.length > 0 ? flattenAiGeneratedSections(headerSections) : null,
+    footer: footerSections.length > 0 ? flattenAiGeneratedSections(footerSections) : null,
+  };
 }
 
 function stripCodeFence(raw: string): string {

@@ -96,9 +96,17 @@ const generatePage = authorizedContractBase
             rootOrder: z.array(z.string()),
             nodes: z.record(z.string(), z.unknown()),
         }),
+        generatedHeader: z.object({
+            rootOrder: z.array(z.string()),
+            nodes: z.record(z.string(), z.unknown()),
+        }).nullable(),
+        generatedFooter: z.object({
+            rootOrder: z.array(z.string()),
+            nodes: z.record(z.string(), z.unknown()),
+        }).nullable(),
         generatedBranding: z.record(z.string(), z.unknown()),
         nested: z.unknown(),
-        promptVersion: z.literal(4),
+        promptVersion: z.literal(5),
     }))
 
 const deletePage = authorizedContractBase

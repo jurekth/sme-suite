@@ -1,5 +1,6 @@
 import { db } from "@sme-suite/db";
 import { page } from "@sme-suite/db/schema/project";
+import { siteLayout, type SiteLayoutSlot } from "@sme-suite/db/schema/project";
 import { and, eq } from "drizzle-orm";
 
 import { assertOwnedProject, protectedProcedure } from "./auth";
@@ -180,9 +181,54 @@ export const generatePage = protectedProcedure.page.generate.handler(async ({ in
                 throw errors.NOT_FOUND();
             }
 
+            let generatedHeader = generation.generatedHeader;
+            let generatedFooter = generation.generatedFooter;
+
+            if (generatedHeader) {
+                const [upsertedHeader] = await db
+                    .insert(siteLayout)
+                    .values({
+                        projectId: ownedProject.id,
+                        slot: "header" as SiteLayoutSlot,
+                        content: generatedHeader,
+                        updatedAt: new Date(),
+                    })
+                    .onConflictDoUpdate({
+                        target: [siteLayout.projectId, siteLayout.slot],
+                        set: {
+                            content: generatedHeader,
+                            updatedAt: new Date(),
+                        },
+                    })
+                    .returning();
+                generatedHeader = (upsertedHeader?.content ?? generatedHeader) as typeof generatedHeader;
+            }
+
+            if (generatedFooter) {
+                const [upsertedFooter] = await db
+                    .insert(siteLayout)
+                    .values({
+                        projectId: ownedProject.id,
+                        slot: "footer" as SiteLayoutSlot,
+                        content: generatedFooter,
+                        updatedAt: new Date(),
+                    })
+                    .onConflictDoUpdate({
+                        target: [siteLayout.projectId, siteLayout.slot],
+                        set: {
+                            content: generatedFooter,
+                            updatedAt: new Date(),
+                        },
+                    })
+                    .returning();
+                generatedFooter = (upsertedFooter?.content ?? generatedFooter) as typeof generatedFooter;
+            }
+
             return {
                 page: updated[0],
                 generatedPage: generation.generatedPage,
+                generatedHeader,
+                generatedFooter,
                 generatedBranding: generation.generatedBranding,
                 nested: generation.nested,
                 promptVersion: generation.promptVersion,

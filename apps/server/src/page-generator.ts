@@ -10,7 +10,7 @@ import {
   type AiGeneratedWebsite,
 } from "./page-generation-schema";
 
-export const PAGE_GENERATION_PROMPT_VERSION = 4 as const;
+export const PAGE_GENERATION_PROMPT_VERSION = 5 as const;
 
 interface PageGenerationContext {
   projectName: string;
@@ -29,7 +29,7 @@ function buildMasterPrompt(): string {
     "Return raw JSON only.",
     "Do not wrap the response in markdown code fences.",
     "Do not add commentary before or after the JSON.",
-    "Use this shape exactly: { \"branding\": { \"colors\": { \"primary\": hex, \"secondary\": hex, \"accent\": hex, \"background\": hex, \"foreground\": hex }, \"typography\": { \"headingFont\": string, \"bodyFont\": string, \"baseSize\": number, \"typeScale\": string }, \"borderRadius\": string, \"buttonStyle\": string, \"spacing\": { \"containerPadding\": string, \"sectionGap\": string } }, \"sections\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ] }.",
+    "Use this shape exactly: { \"branding\": { \"colors\": { \"primary\": hex, \"secondary\": hex, \"accent\": hex, \"background\": hex, \"foreground\": hex }, \"typography\": { \"headingFont\": string, \"bodyFont\": string, \"baseSize\": number, \"typeScale\": string }, \"borderRadius\": string, \"buttonStyle\": string, \"spacing\": { \"containerPadding\": string, \"sectionGap\": string } }, \"header\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"sections\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"footer\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ] }.",
     "Do not generate ids, uuids, parent ids, node references, or flat node maps.",
     "Never invent unsupported section variants, slot names, atom types, or raw media URLs.",
     "",
@@ -43,7 +43,11 @@ function buildMasterPrompt(): string {
     "- spacing.sectionGap is typically '4rem'; spacing.containerPadding is typically '2rem'.",
     "",
     "PAGE RULES:",
-    "Prefer a clean small-business page structure with 4 to 7 sections.",
+    "Generate exactly three top-level keys: header (site navigation), sections (page body), and footer (site footer).",
+    "header should be exactly one navbar-centered section with logo, navigation links, and optionally a CTA button.",
+    "footer should be exactly one footer-simple section with brand, description, links, and legal copy.",
+    "sections should contain 3 to 5 content sections (heroes, features, testimonials, media, etc.) — never include a navbar or footer here.",
+    "Prefer a clean small-business page structure.",
     "Use concise, specific copy for a real business, not generic startup filler.",
     "Write all user-facing text in the same language as the business brief.",
     "Images and self-hosted videos must reference existing uploaded media by mediaId.",
@@ -67,7 +71,7 @@ function buildMasterPrompt(): string {
         buttonStyle: "gradient",
         spacing: { containerPadding: "2rem", sectionGap: "4rem" },
       },
-      sections: [
+      header: [
         {
           variantId: "navbar-centered",
           props: {},
@@ -81,6 +85,8 @@ function buildMasterPrompt(): string {
             actions: [{ atomType: "button", props: { label: "Call Now", href: "tel:+15551234567", variant: "primary" } }],
           },
         },
+      ],
+      sections: [
         {
           variantId: "hero-split",
           props: {},
@@ -140,6 +146,22 @@ function buildMasterPrompt(): string {
           },
         },
       ],
+      footer: [
+        {
+          variantId: "footer-simple",
+          props: {},
+          slots: {
+            brand: [{ atomType: "logo", props: { text: "Northwind Plumbing", type: "Text", size: "Base" } }],
+            description: [{ atomType: "text", props: { content: "Licensed plumbers serving Northwind since 2005.", as: "paragraph", size: "SM" } }],
+            links: [
+              { atomType: "link", props: { label: "Services", href: "#services" } },
+              { atomType: "link", props: { label: "Reviews", href: "#reviews" } },
+              { atomType: "link", props: { label: "Contact", href: "#contact" } },
+            ],
+            legal: [{ atomType: "text", props: { content: "© 2025 Northwind Plumbing. All rights reserved.", as: "paragraph", size: "SM" } }],
+          },
+        },
+      ],
     }),
   ].join("\n");
 }
@@ -161,7 +183,9 @@ function buildUserPrompt(context: PageGenerationContext): string {
 
 export async function generateWebsitePage(context: PageGenerationContext): Promise<{
   nested: AiGeneratedWebsite;
-  generatedPage: ReturnType<typeof flattenAiGeneratedWebsite>;
+  generatedPage: ReturnType<typeof flattenAiGeneratedWebsite>["page"];
+  generatedHeader: ReturnType<typeof flattenAiGeneratedWebsite>["header"];
+  generatedFooter: ReturnType<typeof flattenAiGeneratedWebsite>["footer"];
   generatedBranding: ReturnType<typeof sanitizeAiGeneratedBranding>;
   promptVersion: typeof PAGE_GENERATION_PROMPT_VERSION;
 }> {
@@ -204,7 +228,7 @@ export async function generateWebsitePage(context: PageGenerationContext): Promi
   console.log("[page.generate] raw-model-response", rawMessage);
 
   const nested = parseAiGeneratedWebsite(rawMessage);
-  const generatedPage = flattenAiGeneratedWebsite(nested);
+  const { page: generatedPage, header: generatedHeader, footer: generatedFooter } = flattenAiGeneratedWebsite(nested);
   const generatedBranding = sanitizeAiGeneratedBranding(nested.branding);
 
   if (generatedPage.rootOrder.length === 0) {
@@ -214,6 +238,8 @@ export async function generateWebsitePage(context: PageGenerationContext): Promi
   return {
     nested,
     generatedPage,
+    generatedHeader,
+    generatedFooter,
     generatedBranding,
     promptVersion: PAGE_GENERATION_PROMPT_VERSION,
   };

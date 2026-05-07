@@ -44,7 +44,10 @@ import { useProject } from "@/hooks/use-project";
 import { orpc, queryClient } from "@/utils/orpc";
 import { useBuilderStore, useTemporalStore } from "../lib/store";
 import type { Branding, BuilderNode } from "../lib/types";
-import type { EditorDocumentScope, SaveStatus } from "../hooks/use-editor-document-persistence";
+import type {
+  EditorDocumentScope,
+  SaveStatus,
+} from "../hooks/use-editor-document-persistence";
 
 type ViewportMode = "desktop" | "tablet" | "mobile";
 
@@ -58,10 +61,10 @@ const viewportOptions: Array<{
   label: string;
   value: ViewportMode;
 }> = [
-    { icon: Monitor, label: "Desktop", value: "desktop" },
-    { icon: Tablet, label: "Tablet", value: "tablet" },
-    { icon: Smartphone, label: "Mobile", value: "mobile" },
-  ];
+  { icon: Monitor, label: "Desktop", value: "desktop" },
+  { icon: Tablet, label: "Tablet", value: "tablet" },
+  { icon: Smartphone, label: "Mobile", value: "mobile" },
+];
 
 export const MiddleToolbar = ({
   viewportMode,
@@ -119,10 +122,7 @@ export const MiddleToolbar = ({
         </SelectTrigger>
         <SelectContent>
           {viewportOptions.map(({ icon: Icon, label, value }) => (
-            <SelectItem
-              key={value}
-              value={value}
-            >
+            <SelectItem key={value} value={value}>
               <Icon className="h-3.5 w-3.5" />
               <span>{label}</span>
             </SelectItem>
@@ -154,7 +154,10 @@ interface SaveStatusIndicatorProps {
   onSave: () => void;
 }
 
-const saveStatusContent: Record<SaveStatus, { label: string; tooltip: string }> = {
+const saveStatusContent: Record<
+  SaveStatus,
+  { label: string; tooltip: string }
+> = {
   idle: {
     label: "Saved",
     tooltip: "All changes are saved",
@@ -198,7 +201,9 @@ const SaveStatusIndicator = ({
           disabled={!canSave || saving}
           onClick={onSave}
         >
-          <Icon className={saving ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
+          <Icon
+            className={saving ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
+          />
           <span className="hidden sm:inline">{content.label}</span>
         </Button>
       </TooltipTrigger>
@@ -251,7 +256,10 @@ export const RightToolbar = ({
         result.generatedPage.nodes as Record<string, BuilderNode>,
         result.generatedPage.rootOrder,
       );
-      if (result.generatedBranding && Object.keys(result.generatedBranding).length > 0) {
+      if (
+        result.generatedBranding &&
+        Object.keys(result.generatedBranding).length > 0
+      ) {
         setBranding(result.generatedBranding as Partial<Branding>);
       }
       queryClient.setQueryData(
@@ -260,6 +268,13 @@ export const RightToolbar = ({
         }),
         result.page,
       );
+      if (result.generatedHeader ?? result.generatedFooter) {
+        queryClient.invalidateQueries({
+          queryKey: orpc.siteLayout.getAll.key({
+            input: { projectId: project.id },
+          }),
+        });
+      }
       setGenerationPrompt("");
       setIsGenerateOpen(false);
       toast.success("Page generated with AI");
@@ -270,17 +285,18 @@ export const RightToolbar = ({
   });
 
   const handleCopyState = async () => {
-    const content = documentScope === "page"
-      ? {
-        page: {
-          rootOrder,
-          nodes,
-        },
-      }
-      : {
-        rootOrder,
-        nodes,
-      };
+    const content =
+      documentScope === "page"
+        ? {
+            page: {
+              rootOrder,
+              nodes,
+            },
+          }
+        : {
+            rootOrder,
+            nodes,
+          };
 
     try {
       await navigator.clipboard.writeText(JSON.stringify(content, null, 2));
@@ -315,22 +331,25 @@ export const RightToolbar = ({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="secondary" className="h-8 gap-2"
+                variant="secondary"
+                className="h-8 gap-2"
                 onClick={() => setIsGenerateOpen(true)}
               >
                 <Sparkles className="h-4 w-4" />
                 <span className="hidden sm:inline">Generate</span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom">Generate this page with AI</TooltipContent>
+            <TooltipContent side="bottom">
+              Generate this page with AI
+            </TooltipContent>
           </Tooltip>
 
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Generate Page</DialogTitle>
               <DialogDescription>
-                Describe the business, offer, audience, and tone. This replaces the
-                current page layout with AI-generated sections.
+                Describe the business, offer, audience, and tone. This replaces
+                the current page layout with AI-generated sections.
               </DialogDescription>
             </DialogHeader>
 
@@ -355,7 +374,10 @@ export const RightToolbar = ({
               </Button>
               <Button
                 onClick={handleGenerate}
-                disabled={generateMutation.isPending || generationPrompt.trim().length < 20}
+                disabled={
+                  generateMutation.isPending ||
+                  generationPrompt.trim().length < 20
+                }
               >
                 {generateMutation.isPending ? (
                   <>
@@ -374,8 +396,7 @@ export const RightToolbar = ({
         </Dialog>
       ) : null}
 
-
-      <Button asChild variant="secondary" className="h-8 gap-2">
+      {/*<Button asChild variant="secondary" className="h-8 gap-2">
         {page.slug ? (
           <Link
             to={previewTo}
@@ -386,29 +407,29 @@ export const RightToolbar = ({
             <span className="hidden sm:inline">Preview</span>
           </Link>
         ) : (
-          <Link to={previewTo} params={{ projectId: project.id }} target="_blank">
+          <Link
+            to={previewTo}
+            params={{ projectId: project.id }}
+            target="_blank"
+          >
             <Eye className="h-4 w-4" />
             <span className="hidden sm:inline">Preview</span>
           </Link>
         )}
-      </Button>
+      </Button>*/}
 
-
-
-      <Button
+      {/*<Button
         variant="secondary"
         className="h-8 gap-2"
         onClick={handleCopyState}
       >
         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         <span className="hidden sm:inline">Copy State</span>
-      </Button>
+      </Button>*/}
 
       <Button variant="blue" size="sm" className="h-8 gap-2">
         <Rocket className="h-3 w-3" /> <span>Publish</span>
       </Button>
-
-
     </div>
   );
 };
