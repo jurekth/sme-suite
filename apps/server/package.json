@@ -25,6 +25,7 @@
     "@sme-suite/auth": "workspace:*",
     "@sme-suite/db": "workspace:*",
     "@sme-suite/domain": "workspace:*",
+    "@sme-suite/editor-content": "workspace:*",
     "@sme-suite/env": "workspace:*",
     "@sme-suite/media": "workspace:*",
     "@tanstack/ai": "^0.10.3",
