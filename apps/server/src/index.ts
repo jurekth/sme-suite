@@ -11,7 +11,6 @@ import { user } from "@sme-suite/db/schema/auth";
 import { subscription as subscriptionTable } from "@sme-suite/db/schema/subscription";
 import { type UserId } from "@sme-suite/domain";
 import { env } from "@sme-suite/env/server";
-import { parseOriginList } from "@sme-suite/env/origins";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
@@ -155,14 +154,17 @@ function serializeSubscription(customerId: string, stripeSubscription: Stripe.Su
 }
 
 const app = new Hono();
-const corsOrigins = parseOriginList(env.CORS_ORIGIN);
-const primaryCorsOrigin = corsOrigins[0]!;
 
 app.use(logger());
 app.use(
   "/*",
   cors({
-    origin: corsOrigins,
+    origin: (origin) => {
+      if (!origin) return env.CORS_ORIGIN.split(",")[0];
+      const allowedOrigins = env.CORS_ORIGIN.split(",").map(o => o.trim());
+      if (allowedOrigins.includes(origin)) return origin;
+      return allowedOrigins[0];
+    },
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowHeaders: ["Content-Type", "Authorization", "x-return-url"],
     credentials: true,
@@ -247,7 +249,7 @@ app.post("/api/stripe/billing-portal", async (c) => {
 
     const portal = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: body.returnUrl || primaryCorsOrigin,
+      return_url: body.returnUrl || env.CORS_ORIGIN,
     });
 
     return c.json({ url: portal.url });

@@ -6,8 +6,7 @@
   "exports": {
     "./server": "./src/server.ts",
     "./web": "./src/web.ts",
-    "./renderer": "./src/renderer.ts",
-    "./origins": "./src/origins.ts"
+    "./renderer": "./src/renderer.ts"
   },
   "dependencies": {
     "zod": "catalog:",
