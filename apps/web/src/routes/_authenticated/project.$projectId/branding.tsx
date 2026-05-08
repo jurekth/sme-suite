@@ -27,11 +27,6 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { useProject } from "@/hooks/use-project"
 import { orpc, queryClient } from "@/utils/orpc"
-import {
-  DEFAULT_BRANDING,
-  mergeBrandingWithDefaults,
-} from "@sme-suite/editor-content"
-import type { Branding, TypeScaleRatio, ButtonStyle } from "@sme-suite/editor-content"
 
 export const Route = createFileRoute("/_authenticated/project/$projectId/branding")({
   component: BrandingPage,
@@ -61,15 +56,4 @@ function BrandingPage() {
       </div>
     </SiteWrapper>
   )
-}
-
-function buttonStyleLabel(style: ButtonStyle): string {
-  const map: Record<ButtonStyle, string> = {
-    gradient: "Gradient",
-    flat: "Flat",
-    skeuomorphic: "3D",
-    outline: "Outline",
-    pill: "Pill",
-  }
-  return map[style]
 }

@@ -61,7 +61,7 @@ export const TestimonialsGrid: React.FC<TestimonialsGridProps> = ({
   return (
     <SectionSurface
       {...baseProps}
-      className="overflow-hidden bg-gray-50"
+      className="overflow-hidden"
     >
       <div className="mx-auto max-w-2xl text-center">
         {contentSlot ?? (

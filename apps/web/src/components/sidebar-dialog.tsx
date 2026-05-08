@@ -1,32 +1,28 @@
-import * as React from "react"
-import { type LucideIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import * as React from "react";
+import { type LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export interface SidebarDialogItem {
-  id: string
-  label: string
-  icon: LucideIcon
-  content: React.ReactNode
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  content: React.ReactNode;
 }
 
 export interface SidebarDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  items: SidebarDialogItem[]
-  title?: React.ReactNode
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  items: SidebarDialogItem[];
+  title?: React.ReactNode;
 
-  activeItemId?: string
-  defaultItemId?: string
-  onActiveItemChange?: (id: string) => void
-  footer?: React.ReactNode
+  activeItemId?: string;
+  defaultItemId?: string;
+  onActiveItemChange?: (id: string) => void;
+  footer?: React.ReactNode;
   /** Accessible title for the dialog. Falls back to title prop if string. */
-  dialogTitle?: string
-  className?: string
+  dialogTitle?: string;
+  className?: string;
 }
 
 export function SidebarDialog({
@@ -39,30 +35,33 @@ export function SidebarDialog({
   onActiveItemChange,
   footer,
   dialogTitle,
-  className
+  className,
 }: SidebarDialogProps) {
   const [internalActive, setInternalActive] = React.useState(
-    defaultItemId ?? items[0]?.id
-  )
+    defaultItemId ?? items[0]?.id,
+  );
 
-  const activeId = controlledActiveId ?? internalActive
+  const activeId = controlledActiveId ?? internalActive;
 
   function setActiveId(id: string) {
     if (onActiveItemChange) {
-      onActiveItemChange(id)
+      onActiveItemChange(id);
     } else {
-      setInternalActive(id)
+      setInternalActive(id);
     }
   }
 
-  const activeItem = items.find((item) => item.id === activeId)
+  const activeItem = items.find((item) => item.id === activeId);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
         overlayClassName="bg-black/35"
-        className={cn("h-[640px] max-h-[calc(100vh-8px)] z-800 w-[960px] max-w-[calc(100vw-8px)] overflow-hidden rounded-[24px] border-0 bg-white p-0 shadow-2xl sm:max-w-[calc(100vw-8px)] ", className)}
+        className={cn(
+          "h-[780px] max-h-[calc(100vh-8px)] z-800 w-[1100px] max-w-[calc(100vw-8px)] overflow-hidden rounded-[24px] border-0 bg-white p-0 shadow-2xl sm:max-w-[calc(100vw-8px)] ",
+          className,
+        )}
       >
         <DialogTitle className="sr-only">
           {dialogTitle ?? (typeof title === "string" ? title : "Panel")}
@@ -77,8 +76,8 @@ export function SidebarDialog({
 
             <nav className="space-y-[2px]" aria-label="Sidebar sections">
               {items.map((item) => {
-                const Icon = item.icon
-                const isActive = activeId === item.id
+                const Icon = item.icon;
+                const isActive = activeId === item.id;
                 return (
                   <button
                     key={item.id}
@@ -88,13 +87,13 @@ export function SidebarDialog({
                       "flex h-[31px] w-full items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] transition-colors",
                       isActive
                         ? "bg-[#e5e5e5] text-[#111]"
-                        : "hover:bg-[#eaeaea] hover:text-[#333]"
+                        : "hover:bg-[#eaeaea] hover:text-[#333]",
                     )}
                   >
                     <Icon className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
                     <span>{item.label}</span>
                   </button>
-                )
+                );
               })}
             </nav>
 
@@ -107,5 +106,5 @@ export function SidebarDialog({
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

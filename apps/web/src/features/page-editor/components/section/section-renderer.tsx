@@ -148,9 +148,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
       data-empty={mode === 'empty' ? 'true' : undefined}
       data-slot-add-control={mode}
       className={cn(
-        mode === 'append'
-          ? 'inline-flex shrink-0 items-center justify-center'
-          : compact ? 'inline-flex items-center justify-center' : 'w-full',
+        'absolute z-10',
         className,
       )}
     >

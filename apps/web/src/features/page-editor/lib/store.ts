@@ -152,22 +152,13 @@ interface BuilderActions {
 const defaultBranding: Branding = {
   colors: {
     primary: '#3b82f6',
-    secondary: '#64748b',
-    accent: '#f59e0b',
+    primaryForeground: '#ffffff',
     background: '#ffffff',
     foreground: '#0f172a',
   },
   typography: {
     headingFont: 'Inter',
     bodyFont: 'Inter',
-    baseSize: 16,
-    typeScale: 'classic',
-  },
-  borderRadius: '0.5rem',
-  buttonStyle: 'gradient',
-  spacing: {
-    containerPadding: '2rem',
-    sectionGap: '4rem',
   },
 };
 

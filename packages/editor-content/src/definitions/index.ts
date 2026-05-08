@@ -24,22 +24,13 @@ export type DefinitionSectionVariantId =
 export interface DefinitionBranding {
   colors: {
     primary: string;
-    secondary: string;
-    accent: string;
+    primaryForeground: string;
     background: string;
     foreground: string;
   };
   typography: {
     headingFont: string;
     bodyFont: string;
-    baseSize: number;
-    typeScale: 'compact' | 'balanced' | 'classic' | 'distinct' | 'bold';
-  };
-  borderRadius: string;
-  buttonStyle: 'gradient' | 'flat' | 'skeuomorphic' | 'outline' | 'pill';
-  spacing: {
-    containerPadding: string;
-    sectionGap: string;
   };
 }
 

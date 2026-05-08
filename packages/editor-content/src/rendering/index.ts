@@ -9,12 +9,6 @@
 
 // Theme utilities
 export {
-  TYPE_SCALE_RATIOS,
-  computeTypeScale,
-  isLightColor,
-  deriveForegroundColor,
-  deriveMutedColors,
-  deriveBorderColor,
   THEME_CSS_VARS,
   generateThemeVariables,
   generateThemeStylesheet,

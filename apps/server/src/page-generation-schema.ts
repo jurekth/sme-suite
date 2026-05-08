@@ -23,22 +23,13 @@ interface FlatPageData {
 export interface AiGeneratedBranding {
   colors: {
     primary: string;
-    secondary: string;
-    accent: string;
+    primaryForeground: string;
     background: string;
     foreground: string;
   };
   typography: {
     headingFont: string;
     bodyFont: string;
-    baseSize: number;
-    typeScale: string;
-  };
-  borderRadius: string;
-  buttonStyle: string;
-  spacing: {
-    containerPadding: string;
-    sectionGap: string;
   };
 }
 
@@ -95,8 +86,6 @@ const ALLOWED_BODY_FONTS = [
   "Merriweather",
 ] as const;
 
-const ALLOWED_TYPE_SCALES = ["compact", "balanced", "classic", "distinct", "bold"] as const;
-const ALLOWED_BUTTON_STYLES = ["gradient", "flat", "skeuomorphic", "outline", "pill"] as const;
 const HEX_REGEX = /^#[0-9a-fA-F]{6}$/;
 
 const ATOM_TYPES = [...definitionAtomTypes];
@@ -235,40 +224,26 @@ export function buildAiGenerationResponseSchema() {
       branding: {
         type: "object" as const,
         additionalProperties: false,
-        required: ["colors", "typography", "borderRadius", "buttonStyle", "spacing"] as const,
+        required: ["colors", "typography"] as const,
         properties: {
           colors: {
             type: "object" as const,
             additionalProperties: false,
-            required: ["primary", "secondary", "accent", "background", "foreground"] as const,
+            required: ["primary", "primaryForeground", "background", "foreground"] as const,
             properties: {
               primary: { type: "string" as const, description: "Brand primary hex, e.g. '#2563eb'." },
-              secondary: { type: "string" as const, description: "Brand secondary hex, e.g. '#64748b'." },
-              accent: { type: "string" as const, description: "Brand accent hex, e.g. '#f59e0b'." },
+              primaryForeground: { type: "string" as const, description: "Text on primary color hex." },
               background: { type: "string" as const, description: "Page background hex." },
-              foreground: { type: "string" as const, description: "Main text hex." },
+              foreground: { type: "string" as const, description: "Body text hex." },
             },
           },
           typography: {
             type: "object" as const,
             additionalProperties: false,
-            required: ["headingFont", "bodyFont", "baseSize", "typeScale"] as const,
+            required: ["headingFont", "bodyFont"] as const,
             properties: {
               headingFont: { type: "string" as const, enum: ALLOWED_HEADING_FONTS },
               bodyFont: { type: "string" as const, enum: ALLOWED_BODY_FONTS },
-              baseSize: { type: "number" as const },
-              typeScale: { type: "string" as const, enum: ALLOWED_TYPE_SCALES },
-            },
-          },
-          borderRadius: { type: "string" as const },
-          buttonStyle: { type: "string" as const, enum: ALLOWED_BUTTON_STYLES },
-          spacing: {
-            type: "object" as const,
-            additionalProperties: false,
-            required: ["containerPadding", "sectionGap"] as const,
-            properties: {
-              containerPadding: { type: "string" as const },
-              sectionGap: { type: "string" as const },
             },
           },
         },
@@ -287,7 +262,6 @@ export function sanitizeAiGeneratedBranding(raw: AiGeneratedBranding | undefined
 
   const colors: Record<string, unknown> = isRecord(raw.colors) ? raw.colors : {};
   const typography: Record<string, unknown> = isRecord(raw.typography) ? raw.typography : {};
-  const spacing: Record<string, unknown> = isRecord(raw.spacing) ? raw.spacing : {};
 
   const headingFont =
     typeof typography.headingFont === "string" && isAllowed(typography.headingFont, ALLOWED_HEADING_FONTS)
@@ -299,36 +273,14 @@ export function sanitizeAiGeneratedBranding(raw: AiGeneratedBranding | undefined
       ? typography.bodyFont
       : "Inter";
 
-  const typeScale =
-    typeof typography.typeScale === "string" && isAllowed(typography.typeScale, ALLOWED_TYPE_SCALES)
-      ? typography.typeScale
-      : "classic";
-
-  const buttonStyle =
-    typeof raw.buttonStyle === "string" && isAllowed(raw.buttonStyle, ALLOWED_BUTTON_STYLES)
-      ? raw.buttonStyle
-      : "gradient";
-
-  const baseSize =
-    typeof typography.baseSize === "number" && typography.baseSize >= 12 && typography.baseSize <= 24
-      ? typography.baseSize
-      : 16;
-
   const primary = typeof colors.primary === "string" && HEX_REGEX.test(colors.primary) ? colors.primary : "#3b82f6";
-  const secondary = typeof colors.secondary === "string" && HEX_REGEX.test(colors.secondary) ? colors.secondary : "#64748b";
-  const accent = typeof colors.accent === "string" && HEX_REGEX.test(colors.accent) ? colors.accent : "#f59e0b";
   const background = typeof colors.background === "string" && HEX_REGEX.test(colors.background) ? colors.background : "#ffffff";
-  const foreground = typeof colors.foreground === "string" && HEX_REGEX.test(colors.foreground) ? colors.foreground : "#0f172a";
+  const foreground = typeof colors.foreground === "string" && HEX_REGEX.test(colors.foreground) ? colors.foreground : (background.toLowerCase() === '#ffffff' ? '#0f172a' : '#ffffff');
+  const primaryForeground = typeof colors.primaryForeground === "string" && HEX_REGEX.test(colors.primaryForeground) ? colors.primaryForeground : '#ffffff';
 
   return {
-    colors: { primary, secondary, accent, background, foreground },
-    typography: { headingFont, bodyFont, baseSize, typeScale },
-    borderRadius: stringField(raw.borderRadius) ?? "0.5rem",
-    buttonStyle,
-    spacing: {
-      containerPadding: stringField(spacing.containerPadding) ?? "2rem",
-      sectionGap: stringField(spacing.sectionGap) ?? "4rem",
-    },
+    colors: { primary, primaryForeground, background, foreground },
+    typography: { headingFont, bodyFont },
   };
 }
 

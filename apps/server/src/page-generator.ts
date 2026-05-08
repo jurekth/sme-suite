@@ -10,7 +10,7 @@ import {
   type AiGeneratedWebsite,
 } from "./page-generation-schema";
 
-export const PAGE_GENERATION_PROMPT_VERSION = 5 as const;
+export const PAGE_GENERATION_PROMPT_VERSION = 6 as const;
 
 interface PageGenerationContext {
   projectName: string;
@@ -29,18 +29,17 @@ function buildMasterPrompt(): string {
     "Return raw JSON only.",
     "Do not wrap the response in markdown code fences.",
     "Do not add commentary before or after the JSON.",
-    "Use this shape exactly: { \"branding\": { \"colors\": { \"primary\": hex, \"secondary\": hex, \"accent\": hex, \"background\": hex, \"foreground\": hex }, \"typography\": { \"headingFont\": string, \"bodyFont\": string, \"baseSize\": number, \"typeScale\": string }, \"borderRadius\": string, \"buttonStyle\": string, \"spacing\": { \"containerPadding\": string, \"sectionGap\": string } }, \"header\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"sections\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"footer\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ] }.",
+    "Use this shape exactly: { \"branding\": { \"colors\": { \"primary\": hex, \"primaryForeground\": hex, \"background\": hex, \"foreground\": hex }, \"typography\": { \"headingFont\": string, \"bodyFont\": string } }, \"header\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"sections\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"footer\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ] }.",
     "Do not generate ids, uuids, parent ids, node references, or flat node maps.",
     "Never invent unsupported section variants, slot names, atom types, or raw media URLs.",
     "",
     "BRANDING RULES:",
     "Generate a \"branding\" object that visually matches the business personality described in the brief.",
-    "- Colors: choose a cohesive 5-color hex palette with accessible foreground/background contrast.",
+    "- Colors: choose a cohesive 4-color hex palette: primary (CTA/accent), primaryForeground (text on primary), background (page bg), foreground (body text).",
+    "- primaryForeground must contrast well against primary (typically white on dark, dark on light).",
+    "- foreground must contrast well against background (typically #0f172a on light, #f8fafc on dark).",
     "- Typography: headingFont must be one of: 'Instrument Sans', 'Bricolage Grotesque', 'Space Grotesk', 'Syne', 'Oswald', 'Playfair Display', 'Instrument Serif'.",
     "- Typography: bodyFont must be one of: 'Inter', 'DM Sans', 'Plus Jakarta Sans', 'Nunito Sans', 'Source Sans 3', 'Lato', 'Poppins', 'Outfit', 'Merriweather'.",
-    "- typeScale must be one of compact, balanced, classic, distinct, bold.",
-    "- buttonStyle must be one of gradient, flat, skeuomorphic, outline, pill.",
-    "- spacing.sectionGap is typically '4rem'; spacing.containerPadding is typically '2rem'.",
     "",
     "PAGE RULES:",
     "Generate exactly three top-level keys: header (site navigation), sections (page body), and footer (site footer).",
@@ -65,11 +64,8 @@ function buildMasterPrompt(): string {
     "Example:",
     JSON.stringify({
       branding: {
-        colors: { primary: "#2563eb", secondary: "#64748b", accent: "#f59e0b", background: "#ffffff", foreground: "#0f172a" },
-        typography: { headingFont: "Instrument Sans", bodyFont: "Inter", baseSize: 16, typeScale: "classic" },
-        borderRadius: "0.5rem",
-        buttonStyle: "gradient",
-        spacing: { containerPadding: "2rem", sectionGap: "4rem" },
+        colors: { primary: "#2563eb", primaryForeground: "#ffffff", background: "#ffffff", foreground: "#0f172a" },
+        typography: { headingFont: "Instrument Sans", bodyFont: "Inter" },
       },
       header: [
         {

@@ -11,22 +11,13 @@ import {
 const branding = {
   colors: {
     primary: "#2563eb",
-    secondary: "#64748b",
-    accent: "#f59e0b",
+    primaryForeground: "#ffffff",
     background: "#ffffff",
     foreground: "#0f172a",
   },
   typography: {
     headingFont: "Instrument Sans",
     bodyFont: "Inter",
-    baseSize: 16,
-    typeScale: "classic",
-  },
-  borderRadius: "0.5rem",
-  buttonStyle: "gradient",
-  spacing: {
-    containerPadding: "2rem",
-    sectionGap: "4rem",
   },
 } satisfies AiGeneratedWebsite["branding"];
 

@@ -19,7 +19,7 @@ export const NavbarCentered: React.FC<NavbarCenteredProps> = ({
     <SectionSurface
       as="header"
       contentAs="nav"
-      className="border-b border-gray-900/10 bg-white/90 backdrop-blur-sm"
+      className="border-b border-gray-900/10 bg-theme-background/90 backdrop-blur-sm"
       contentClassName="flex min-h-20 items-center gap-4"
     >
       <div className="flex flex-1 items-center">

@@ -36,7 +36,7 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
     <SectionSurface
       as="footer"
       {...baseProps}
-      className="border-t border-neutral-200 bg-white"
+      className="border-t border-neutral-200 bg-theme-background"
       contentClassName="flex flex-col gap-10"
     >
       <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">

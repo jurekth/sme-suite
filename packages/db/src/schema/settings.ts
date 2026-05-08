@@ -7,22 +7,13 @@ export type IconName = "dashboard" | "phone" | "globe" | "rocket" | "creditCard"
 export const brandingSchema = z.object({
   colors: z.object({
     primary: z.string(),
-    secondary: z.string(),
-    accent: z.string(),
+    primaryForeground: z.string(),
     background: z.string(),
     foreground: z.string(),
   }),
   typography: z.object({
     headingFont: z.string(),
     bodyFont: z.string(),
-    baseSize: z.number(),
-    typeScale: z.enum(["compact", "balanced", "classic", "distinct", "bold"]),
-  }),
-  borderRadius: z.string(),
-  buttonStyle: z.enum(["gradient", "flat", "skeuomorphic", "outline", "pill"]),
-  spacing: z.object({
-    containerPadding: z.string(),
-    sectionGap: z.string(),
   }),
 });
 

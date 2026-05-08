@@ -37,7 +37,7 @@ export const HeroTextSplit: React.FC<HeroTextSplitProps> = ({
     <SectionSurface
       as="div"
       {...baseProps}
-      className="overflow-hidden bg-white"
+      className="overflow-hidden"
       contentClassName="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.78fr)] lg:items-start"
     >
       <div className="flex max-w-3xl flex-col items-start gap-8">

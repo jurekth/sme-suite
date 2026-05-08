@@ -106,7 +106,7 @@ const generatePage = authorizedContractBase
         }).nullable(),
         generatedBranding: z.record(z.string(), z.unknown()),
         nested: z.unknown(),
-        promptVersion: z.literal(5),
+        promptVersion: z.literal(6),
     }))
 
 const deletePage = authorizedContractBase

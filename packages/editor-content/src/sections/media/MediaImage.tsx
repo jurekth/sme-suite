@@ -29,7 +29,7 @@ export const MediaImage: React.FC<MediaImageProps> = ({
     <SectionSurface
       {...baseProps}
       contentWidth="7xl"
-      className="overflow-hidden bg-white"
+      className="overflow-hidden"
     >
       {mediaSlot ?? (
         <ImageAtom

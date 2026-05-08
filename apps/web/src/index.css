@@ -209,6 +209,8 @@
 
   --color-theme-primary: var(--color-theme-primary);
   --color-theme-primary-foreground: var(--color-theme-primary-foreground);
+  --color-theme-background: var(--color-theme-background);
+  --color-theme-foreground: var(--color-theme-foreground);
 
   --radius-theme-sm: calc(var(--radius-theme) * 0.625);
   --radius-theme-md: calc(var(--radius-theme) * 1);
