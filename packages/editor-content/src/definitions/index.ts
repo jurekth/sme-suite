@@ -21,19 +21,6 @@ export type DefinitionSectionVariantId =
   | 'testimonials-grid'
   | 'footer-simple';
 
-export interface DefinitionBranding {
-  colors: {
-    primary: string;
-    primaryForeground: string;
-    background: string;
-    foreground: string;
-  };
-  typography: {
-    headingFont: string;
-    bodyFont: string;
-  };
-}
-
 export interface DefinitionAtomSeed {
   atomType: DefinitionAtomType;
   props?: Record<string, unknown>;

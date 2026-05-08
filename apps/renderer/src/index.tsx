@@ -11,8 +11,8 @@ import { isHostnameUnderDomain, normalizeRequestHostname } from '@sme-suite/doma
 import {
   type Branding,
   DEFAULT_BRANDING,
-  mergeBrandingWithDefaults,
-} from '@sme-suite/editor-content';
+  normalizeBranding,
+} from '@sme-suite/domain/branding';
 import {
   renderPageToHtml,
   collectMediaIds,
@@ -99,7 +99,7 @@ async function buildRenderContext(
 
   const brandingField = (projectData.settings as any)?.branding;
   const branding = brandingField
-    ? mergeBrandingWithDefaults(brandingField)
+    ? normalizeBranding(brandingField)
     : DEFAULT_BRANDING;
 
   const allMediaUrls: MediaUrlMap = {};

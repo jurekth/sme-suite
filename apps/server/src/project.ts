@@ -7,6 +7,7 @@ import {
     createDefaultHeaderContent,
     createDefaultHomePageContent,
 } from "./default-builder-documents";
+import { DEFAULT_BRANDING } from "@sme-suite/domain/branding";
 
 export const createProject = protectedProcedure.project.create
     .handler(async ({ input, context }) => {
@@ -18,18 +19,7 @@ export const createProject = protectedProcedure.project.create
         const settings = {
             description,
             contact,
-                branding: {
-                    colors: {
-                        primary: '#3b82f6',
-                        primaryForeground: '#ffffff',
-                        background: '#ffffff',
-                        foreground: '#0f172a',
-                    },
-                    typography: {
-                        headingFont: 'Inter',
-                        bodyFont: 'Inter',
-                    },
-                }
+                branding: DEFAULT_BRANDING
         }
 
         const values = await db.insert(project).values({

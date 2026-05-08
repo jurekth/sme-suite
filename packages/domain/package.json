@@ -5,6 +5,9 @@
       ".": {
         "default": "./src/index.ts"
       },
+      "./branding": {
+        "default": "./src/branding.ts"
+      },
       "./*": {
         "default": "./src/*.ts"
       }
@@ -20,9 +23,8 @@
       "@sme-suite/config": "workspace:*"
     },
     "dependencies": {
-      "drizzle-orm": "catalog:",      
+      "drizzle-orm": "catalog:",
       "zod": "catalog:",
       "@sme-suite/env": "workspace:*"
     }
   }
-  

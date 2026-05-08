@@ -1,6 +1,7 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
 import { PageIdSchema, ProjectIdSchema } from "@sme-suite/domain";
+import { BrandingSchema } from "@sme-suite/domain/branding";
 
 
 
@@ -104,9 +105,9 @@ const generatePage = authorizedContractBase
             rootOrder: z.array(z.string()),
             nodes: z.record(z.string(), z.unknown()),
         }).nullable(),
-        generatedBranding: z.record(z.string(), z.unknown()),
+        generatedBranding: BrandingSchema,
         nested: z.unknown(),
-        promptVersion: z.literal(6),
+        promptVersion: z.literal(7),
     }))
 
 const deletePage = authorizedContractBase

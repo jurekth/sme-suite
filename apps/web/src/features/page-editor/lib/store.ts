@@ -30,6 +30,7 @@ import {
   isAtomNode,
   type SectionVariantId,
 } from '@sme-suite/editor-content';
+import { DEFAULT_BRANDING, normalizeBranding } from '@sme-suite/domain/branding';
 
 
 function cloneSlots(slots: Record<string, string[]>): Record<string, string[]> {
@@ -116,7 +117,7 @@ interface BuilderActions {
 
   // --- Bulk Operations ---
   setPage: (nodes: Record<string, BuilderNode>, rootOrder: string[]) => void;
-  setBranding: (branding: Partial<Branding>) => void;
+  setBranding: (branding: Branding) => void;
   resetToDefault: () => void;
 
   // --- Root Order ---
@@ -149,19 +150,6 @@ interface BuilderActions {
 // 2. INITIAL STATE
 // =============================================================================
 
-const defaultBranding: Branding = {
-  colors: {
-    primary: '#3b82f6',
-    primaryForeground: '#ffffff',
-    background: '#ffffff',
-    foreground: '#0f172a',
-  },
-  typography: {
-    headingFont: 'Inter',
-    bodyFont: 'Inter',
-  },
-};
-
 /**
  * Mock initial state with a sample hero section and components.
  * Demonstrates the normalized flat structure with slot-based content.
@@ -188,7 +176,7 @@ const createMockInitialState = (): BuilderState => {
   }
 
   return {
-    branding: defaultBranding,
+    branding: DEFAULT_BRANDING,
     page: {
       rootOrder: [section.id],
       selectedNodeId: null,
@@ -563,7 +551,7 @@ export const useBuilderStore = create<BuilderStore>()(
 
       setBranding: (branding) =>
         set((state) => {
-          Object.assign(state.branding, branding);
+          state.branding = normalizeBranding(branding);
         }),
 
       resetToDefault: () =>

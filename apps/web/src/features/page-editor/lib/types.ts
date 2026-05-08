@@ -8,10 +8,10 @@
 import type {
   AtomProps,
   AtomType,
-  Branding,
   BuilderNode,
   SectionProps,
 } from '@sme-suite/editor-content';
+import type { Branding } from '@sme-suite/domain/branding';
 
 import {
   isAtomNode,
@@ -28,7 +28,6 @@ export type {
   AtomSeed,
   AtomType,
   BaseNode,
-  Branding,
   BuilderNode,
   ContainerNode,
   MoveNodePayload,
@@ -44,6 +43,8 @@ export type {
   SlotDefinition,
   UpdateNodePayload,
 } from '@sme-suite/editor-content';
+
+export type { Branding } from '@sme-suite/domain/branding';
 
 export {
   isAtomNode,

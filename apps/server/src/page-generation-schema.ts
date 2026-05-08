@@ -9,11 +9,16 @@ import {
   getDefinitionSlotDefinitions,
   sectionDefinitions,
   type DefinitionAtomType,
-  type DefinitionBranding,
   type DefinitionBuilderNode,
   type DefinitionSectionEntry,
   type DefinitionSectionVariantId,
 } from "@sme-suite/editor-content/definitions";
+import {
+  BRANDING_BODY_FONTS,
+  BRANDING_HEADING_FONTS,
+  normalizeBranding,
+  type Branding,
+} from "@sme-suite/domain/branding";
 
 interface FlatPageData {
   rootOrder: string[];
@@ -23,9 +28,7 @@ interface FlatPageData {
 export interface AiGeneratedBranding {
   colors: {
     primary: string;
-    primaryForeground: string;
     background: string;
-    foreground: string;
   };
   typography: {
     headingFont: string;
@@ -63,28 +66,6 @@ export interface AiGenerationSectionManifest {
   label: string;
   slots: AiGenerationSlotManifest[];
 }
-
-const ALLOWED_HEADING_FONTS = [
-  "Instrument Sans",
-  "Bricolage Grotesque",
-  "Space Grotesk",
-  "Syne",
-  "Oswald",
-  "Playfair Display",
-  "Instrument Serif",
-] as const;
-
-const ALLOWED_BODY_FONTS = [
-  "Inter",
-  "DM Sans",
-  "Plus Jakarta Sans",
-  "Nunito Sans",
-  "Source Sans 3",
-  "Lato",
-  "Poppins",
-  "Outfit",
-  "Merriweather",
-] as const;
 
 const HEX_REGEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -229,12 +210,10 @@ export function buildAiGenerationResponseSchema() {
           colors: {
             type: "object" as const,
             additionalProperties: false,
-            required: ["primary", "primaryForeground", "background", "foreground"] as const,
+            required: ["primary", "background"] as const,
             properties: {
               primary: { type: "string" as const, description: "Brand primary hex, e.g. '#2563eb'." },
-              primaryForeground: { type: "string" as const, description: "Text on primary color hex." },
               background: { type: "string" as const, description: "Page background hex." },
-              foreground: { type: "string" as const, description: "Body text hex." },
             },
           },
           typography: {
@@ -242,8 +221,8 @@ export function buildAiGenerationResponseSchema() {
             additionalProperties: false,
             required: ["headingFont", "bodyFont"] as const,
             properties: {
-              headingFont: { type: "string" as const, enum: ALLOWED_HEADING_FONTS },
-              bodyFont: { type: "string" as const, enum: ALLOWED_BODY_FONTS },
+              headingFont: { type: "string" as const, enum: BRANDING_HEADING_FONTS },
+              bodyFont: { type: "string" as const, enum: BRANDING_BODY_FONTS },
             },
           },
         },
@@ -255,33 +234,31 @@ export function buildAiGenerationResponseSchema() {
   };
 }
 
-export function sanitizeAiGeneratedBranding(raw: AiGeneratedBranding | undefined): Partial<DefinitionBranding> {
+export function sanitizeAiGeneratedBranding(raw: AiGeneratedBranding | undefined): Branding {
   if (!raw) {
-    return {};
+    return normalizeBranding(undefined);
   }
 
   const colors: Record<string, unknown> = isRecord(raw.colors) ? raw.colors : {};
   const typography: Record<string, unknown> = isRecord(raw.typography) ? raw.typography : {};
 
   const headingFont =
-    typeof typography.headingFont === "string" && isAllowed(typography.headingFont, ALLOWED_HEADING_FONTS)
+    typeof typography.headingFont === "string" && isAllowed(typography.headingFont, BRANDING_HEADING_FONTS)
       ? typography.headingFont
       : "Instrument Sans";
 
   const bodyFont =
-    typeof typography.bodyFont === "string" && isAllowed(typography.bodyFont, ALLOWED_BODY_FONTS)
+    typeof typography.bodyFont === "string" && isAllowed(typography.bodyFont, BRANDING_BODY_FONTS)
       ? typography.bodyFont
       : "Inter";
 
   const primary = typeof colors.primary === "string" && HEX_REGEX.test(colors.primary) ? colors.primary : "#3b82f6";
   const background = typeof colors.background === "string" && HEX_REGEX.test(colors.background) ? colors.background : "#ffffff";
-  const foreground = typeof colors.foreground === "string" && HEX_REGEX.test(colors.foreground) ? colors.foreground : (background.toLowerCase() === '#ffffff' ? '#0f172a' : '#ffffff');
-  const primaryForeground = typeof colors.primaryForeground === "string" && HEX_REGEX.test(colors.primaryForeground) ? colors.primaryForeground : '#ffffff';
 
-  return {
-    colors: { primary, primaryForeground, background, foreground },
+  return normalizeBranding({
+    colors: { primary, background },
     typography: { headingFont, bodyFont },
-  };
+  });
 }
 
 function sanitizeTextProps(raw: Record<string, unknown>) {

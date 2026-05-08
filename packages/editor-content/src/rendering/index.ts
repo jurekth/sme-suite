@@ -7,14 +7,6 @@
  * - Any other rendering contexts
  */
 
-// Theme utilities
-export {
-  THEME_CSS_VARS,
-  generateThemeVariables,
-  generateThemeStylesheet,
-  DEFAULT_BRANDING,
-} from './theme';
-
 // Slot utilities
 export {
   getSlotPropName,

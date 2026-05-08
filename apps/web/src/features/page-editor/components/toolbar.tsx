@@ -43,7 +43,7 @@ import {
 import { useProject } from "@/hooks/use-project";
 import { orpc, queryClient } from "@/utils/orpc";
 import { useBuilderStore, useTemporalStore } from "../lib/store";
-import type { Branding, BuilderNode } from "../lib/types";
+import type { BuilderNode } from "../lib/types";
 import type {
   EditorDocumentScope,
   SaveStatus,
@@ -260,7 +260,7 @@ export const RightToolbar = ({
         result.generatedBranding &&
         Object.keys(result.generatedBranding).length > 0
       ) {
-        setBranding(result.generatedBranding as Partial<Branding>);
+        setBranding(result.generatedBranding);
       }
       queryClient.setQueryData(
         orpc.page.getOne.key({

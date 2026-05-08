@@ -1,21 +1,8 @@
 import { z } from "zod";
+import { BrandingSchema } from "@sme-suite/domain/branding";
 
 // 1. Define Icon Names as simple strings (No React dependencies)
 export type IconName = "dashboard" | "phone" | "globe" | "rocket" | "creditCard" | "languages";
-
-// Branding schema (shared with editor-content types)
-export const brandingSchema = z.object({
-  colors: z.object({
-    primary: z.string(),
-    primaryForeground: z.string(),
-    background: z.string(),
-    foreground: z.string(),
-  }),
-  typography: z.object({
-    headingFont: z.string(),
-    bodyFont: z.string(),
-  }),
-});
 
 // 2. Define the Field Structure
 // We include the 'schema' here so we can infer the Zod object later
@@ -149,7 +136,7 @@ export const settingsFormSchema = z.object({
     locales: z.array(z.string().min(2)).min(1),
   }).optional(),
   domains: z.array(z.string()).optional(),
-  branding: brandingSchema.optional(),
+  branding: BrandingSchema.optional(),
 });
 
 // Type for the full form (includes name and subdomain for form handling)

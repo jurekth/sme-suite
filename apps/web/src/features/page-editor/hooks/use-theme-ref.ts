@@ -27,22 +27,17 @@
 import { useCallback, useRef, useEffect } from 'react';
 import { useBuilderStore } from '@f/page-editor/lib/store';
 import type { Branding } from '@f/page-editor/lib/types';
+import { BRANDING_THEME_VARS, generateBrandingThemeVariables } from '@sme-suite/domain/branding';
 
 /**
  * Applies branding to an HTML element as CSS custom properties.
  * This is a pure DOM mutation - no React state involved.
  */
 function applyBrandingToElement(element: HTMLElement, branding: Branding): void {
-  const { colors, typography } = branding;
   const s = element.style;
-
-  // Tailwind v4 reads from --color-theme-* (not --color-theme-*-raw).
-  s.setProperty('--color-theme-primary', colors.primary);
-  s.setProperty('--color-theme-primary-foreground', colors.primaryForeground);
-  s.setProperty('--color-theme-background', colors.background);
-  s.setProperty('--color-theme-foreground', colors.foreground);
-  s.setProperty('--font-theme-display', `"${typography.headingFont}", system-ui, sans-serif`);
-  s.setProperty('--font-theme-body', `"${typography.bodyFont}", system-ui, sans-serif`);
+  for (const [name, value] of Object.entries(generateBrandingThemeVariables(branding))) {
+    s.setProperty(name, value);
+  }
 }
 
 /**
@@ -93,10 +88,11 @@ export function useThemeRef(): React.RefCallback<HTMLElement> {
  * Use these when you need to reference the variables directly.
  */
 export const THEME_VARS = {
-  fontHeading: '--font-theme-heading',
-  fontBody: '--font-theme-body',
-  primary: '--color-theme-primary-raw',
-  background: '--color-theme-background-raw',
+  fontDisplay: BRANDING_THEME_VARS.fontDisplay,
+  fontBody: BRANDING_THEME_VARS.fontBody,
+  primary: BRANDING_THEME_VARS.primary,
+  background: BRANDING_THEME_VARS.background,
+  textBase: '--text-theme-text-base',
 } as const;
 
 export default useThemeRef;

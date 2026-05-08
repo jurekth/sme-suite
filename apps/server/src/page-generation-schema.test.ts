@@ -11,9 +11,7 @@ import {
 const branding = {
   colors: {
     primary: "#2563eb",
-    primaryForeground: "#ffffff",
     background: "#ffffff",
-    foreground: "#0f172a",
   },
   typography: {
     headingFont: "Instrument Sans",

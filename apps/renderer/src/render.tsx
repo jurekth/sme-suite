@@ -1,7 +1,6 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import {
-  type Branding,
   type BuilderNode,
   type SectionNode,
   type AtomNode,
@@ -21,11 +20,14 @@ import {
   getSlotPropName,
   normalizeCardsAtomProps,
   normalizeTestimonialsAtomProps,
-  generateThemeVariables,
-  generateThemeStylesheet,
-  DEFAULT_BRANDING,
-  mergeBrandingWithDefaults,
 } from '@sme-suite/editor-content';
+import {
+  DEFAULT_BRANDING,
+  generateBrandingThemeStylesheet,
+  generateBrandingThemeVariables,
+  normalizeBranding,
+  type Branding,
+} from '@sme-suite/domain/branding';
 import { getPresetUrl } from '@sme-suite/media';
 
 export interface PageContent {
@@ -288,10 +290,10 @@ export function renderPageToHtml(options: {
   branding?: Branding;
   mediaUrls?: MediaUrlMap;
 }): string {
-  const branding = mergeBrandingWithDefaults((options.branding || DEFAULT_BRANDING) as unknown as Record<string, unknown>);
+  const branding = normalizeBranding(options.branding || DEFAULT_BRANDING);
   const mediaUrls = options.mediaUrls || {};
-  const styles = generateThemeStylesheet(branding);
-  const themeVars = generateThemeVariables(branding);
+  const styles = generateBrandingThemeStylesheet(branding);
+  const themeVars = generateBrandingThemeVariables(branding);
   const hasHeaderOrFooter = options.header || options.footer;
 
   const bodyContent = hasHeaderOrFooter

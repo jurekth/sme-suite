@@ -1,7 +1,7 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
 import { PageIdSchema, ProjectDomainIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
-import { brandingSchema } from "@sme-suite/db/schema/settings";
+import { BrandingSchema } from "@sme-suite/domain/branding";
 
 const projectSettingsSchema = z.object({
     description: z.string().optional(),
@@ -19,7 +19,7 @@ const projectSettingsSchema = z.object({
         locales: z.array(z.string().min(2)).min(1),
     }).optional(),
     domains: z.array(z.string()).optional(),
-    branding: brandingSchema.optional(),
+    branding: BrandingSchema.optional(),
 });
 
 const projectSelectSchema = z.object({
@@ -122,7 +122,7 @@ const projectUpdateSchema = z.object({
             locales: z.array(z.string().min(2)).min(1),
         }).optional(),
         domains: z.array(z.string()).optional(),
-        branding: brandingSchema.optional(),
+        branding: BrandingSchema.optional(),
     }).optional(),
 });
 

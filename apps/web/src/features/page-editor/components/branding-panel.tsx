@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select';
 import { useSidebarNav } from '@f/page-editor/lib/sidebar-nav-context';
 import { ThemeWrapper } from './theme-wrapper';
+import { deriveBrandingValues } from '@sme-suite/domain/branding';
 
 // =============================================================================
 // PREDEFINED THEMES
@@ -37,7 +38,7 @@ const PRESET_THEMES: PresetTheme[] = [
     name: 'Clean',
     branding: {
       colors: { primary: '#000000', background: '#ffffff' },
-      typography: { headingFont: 'Inter', bodyFont: 'Inter' },
+      typography: { headingFont: 'Instrument Sans', bodyFont: 'Inter' },
     },
   },
   {
@@ -207,7 +208,7 @@ const PRESET_THEMES: PresetTheme[] = [
 // =============================================================================
 
 const getBranding = () => useBuilderStore.getState().branding;
-const setBranding = (partial: Partial<Branding>) => useBuilderStore.getState().setBranding(partial);
+const setBranding = (branding: Branding) => useBuilderStore.getState().setBranding(branding);
 
 // =============================================================================
 // BENTO CARD - Clickable card that navigates to sub-view
@@ -327,6 +328,7 @@ const ColorChip = memo<ColorChipProps>(({ label, colorKey }) => {
   const handleChange = useCallback((newValue: string) => {
     const current = getBranding();
     setBranding({
+      ...current,
       colors: { ...current.colors, [colorKey]: newValue },
     });
   }, [colorKey]);
@@ -436,6 +438,7 @@ const PalettePresetCard = memo<PalettePresetCardProps>(({ preset }) => {
   const handleSelect = useCallback(() => {
     const current = getBranding();
     setBranding({
+      ...current,
       colors: { ...current.colors, ...colors },
     });
   }, [colors]);
@@ -470,16 +473,9 @@ PalettePresetCard.displayName = 'PalettePresetCard';
 
 export const ColorPaletteEditor = memo(() => (
   <div className="space-y-4">
-    {/* Primary and Primary Foreground Row */}
-    <div className="grid grid-cols-2 gap-2">
-      <ColorChip label="Primary" colorKey="primary" />
-      <ColorChip label="Text on primary" colorKey="primaryForeground" />
-    </div>
-
-    {/* Background and Foreground Row */}
     <div className="grid grid-cols-2 gap-2">
       <ColorChip label="Background" colorKey="background" />
-      <ColorChip label="Body text" colorKey="foreground" />
+      <ColorChip label="Primary" colorKey="primary" />
     </div>
 
     {/* Palette Presets */}
@@ -537,7 +533,11 @@ const FontSelect = memo<FontSelectProps>(({ label, fontKey, options }) => {
   const handleChange = useCallback((newValue: string) => {
     const current = getBranding();
     setBranding({
-      typography: { ...current.typography, [fontKey]: newValue },
+      ...current,
+      typography: {
+        ...current.typography,
+        [fontKey]: newValue as Branding['typography'][typeof fontKey],
+      },
     });
   }, [fontKey]);
 
@@ -570,8 +570,8 @@ FontSelect.displayName = 'FontSelect';
 
 interface FontPairingPreset {
   id: string;
-  headingFont: string;
-  bodyFont: string;
+  headingFont: Branding['typography']['headingFont'];
+  bodyFont: Branding['typography']['bodyFont'];
 }
 
 const FONT_PAIRING_PRESETS: FontPairingPreset[] = [
@@ -614,6 +614,7 @@ const FontPairingCard = memo<FontPairingCardProps>(({ preset }) => {
   const handleSelect = useCallback(() => {
     const current = getBranding();
     setBranding({
+      ...current,
       typography: { ...current.typography, headingFont, bodyFont },
     });
   }, [headingFont, bodyFont]);
@@ -678,6 +679,7 @@ interface ThemeCardProps {
 
 const ThemeCard = memo<ThemeCardProps>(({ theme }) => {
   const { colors, typography } = theme.branding;
+  const derived = deriveBrandingValues(theme.branding);
 
   const isActive = useSyncExternalStore(
     useBuilderStore.subscribe,
@@ -721,7 +723,7 @@ const ThemeCard = memo<ThemeCardProps>(({ theme }) => {
         </div>
         <div className='flex flex-col gap-0'>
           <span className="text-3xl font-medium truncate text-start leading-none" style={{ fontFamily: typography.headingFont, color: colors.primary }}>Aa</span>
-          <span className="text-base truncate text-start leading-none" style={{ fontFamily: typography.bodyFont, color: colors.foreground }}>Body</span>
+          <span className="text-base truncate text-start leading-none" style={{ fontFamily: typography.bodyFont, color: derived.colors.foreground }}>Body</span>
         </div>
       </button>
     </ThemeWrapper>

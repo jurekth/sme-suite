@@ -4,8 +4,12 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 
 import Loader from "@/components/loader";
 import { orpc } from "@/utils/orpc";
-import { DEFAULT_BRANDING, mergeBrandingWithDefaults, type Branding } from "@sme-suite/editor-content";
 import type { ProjectId } from "@sme-suite/domain";
+import {
+  DEFAULT_BRANDING,
+  normalizeBranding,
+  type Branding,
+} from "@sme-suite/domain/branding";
 
 import { parseBuilderDocument, parsePageContent } from "../lib/page-content";
 import { PublicSiteRenderer } from "./public-page-renderer";
@@ -78,7 +82,7 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
   const header = parseBuilderDocument(siteLayout?.header?.content);
   const footer = parseBuilderDocument(siteLayout?.footer?.content);
   const branding: Branding = project.settings?.branding
-    ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
+    ? normalizeBranding(project.settings.branding)
     : DEFAULT_BRANDING;
 
   if (!content?.page || content.page.rootOrder.length === 0) {

@@ -13,7 +13,7 @@ import { useParams } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { orpc, queryClient } from '@/utils/orpc';
 import { useBuilderStore } from '@f/page-editor/lib/store';
-import { DEFAULT_BRANDING, mergeBrandingWithDefaults } from '@sme-suite/editor-content';
+import { DEFAULT_BRANDING, normalizeBranding } from '@sme-suite/domain/branding';
 import type { Branding } from '@f/page-editor/lib/types';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -95,7 +95,7 @@ export function useBrandingPersistence(options: UseBrandingPersistenceOptions = 
 
     const projectBranding = project.settings?.branding;
     const brandingToLoad: Branding = projectBranding
-      ? mergeBrandingWithDefaults(projectBranding as Record<string, unknown>)
+      ? normalizeBranding(projectBranding)
       : DEFAULT_BRANDING;
 
     setBranding(brandingToLoad);

@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import {
     DEFAULT_BRANDING,
-    mergeBrandingWithDefaults,
+    normalizeBranding,
     type Branding,
-} from '@sme-suite/editor-content'
+} from '@sme-suite/domain/branding'
 import type { PageId, ProjectId } from '@sme-suite/domain'
 
 import Loader from '@/components/loader'
@@ -101,7 +101,7 @@ function RouteComponent() {
     if (error || projectError || siteLayoutError || !project) return <div className="p-8 text-center text-red-500">Error loading pages</div>
 
     const branding: Branding = project.settings?.branding
-        ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
+        ? normalizeBranding(project.settings.branding)
         : DEFAULT_BRANDING
     const header = parseBuilderDocument(siteLayout?.header?.content)
     const footer = parseBuilderDocument(siteLayout?.footer?.content)

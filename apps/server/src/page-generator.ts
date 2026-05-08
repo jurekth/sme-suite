@@ -10,7 +10,7 @@ import {
   type AiGeneratedWebsite,
 } from "./page-generation-schema";
 
-export const PAGE_GENERATION_PROMPT_VERSION = 6 as const;
+export const PAGE_GENERATION_PROMPT_VERSION = 7 as const;
 
 interface PageGenerationContext {
   projectName: string;
@@ -29,15 +29,13 @@ function buildMasterPrompt(): string {
     "Return raw JSON only.",
     "Do not wrap the response in markdown code fences.",
     "Do not add commentary before or after the JSON.",
-    "Use this shape exactly: { \"branding\": { \"colors\": { \"primary\": hex, \"primaryForeground\": hex, \"background\": hex, \"foreground\": hex }, \"typography\": { \"headingFont\": string, \"bodyFont\": string } }, \"header\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"sections\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"footer\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ] }.",
+    "Use this shape exactly: { \"branding\": { \"colors\": { \"primary\": hex, \"background\": hex }, \"typography\": { \"headingFont\": string, \"bodyFont\": string } }, \"header\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"sections\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ], \"footer\": [ { \"variantId\": string, \"props\": object, \"slots\": { [slotName]: [ { \"atomType\": string, \"props\": object } ] } } ] }.",
     "Do not generate ids, uuids, parent ids, node references, or flat node maps.",
     "Never invent unsupported section variants, slot names, atom types, or raw media URLs.",
     "",
     "BRANDING RULES:",
     "Generate a \"branding\" object that visually matches the business personality described in the brief.",
-    "- Colors: choose a cohesive 4-color hex palette: primary (CTA/accent), primaryForeground (text on primary), background (page bg), foreground (body text).",
-    "- primaryForeground must contrast well against primary (typically white on dark, dark on light).",
-    "- foreground must contrast well against background (typically #0f172a on light, #f8fafc on dark).",
+    "- Colors: choose only two hex colors: primary (CTA/accent) and background (page bg). SME Suite derives text, border, muted, and foreground colors.",
     "- Typography: headingFont must be one of: 'Instrument Sans', 'Bricolage Grotesque', 'Space Grotesk', 'Syne', 'Oswald', 'Playfair Display', 'Instrument Serif'.",
     "- Typography: bodyFont must be one of: 'Inter', 'DM Sans', 'Plus Jakarta Sans', 'Nunito Sans', 'Source Sans 3', 'Lato', 'Poppins', 'Outfit', 'Merriweather'.",
     "",
@@ -64,7 +62,7 @@ function buildMasterPrompt(): string {
     "Example:",
     JSON.stringify({
       branding: {
-        colors: { primary: "#2563eb", primaryForeground: "#ffffff", background: "#ffffff", foreground: "#0f172a" },
+        colors: { primary: "#2563eb", background: "#ffffff" },
         typography: { headingFont: "Instrument Sans", bodyFont: "Inter" },
       },
       header: [

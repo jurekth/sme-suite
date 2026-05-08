@@ -15,7 +15,6 @@ import {
   normalizeCardsAtomProps,
   normalizeTestimonialsAtomProps,
   type AtomNode,
-  type Branding,
   type BuilderNode,
   type CardsAtomProps,
   type ImageAtomProps,
@@ -28,7 +27,10 @@ import {
   type TestimonialsAtomProps,
   type VideoAtomProps,
 } from "@sme-suite/editor-content";
-import { generateThemeVariables } from "@sme-suite/editor-content";
+import {
+  generateBrandingThemeVariables,
+  type Branding,
+} from "@sme-suite/domain/branding";
 import type { ProjectId } from "@sme-suite/domain";
 
 import { cn } from "@/lib/utils";
@@ -344,7 +346,7 @@ const PublicThemeRoot: React.FC<PublicThemeRootProps> = ({
         className,
       )}
       style={{
-        ...generateThemeVariables(branding),
+        ...generateBrandingThemeVariables(branding),
         fontSize: "var(--text-theme-base)",
         fontFamily: "var(--font-theme-body)",
       }}
