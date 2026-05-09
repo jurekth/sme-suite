@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { orpc, queryClient } from '@/utils/orpc'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from "@/components/ui/toast"
 import {
     DEFAULT_BRANDING,
     normalizeBranding,
@@ -38,22 +38,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 import {
     Dialog,
+    DialogClose,
     DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { SiteWrapper } from '@/components/site-wrapper'
 import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -206,6 +197,7 @@ function PageCard({
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: orpc.page.getAll.key({ input: { projectId } }) })
             toast.success("Page deleted")
+            setDeleteOpen(false)
         },
         onError: (err) => {
             toast.error(err.message)
@@ -307,27 +299,34 @@ function PageCard({
             </div >
 
             {/* Delete Confirmation */}
-            < AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen} >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Page</AlertDialogTitle>
-                        <AlertDialogDescription>
+            <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Delete Page</DialogTitle>
+                        <DialogDescription>
                             Are you sure you want to delete <span className="font-medium text-foreground">"{page.name}"</span>?
                             This action cannot be undone.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={(e) => { e.preventDefault(); deletePage.mutate({ projectId: projectId as ProjectId, id: page.id as PageId }) }}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="secondary">Cancel</Button>
+                        </DialogClose>
+                        <Button
+                            onClick={() => {
+                                deletePage.mutate({
+                                    projectId: projectId as ProjectId,
+                                    id: page.id as PageId,
+                                })
+                            }}
                             disabled={deletePage.isPending}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            variant="destructive"
                         >
                             {deletePage.isPending ? "Deleting..." : "Delete Page"}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog >
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     )
 }
@@ -422,6 +421,7 @@ function CreatePageDialog({ open, onOpenChange, projectId }: { open: boolean, on
                         <Label htmlFor="name">Page Name</Label>
                         <Input
                             id="name"
+                            className='w-full'
                             placeholder="e.g. Legal Notice"
                             value={name}
                             onChange={handleNameChange}
@@ -436,14 +436,14 @@ function CreatePageDialog({ open, onOpenChange, projectId }: { open: boolean, on
                                 id="slug"
                                 placeholder="legal-notice"
                                 value={slug}
+                                className="w-full font-mono pl-6"
                                 onChange={(e) => setSlug(e.target.value)}
-                                className="pl-6 font-mono text-sm"
                             />
                         </div>
                     </div>
                     <DialogFooter className="mt-4">
-                        <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-                        <Button type="submit" disabled={createPage.isPending}>
+                        <Button className='flex-1' type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
+                        <Button className='flex-1' type="submit" disabled={createPage.isPending}>
                             {createPage.isPending ? "Creating..." : "Create Page"}
                         </Button>
                     </DialogFooter>

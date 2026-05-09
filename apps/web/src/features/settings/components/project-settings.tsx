@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { useParams, useNavigate } from "@tanstack/react-router"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 import { z } from "zod"
 import Loader from "@/components/loader"
 import {
@@ -38,16 +38,15 @@ import {
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { orpc, queryClient } from "@/utils/orpc"
 import { env } from "@sme-suite/env/web"
 import { BillingScreen } from "@/features/billing/components/billing-screen"
@@ -143,11 +142,6 @@ interface DnsInstruction {
   required: boolean
 }
 
-const inputClassName =
-  "h-[38px] rounded-[19px] border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
-const labelClassName = "text-[14px] font-semibold leading-none text-[#666]"
-const textareaClassName =
-  "min-h-[58px] resize-none rounded-2xl border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
 
 function SaveButton({ isPending }: { isPending: boolean }) {
   return (
@@ -329,9 +323,9 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
             name="name"
             render={({ field }) => (
               <FormItem className="space-y-[8px]">
-                <FormLabel className={labelClassName}>Project Name</FormLabel>
+                <FormLabel>Project Name</FormLabel>
                 <FormControl>
-                  <Input className={inputClassName} {...field} value={field.value ?? ""} />
+                  <Input variant="secondary" {...field} value={field.value ?? ""} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -342,9 +336,9 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
             name="description"
             render={({ field }) => (
               <FormItem className="space-y-[8px]">
-                <FormLabel className={labelClassName}>Description</FormLabel>
+                <FormLabel>Description</FormLabel>
                 <FormControl>
-                  <Textarea className={textareaClassName} {...field} value={field.value ?? ""} />
+                  <Textarea {...field} value={field.value ?? ""} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -367,6 +361,7 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
               Type <span className="font-semibold text-foreground">"{project.name}"</span> to confirm.
             </p>
             <Input
+              variant="secondary"
               className="mt-2"
               placeholder={project.name}
               value={deleteConfirmName}
@@ -374,8 +369,8 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
             />
           </CardContent>
           <CardFooter>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
+            <Dialog>
+              <DialogTrigger asChild>
                 <Button
                   variant="destructive"
                   disabled={deleteConfirmName !== project.name}
@@ -383,29 +378,30 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
                   <Trash2 className="mr-2 h-4 w-4" />
                   Delete Project
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                  <AlertDialogDescription>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Are you absolutely sure?</DialogTitle>
+                  <DialogDescription>
                     This will permanently delete <span className="font-semibold">{project.name}</span> and all associated data. This action cannot be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button variant="secondary">Cancel</Button>
+                  </DialogClose>
+                  <Button
+                    variant="destructive"
                     disabled={deleteProjectMutation.isPending}
-                    onClick={(e) => {
-                      e.preventDefault()
+                    onClick={() => {
                       deleteProjectMutation.mutate({ id: projectId })
                     }}
                   >
                     {deleteProjectMutation.isPending ? "Deleting..." : "Delete Project"}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </CardFooter>
         </Card>
       </div>
@@ -524,11 +520,12 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
               name="subdomain"
               render={({ field }) => (
                 <FormItem className="space-y-[8px]">
-                  <FormLabel className={labelClassName}>Platform subdomain</FormLabel>
+                  <FormLabel>Platform subdomain</FormLabel>
                   <FormControl>
                     <div className="flex">
                       <Input
                         placeholder="mysite"
+                        variant="secondary"
                         className="h-[38px] rounded-r-none border-r-0 border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
                         {...field}
                         value={field.value ?? ""}
@@ -584,11 +581,11 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
                 name="hostname"
                 render={({ field }) => (
                   <FormItem className="space-y-[8px]">
-                    <FormLabel className={labelClassName}>www domain</FormLabel>
+                    <FormLabel>www domain</FormLabel>
                     <FormControl>
                       <Input
+                        variant="secondary"
                         placeholder="www.example.com"
-                        className={inputClassName}
                         {...field}
                         value={field.value ?? ""}
                         onChange={(e) => field.onChange(e.target.value.toLowerCase())}
@@ -733,9 +730,9 @@ function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
               name="email"
               render={({ field }) => (
                 <FormItem className="space-y-[8px]">
-                  <FormLabel className={labelClassName}>Email Address</FormLabel>
+                  <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="contact@example.com" className={inputClassName} {...field} value={field.value ?? ""} />
+                    <Input variant="secondary" type="email" placeholder="contact@example.com" {...field} value={field.value ?? ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -746,9 +743,9 @@ function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
               name="phone"
               render={({ field }) => (
                 <FormItem className="space-y-[8px]">
-                  <FormLabel className={labelClassName}>Phone Number</FormLabel>
+                  <FormLabel>Phone Number</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="+1 (555) 000-0000" className={inputClassName} {...field} value={field.value ?? ""} />
+                    <Input variant="secondary" type="tel" placeholder="+1 (555) 000-0000" {...field} value={field.value ?? ""} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -760,11 +757,10 @@ function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
             name="address"
             render={({ field }) => (
               <FormItem className="space-y-[8px]">
-                <FormLabel className={labelClassName}>Address</FormLabel>
+                <FormLabel>Address</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="123 Main St..."
-                    className="min-h-[86px] resize-none rounded-[18px] border-[#e0e0e0] bg-white px-4 py-2 text-[14px] font-semibold leading-[22px] text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
                     {...field}
                     value={field.value ?? ""}
                   />
