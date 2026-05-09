@@ -289,12 +289,16 @@ export function renderPageToHtml(options: {
   footer?: PageContent | null;
   branding?: Branding;
   mediaUrls?: MediaUrlMap;
+  formsApiBaseUrl?: string;
 }): string {
   const branding = normalizeBranding(options.branding || DEFAULT_BRANDING);
   const mediaUrls = options.mediaUrls || {};
   const styles = generateBrandingThemeStylesheet(branding);
   const themeVars = generateBrandingThemeVariables(branding);
   const hasHeaderOrFooter = options.header || options.footer;
+  const formsConfig = {
+    apiBaseUrl: options.formsApiBaseUrl || 'http://localhost:3000',
+  };
 
   const bodyContent = hasHeaderOrFooter
     ? React.createElement(
@@ -346,7 +350,16 @@ export function renderPageToHtml(options: {
       React.createElement('link', {
         rel: 'stylesheet',
         href: '/assets/render.v1.css'
-      })
+      }),
+      React.createElement('script', {
+        dangerouslySetInnerHTML: {
+          __html: `window.__SME_FORMS__=${JSON.stringify(formsConfig)};`,
+        },
+      }),
+      React.createElement('script', {
+        src: '/assets/forms.v1.js',
+        defer: true,
+      }),
     ),
     React.createElement('body', null, bodyContent),
   );

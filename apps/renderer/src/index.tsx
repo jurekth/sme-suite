@@ -26,6 +26,7 @@ const rendererDir = path.dirname(fileURLToPath(import.meta.url));
 const assetsRoot = path.resolve(rendererDir, '../assets');
 const normalizedPublicDomain = normalizeRequestHostname(env.PUBLIC_DOMAIN);
 const publicDomain = normalizedPublicDomain.ok ? normalizedPublicDomain.hostname : 'localhost';
+const formsApiBaseUrl = process.env.PUBLIC_API_BASE_URL || 'http://localhost:3000';
 
 app.use('*', logger());
 
@@ -222,6 +223,7 @@ app.get('/', async (c) => {
       footer: ctx.footerContent,
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
+      formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -252,6 +254,7 @@ app.get('/:pageSlug', async (c) => {
       footer: ctx.footerContent,
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
+      formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -276,6 +279,7 @@ app.get('/_legacy/:projectId/:pageSlug', async (c) => {
       footer: ctx.footerContent,
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
+      formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -307,6 +311,7 @@ app.post('/preview', async (c) => {
       footer: body.footer ?? null,
       branding: body.branding || DEFAULT_BRANDING,
       mediaUrls,
+      formsApiBaseUrl,
     });
 
     return c.html(html);
