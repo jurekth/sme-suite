@@ -18,3 +18,6 @@ export * from './navbar';
 
 // Testimonials sections
 export * from './testimonials';
+
+// Contact sections
+export * from './contact';

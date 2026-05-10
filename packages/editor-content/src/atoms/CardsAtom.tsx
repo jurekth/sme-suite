@@ -178,11 +178,11 @@ const ALIGN_CLASSES = {
 
 const CARD_CLASSES = {
   outline:
-    'border border-neutral-200 backdrop-blur',
+    'border border-theme-border',
   soft:
-    'border border-transparent bg-neutral-50 shadow-[0_1px_1px_rgba(15,23,42,0.02),0_10px_30px_rgba(15,23,42,0.05)]',
+    'border border-transparent bg-theme-muted',
   elevated:
-    'border border-white/80 bg-white shadow-[0_1px_1px_rgba(15,23,42,0.05),0_24px_56px_rgba(15,23,42,0.1)]',
+    'border border-theme-border bg-theme-background',
 } satisfies Record<CardsVariant, string>;
 
 export const CardsAtom: React.FC<CardsAtomProps & CardsAtomRuntimeProps> = ({

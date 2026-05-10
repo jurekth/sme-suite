@@ -18,6 +18,7 @@ import {
   TableRow
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
+import { Text } from '@/components/ui/text'
 import Loader from '@/components/loader'
 import { SiteWrapper } from '@/components/site-wrapper'
 import { useProject } from '@/hooks/use-project'
@@ -202,8 +203,8 @@ function RouteComponent() {
         {/* --- Header Actions --- */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Welcome back!</h2>
-            <p className="text-muted-foreground">Here's what's happening with <span className="font-medium text-foreground">{project.name || 'your site'}</span> today.</p>
+            <Text variant={"h2"}>Welcome back!</Text>
+            <Text variant={"body"}>Here's what's happening with <span className="font-medium text-foreground">{project.name || 'your site'}</span> today.</Text>
           </div>
           <div className="flex gap-2">
             {project.isPublished && liveSiteHost && (
@@ -226,7 +227,7 @@ function RouteComponent() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Visitors</CardTitle>
+              <CardTitle>Total Visitors</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -471,7 +472,7 @@ function RouteComponent() {
           </Card>
 
           {/* Quick Actions / Upsell */}
-          <Card className="col-span-4 lg:col-span-3 border-dashed bg-muted/20">
+          <Card className="col-span-4 lg:col-span-3">
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>
             </CardHeader>

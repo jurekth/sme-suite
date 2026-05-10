@@ -9,7 +9,7 @@ import { auth } from "@sme-suite/auth";
 import { db } from "@sme-suite/db";
 import { user } from "@sme-suite/db/schema/auth";
 import { subscription as subscriptionTable } from "@sme-suite/db/schema/subscription";
-import { type UserId } from "@sme-suite/domain";
+import { FormIdSchema, type UserId } from "@sme-suite/domain";
 import { env } from "@sme-suite/env/server";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -19,6 +19,7 @@ import { randomUUID } from "node:crypto";
 import { inspect } from "node:util";
 import Stripe from "stripe";
 import { handleCaddyAsk } from "./project-domain";
+import { createPublicFormSubmission } from "./form";
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
   apiVersion: "2026-03-25.dahlia",
@@ -159,7 +160,11 @@ app.use(logger());
 app.use(
   "/*",
   cors({
-    origin: (origin) => {
+    origin: (origin, c) => {
+      if (c.req.path.startsWith("/api/public/forms/")) {
+        return origin || env.CORS_ORIGIN.split(",")[0];
+      }
+
       if (!origin) return env.CORS_ORIGIN.split(",")[0];
       const allowedOrigins = env.CORS_ORIGIN.split(",").map(o => o.trim());
       if (allowedOrigins.includes(origin)) return origin;
@@ -174,6 +179,38 @@ app.use(
 app.on(["POST", "GET", "OPTIONS"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 app.get("/internal/caddy/ask", handleCaddyAsk);
+
+app.post("/api/public/forms/:formId/submissions", async (c) => {
+  const parsedFormId = FormIdSchema.safeParse(c.req.param("formId"));
+  if (!parsedFormId.success) {
+    return c.json({ error: "Invalid form id" }, 400);
+  }
+
+  const body = await c.req.json<{
+    values?: Record<string, unknown>;
+    pageUrl?: string;
+  }>().catch(() => null);
+
+  if (!body || !body.values || typeof body.values !== "object" || Array.isArray(body.values)) {
+    return c.json({ error: "Invalid submission payload" }, 400);
+  }
+
+  const result = await createPublicFormSubmission({
+    formId: parsedFormId.data,
+    values: body.values,
+    pageUrl: typeof body.pageUrl === "string" ? body.pageUrl : undefined,
+  });
+
+  if (result.status === "not_found") {
+    return c.json({ error: "Form not found" }, 404);
+  }
+
+  if (result.status === "invalid") {
+    return c.json({ error: "Invalid submission", fields: result.errors }, 400);
+  }
+
+  return c.json({ success: true, message: result.message });
+});
 
 app.get("/api/stripe/price", async (c) => {
   try {

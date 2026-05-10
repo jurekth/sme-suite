@@ -13,7 +13,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 import Loader from "@/components/loader";
 import { SiteWrapper } from "@/components/site-wrapper";

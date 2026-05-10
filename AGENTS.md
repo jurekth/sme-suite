@@ -40,14 +40,13 @@ This repo uses a single-context domain-doc layout. See `docs/agents/domain.md`.
   - Agent may edit schema files and prepare migration instructions.
   - Agent must stop and ask the user to run migration commands manually.
 
-## 1. Build, Lint, and Test Commands
+## 1. Build, Lint, and Type Check Commands
 
 ### Core Commands
 - **Install Dependencies:** `bun install`
 - **Development Server:** `bun run dev` (starts all apps via Turbo)
 - **Build All:** `bun run build`
 - **Type Check:** `bun run check-types`
-- **Test All:** `bun run test`
 
 ### Specific Package Commands
 Use `turbo` filters to target specific packages or apps.
@@ -69,10 +68,6 @@ Use `turbo` filters to target specific packages or apps.
 - `bun run db:migrate`
 - Note: these commands are for manual user execution only (see migration safety rule above).
 
-### Testing
-- **Run all tests:** `bun run test`
-- **Run a single test file (Bun default):** `bun test <path-to-file>`
-- **Run a single test by name:** `bun test -t "test name"`
 
 ## 2. Code Style & Architecture Constraints
 

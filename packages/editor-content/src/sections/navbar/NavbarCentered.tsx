@@ -19,14 +19,14 @@ export const NavbarCentered: React.FC<NavbarCenteredProps> = ({
     <SectionSurface
       as="header"
       contentAs="nav"
-      className="border-b border-gray-900/10 bg-theme-background/90 backdrop-blur-sm"
+      className="border-b border-theme-foreground/10 bg-theme-background/90 backdrop-blur-sm"
       contentClassName="flex min-h-20 items-center gap-4"
     >
       <div className="flex flex-1 items-center">
         <div className="inline-flex items-center gap-3">
           {logoSlot ?? (
-            <a href="#" className="inline-flex items-center gap-3 text-sm font-semibold tracking-tight text-gray-900">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-sm font-semibold text-white shadow-sm">
+            <a href="#" className="inline-flex items-center gap-3 text-sm font-semibold tracking-tight text-theme-foreground">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-theme-primary text-sm font-semibold text-theme-primary-foreground">
                 S
               </span>
               <span>Studio North</span>
@@ -39,13 +39,13 @@ export const NavbarCentered: React.FC<NavbarCenteredProps> = ({
         <div className="flex items-center gap-8">
           {linksSlot ?? (
             <>
-              <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
+              <a href="#" className="text-sm/6 font-medium text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Services
               </a>
-              <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
+              <a href="#" className="text-sm/6 font-medium text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Work
               </a>
-              <a href="#" className="text-sm/6 font-medium text-gray-600 transition-colors hover:text-gray-900">
+              <a href="#" className="text-sm/6 font-medium text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Pricing
               </a>
             </>
@@ -58,7 +58,7 @@ export const NavbarCentered: React.FC<NavbarCenteredProps> = ({
           {actionsSlot ?? (
             <a
               href="#"
-              className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="rounded-md bg-theme-primary px-3.5 py-2.5 text-sm font-semibold text-theme-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-primary"
             >
               Start project
             </a>

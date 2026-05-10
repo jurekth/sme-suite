@@ -1,13 +1,11 @@
 {
-  "extends": "@sme-suite/config/tsconfig.base.json",
+  "extends": "@sme-suite/config/tsconfig.server.json",
   "compilerOptions": {
     "composite": true,
     "outDir": "dist",
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
-    },
-    "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx"
+    }
   }
 }

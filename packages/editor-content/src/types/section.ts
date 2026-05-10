@@ -7,7 +7,9 @@ import {
     HeroTextSplit,
     MediaImage,
     NavbarCentered,
+    ContactForm,
     TestimonialsGrid,
+    type ContactFormSectionProps,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
     type HeroCenteredSectionProps,
@@ -532,6 +534,53 @@ export const sectionRegistry = {
                                         role: { content: "Director, Elm Street Wellness" },
                                     }, "testimonial-3"),
                                 ],
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+    },
+    contact: {
+        form: defineSectionEntry<ContactFormSectionProps, typeof ContactForm, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: ContactForm,
+            defaultProps: {
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Contact Form",
+            slots: [
+                {
+                    name: "content",
+                    label: "Content",
+                    accepts: ["text"],
+                    maxItems: 4,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Contact",
+                                as: "eyebrow",
+                                size: "Base",
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Get in touch",
+                                as: "heading",
+                                size: "lg",
+                                pretty: true,
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Send a message and we will get back to you soon.",
+                                as: "paragraph",
+                                size: "LG",
+                                pretty: true,
                             },
                         },
                     ],

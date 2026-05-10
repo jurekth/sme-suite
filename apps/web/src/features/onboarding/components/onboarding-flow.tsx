@@ -6,7 +6,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowRight, Sparkles, Loader2, ArrowLeft, Globe } from "lucide-react"
 import { useState } from "react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
 const STEPS = ["type", "revenue", "location", "name", "generating"] as const
 type Step = typeof STEPS[number]

@@ -1,4 +1,5 @@
 import React from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import {
@@ -32,8 +33,10 @@ import {
   type Branding,
 } from "@sme-suite/domain/branding";
 import type { ProjectId } from "@sme-suite/domain";
+import type { FormId } from "@sme-suite/domain";
 
 import { cn } from "@/lib/utils";
+import { orpc } from "@/utils/orpc";
 
 interface PublicPageRendererProps {
   projectId: ProjectId | string;
@@ -279,6 +282,19 @@ const PublicSectionRenderer: React.FC<{
   nodes: Record<string, BuilderNode>;
 }> = ({ projectId, node, nodes }) => {
   const entry = getRegistryEntry(node.variantId);
+  const formId = node.variantId === "contact-form"
+    ? (node.props as Record<string, unknown>).formId
+    : null;
+  const shouldResolveForm = Boolean(typeof formId === "string" && formId.length > 0);
+  const formQuery = useQuery({
+    ...orpc.form.getOne.queryOptions({
+      input: {
+        projectId: projectId as ProjectId,
+        id: (typeof formId === "string" ? formId : "00000000-0000-0000-0000-000000000000") as FormId,
+      },
+    }),
+    enabled: shouldResolveForm,
+  });
 
   if (!entry) {
     return null;
@@ -307,7 +323,15 @@ const PublicSectionRenderer: React.FC<{
   return (
     <SectionComponent
       {...slotProps}
-      {...node.props}
+      {...(
+        node.variantId === "contact-form" && formQuery.data
+          ? {
+            ...(node.props as Record<string, unknown>),
+            formSchema: formQuery.data.schema,
+            formSettings: formQuery.data.settings,
+          }
+          : node.props
+      )}
     />
   );
 };

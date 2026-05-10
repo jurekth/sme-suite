@@ -66,13 +66,13 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
       <div className="mx-auto max-w-2xl text-center flex flex-col gap-4">
         {contentSlot ?? (
           <>
-            <p className="text-sm/6 font-semibold text-indigo-600">
+            <p className="text-sm/6 font-semibold text-theme-primary">
               Features
             </p>
-            <h2 className="text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
+            <h2 className="text-4xl font-semibold tracking-tight text-balance text-theme-foreground sm:text-5xl">
               A flexible feature grid powered by one typed cards atom
             </h2>
-            <p className="text-lg text-pretty text-gray-600 sm:text-xl/8">
+            <p className="text-lg text-pretty text-theme-muted-foreground sm:text-xl/8">
               Keep the section layout stable while the editor controls the actual card content through structured props.
             </p>
           </>

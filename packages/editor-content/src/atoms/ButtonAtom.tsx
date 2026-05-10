@@ -20,13 +20,13 @@ const SIZE_CLASSES = {
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-theme-primary text-theme-primary-foreground shadow-[0_1px_1px_rgba(15,23,42,0.06),0_14px_32px_rgba(15,23,42,0.14)] hover:bg-neutral-800',
+    'bg-theme-primary text-theme-primary-foreground hover:opacity-90',
   secondary:
-    'bg-white text-neutral-950 ring-1 ring-neutral-200 shadow-sm hover:bg-neutral-50',
+    'bg-theme-background text-theme-foreground ring-1 ring-theme-border hover:bg-theme-muted',
   outline:
-    'bg-transparent text-neutral-950 ring-1 ring-neutral-200 hover:bg-neutral-50',
+    'bg-transparent text-theme-foreground ring-1 ring-theme-border hover:bg-theme-muted',
   ghost:
-    'bg-transparent text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950',
+    'bg-transparent text-theme-muted-foreground hover:bg-theme-muted hover:text-theme-foreground',
 } satisfies Record<ButtonVariant, string>;
 
 export const ButtonAtom: React.FC<ButtonAtomProps> = ({

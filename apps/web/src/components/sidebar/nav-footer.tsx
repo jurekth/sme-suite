@@ -7,10 +7,9 @@ import {
     SidebarMenuButton,
 } from "@/components/ui/sidebar"
 import { useParams } from "@tanstack/react-router"
-import { Crown, Settings } from "lucide-react"
+import { Settings } from "lucide-react"
 import { useSettingsStore } from "@/features/settings/lib/store"
 import { UserMenu } from "./user-menu"
-import { UpgradeDialog } from "@/features/billing/components/upgrade-dialog"
 
 export const NavFooter = ({ user }: { user: UserSchema }) => {
     const { projectId } = useParams({ strict: false })
@@ -20,23 +19,6 @@ export const NavFooter = ({ user }: { user: UserSchema }) => {
         <SidebarGroup>
             <SidebarGroupContent>
                 <SidebarMenu>
-                    <SidebarMenuItem>
-                        <UpgradeDialog featureName="Pro features" hideWhenSubscribed>
-                            {({ onClick, disabled }) => (
-                                <SidebarMenuButton
-                                    tooltip="Upgrade"
-                                    onClick={onClick}
-                                    disabled={disabled}
-                                    className="w-full group/menu-btn bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary transition-all duration-200 ease-in-out"
-                                >
-                                    <Crown />
-                                    <span className="transition-transform duration-200 group-hover/menu-btn:translate-x-1">
-                                        Upgrade
-                                    </span>
-                                </SidebarMenuButton>
-                            )}
-                        </UpgradeDialog>
-                    </SidebarMenuItem>
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             tooltip="Settings"

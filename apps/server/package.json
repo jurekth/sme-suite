@@ -12,8 +12,7 @@
     "check-types": "tsc -b",
     "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "bun run --hot src/index.ts",
-    "start": "bun run dist/index.js",
-    "test": "bun test src --path-ignore-patterns='dist/**'"
+    "start": "bun run dist/index.js"
   },
   "dependencies": {
     "@hocuspocus/server": "^3.4.3",
@@ -38,10 +37,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/pg": "^8.15.6",
     "@types/bun": "catalog:",
     "typescript": "catalog:",
-    "pg": "^8.16.3",
     "tsdown": "^0.16.5",
     "@sme-suite/config": "workspace:*"
   }

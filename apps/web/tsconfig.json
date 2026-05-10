@@ -1,14 +1,6 @@
 {
+  "extends": "@sme-suite/config/tsconfig.web.json",
   "compilerOptions": {
-    "strict": true,
-    "esModuleInterop": true,
-    "jsx": "react-jsx",
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "verbatimModuleSyntax": true,
-    "skipLibCheck": true,
-    "types": ["vite/client"],
     "rootDirs": ["."],
     "baseUrl": ".",
     "paths": {

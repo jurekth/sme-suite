@@ -1,0 +1,4 @@
+{
+  "extends": "@sme-suite/config/tsconfig.renderer.json",
+  "include": ["src/schemas/**/*.ts", "src/renderer.ts"]
+}

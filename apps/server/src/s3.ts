@@ -153,21 +153,7 @@ const defaultS3Storage: S3Storage = {
 
 let s3Storage = defaultS3Storage;
 
-export function setS3StorageForTesting(testStorage: Partial<S3Storage>) {
-    if (env.NODE_ENV !== "test") {
-        throw new Error("setS3StorageForTesting can only be used when NODE_ENV is test");
-    }
 
-    s3Storage = { ...defaultS3Storage, ...testStorage };
-}
-
-export function resetS3StorageForTesting() {
-    if (env.NODE_ENV !== "test") {
-        throw new Error("resetS3StorageForTesting can only be used when NODE_ENV is test");
-    }
-
-    s3Storage = defaultS3Storage;
-}
 
 /**
  * Generate a presigned URL for uploading a file to S3

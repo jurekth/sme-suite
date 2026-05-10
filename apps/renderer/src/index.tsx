@@ -5,7 +5,7 @@ import { serveStatic } from 'hono/bun';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db } from '@sme-suite/db';
-import { page, project, siteLayout, media, projectDomain } from '@sme-suite/db/schema/index';
+import { page, project, siteLayout, media, projectDomain, form as formTable } from '@sme-suite/db/schema/index';
 import { eq, and, inArray } from 'drizzle-orm';
 import { isHostnameUnderDomain, normalizeRequestHostname } from '@sme-suite/domain/custom-domain';
 import {
@@ -79,6 +79,42 @@ interface RenderContext {
   mediaUrls: MediaUrlMap;
 }
 
+function collectFormIds(content: PageContent): string[] {
+  const formIds = new Set<string>();
+
+  for (const node of Object.values(content.nodes)) {
+    const props = (node as { props?: unknown }).props;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) continue;
+
+    const formId = (props as Record<string, unknown>).formId;
+    if (typeof formId === 'string' && formId) {
+      formIds.add(formId);
+    }
+  }
+
+  return Array.from(formIds);
+}
+
+function applyFormRenderData(
+  content: PageContent,
+  formsById: Map<string, { schema: unknown; settings: unknown }>,
+) {
+  for (const node of Object.values(content.nodes)) {
+    const props = (node as { props?: unknown }).props;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) continue;
+
+    const typedProps = props as Record<string, unknown>;
+    const formId = typedProps.formId;
+    if (typeof formId !== 'string') continue;
+
+    const formData = formsById.get(formId);
+    if (!formData) continue;
+
+    typedProps.formSchema = formData.schema;
+    typedProps.formSettings = formData.settings;
+  }
+}
+
 async function buildRenderContext(
   pageData: typeof page.$inferSelect,
   projectData: typeof project.$inferSelect,
@@ -107,6 +143,39 @@ async function buildRenderContext(
   const mediaSources = [pageContent, headerContent, footerContent].filter(
     (c): c is PageContent => c !== null,
   );
+
+  const formIds = new Set<string>();
+  for (const content of mediaSources) {
+    for (const formId of collectFormIds(content)) {
+      formIds.add(formId);
+    }
+  }
+
+  if (formIds.size > 0) {
+    const formRows = await db
+      .select({
+        id: formTable.id,
+        schema: formTable.schema,
+        settings: formTable.settings,
+      })
+      .from(formTable)
+      .where(
+        and(
+          inArray(formTable.id, Array.from(formIds) as never[]),
+          eq(formTable.projectId, projectData.id),
+          eq(formTable.status, 'active'),
+        ),
+      );
+
+    const formsById = new Map(
+      formRows.map((row) => [row.id, { schema: row.schema, settings: row.settings }]),
+    );
+
+    for (const content of mediaSources) {
+      applyFormRenderData(content, formsById);
+    }
+  }
+
   for (const content of mediaSources) {
     const urls = await prefetchMediaUrls(content);
     Object.assign(allMediaUrls, urls);

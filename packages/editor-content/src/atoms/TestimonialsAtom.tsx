@@ -40,7 +40,7 @@ export const DEFAULT_TESTIMONIALS_ATOM_FIELDS = defineRepeatableFields({
       as: 'paragraph',
       size: 'Base',
       pretty: true,
-      className: 'text-base/8 text-gray-700',
+      className: 'text-base/8 text-theme-muted-foreground',
     },
     defaultValue: {
       content:
@@ -67,7 +67,7 @@ export const DEFAULT_TESTIMONIALS_ATOM_FIELDS = defineRepeatableFields({
     sharedProps: {
       as: 'paragraph',
       size: 'SM',
-      className: 'font-semibold text-gray-900',
+      className: 'font-semibold text-theme-foreground',
     },
     defaultValue: {
       content: 'Leah Warren',
@@ -79,7 +79,7 @@ export const DEFAULT_TESTIMONIALS_ATOM_FIELDS = defineRepeatableFields({
     sharedProps: {
       as: 'paragraph',
       size: 'SM',
-      className: 'mt-1 text-gray-500',
+      className: 'mt-1 text-theme-muted-foreground',
     },
     defaultValue: {
       content: 'Founder, Warren Studio',
@@ -173,9 +173,9 @@ const BYLINE_CLASSES = {
 } satisfies Record<TestimonialsAlign, string>;
 
 const TESTIMONIAL_CLASSES = {
-  card: 'bg-white shadow-sm ring-1 ring-gray-900/10',
-  soft: 'bg-neutral-50 shadow-sm ring-1 ring-neutral-200',
-  minimal: 'bg-transparent shadow-none ring-1 ring-neutral-200',
+  card: 'bg-theme-background shadow-sm ring-1 ring-theme-foreground/10',
+  soft: 'bg-theme-muted shadow-sm ring-1 ring-theme-border',
+  minimal: 'bg-transparent shadow-none ring-1 ring-theme-border',
 } satisfies Record<TestimonialsVariant, string>;
 
 export const TestimonialsAtom: React.FC<TestimonialsAtomProps & TestimonialsAtomRuntimeProps> = ({
@@ -281,7 +281,7 @@ export const TestimonialsAtom: React.FC<TestimonialsAtomProps & TestimonialsAtom
 
             <div
               className={cn(
-                'mt-8 flex gap-4 border-t border-gray-100 pt-5',
+                'mt-8 flex gap-4 border-t border-theme-border pt-5',
                 BYLINE_CLASSES[align],
               )}
             >

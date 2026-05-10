@@ -5,7 +5,8 @@ import {
   IconWorld,
   IconBrowser,
   IconChartBar,
-  IconPalette
+  IconPalette,
+  IconForms
 } from "@tabler/icons-react"
 import { useParams } from "@tanstack/react-router"
 
@@ -51,6 +52,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       icon: IconWorld,
     },
     {
+      title: "Forms",
+      url: `/project/${projectId}/forms`,
+      icon: IconForms,
+    },
+    {
       title: "Blog",
       url: `/project/${projectId}/blog`,
       icon: IconFileDescription,
@@ -81,11 +87,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="none" className="border-r border-neutral-200" {...props}>
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <ProjectSwitcher />
-          <SidebarTrigger />
         </div>
       </SidebarHeader>
 

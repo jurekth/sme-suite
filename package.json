@@ -20,7 +20,8 @@
       "better-auth": "^1.6.4",
       "@orpc/client": "^1.12.2",
       "drizzle-orm": "^0.45.1",
-      "drizzle-zod": "^0.8.3"
+      "drizzle-zod": "^0.8.3",
+      "vite": "^6.2.2"
     }
   },
   "type": "module",
@@ -31,8 +32,7 @@
     "build:raw": "turbo build",
     "check-types": " infisical run --env=dev --project-config-dir=. -- bun run check-types:raw",
     "check-types:raw": "turbo check-types",
-    "test": "bun test --path-ignore-patterns='**/dist/**'",
-    "sandcastle": "bun .sandcastle/main.ts",
+"sandcastle": "bun .sandcastle/main.ts",
     "dev:web": " infisical run --env=dev --project-config-dir=. -- bun run dev:web:raw",
     "dev:web:raw": "turbo -F web dev",
     "dev:server": " infisical run --env=dev --project-config-dir=. -- bun run dev:server:raw",

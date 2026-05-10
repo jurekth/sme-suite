@@ -70,7 +70,7 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
           alt={alt}
           loading="lazy"
           className={cn(
-            'block w-full bg-neutral-100 ring-1 ring-neutral-950/10 shadow-[0_1px_1px_rgba(15,23,42,0.04),0_18px_48px_rgba(15,23,42,0.08)]',
+            'block w-full bg-theme-muted ring-1 ring-theme-border',
             ASPECT_CLASSES[aspectRatio],
             FIT_CLASSES[objectFit],
             ROUNDED_CLASSES[rounded]
@@ -80,7 +80,7 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
         <div
           aria-label={alt}
           className={cn(
-            'flex w-full items-center justify-center bg-gradient-to-br from-neutral-100 to-neutral-200 text-sm font-medium text-neutral-400 ring-1 ring-neutral-950/10',
+            'flex w-full items-center justify-center bg-theme-muted text-sm font-medium text-theme-muted-foreground ring-1 ring-theme-border',
             ASPECT_CLASSES[aspectRatio],
             ROUNDED_CLASSES[rounded]
           )}
@@ -90,7 +90,7 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
       )}
 
       {caption ? (
-        <figcaption className="mt-3 text-sm text-neutral-500">
+        <figcaption className="mt-3 text-sm text-theme-muted-foreground">
           {caption}
         </figcaption>
       ) : null}

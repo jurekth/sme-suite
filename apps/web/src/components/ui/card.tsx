@@ -1,13 +1,30 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { cva } from "class-variance-authority"
+import { Text } from "./text"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+const cardVariants = cva(
+  "bg-card text-card-foreground flex flex-col gap-2 rounded-xl py-6",
+  {
+    variants: {
+      variant: {
+        border: "bg-white border border-neutral-200 shadow-[0px_4px_16px_0px_rgba(0,0,0,0.1)]",
+        secondary: "bg-neutral-100",
+      },
+    },
+    defaultVariants: {
+      variant: "border",
+    },
+  }
+)
+
+function Card({ className, variant = "secondary", ...props }: React.ComponentProps<"div"> & { variant?: "border" | "secondary" }) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl py-6",
+        cardVariants({ variant }),
         className
       )}
       {...props}
@@ -30,7 +47,8 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
+    <Text
+      variant="h6"
       data-slot="card-title"
       className={cn("leading-none font-semibold", className)}
       {...props}

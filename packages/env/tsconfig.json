@@ -1,3 +1,9 @@
 {
-  "extends": "@sme-suite/config/tsconfig.base.json"
+  "extends": "@sme-suite/config/tsconfig.base.json",
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.server.json" },
+    { "path": "./tsconfig.web.json" },
+    { "path": "./tsconfig.renderer.json" }
+  ]
 }

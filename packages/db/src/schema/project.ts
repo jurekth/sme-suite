@@ -4,6 +4,7 @@ import { user } from "./auth";
 import { type UserId, type PageId, type ProjectId, type SiteLayoutId, type ProjectDomainId } from "@sme-suite/domain";
 import type { ProjectSettings } from "./settings";
 import { blogPost } from "./blog";
+import { form } from "./form";
 
 export type SiteLayoutSlot = "header" | "footer";
 export type ProjectDomainKind = "www";
@@ -71,6 +72,7 @@ export const projectDomain = pgTable("project_domain", {
 export const projectRelations = relations(project, ({ many }) => ({
     pages: many(page),
     blogPosts: many(blogPost),
+    forms: many(form),
     siteLayouts: many(siteLayout),
 }));
 

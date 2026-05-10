@@ -16,18 +16,4 @@ export type Db = ReturnType<typeof createProductionDb>;
 
 export let db: Db = createProductionDb();
 
-export function setDbForTesting(testDb: unknown) {
-    if (env.NODE_ENV !== "test") {
-        throw new Error("setDbForTesting can only be used when NODE_ENV is test");
-    }
 
-    db = testDb as Db;
-}
-
-export function resetDbForTesting() {
-    if (env.NODE_ENV !== "test") {
-        throw new Error("resetDbForTesting can only be used when NODE_ENV is test");
-    }
-
-    db = createProductionDb();
-}

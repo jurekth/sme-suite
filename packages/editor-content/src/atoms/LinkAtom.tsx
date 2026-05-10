@@ -17,10 +17,10 @@ const SIZE_CLASSES = {
 } satisfies Record<LinkSize, string>;
 
 const VARIANT_CLASSES = {
-  default: 'font-semibold text-neutral-950 hover:text-indigo-600',
-  muted: 'font-medium text-neutral-500 hover:text-neutral-900',
-  primary: 'font-semibold text-indigo-600 hover:text-indigo-500',
-  underline: 'font-semibold text-neutral-950 underline decoration-neutral-300 underline-offset-4 hover:text-indigo-600',
+  default: 'font-semibold text-theme-foreground hover:text-theme-primary',
+  muted: 'font-medium text-theme-muted-foreground hover:text-theme-foreground',
+  primary: 'font-semibold text-theme-primary hover:opacity-80',
+  underline: 'font-semibold text-theme-foreground underline decoration-theme-border underline-offset-4 hover:text-theme-primary',
 } satisfies Record<LinkVariant, string>;
 
 export const LinkAtom: React.FC<LinkAtomProps> = ({

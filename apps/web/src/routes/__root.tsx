@@ -8,7 +8,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useState } from "react";
 
 import { AuthUIProvider } from "@daveyplate/better-auth-ui"
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toast";
 import { link, orpc } from "@/utils/orpc";
 
 import "../index.css";
@@ -53,7 +53,7 @@ function RootComponent() {
   return (
     <>
       <HeadContent />
-      <div className="overflow-x-hidden bg-white flex flex-col h-screen">
+      <div className="overflow-x-hidden bg-background flex flex-col h-screen">
         <Outlet />
       </div>
       <Toaster />

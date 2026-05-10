@@ -322,7 +322,7 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
             control={form.control}
             name="name"
             render={({ field }) => (
-              <FormItem className="space-y-[8px]">
+              <FormItem>
                 <FormLabel>Project Name</FormLabel>
                 <FormControl>
                   <Input variant="secondary" {...field} value={field.value ?? ""} />
@@ -335,7 +335,7 @@ function GeneralTabForm({ projectId, project, refetchProject }: TabFormProps) {
             control={form.control}
             name="description"
             render={({ field }) => (
-              <FormItem className="space-y-[8px]">
+              <FormItem>
                 <FormLabel>Description</FormLabel>
                 <FormControl>
                   <Textarea {...field} value={field.value ?? ""} />
@@ -519,7 +519,7 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
               control={form.control}
               name="subdomain"
               render={({ field }) => (
-                <FormItem className="space-y-[8px]">
+                <FormItem>
                   <FormLabel>Platform subdomain</FormLabel>
                   <FormControl>
                     <div className="flex">
@@ -580,7 +580,7 @@ function DomainTabForm({ projectId, project, refetchProject }: TabFormProps) {
                 control={customDomainForm.control}
                 name="hostname"
                 render={({ field }) => (
-                  <FormItem className="space-y-[8px]">
+                  <FormItem>
                     <FormLabel>www domain</FormLabel>
                     <FormControl>
                       <Input
@@ -729,7 +729,7 @@ function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem className="space-y-[8px]">
+                <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
                     <Input variant="secondary" type="email" placeholder="contact@example.com" {...field} value={field.value ?? ""} />
@@ -742,7 +742,7 @@ function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
               control={form.control}
               name="phone"
               render={({ field }) => (
-                <FormItem className="space-y-[8px]">
+                <FormItem>
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
                     <Input variant="secondary" type="tel" placeholder="+1 (555) 000-0000" {...field} value={field.value ?? ""} />
@@ -756,7 +756,7 @@ function ContactTabForm({ projectId, project, refetchProject }: TabFormProps) {
             control={form.control}
             name="address"
             render={({ field }) => (
-              <FormItem className="space-y-[8px]">
+              <FormItem>
                 <FormLabel>Address</FormLabel>
                 <FormControl>
                   <Textarea

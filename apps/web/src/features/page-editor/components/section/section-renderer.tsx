@@ -32,6 +32,10 @@ import { SectionPropsEditor } from './section-props-editor';
 import { SidebarDialog, type SidebarDialogItem } from '@/components/sidebar-dialog';
 import { createSectionCatalogItems } from '../../lib/section-catalog';
 import { SectionDesignEditor } from './section-design-editor';
+import { orpc, queryClient } from '@/utils/orpc';
+import { useParams } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import type { FormId, ProjectId } from '@sme-suite/domain';
 
 // =============================================================================
 // SECTION SETTINGS CONTEXT
@@ -273,6 +277,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
   index = 0,
   totalSections = 1,
 }) => {
+  const { projectId } = useParams({ strict: false });
   const node = useNode(nodeId);
   const selectNode = useBuilderStore((state) => state.selectNode);
   const removeNode = useBuilderStore((state) => state.removeNode);
@@ -286,6 +291,19 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   // Delete confirmation state
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const contactFormId = node && isSectionNode(node) && node.variantId === 'contact-form'
+    ? (node.props as Record<string, unknown>).formId
+    : null;
+  const shouldResolveContactForm = Boolean(projectId && typeof contactFormId === 'string' && contactFormId.length > 0);
+  const contactFormQuery = useQuery({
+    ...orpc.form.getOne.queryOptions({
+      input: {
+        projectId: (projectId ?? '00000000-0000-0000-0000-000000000000') as ProjectId,
+        id: (typeof contactFormId === 'string' ? contactFormId : '00000000-0000-0000-0000-000000000000') as FormId,
+      },
+    }),
+    enabled: shouldResolveContactForm,
+  });
 
   // Early return if node doesn't exist or isn't a section
   if (!node || !isSectionNode(node)) {
@@ -317,6 +335,13 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
 
   const entry = getRegistryEntry(section.variantId);
   const SectionComponent = entry?.component;
+  const sectionProps = section.variantId === 'contact-form' && contactFormQuery.data
+    ? {
+      ...(section.props as Record<string, unknown>),
+      formSchema: contactFormQuery.data.schema,
+      formSettings: contactFormQuery.data.settings,
+    }
+    : section.props;
 
   // Render registry-defined slots even when older/sparse documents are missing
   // the slot key. Otherwise the section component falls back to static markup
@@ -596,7 +621,7 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
             {...Object.fromEntries(
               Object.entries(resolvedSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
             )}
-            {...section.props}
+            {...sectionProps}
           />
         ) : (
           <p>unknown variant {section.variantId}</p>
@@ -620,12 +645,28 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
 const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
   const [open, setOpen] = React.useState(false);
   const addSectionToPage = useBuilderStore((state) => state.addSectionToPage);
+  const { projectId } = useParams({ strict: false });
 
-  const items: SidebarDialogItem[] = createSectionCatalogItems(sectionRegistry, (variantId) => {
+  const items: SidebarDialogItem[] = createSectionCatalogItems(sectionRegistry, async (variantId) => {
     setOpen(false);
-    const createdSection = createSection(variantId, {
+    const sectionProps: Record<string, unknown> = {};
 
-    });
+    if (variantId === 'contact-form' && projectId) {
+      try {
+        const defaultForm = await orpc.form.ensureDefault.call({
+          projectId: projectId as ProjectId,
+        });
+        sectionProps.formId = defaultForm.id;
+        queryClient.invalidateQueries({
+          queryKey: orpc.form.getAll.key({ input: { projectId: projectId as ProjectId } }),
+        });
+      } catch (error) {
+        console.error("Failed to create default contact form", error);
+      }
+    }
+
+    const createdSection = createSection(variantId, sectionProps);
+
     if (createdSection) {
       addSectionToPage(createdSection, insertIndex);
     }
