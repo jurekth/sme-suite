@@ -87,7 +87,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   }
 
   return (
-    <Sidebar collapsible="none" className="border-r border-neutral-200" {...props}>
+    <Sidebar collapsible="none" variant="floating" className="border-r border-neutral-200" {...props}>
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <ProjectSwitcher />

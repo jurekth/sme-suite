@@ -270,25 +270,38 @@ function RouteComponent() {
                 <CardTitle>Your Forms</CardTitle>
                 <CardDescription>Select a form to view submissions.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2">
-                {forms.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedFormId(item.id)}
-                    className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-colors ${selectedForm?.id === item.id ? "bg-muted" : "hover:bg-muted/60"}`}
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{item.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {item.schema.fields.length} fields
-                      </span>
-                    </span>
-                    <Badge variant={item.status === "active" ? "default" : "secondary"}>
-                      {item.status}
-                    </Badge>
-                  </button>
-                ))}
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead className="w-16 text-right">Fields</TableHead>
+                      <TableHead className="w-20 text-right">Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {forms.map((item) => (
+                      <TableRow
+                        key={item.id}
+                        data-selected={selectedForm?.id === item.id}
+                        className="cursor-pointer data-[selected=true]:bg-muted"
+                        onClick={() => setSelectedFormId(item.id)}
+                      >
+                        <TableCell>
+                          <span className="block truncate text-sm font-medium">{item.name}</span>
+                        </TableCell>
+                        <TableCell className="text-right text-xs text-muted-foreground">
+                          {item.schema.fields.length}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Badge variant={item.status === "active" ? "default" : "secondary"}>
+                            {item.status}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </CardContent>
             </Card>
 

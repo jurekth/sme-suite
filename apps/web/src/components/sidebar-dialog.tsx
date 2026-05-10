@@ -67,7 +67,7 @@ export function SidebarDialog({
           {dialogTitle ?? (typeof title === "string" ? title : "Panel")}
         </DialogTitle>
         <div className="grid max-h-full overflow-hidden items-stretch grid-cols-[220px_minmax(0,1fr)] bg-white">
-          <aside className="flex min-h-0 flex-col bg-[#f2f2f2] border-r border-sidebar-border px-[14px] pb-[18px] pt-[26px]">
+          <aside className="flex min-h-0 flex-col bg-white border-r border-sidebar-border px-[14px] pb-[18px] pt-[26px]">
             {title && (
               <div className="mb-[22px] px-3 text-[14px] font-bold leading-none text-[#111]">
                 {title}
@@ -100,7 +100,7 @@ export function SidebarDialog({
             {footer && <div className="mt-auto">{footer}</div>}
           </aside>
 
-          <main className="relative h-full overflow-y-scroll px-[56px] pb-10 pt-[64px]">
+          <main className="relative h-full bg-background overflow-y-scroll px-[56px] pb-10 pt-[64px]">
             {activeItem?.content}
           </main>
         </div>

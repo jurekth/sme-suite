@@ -8,7 +8,7 @@ const inputVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-input-secondary text-input-secondary-foreground",
+        default: "bg-white",
         secondary: "bg-input-secondary text-input-secondary-foreground"
       },
     },

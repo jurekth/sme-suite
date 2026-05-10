@@ -215,7 +215,7 @@ function PageCard({
 
     return (
         <>
-            <div className="group flex flex-col bg-neutral-100 rounded-2xl">
+            <div className="group flex flex-col bg-white border border-neutral-200 rounded-2xl">
                 {/* 1. Thumbnail Area */}
                 <div className="relative aspect-[16/10] bg-background rounded-xl overflow-hidden border transition-all duration-300">
 
