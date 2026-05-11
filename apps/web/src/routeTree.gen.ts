@@ -32,6 +32,7 @@ import { Route as AuthenticatedProjectProjectIdPreviewIndexRouteImport } from '.
 import { Route as AuthenticatedProjectProjectIdBlogIndexRouteImport } from './routes/_authenticated/project.$projectId/blog.index'
 import { Route as AuthenticatedProjectProjectIdPreviewSlugRouteImport } from './routes/_authenticated/project.$projectId/preview.$slug'
 import { Route as AuthenticatedProjectProjectIdPagePageIdRouteImport } from './routes/_authenticated/project.$projectId/page.$pageId'
+import { Route as AuthenticatedProjectProjectIdFormsFormIdRouteImport } from './routes/_authenticated/project.$projectId/forms.$formId'
 import { Route as AuthenticatedProjectProjectIdBlogPostIdRouteImport } from './routes/_authenticated/project.$projectId/blog.$postId'
 
 const TermsOfServiceRoute = TermsOfServiceRouteImport.update({
@@ -162,6 +163,12 @@ const AuthenticatedProjectProjectIdPagePageIdRoute =
     path: '/page/$pageId',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
+const AuthenticatedProjectProjectIdFormsFormIdRoute =
+  AuthenticatedProjectProjectIdFormsFormIdRouteImport.update({
+    id: '/$formId',
+    path: '/$formId',
+    getParentRoute: () => AuthenticatedProjectProjectIdFormsRoute,
+  } as any)
 const AuthenticatedProjectProjectIdBlogPostIdRoute =
   AuthenticatedProjectProjectIdBlogPostIdRouteImport.update({
     id: '/blog/$postId',
@@ -180,7 +187,7 @@ export interface FileRoutesByFullPath {
   '/project/$projectId': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
-  '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRoute
+  '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
   '/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
   '/project/$projectId/': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/blog/$postId': typeof AuthenticatedProjectProjectIdBlogPostIdRoute
+  '/project/$projectId/forms/$formId': typeof AuthenticatedProjectProjectIdFormsFormIdRoute
   '/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
   '/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
   '/project/$projectId/blog/': typeof AuthenticatedProjectProjectIdBlogIndexRoute
@@ -204,13 +212,14 @@ export interface FileRoutesByTo {
   '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
-  '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRoute
+  '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
   '/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
   '/project/$projectId/success': typeof AuthenticatedProjectProjectIdSuccessRoute
   '/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
   '/project/$projectId/blog/$postId': typeof AuthenticatedProjectProjectIdBlogPostIdRoute
+  '/project/$projectId/forms/$formId': typeof AuthenticatedProjectProjectIdFormsFormIdRoute
   '/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
   '/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
   '/project/$projectId/blog': typeof AuthenticatedProjectProjectIdBlogIndexRoute
@@ -230,7 +239,7 @@ export interface FileRoutesById {
   '/_authenticated/project/$projectId/_discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/_authenticated/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/_authenticated/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
-  '/_authenticated/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRoute
+  '/_authenticated/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/_authenticated/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/_authenticated/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
   '/_authenticated/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
@@ -238,6 +247,7 @@ export interface FileRoutesById {
   '/_authenticated/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
   '/_authenticated/project/$projectId/': typeof AuthenticatedProjectProjectIdIndexRoute
   '/_authenticated/project/$projectId/blog/$postId': typeof AuthenticatedProjectProjectIdBlogPostIdRoute
+  '/_authenticated/project/$projectId/forms/$formId': typeof AuthenticatedProjectProjectIdFormsFormIdRoute
   '/_authenticated/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
   '/_authenticated/project/$projectId/preview/$slug': typeof AuthenticatedProjectProjectIdPreviewSlugRoute
   '/_authenticated/project/$projectId/blog/': typeof AuthenticatedProjectProjectIdBlogIndexRoute
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/project/$projectId/website'
     | '/project/$projectId/'
     | '/project/$projectId/blog/$postId'
+    | '/project/$projectId/forms/$formId'
     | '/project/$projectId/page/$pageId'
     | '/project/$projectId/preview/$slug'
     | '/project/$projectId/blog/'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/project/$projectId/success'
     | '/project/$projectId/website'
     | '/project/$projectId/blog/$postId'
+    | '/project/$projectId/forms/$formId'
     | '/project/$projectId/page/$pageId'
     | '/project/$projectId/preview/$slug'
     | '/project/$projectId/blog'
@@ -313,6 +325,7 @@ export interface FileRouteTypes {
     | '/_authenticated/project/$projectId/website'
     | '/_authenticated/project/$projectId/'
     | '/_authenticated/project/$projectId/blog/$postId'
+    | '/_authenticated/project/$projectId/forms/$formId'
     | '/_authenticated/project/$projectId/page/$pageId'
     | '/_authenticated/project/$projectId/preview/$slug'
     | '/_authenticated/project/$projectId/blog/'
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectProjectIdPagePageIdRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
+    '/_authenticated/project/$projectId/forms/$formId': {
+      id: '/_authenticated/project/$projectId/forms/$formId'
+      path: '/$formId'
+      fullPath: '/project/$projectId/forms/$formId'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdFormsFormIdRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdFormsRoute
+    }
     '/_authenticated/project/$projectId/blog/$postId': {
       id: '/_authenticated/project/$projectId/blog/$postId'
       path: '/blog/$postId'
@@ -502,11 +522,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedProjectProjectIdFormsRouteChildren {
+  AuthenticatedProjectProjectIdFormsFormIdRoute: typeof AuthenticatedProjectProjectIdFormsFormIdRoute
+}
+
+const AuthenticatedProjectProjectIdFormsRouteChildren: AuthenticatedProjectProjectIdFormsRouteChildren =
+  {
+    AuthenticatedProjectProjectIdFormsFormIdRoute:
+      AuthenticatedProjectProjectIdFormsFormIdRoute,
+  }
+
+const AuthenticatedProjectProjectIdFormsRouteWithChildren =
+  AuthenticatedProjectProjectIdFormsRoute._addFileChildren(
+    AuthenticatedProjectProjectIdFormsRouteChildren,
+  )
+
 interface AuthenticatedProjectProjectIdRouteChildren {
   AuthenticatedProjectProjectIdDiscoverabilityRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   AuthenticatedProjectProjectIdAnalyticsRoute: typeof AuthenticatedProjectProjectIdAnalyticsRoute
   AuthenticatedProjectProjectIdBrandingRoute: typeof AuthenticatedProjectProjectIdBrandingRoute
-  AuthenticatedProjectProjectIdFormsRoute: typeof AuthenticatedProjectProjectIdFormsRoute
+  AuthenticatedProjectProjectIdFormsRoute: typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   AuthenticatedProjectProjectIdMediaRoute: typeof AuthenticatedProjectProjectIdMediaRoute
   AuthenticatedProjectProjectIdPagesRoute: typeof AuthenticatedProjectProjectIdPagesRoute
   AuthenticatedProjectProjectIdSettingsRoute: typeof AuthenticatedProjectProjectIdSettingsRoute
@@ -529,7 +564,7 @@ const AuthenticatedProjectProjectIdRouteChildren: AuthenticatedProjectProjectIdR
     AuthenticatedProjectProjectIdBrandingRoute:
       AuthenticatedProjectProjectIdBrandingRoute,
     AuthenticatedProjectProjectIdFormsRoute:
-      AuthenticatedProjectProjectIdFormsRoute,
+      AuthenticatedProjectProjectIdFormsRouteWithChildren,
     AuthenticatedProjectProjectIdMediaRoute:
       AuthenticatedProjectProjectIdMediaRoute,
     AuthenticatedProjectProjectIdPagesRoute:
