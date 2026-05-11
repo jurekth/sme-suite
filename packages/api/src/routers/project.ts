@@ -20,6 +20,10 @@ const projectSettingsSchema = z.object({
     }).optional(),
     domains: z.array(z.string()).optional(),
     branding: BrandingSchema.optional(),
+    features: z.object({
+        forms: z.boolean().optional(),
+        blog: z.boolean().optional(),
+    }).optional(),
 });
 
 const projectSelectSchema = z.object({
@@ -123,6 +127,10 @@ const projectUpdateSchema = z.object({
         }).optional(),
         domains: z.array(z.string()).optional(),
         branding: BrandingSchema.optional(),
+        features: z.object({
+            forms: z.boolean().optional(),
+            blog: z.boolean().optional(),
+        }).optional(),
     }).optional(),
 });
 

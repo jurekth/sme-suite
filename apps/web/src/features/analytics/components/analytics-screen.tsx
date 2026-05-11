@@ -1,852 +1,795 @@
-
-
-import { createFileRoute } from '@tanstack/react-router'
-import { SiteWrapper } from '@/components/site-wrapper'
-import Loader from '@/components/loader'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { MetricCard } from "@/components/metric-card"
+import Loader from "@/components/loader"
+import { useProject } from "@/hooks/use-project"
+import { orpc } from "@/utils/orpc"
+import { useQuery } from "@tanstack/react-query"
+import { useMemo, useState } from "react"
 import {
-    Download,
-    Share2,
-    Clock,
-    MousePointerClick,
-    Monitor,
-    Eye,
-    Globe
-} from 'lucide-react'
-import {
-    Bar,
-    BarChart,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-    CartesianGrid,
-    PieChart,
-    Pie,
-    Cell,
-    PolarRadiusAxis,
-    RadialBar,
-    RadialBarChart
-} from 'recharts'
-import { useQuery } from '@tanstack/react-query'
-import { orpc } from '@/utils/orpc'
-import { useMemo, useState } from 'react'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { useProject } from '@/hooks/use-project'
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts"
 
-const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'];
-const TRAFFIC_BUCKET_HOURS_7D = 6;
+const cardShadow =
+  "shadow-[0_1px_0_rgba(15,23,42,0.04),0_8px_18px_rgba(15,23,42,0.08)]"
 
-function getTrafficBucketHours(timeRange: string): number {
-    if (timeRange === "30d") return 12;
-    if (timeRange === "year") return 168;
-    return TRAFFIC_BUCKET_HOURS_7D;
+const USE_MOCK_ANALYTICS_DATA = true
+
+const ranges = [
+  { label: "7D", value: "7d", days: 7, bucketHours: 6 },
+  { label: "30D", value: "30d", days: 30, bucketHours: 24 },
+  { label: "90D", value: "90d", days: 90, bucketHours: 72 },
+  { label: "12M", value: "12m", days: 365, bucketHours: 168 },
+] as const
+
+const deviceColors = ["#1089ff", "#0869d5", "#4eb4ff", "#74c7ff", "#9ad7ff"]
+
+type RangeValue = (typeof ranges)[number]["value"]
+type DeltaTone = "positive" | "neutral" | "negative"
+
+interface AnalyticsTrafficBucket {
+  date: string
+  visitors: number
+  sessions: number
+  bounceRate: number
+  avgDuration: number
+}
+
+interface AnalyticsDashboardData {
+  kpi: {
+    visitors: number
+    pageviews: number
+    bounceRate: number
+    avgDuration: number
+    activeNow: number
+  }
+  traffic: AnalyticsTrafficBucket[]
+  sources: Array<{ name: string; value: number }>
+  devices: Array<{ name: string; value: number }>
+  pages: Array<{ name: string; value: number }>
+  countries: Array<{ name: string; value: number }>
+  activity: Array<{ slot: number; sessions: number }>
+}
+
+interface TrafficPoint {
+  label: string
+  visitors: number
+  sessions: number
+  bounceRate: number
+  avgDuration: number
+}
+
+interface NamedValue {
+  name: string
+  value: number
+  color?: string
+}
+
+const mockAnalyticsSources = [
+  { name: "organic", value: 29100 },
+  { name: "direct", value: 18650 },
+  { name: "social", value: 14400 },
+  { name: "referral", value: 10150 },
+  { name: "paid search", value: 7820 },
+  { name: "email", value: 4290 },
+  { name: "display ads", value: 3230 },
+  { name: "affiliate", value: 2360 },
+  { name: "video", value: 2100 },
+  { name: "newsletter", value: 1210 },
+]
+
+const mockAnalyticsDevices = [
+  { name: "mobile", value: 52300 },
+  { name: "desktop", value: 27200 },
+  { name: "tablet", value: 4700 },
+]
+
+const mockAnalyticsPages = [
+  { name: "/", value: 43800 },
+  { name: "/pricing", value: 17400 },
+  { name: "/services", value: 12850 },
+  { name: "/contact", value: 9100 },
+]
+
+const mockAnalyticsCountries = [
+  { name: "US", value: 48900 },
+  { name: "GB", value: 13400 },
+  { name: "CA", value: 10100 },
+  { name: "DE", value: 7600 },
+]
+
+function createMockAnalyticsData(from: string, to: string): AnalyticsDashboardData {
+  const rawTraffic: Array<{
+    date: Date
+    sessions: number
+    visitors: number
+    bounceRate: number
+    avgDuration: number
+  }> = []
+  let currentDate = floorToTrafficBucket(new Date(from), 6)
+  const endDate = new Date(to)
+  let index = 0
+
+  while (currentDate <= endDate && index < 1500) {
+    const progress = index / 120
+    const intraDay = [0.72, 0.94, 1.16, 1.04][index % 4] ?? 1
+    const weeklyWave = Math.sin(index * 0.42) * 115
+    const smallWave = Math.sin(index * 1.37) * 42
+    const sessions = Math.max(
+      80,
+      Math.round((520 + progress * 410 + weeklyWave + smallWave) * intraDay),
+    )
+
+    rawTraffic.push({
+      date: new Date(currentDate),
+      sessions,
+      visitors: Math.round(sessions * (0.7 + Math.sin(index * 0.21) * 0.025)),
+      bounceRate: 0.39 + Math.sin(index * 0.18) * 0.035,
+      avgDuration: 214 + Math.sin(index * 0.16) * 24 + progress * 12,
+    })
+
+    currentDate = addTrafficBucket(currentDate, 6)
+    index += 1
+  }
+
+  const traffic = rawTraffic.map((point) => ({
+    date: formatTrafficBucketKey(point.date),
+    sessions: point.sessions,
+    visitors: point.visitors,
+    bounceRate: point.bounceRate,
+    avgDuration: point.avgDuration,
+  }))
+
+  const visitors = sum(traffic.map((point) => point.visitors))
+  const pageviews = sum(traffic.map((point) => point.sessions))
+
+  return {
+    kpi: {
+      visitors,
+      pageviews,
+      bounceRate: average(traffic.map((point) => point.bounceRate)),
+      avgDuration: average(traffic.map((point) => point.avgDuration)),
+      activeNow: 18,
+    },
+    traffic,
+    sources: mockAnalyticsSources,
+    devices: mockAnalyticsDevices,
+    pages: mockAnalyticsPages,
+    countries: mockAnalyticsCountries,
+    activity: [],
+  }
+}
+
+function getRange(value: RangeValue): (typeof ranges)[number] {
+  return ranges.find((range) => range.value === value) ?? ranges[1]!
 }
 
 function floorToTrafficBucket(date: Date, bucketHours: number) {
-    if (bucketHours >= 24) {
-        const bucketDays = bucketHours / 24;
-        const bucket = new Date(date)
-        bucket.setUTCHours(0, 0, 0, 0)
-        const dayOfYear = Math.floor((bucket.getTime() - new Date(Date.UTC(bucket.getUTCFullYear(), 0, 0)).getTime()) / 86400000)
-        const alignedDay = Math.floor(dayOfYear / bucketDays) * bucketDays
-        bucket.setUTCDate(1 + alignedDay)
-        return bucket
-    }
+  if (bucketHours >= 24) {
+    const bucketDays = bucketHours / 24
     const bucket = new Date(date)
-    bucket.setUTCMinutes(0, 0, 0)
-    bucket.setUTCHours(Math.floor(bucket.getUTCHours() / bucketHours) * bucketHours)
+    bucket.setUTCHours(0, 0, 0, 0)
+    const dayOfYear = Math.floor(
+      (bucket.getTime() -
+        new Date(Date.UTC(bucket.getUTCFullYear(), 0, 0)).getTime()) /
+        86400000,
+    )
+    const alignedDay = Math.floor(dayOfYear / bucketDays) * bucketDays
+    bucket.setUTCMonth(0, alignedDay)
     return bucket
+  }
+
+  const bucket = new Date(date)
+  bucket.setUTCMinutes(0, 0, 0)
+  bucket.setUTCHours(Math.floor(bucket.getUTCHours() / bucketHours) * bucketHours)
+  return bucket
 }
 
 function addTrafficBucket(date: Date, bucketHours: number) {
-    const next = new Date(date)
-    next.setUTCHours(next.getUTCHours() + bucketHours)
-    return next
+  const next = new Date(date)
+  next.setUTCHours(next.getUTCHours() + bucketHours)
+  return next
 }
 
-function formatTrafficBucketKey(date: Date, bucketHours: number) {
-    if (bucketHours >= 24) {
-        const year = date.getUTCFullYear()
-        const month = String(date.getUTCMonth() + 1).padStart(2, "0")
-        const day = String(date.getUTCDate()).padStart(2, "0")
-        return `${year}-${month}-${day} 00:00:00`
-    }
-    const year = date.getUTCFullYear()
-    const month = String(date.getUTCMonth() + 1).padStart(2, "0")
-    const day = String(date.getUTCDate()).padStart(2, "0")
-    const hour = String(date.getUTCHours()).padStart(2, "0")
-    return `${year}-${month}-${day} ${hour}:00:00`
+function formatTrafficBucketKey(date: Date) {
+  const year = date.getUTCFullYear()
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+  const day = String(date.getUTCDate()).padStart(2, "0")
+  const hour = String(date.getUTCHours()).padStart(2, "0")
+  return `${year}-${month}-${day} ${hour}:00:00`
 }
 
-function formatTrafficBucketLabel(date: Date, timeRange: string) {
-    if (timeRange === "7d") {
-        return date.toLocaleDateString('en-US', { weekday: 'short' }) + " " + formatHour(date.getHours())
-    }
+function formatTrafficBucketLabel(date: Date, timeRange: RangeValue) {
+  if (timeRange === "7d") {
+    return date.toLocaleDateString("en-US", { weekday: "short" })
+  }
 
-    if (timeRange === "30d") {
-        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-    }
-
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
-const ACTIVITY_SLOTS_PER_HOUR = 4;
-const ACTIVITY_TOTAL_SLOTS = 24 * ACTIVITY_SLOTS_PER_HOUR;
-const ACTIVITY_GRADIENT_SAMPLES = 768;
-
-const TEST_ACTIVITY_DATA: { slot: number; sessions: number }[] = [
-    { slot: 0, sessions: 1 }, { slot: 1, sessions: 0 }, { slot: 2, sessions: 0 }, { slot: 3, sessions: 1 },
-    { slot: 4, sessions: 0 }, { slot: 5, sessions: 1 }, { slot: 6, sessions: 0 }, { slot: 7, sessions: 0 },
-    { slot: 8, sessions: 2 }, { slot: 9, sessions: 3 }, { slot: 10, sessions: 5 }, { slot: 11, sessions: 8 },
-    { slot: 12, sessions: 15 }, { slot: 13, sessions: 22 }, { slot: 14, sessions: 18 }, { slot: 15, sessions: 30 },
-    { slot: 16, sessions: 42 }, { slot: 17, sessions: 51 }, { slot: 18, sessions: 58 }, { slot: 19, sessions: 63 },
-    { slot: 20, sessions: 71 }, { slot: 21, sessions: 68 }, { slot: 22, sessions: 74 }, { slot: 23, sessions: 80 },
-    { slot: 24, sessions: 76 }, { slot: 25, sessions: 72 }, { slot: 26, sessions: 78 }, { slot: 27, sessions: 85 },
-    { slot: 28, sessions: 82 }, { slot: 29, sessions: 77 }, { slot: 30, sessions: 88 }, { slot: 31, sessions: 92 },
-    { slot: 32, sessions: 86 }, { slot: 33, sessions: 79 }, { slot: 34, sessions: 95 }, { slot: 35, sessions: 102 },
-    { slot: 36, sessions: 98 }, { slot: 37, sessions: 105 }, { slot: 38, sessions: 112 }, { slot: 39, sessions: 108 },
-    { slot: 40, sessions: 115 }, { slot: 41, sessions: 120 }, { slot: 42, sessions: 25 }, { slot: 43, sessions: 118 },
-    { slot: 44, sessions: 125 }, { slot: 45, sessions: 130 }, { slot: 46, sessions: 135 }, { slot: 47, sessions: 128 },
-    { slot: 48, sessions: 138 }, { slot: 49, sessions: 142 }, { slot: 50, sessions: 145 }, { slot: 51, sessions: 140 },
-    { slot: 52, sessions: 148 }, { slot: 53, sessions: 152 }, { slot: 54, sessions: 132 }, { slot: 55, sessions: 146 },
-    { slot: 56, sessions: 130 }, { slot: 57, sessions: 138 }, { slot: 58, sessions: 128 }, { slot: 59, sessions: 122 },
-    { slot: 60, sessions: 115 }, { slot: 61, sessions: 108 }, { slot: 62, sessions: 95 }, { slot: 63, sessions: 88 },
-    { slot: 64, sessions: 80 }, { slot: 65, sessions: 72 }, { slot: 66, sessions: 63 }, { slot: 67, sessions: 54 },
-    { slot: 68, sessions: 48 }, { slot: 69, sessions: 40 }, { slot: 70, sessions: 35 }, { slot: 71, sessions: 28 },
-    { slot: 72, sessions: 22 }, { slot: 73, sessions: 18 }, { slot: 74, sessions: 12 }, { slot: 75, sessions: 8 },
-    { slot: 76, sessions: 5 }, { slot: 77, sessions: 4 }, { slot: 78, sessions: 3 }, { slot: 79, sessions: 2 },
-    { slot: 80, sessions: 1 }, { slot: 81, sessions: 0 }, { slot: 82, sessions: 0 }, { slot: 83, sessions: 0 },
-    { slot: 88, sessions: 1 }, { slot: 92, sessions: 1 }, { slot: 95, sessions: 2 },
-];
-
-const DEVICE_LABELS: Record<string, string> = {
-    desktop: "Desktop",
-    mobile: "Mobile",
-    tablet: "Tablet",
-    bot: "Bot",
-    unknown: "Unknown",
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
 }
 
 function formatTitleCase(value: string) {
-    return value
-        .replace(/[-_]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .replace(/\b\w/g, (letter) => letter.toUpperCase())
+  return value
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
 function formatDeviceName(value: string) {
-    const normalized = value.toLowerCase()
-    return DEVICE_LABELS[normalized] ?? formatTitleCase(value)
+  const normalized = value.toLowerCase()
+  if (normalized === "desktop") return "Desktop"
+  if (normalized === "mobile") return "Mobile"
+  if (normalized === "tablet") return "Tablet"
+  if (normalized === "bot") return "Bot"
+  if (normalized === "unknown") return "Unknown"
+  return formatTitleCase(value)
 }
 
 function formatSourceName(value: string) {
-    const normalized = value.toLowerCase()
-
-    if (normalized === "direct") return "Direct traffic"
-    if (normalized === "organic") return "Organic search"
-    if (normalized === "referral") return "Referrals"
-    if (normalized === "social") return "Social media"
-
-    return formatTitleCase(value)
+  const normalized = value.toLowerCase()
+  if (normalized === "direct") return "Direct"
+  if (normalized === "organic") return "Organic Search"
+  if (normalized === "referral") return "Referral"
+  if (normalized === "social") return "Social"
+  return formatTitleCase(value)
 }
 
-function formatPageName(value: string) {
-    if (value === "/" || value.toLowerCase() === "home") return "Home page"
-    return value
+function formatCompact(value: number) {
+  if (value >= 1000) {
+    const compact = value / 1000
+    return `${Number.isInteger(compact) ? compact.toFixed(0) : compact.toFixed(1)}k`
+  }
+
+  return value.toLocaleString()
 }
 
-const COUNTRY_NAMES: Record<string, string> = {
-    AF: "Afghanistan", AL: "Albania", DZ: "Algeria", AD: "Andorra", AO: "Angola",
-    AG: "Antigua and Barbuda", AR: "Argentina", AM: "Armenia", AU: "Australia", AT: "Austria",
-    AZ: "Azerbaijan", BS: "Bahamas", BH: "Bahrain", BD: "Bangladesh", BB: "Barbados",
-    BY: "Belarus", BE: "Belgium", BZ: "Belize", BJ: "Benin", BT: "Bhutan",
-    BO: "Bolivia", BA: "Bosnia and Herzegovina", BW: "Botswana", BR: "Brazil", BN: "Brunei",
-    BG: "Bulgaria", BF: "Burkina Faso", BI: "Burundi", KH: "Cambodia", CM: "Cameroon",
-    CA: "Canada", CV: "Cape Verde", CF: "Central African Republic", TD: "Chad", CL: "Chile",
-    CN: "China", CO: "Colombia", KM: "Comoros", CG: "Congo", CD: "Congo (DRC)",
-    CR: "Costa Rica", CI: "Côte d'Ivoire", HR: "Croatia", CU: "Cuba", CY: "Cyprus",
-    CZ: "Czech Republic", DK: "Denmark", DJ: "Djibouti", DM: "Dominica", DO: "Dominican Republic",
-    EC: "Ecuador", EG: "Egypt", SV: "El Salvador", GQ: "Equatorial Guinea", ER: "Eritrea",
-    EE: "Estonia", SZ: "Eswatini", ET: "Ethiopia", FJ: "Fiji", FI: "Finland",
-    FR: "France", GA: "Gabon", GM: "Gambia", GE: "Georgia", DE: "Germany",
-    GH: "Ghana", GR: "Greece", GD: "Grenada", GT: "Guatemala", GN: "Guinea",
-    GW: "Guinea-Bissau", GY: "Guyana", HT: "Haiti", HN: "Honduras", HU: "Hungary",
-    IS: "Iceland", IN: "India", ID: "Indonesia", IR: "Iran", IQ: "Iraq",
-    IE: "Ireland", IL: "Israel", IT: "Italy", JM: "Jamaica", JP: "Japan",
-    JO: "Jordan", KZ: "Kazakhstan", KE: "Kenya", KI: "Kiribati", KP: "North Korea",
-    KR: "South Korea", KW: "Kuwait", KG: "Kyrgyzstan", LA: "Laos", LV: "Latvia",
-    LB: "Lebanon", LS: "Lesotho", LR: "Liberia", LY: "Libya", LI: "Liechtenstein",
-    LT: "Lithuania", LU: "Luxembourg", MG: "Madagascar", MW: "Malawi", MY: "Malaysia",
-    MV: "Maldives", ML: "Mali", MT: "Malta", MH: "Marshall Islands", MR: "Mauritania",
-    MU: "Mauritius", MX: "Mexico", FM: "Micronesia", MD: "Moldova", MC: "Monaco",
-    MN: "Mongolia", ME: "Montenegro", MA: "Morocco", MZ: "Mozambique", MM: "Myanmar",
-    NA: "Namibia", NR: "Nauru", NP: "Nepal", NL: "Netherlands", NZ: "New Zealand",
-    NI: "Nicaragua", NE: "Niger", NG: "Nigeria", MK: "North Macedonia", NO: "Norway",
-    OM: "Oman", PK: "Pakistan", PW: "Palau", PS: "Palestine", PA: "Panama",
-    PG: "Papua New Guinea", PY: "Paraguay", PE: "Peru", PH: "Philippines", PL: "Poland",
-    PT: "Portugal", QA: "Qatar", RO: "Romania", RU: "Russia", RW: "Rwanda",
-    KN: "Saint Kitts and Nevis", LC: "Saint Lucia", VC: "Saint Vincent and the Grenadines",
-    WS: "Samoa", SM: "San Marino", ST: "São Tomé and Príncipe", SA: "Saudi Arabia",
-    SN: "Senegal", RS: "Serbia", SC: "Seychelles", SL: "Sierra Leone", SG: "Singapore",
-    SK: "Slovakia", SI: "Slovenia", SB: "Solomon Islands", SO: "Somalia", ZA: "South Africa",
-    SS: "South Sudan", ES: "Spain", LK: "Sri Lanka", SD: "Sudan", SR: "Suriname",
-    SE: "Sweden", CH: "Switzerland", SY: "Syria", TW: "Taiwan", TJ: "Tajikistan",
-    TZ: "Tanzania", TH: "Thailand", TL: "Timor-Leste", TG: "Togo", TO: "Tonga",
-    TT: "Trinidad and Tobago", TN: "Tunisia", TR: "Turkey", TM: "Turkmenistan",
-    TV: "Tuvalu", UG: "Uganda", UA: "Ukraine", AE: "United Arab Emirates",
-    GB: "United Kingdom", US: "United States", UY: "Uruguay", UZ: "Uzbekistan",
-    VU: "Vanuatu", VA: "Vatican City", VE: "Venezuela", VN: "Vietnam",
-    YE: "Yemen", ZM: "Zambia", ZW: "Zimbabwe",
+function formatDuration(seconds: number) {
+  const minutes = Math.floor(seconds / 60)
+  const remainingSeconds = Math.floor(seconds % 60)
+  return `${minutes}m ${remainingSeconds}s`
 }
 
-function formatCountryName(code: string) {
-    return COUNTRY_NAMES[code.toUpperCase()] ?? formatTitleCase(code)
+function sum(values: number[]) {
+  return values.reduce((total, value) => total + value, 0)
 }
 
-function pluralize(count: number, singular: string, plural = `${singular}s`) {
-    return `${count.toLocaleString()} ${count === 1 ? singular : plural}`
+function average(values: number[]) {
+  return values.length === 0 ? 0 : sum(values) / values.length
 }
 
-function formatHour(hour: number) {
-    if (hour === 0) return "12 AM"
-    if (hour === 12) return "12 PM"
-    return hour < 12 ? `${hour} AM` : `${hour - 12} PM`
+function getTrend(
+  values: number[],
+  mode: "sum" | "average" = "sum",
+  lowerIsBetter = false,
+): { label: string; tone: DeltaTone } {
+  if (values.length < 2) {
+    return { label: "0%", tone: "neutral" as DeltaTone }
+  }
+
+  const middle = Math.floor(values.length / 2)
+  const previousValues = values.slice(0, middle)
+  const currentValues = values.slice(middle)
+  const previous = mode === "sum" ? sum(previousValues) : average(previousValues)
+  const current = mode === "sum" ? sum(currentValues) : average(currentValues)
+
+  if (previous === 0 && current === 0) {
+    return { label: "0%", tone: "neutral" as DeltaTone }
+  }
+
+  if (previous === 0) {
+    return { label: "↑ 100%", tone: lowerIsBetter ? "negative" : "positive" }
+  }
+
+  const change = ((current - previous) / previous) * 100
+  const direction = change >= 0 ? "↑" : "↓"
+  const improved = lowerIsBetter ? change <= 0 : change >= 0
+  return {
+    label: `${direction} ${Math.abs(change).toFixed(1)}%`,
+    tone: improved ? "positive" : "negative",
+  }
 }
 
-// Old thermal colorscheme:
-// const stops: [number, [number, number, number]][] = [
-//     [0.00, [55, 20, 110]],  // dark purple
-//     [0.20, [120, 30, 160]],  // violet
-//     [0.40, [180, 40, 160]],  // magenta-purple
-//     [0.60, [220, 70, 120]],  // pink-magenta
-//     [0.8, [230, 110, 60]],  // salmon-orange
-//     [1.0, [230, 180, 120]], // orange-yellow
-// ];
-const stops: [number, [number, number, number]][] = [
-    [0.00, [234, 234, 240]],
-    [0.25, [190, 190, 200]],
-    [0.50, [130, 130, 148]],
-    [0.75, [75, 75, 95]],
-    [1.00, [30, 30, 48]],
-];
+function DeltaBadge({
+  tone,
+  children,
+}: {
+  tone: DeltaTone
+  children: string
+}) {
+  const className =
+    tone === "positive"
+      ? "bg-[#d8f7e8] text-[#00af55]"
+      : tone === "negative"
+        ? "bg-[#ffe1e1] text-[#d52f2f]"
+        : "bg-[#e9eaec] text-[#22252a]"
 
-function lerp(a: number, b: number, t: number) { return a + (b - a) * t; }
-
-function smootherStep(t: number) {
-    return t * t * t * (t * (t * 6 - 15) + 10);
+  return (
+    <span
+      className={`rounded-full px-2 py-[3px] text-[11px] font-semibold leading-none ${className}`}
+    >
+      {children}
+    </span>
+  )
 }
 
-function clamp(value: number, min: number, max: number) {
-    return Math.max(min, Math.min(max, value));
+function ScreenshotTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean
+  payload?: Array<{ name?: string; value?: number | string; color?: string }>
+  label?: string | number
+}) {
+  if (!active || !payload?.length) return null
+
+  return (
+    <div className="rounded-[8px] border border-[#e4e5e7] bg-white px-3 py-2 text-[11px] shadow-[0_8px_18px_rgba(15,23,42,0.12)]">
+      <p className="mb-1 font-semibold text-[#202126]">{label}</p>
+      {payload.map((item) => (
+        <p key={item.name} className="text-[#747b85]">
+          {item.name}: {formatCompact(Number(item.value ?? 0))}
+        </p>
+      ))}
+    </div>
+  )
 }
 
-function catmullRom(p0: number, p1: number, p2: number, p3: number, t: number) {
-    const t2 = t * t;
-    const t3 = t2 * t;
-
-    return 0.5 * (
-        2 * p1 +
-        (-p0 + p2) * t +
-        (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
-        (-p0 + 3 * p1 - 3 * p2 + p3) * t3
-    );
+function SummaryCard({
+  label,
+  value,
+  delta,
+  color,
+  data,
+  dataKey,
+}: {
+  label: string
+  value: string
+  delta: { label: string; tone: DeltaTone }
+  color: string
+  data: TrafficPoint[]
+  dataKey: keyof Pick<TrafficPoint, "sessions" | "visitors" | "bounceRate" | "avgDuration">
+}) {
+  return (
+    <section
+      className={`relative h-[132px] overflow-hidden rounded-[13px] border border-[#e7e7e7] bg-white ${cardShadow}`}
+    >
+      <div className="flex items-start justify-between px-[13px] pt-[14px]">
+        <p className="text-[12px] font-medium leading-none text-[#666a73]">{label}</p>
+      </div>
+      <div className="mt-[17px] flex items-center justify-between px-[13px]">
+        <p className="text-[22px] font-bold leading-none text-[#202126]">{value}</p>
+        <DeltaBadge tone={delta.tone}>{delta.label}</DeltaBadge>
+      </div>
+      <div className="absolute bottom-[14px] left-0 h-[45px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 8, right: 0, bottom: 2, left: 0 }}>
+            <Line
+              type="monotone"
+              dataKey={dataKey}
+              stroke={color}
+              strokeWidth={1.5}
+              dot={false}
+              isAnimationActive={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
+  )
 }
 
-function thermalColor(t: number): [number, number, number] {
-    t = clamp(t, 0, 1);
-    for (let i = 1; i < stops.length; i++) {
-        const [p0, c0] = stops[i - 1];
-        const [p1, c1] = stops[i];
-        if (t <= p1) {
-            const s = smootherStep((t - p0) / (p1 - p0));
-            const r = Math.round(lerp(c0[0], c1[0], s));
-            const g = Math.round(lerp(c0[1], c1[1], s));
-            const b = Math.round(lerp(c0[2], c1[2], s));
-            return [r, g, b];
-        }
-    }
-    return [255, 255, 220];
+function TrafficChart({ data }: { data: TrafficPoint[] }) {
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart data={data} margin={{ top: 2, right: 2, bottom: 0, left: -16 }}>
+        <CartesianGrid vertical={false} stroke="#e8e9eb" strokeWidth={1} />
+        <XAxis
+          dataKey="label"
+          axisLine={false}
+          tickLine={false}
+          interval="preserveStartEnd"
+          minTickGap={28}
+          tick={{ fill: "#737b86", fontSize: 9 }}
+          dy={10}
+        />
+        <YAxis
+          axisLine={false}
+          tickLine={false}
+          tick={{ fill: "#77808b", fontSize: 9 }}
+          tickFormatter={formatCompact}
+          width={45}
+        />
+        <Tooltip content={<ScreenshotTooltip />} cursor={{ stroke: "#d7d9dd" }} />
+        <Line
+          name="Sessions"
+          type="monotone"
+          dataKey="sessions"
+          stroke="#096fe8"
+          strokeWidth={2}
+          dot={false}
+          isAnimationActive={false}
+        />
+        <Line
+          name="Users"
+          type="monotone"
+          dataKey="visitors"
+          stroke="#3ba1ff"
+          strokeWidth={2}
+          dot={false}
+          isAnimationActive={false}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  )
 }
 
-function getActivityColor(value: number, max: number) {
-    if (value <= 0) return thermalColor(0);
-    const t = Math.max(0.08, value / Math.max(max, 1));
-    const rgb = thermalColor(t);
-    return rgb;
+function DevicePanel({
+  devices,
+  totalSessions,
+}: {
+  devices: NamedValue[]
+  totalSessions: number
+}) {
+  const total = sum(devices.map((device) => device.value))
+  const displayTotal = total || totalSessions
+
+  return (
+    <section
+      className={`h-[360px] rounded-[13px] border border-[#e4e5e7] bg-white ${cardShadow}`}
+    >
+      <div className="px-[13px] pt-[15px]">
+        <h3 className="text-[14px] font-semibold leading-none text-[#202126]">
+          Traffic by device
+        </h3>
+        <p className="mt-[6px] text-[12px] leading-none text-[#747b85]">
+          How visitors are reaching your site.
+        </p>
+      </div>
+      <div className="relative mx-auto mt-[40px] h-[148px] w-[148px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={devices}
+              dataKey="value"
+              cx="50%"
+              cy="50%"
+              innerRadius={63}
+              outerRadius={74}
+              paddingAngle={0}
+              startAngle={88}
+              endAngle={-272}
+              isAnimationActive={false}
+            >
+              {devices.map((device) => (
+                <Cell key={device.name} fill={device.color} stroke={device.color} />
+              ))}
+            </Pie>
+            <Tooltip content={<ScreenshotTooltip />} />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <p className="text-[22px] font-bold leading-none text-[#202126]">
+            {formatCompact(displayTotal)}
+          </p>
+          <p className="mt-[6px] text-[9px] leading-none text-[#747b85]">Sessions</p>
+        </div>
+      </div>
+      <div className="mx-auto mt-[45px] w-[193px] space-y-[11px]">
+        {devices.slice(0, 5).map((device) => {
+          const percent = total > 0 ? Math.round((device.value / total) * 100) : 0
+
+          return (
+            <div
+              key={device.name}
+              className="grid grid-cols-[12px_1fr_54px_37px] items-center gap-[8px] text-[11px] leading-none"
+            >
+              <span
+                className="h-[10px] w-[10px] rounded-full"
+                style={{ backgroundColor: device.color }}
+              />
+              <span className="font-medium text-[#202126]">{device.name}</span>
+              <span className="text-right font-bold text-[#202126]">
+                {formatCompact(device.value)}
+              </span>
+              <span className="text-right text-[#747b85]">{percent}%</span>
+            </div>
+          )
+        })}
+      </div>
+    </section>
+  )
 }
 
-function rgbToCss(rgb: [number, number, number]) {
-    return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+function ChannelsPanel({ channels }: { channels: NamedValue[] }) {
+  const chartData = channels.slice(0, 10)
+
+  return (
+    <section
+      className={`h-[360px] rounded-[13px] border border-[#e4e5e7] bg-white ${cardShadow}`}
+    >
+      <div className="px-[13px] pt-[15px]">
+        <h3 className="text-[14px] font-semibold leading-none text-[#202126]">
+          Top channels
+        </h3>
+        <p className="mt-[6px] text-[12px] leading-none text-[#747b85]">
+          Sessions by acquisition channel.
+        </p>
+      </div>
+      <div className="mt-[22px] h-[265px] px-[24px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={chartData}
+            layout="vertical"
+            margin={{ top: 0, right: 4, bottom: 10, left: 74 }}
+            barCategoryGap={11}
+          >
+            <CartesianGrid horizontal={false} stroke="#e8e9eb" />
+            <XAxis
+              type="number"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#737b86", fontSize: 9 }}
+              tickFormatter={formatCompact}
+              domain={[0, "dataMax"]}
+            />
+            <YAxis
+              dataKey="name"
+              type="category"
+              axisLine={false}
+              tickLine={false}
+              width={80}
+              tick={{ fill: "#6f7782", fontSize: 8.5 }}
+            />
+            <Tooltip content={<ScreenshotTooltip />} cursor={false} />
+            <Bar dataKey="value" name="Sessions" fill="#1089f3" radius={[7, 7, 7, 7]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
+  )
 }
-
-function getRadialEndAngle(value: number, max: number) {
-    if (max <= 0) return 0
-    return Math.max(12, Math.min(300, (value / max) * 300))
-}
-
-
 
 export function AnalyticsScreen() {
-    const { projectId } = useProject();
-    const [timeRange, setTimeRange] = useState("7d")
+  const { projectId } = useProject()
+  const [timeRange, setTimeRange] = useState<RangeValue>("30d")
+  const selectedRange = getRange(timeRange)
 
-    const { from, to, label } = useMemo(() => {
-        const today = new Date();
-        const startDate = new Date();
-        let label = "Last 7 Days";
+  const { from, to } = useMemo(() => {
+    const endDate = new Date()
+    const startDate = new Date(endDate)
+    startDate.setDate(endDate.getDate() - selectedRange.days)
 
-        if (timeRange === "30d") {
-            startDate.setDate(today.getDate() - 30);
-            label = "Last 30 Days";
-        } else if (timeRange === "year") {
-            startDate.setFullYear(today.getFullYear() - 1);
-            label = "Last 1 Year";
-        } else {
-            // Default 7d
-            startDate.setDate(today.getDate() - 7);
-            label = "Last 7 Days";
+    return {
+      from: startDate.toISOString(),
+      to: endDate.toISOString(),
+    }
+  }, [selectedRange.days])
+
+  const { data, isLoading } = useQuery(
+    orpc.analytics.getDashboardStats.queryOptions({
+      input: { projectId, from, to },
+    }),
+  )
+  const mockAnalyticsData = useMemo(
+    () => createMockAnalyticsData(from, to),
+    [from, to],
+  )
+  const analyticsData: AnalyticsDashboardData | typeof data =
+    USE_MOCK_ANALYTICS_DATA ? mockAnalyticsData : data
+
+  const trafficData = useMemo(() => {
+    const trafficDataMap = new Map(
+      analyticsData?.traffic.map((entry) => [entry.date, entry]),
+    )
+    const buckets: Date[] = []
+    let currentDate = floorToTrafficBucket(new Date(from), selectedRange.bucketHours)
+    const endDate = new Date(to)
+
+    let safety = 0
+    while (currentDate <= endDate && safety < 1500) {
+      buckets.push(new Date(currentDate))
+      currentDate = addTrafficBucket(currentDate, selectedRange.bucketHours)
+      safety += 1
+    }
+
+    return buckets.map((bucket) => {
+      let visitors = 0
+      let sessions = 0
+      let bounceRateNumerator = 0
+      let avgDurationNumerator = 0
+
+      if (selectedRange.bucketHours <= 6) {
+        const entry = trafficDataMap.get(formatTrafficBucketKey(bucket))
+        visitors = entry?.visitors || 0
+        sessions = entry?.sessions || 0
+        if (entry && visitors > 0) {
+          bounceRateNumerator = entry.bounceRate * visitors
+          avgDurationNumerator = entry.avgDuration * visitors
         }
-
-        return {
-            from: startDate.toISOString(),
-            to: today.toISOString(),
-            label
-        };
-    }, [timeRange]);
-
-    const { data, isLoading } = useQuery(orpc.analytics.getDashboardStats.queryOptions({
-        input: {
-            projectId,
-            from,
-            to
-        }
-    }))
-
-    // Generate traffic buckets at 2x resolution of 7d for any time range.
-    // 7d uses 6-hour buckets (28 bars), 30d uses 12-hour (~60 bars), year uses 7-day (~52 bars).
-    const bucketHours = getTrafficBucketHours(timeRange);
-
-    const trafficBuckets = useMemo(() => {
-        const buckets = [];
-        let currentDate = floorToTrafficBucket(new Date(from), bucketHours);
-        const endDate = new Date(to);
-
-        let safety = 0;
-        while (currentDate <= endDate && safety < 1500) {
-            buckets.push(new Date(currentDate));
-            currentDate = addTrafficBucket(currentDate, bucketHours);
-            safety++;
-        }
-        return buckets;
-    }, [from, to, bucketHours]);
-
-    if (isLoading) {
-        return (
-            <div className="flex h-[50vh] items-center justify-center">
-                <Loader message="Loading analytics..." />
-            </div>
+      } else {
+        let subBucket = new Date(bucket)
+        const bucketEnd = new Date(
+          bucket.getTime() + selectedRange.bucketHours * 3600000,
         )
-    }
 
-    const stats = data?.kpi || { visitors: 0, pageviews: 0, bounceRate: 0, avgDuration: 0, activeNow: 0 }
-
-    // Fill in missing dates and aggregate 6-hour backend data into display buckets.
-    // Backend always returns 6-hour data points; for 30d/year we merge them into larger buckets.
-    const trafficDataMap = new Map(data?.traffic.map(d => [d.date, d]));
-
-    const trafficData = trafficBuckets.map(bucket => {
-        const bucketHours = getTrafficBucketHours(timeRange);
-        let visitors = 0;
-        let sessions = 0;
-        let bounceRateNumerator = 0;
-        let avgDurationNumerator = 0;
-
-        if (bucketHours <= 6) {
-            const entry = trafficDataMap.get(formatTrafficBucketKey(bucket, bucketHours));
-            visitors = entry?.visitors || 0;
-            sessions = entry?.sessions || 0;
-            if (entry && visitors > 0) {
-                bounceRateNumerator = entry.bounceRate * visitors;
-                avgDurationNumerator = entry.avgDuration * visitors;
-            }
-        } else {
-            // Aggregate all 6-hour sub-buckets that fall within this display bucket
-            let current = new Date(bucket);
-            const bucketEnd = new Date(bucket.getTime() + bucketHours * 3600000);
-            while (current < bucketEnd) {
-                const key = `${current.getUTCFullYear()}-${String(current.getUTCMonth() + 1).padStart(2, "0")}-${String(current.getUTCDate()).padStart(2, "0")} ${String(current.getUTCHours()).padStart(2, "0")}:00:00`;
-                const entry = trafficDataMap.get(key);
-                const v = entry?.visitors || 0;
-                visitors += v;
-                sessions += entry?.sessions || 0;
-                if (entry && v > 0) {
-                    bounceRateNumerator += entry.bounceRate * v;
-                    avgDurationNumerator += entry.avgDuration * v;
-                }
-                current = new Date(current.getTime() + 6 * 3600000);
-            }
+        while (subBucket < bucketEnd) {
+          const entry = trafficDataMap.get(formatTrafficBucketKey(subBucket))
+          const entryVisitors = entry?.visitors || 0
+          visitors += entryVisitors
+          sessions += entry?.sessions || 0
+          if (entry && entryVisitors > 0) {
+            bounceRateNumerator += entry.bounceRate * entryVisitors
+            avgDurationNumerator += entry.avgDuration * entryVisitors
+          }
+          subBucket = new Date(subBucket.getTime() + 6 * 3600000)
         }
+      }
 
-        return {
-            date: formatTrafficBucketLabel(bucket, timeRange),
-            visitors,
-            sessions,
-            bounceRate: visitors > 0 ? bounceRateNumerator / visitors : 0,
-            avgDuration: visitors > 0 ? avgDurationNumerator / visitors : 0,
-        };
-    });
-
-    const sourcesData = data?.sources.map((source) => ({
-        ...source,
-        name: formatSourceName(source.name),
-    })) || []
-    const pagesData = data?.pages.map((page) => ({
-        ...page,
-        name: formatPageName(page.name),
-    })) || []
-    const deviceData = data?.devices.map((d, i) => ({
-        ...d,
-        name: formatDeviceName(d.name),
-        color: COLORS[i % COLORS.length]
-    })) || []
-    const countriesData = data?.countries.map((c) => ({
-        ...c,
-        code: c.name,
-        name: formatCountryName(c.name),
-    })) || []
-
-    const USE_TEST_ACTIVITY = false;
-    const activityDataMap = new Map((USE_TEST_ACTIVITY ? TEST_ACTIVITY_DATA : data?.activity)?.map(d => [d.slot, d.sessions]))
-
-    const activityRawValues = Array.from({ length: ACTIVITY_TOTAL_SLOTS }, (_, i) =>
-        activityDataMap.get(i) || 0
-    )
-
-    const activitySlotValues = activityRawValues.map((v, i) => {
-        const prev = activityRawValues[clamp(i - 1, 0, ACTIVITY_TOTAL_SLOTS - 1)]
-        const next = activityRawValues[clamp(i + 1, 0, ACTIVITY_TOTAL_SLOTS - 1)]
-        return prev * 0.25 + v * 0.5 + next * 0.25
+      return {
+        label: formatTrafficBucketLabel(bucket, timeRange),
+        visitors,
+        sessions,
+        bounceRate: visitors > 0 ? bounceRateNumerator / visitors : 0,
+        avgDuration: visitors > 0 ? avgDurationNumerator / visitors : 0,
+      }
     })
+  }, [analyticsData?.traffic, from, selectedRange.bucketHours, timeRange, to])
 
-    const activityMax = Math.max(...activitySlotValues, 1)
-
-    const activityHeatmapData = Array.from({ length: ACTIVITY_GRADIENT_SAMPLES }, (_, i) => {
-        const slotPosition = (i / Math.max(ACTIVITY_GRADIENT_SAMPLES - 1, 1)) * (ACTIVITY_TOTAL_SLOTS - 1)
-        const slot = Math.floor(slotPosition)
-        const t = slotPosition - slot
-        const p0 = activitySlotValues[clamp(slot - 1, 0, ACTIVITY_TOTAL_SLOTS - 1)]
-        const p1 = activitySlotValues[clamp(slot, 0, ACTIVITY_TOTAL_SLOTS - 1)]
-        const p2 = activitySlotValues[clamp(slot + 1, 0, ACTIVITY_TOTAL_SLOTS - 1)]
-        const p3 = activitySlotValues[clamp(slot + 2, 0, ACTIVITY_TOTAL_SLOTS - 1)]
-        const sessions = clamp(catmullRom(p0, p1, p2, p3, t), 0, activityMax)
-
-        return { slot: i, sessions }
-    })
-
-
-
-
-
-
-    const activityHeatmapGradient = `linear-gradient(90deg in oklab, ${activityHeatmapData
-        .map((slot) => {
-            const position = (slot.slot / Math.max(activityHeatmapData.length - 1, 1)) * 100
-            return `${rgbToCss(getActivityColor(slot.sessions, activityMax))} ${position}%`
-        })
-        .join(", ")})`
-
-    const visitorRadialMax = Math.max(stats.visitors, stats.pageviews, 1)
-    const engagementScore = Math.max(0, Math.min(100, Math.round((1 - stats.bounceRate) * 100)))
-
-    // Format duration
-    const minutes = Math.floor(stats.avgDuration / 60);
-    const seconds = Math.floor(stats.avgDuration % 60);
-    const durationStr = `${minutes}m ${seconds}s`;
-
+  if (isLoading && !USE_MOCK_ANALYTICS_DATA) {
     return (
-
-        <div className="space-y-8 p-8 max-w-[1600px] mx-auto w-full">
-
-            {/* --- Header --- */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h2 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-                        Analytics
-                        <Badge variant="outline" className="border-green-200 bg-green-50 text-green-700 gap-1.5 px-2 py-0.5">
-                            <span className="relative flex h-2 w-2">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                            </span>
-                            Live
-                        </Badge>
-                    </h2>
-                    <p className="text-muted-foreground mt-1">
-                        Performance metrics for {label.toLowerCase()}.
-                    </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-3">
-                    <Select value={timeRange} onValueChange={setTimeRange}>
-                        <SelectTrigger className="w-[180px]">
-                            <SelectValue placeholder="Select range" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="7d">Last 7 Days</SelectItem>
-                            <SelectItem value="30d">Last 30 Days</SelectItem>
-                            <SelectItem value="year">Last 1 Year</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
-
-            {/* --- 1. KPI Grid --- */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                <MetricCard title="Total Visitors" value={stats.visitors.toLocaleString()} change="N/A" icon={Eye} data={trafficData.map(d => d.visitors)} />
-                <MetricCard title="Total Page Views" value={stats.pageviews.toLocaleString()} change="N/A" icon={Eye} data={trafficData.map(d => d.sessions)} />
-                <MetricCard title="Avg. Session" value={durationStr} change="N/A" icon={Clock} data={trafficData.map(d => d.avgDuration)} />
-                <MetricCard title="Bounce Rate" value={`${(stats.bounceRate * 100).toFixed(1)}%`} change="N/A" icon={MousePointerClick} data={trafficData.map(d => d.bounceRate)} trend="down" />
-                <MetricCard title="Active Now" value={stats.activeNow} change="" icon={Monitor} isLive data={trafficData.map(d => d.sessions)} />
-            </div>
-
-            {/* --- 2. Traffic and Activity Charts --- */}
-
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                <Card className="lg:col-span-2 lg:row-span-2">
-                    <CardHeader>
-                        <CardTitle>Traffic Overview</CardTitle>
-                        <CardDescription>Daily site visits.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="pl-0">
-                        <div className="h-[350px] w-full">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={trafficData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                                    <XAxis
-                                        dataKey="date"
-                                        stroke="#888888"
-                                        fontSize={12}
-                                        tickLine={false}
-                                        axisLine={false}
-                                        interval={timeRange === "7d" ? 3 : timeRange === "30d" ? 7 : 7}
-                                    />
-                                    <YAxis
-                                        stroke="#888888"
-                                        fontSize={12}
-                                        tickLine={false}
-                                        axisLine={false}
-                                        tickFormatter={(value) => `${value}`}
-                                    />
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
-                                    <Tooltip content={<TrafficTooltip />} />
-                                    <Bar
-                                        dataKey="sessions"
-                                        name="Site visits"
-                                        fill="#3b82f6"
-                                        radius={[6, 6, 0, 0]}
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Daily Activity</CardTitle>
-                        <CardDescription>Site visit activity by time of day, accumulated for up to 30 days.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="pt-2">
-                        <div className="space-y-4">
-                            <div className="grid items-center gap-3 rounded-xl">
-                                <div
-                                    title={`Daily activity: ${pluralize(activitySlotValues.reduce((total: number, v: number) => total + v, 0), "site visit")} across 24 hours`}
-                                    className="h-12 overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800"
-                                    style={{ background: activityHeatmapGradient }}
-                                />
-                            </div>
-                            <div className="flex justify-between text-xs text-muted-foreground">
-                                <span>12 AM</span>
-                                <span>6 AM</span>
-                                <span>12 PM</span>
-                                <span>6 PM</span>
-                                <span>11 PM</span>
-                            </div>
-                            <div className="ml-auto w-28 space-y-1">
-                                <div
-                                    aria-hidden="true"
-                                    className="h-1.5 overflow-hidden rounded-full"
-                                    style={{
-                                        background: `linear-gradient(90deg in oklab, ${stops
-                                            .map(([position, color]) => `rgb(${color.join(",")}) ${position * 100}%`)
-                                            .join(", ")})`,
-                                    }}
-                                />
-                                <div className="flex justify-between text-[10px] leading-none text-muted-foreground">
-                                    <span>Quiet</span>
-                                    <span>Busy</span>
-                                </div>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            {/* --- 3. Split Details Section --- */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-
-                {/* Left: Top Sources */}
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle>Top Sources</CardTitle>
-                            <CardDescription>Traffic acquisition.</CardDescription>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        {sourcesData.map((source, i) => (
-                            <div key={i} className="space-y-2">
-                                <div className="flex items-center justify-between text-sm">
-                                    <span className="font-medium flex items-center gap-2">
-                                        {source.name}
-                                    </span>
-                                    <span className="text-muted-foreground">{pluralize(source.value, "visit")}</span>
-                                </div>
-                                <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
-                                    <div
-                                        className="h-full bg-primary rounded-full transition-all duration-500 ease-in-out"
-                                        style={{ width: `${Math.min(100, (source.value / (sourcesData[0]?.value || 1)) * 100)}%` }}
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                        {sourcesData.length === 0 && <div className="text-muted-foreground text-center py-4">No data yet</div>}
-                    </CardContent>
-                </Card>
-
-                {/* Middle: Top Pages */}
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle>Top Pages</CardTitle>
-                            <CardDescription>Most visited content.</CardDescription>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        {pagesData.map((page, i) => (
-                            <div key={i} className="space-y-2">
-                                <div className="flex items-center justify-between text-sm">
-                                    <span className="font-medium flex items-center gap-2 truncate" title={page.name}>
-                                        {page.name}
-                                    </span>
-                                    <span className="text-muted-foreground">{pluralize(page.value, "view")}</span>
-                                </div>
-                                <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
-                                    <div
-                                        className="h-full bg-primary rounded-full transition-all duration-500 ease-in-out"
-                                        style={{ width: `${Math.min(100, (page.value / (pagesData[0]?.value || 1)) * 100)}%` }}
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                        {pagesData.length === 0 && <div className="text-muted-foreground text-center py-4">No data yet</div>}
-                    </CardContent>
-                </Card>
-
-                {/* Countries */}
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle>Top Countries</CardTitle>
-                            <CardDescription>Visitor geolocation.</CardDescription>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        {countriesData.map((country, i) => (
-                            <div key={i} className="space-y-2">
-                                <div className="flex items-center justify-between text-sm">
-                                    <span className="font-medium flex items-center gap-2">
-                                        <span className={`rounded-[4px] fi fi-${country.code.toLowerCase()}`} />
-                                        {country.name}
-                                    </span>
-                                    <span className="text-muted-foreground">{pluralize(country.value, "visitor")}</span>
-                                </div>
-                                <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
-                                    <div
-                                        className="h-full bg-primary rounded-full transition-all duration-500 ease-in-out"
-                                        style={{ width: `${Math.min(100, (country.value / (countriesData[0]?.value || 1)) * 100)}%` }}
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                        {countriesData.length === 0 && <div className="text-muted-foreground text-center py-4">No data yet</div>}
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Device Usage</CardTitle>
-                        <CardDescription>By platform type.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="h-[200px] w-full relative">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <PieChart>
-                                    <Pie
-                                        data={deviceData}
-                                        cx="50%"
-                                        cy="50%"
-                                        innerRadius={60}
-                                        outerRadius={80}
-                                        paddingAngle={5}
-                                        dataKey="value"
-                                    >
-                                        {deviceData.map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip />
-                                </PieChart>
-                            </ResponsiveContainer>
-                            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                                <span className="text-3xl font-bold">100%</span>
-                                <span className="text-xs text-muted-foreground uppercase">Total</span>
-                            </div>
-                        </div>
-
-                        <div className="mt-6 space-y-3">
-                            {deviceData.map((item, i) => (
-                                <div key={i} className="flex items-center justify-between text-sm">
-                                    <div className="flex items-center gap-2">
-                                        <div className="h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
-                                        <span>{item.name}</span>
-                                    </div>
-                                    <span className="font-medium">{item.value.toLocaleString()}</span>
-                                </div>
-                            ))}
-                            {deviceData.length === 0 && (
-                                <div className="text-muted-foreground text-center py-4">No data yet</div>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
-
-            </div>
-        </div>
+      <div className="flex h-[50vh] items-center justify-center">
+        <Loader message="Loading analytics..." />
+      </div>
     )
-}
+  }
 
-interface TrafficTooltipPayload {
-    dataKey?: string;
-    value?: number | string;
-}
+  const stats = analyticsData?.kpi || {
+    visitors: 0,
+    pageviews: 0,
+    bounceRate: 0,
+    avgDuration: 0,
+    activeNow: 0,
+  }
+  const totalSessions = sum(trafficData.map((point) => point.sessions)) || stats.pageviews
+  const totalVisitors = stats.visitors || sum(trafficData.map((point) => point.visitors))
+  const sessionTrend = getTrend(trafficData.map((point) => point.sessions))
+  const visitorTrend = getTrend(trafficData.map((point) => point.visitors))
+  const bounceTrend = getTrend(
+    trafficData.map((point) => point.bounceRate),
+    "average",
+    true,
+  )
+  const durationTrend = getTrend(
+    trafficData.map((point) => point.avgDuration),
+    "average",
+  )
+  const devices =
+    analyticsData?.devices.map((device, index) => ({
+      name: formatDeviceName(device.name),
+      value: device.value,
+      color: deviceColors[index % deviceColors.length] ?? deviceColors[0]!,
+    })) || []
+  const channels =
+    analyticsData?.sources.map((source) => ({
+      name: formatSourceName(source.name),
+      value: source.value,
+    })) || []
 
-function getTooltipValue(payload: TrafficTooltipPayload[] | undefined, key: string) {
-    const value = payload?.find((item) => item.dataKey === key)?.value
-    const numericValue = Number(value ?? 0)
-
-    return Number.isFinite(numericValue) ? numericValue : 0
-}
-
-function TrafficTooltip({
-    active,
-    payload,
-    label,
-}: {
-    active?: boolean;
-    payload?: TrafficTooltipPayload[];
-    label?: string | number;
-}) {
-    if (!active || !payload?.length) {
-        return null
-    }
-
-    const visits = getTooltipValue(payload, "sessions")
-
-    return (
-        <div className="rounded-lg border bg-background px-3 py-2 shadow-md">
-            <p className="text-sm font-medium">{label}</p>
-            <p className="text-sm text-muted-foreground">
-                {visits === 0
-                    ? "No site visits recorded"
-                    : `${pluralize(visits, "site visit")} recorded`}
-            </p>
+  return (
+    <main
+      className="min-h-full bg-[#f3f3f3] px-3 pb-3 pt-[14px] text-[#202126]"
+      style={{
+        fontFamily:
+          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        letterSpacing: 0,
+      }}
+    >
+      <div className="mx-auto w-full max-w-[1017px]">
+        <div className="mb-[17px] flex h-[14px] items-center justify-between">
+          <p className="text-[12px] font-medium leading-none text-[#747b85]">
+            Explore how your product is performing.
+          </p>
+          <div className="flex items-center rounded-full bg-[#e9eaed] p-[2px] text-[10px] font-medium leading-none text-[#737983]">
+            {ranges.map((range) => (
+              <button
+                key={range.value}
+                type="button"
+                className={
+                  range.value === timeRange
+                    ? "rounded-full bg-white px-[10px] py-[6px] text-[#202126] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                    : "px-[8px] py-[6px]"
+                }
+                onClick={() => setTimeRange(range.value)}
+              >
+                {range.label}
+              </button>
+            ))}
+          </div>
         </div>
-    )
-}
 
-interface RadialMetricChartProps {
-    value: number;
-    label: string;
-    color: string;
-    max: number;
-    suffix?: string;
-    sizeClassName?: string;
-}
+        <div className="grid grid-cols-1 gap-[9px] sm:grid-cols-2 lg:grid-cols-4">
+          <SummaryCard
+            label="Sessions"
+            value={totalSessions.toLocaleString()}
+            delta={sessionTrend}
+            color="#1288ff"
+            data={trafficData}
+            dataKey="sessions"
+          />
+          <SummaryCard
+            label="Unique users"
+            value={totalVisitors.toLocaleString()}
+            delta={visitorTrend}
+            color="#27d779"
+            data={trafficData}
+            dataKey="visitors"
+          />
+          <SummaryCard
+            label="Bounce rate"
+            value={`${(stats.bounceRate * 100).toFixed(1)}%`}
+            delta={bounceTrend}
+            color="#848994"
+            data={trafficData}
+            dataKey="bounceRate"
+          />
+          <SummaryCard
+            label="Avg. session"
+            value={formatDuration(stats.avgDuration)}
+            delta={durationTrend}
+            color="#ff981a"
+            data={trafficData}
+            dataKey="avgDuration"
+          />
+        </div>
 
-function RadialMetricChart({ value, label, color, max, suffix = "", sizeClassName = "h-[120px]" }: RadialMetricChartProps) {
-    const chartData = [{ metric: label, value, fill: color }]
-    const endAngle = getRadialEndAngle(value, max)
-
-    return (
-        <div className={`relative w-full ${sizeClassName}`}>
-            <ResponsiveContainer width="100%" height="100%">
-                <RadialBarChart
-                    data={chartData}
-                    startAngle={0}
-                    endAngle={endAngle}
-                    outerRadius="84%"
-                    innerRadius="70%"
-                >
-                    <PolarRadiusAxis tick={false} tickLine={false} axisLine={false} />
-                    <RadialBar
-                        dataKey="value"
-                        background={{ fill: "hsl(var(--muted))" }}
-                        cornerRadius={10}
-                    />
-                </RadialBarChart>
-            </ResponsiveContainer>
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold leading-none">
-                    {value.toLocaleString()}{suffix}
+        <section
+          className={`mt-[11px] h-[291px] rounded-[13px] border border-[#e4e5e7] bg-white ${cardShadow}`}
+        >
+          <div className="flex items-start justify-between px-[13px] pt-[15px]">
+            <div>
+              <h2 className="text-[14px] font-semibold leading-none text-[#202126]">
+                Sessions over time
+              </h2>
+              <div className="mt-[11px] flex items-center gap-[8px]">
+                <span className="text-[22px] font-bold leading-none text-[#202126]">
+                  {totalSessions.toLocaleString()}
                 </span>
-                <span className="mt-1 text-xs text-muted-foreground">{label}</span>
+                <DeltaBadge tone={sessionTrend.tone}>{sessionTrend.label}</DeltaBadge>
+              </div>
+              <p className="mt-[8px] text-[10px] leading-none text-[#747b85]">
+                vs. previous {Math.round(selectedRange.days / 2)} days in this range
+              </p>
             </div>
+            <div className="mt-[2px] flex items-center gap-[18px] text-[10px] leading-none text-[#737b86]">
+              <span className="flex items-center gap-[5px]">
+                <span className="h-[10px] w-[10px] rounded-full bg-[#096fe8]" />
+                Sessions
+              </span>
+              <span className="flex items-center gap-[5px]">
+                <span className="h-[10px] w-[10px] rounded-full bg-[#3ba1ff]" />
+                Users
+              </span>
+            </div>
+          </div>
+          <div className="mt-[15px] h-[203px] px-[18px]">
+            <TrafficChart data={trafficData} />
+          </div>
+        </section>
+
+        <div className="mt-[13px] grid grid-cols-1 gap-[9px] lg:grid-cols-2">
+          <DevicePanel devices={devices} totalSessions={totalSessions} />
+          <ChannelsPanel channels={channels} />
         </div>
-    )
+      </div>
+    </main>
+  )
 }
-
-interface RadialMetricCardProps extends RadialMetricChartProps {
-    title: string;
-    note?: string;
-}
-
-function RadialMetricCard({ title, note, ...chartProps }: RadialMetricCardProps) {
-    return (
-        <Card className="relative overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                    {title}
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="pb-3 pt-1">
-                <RadialMetricChart {...chartProps} />
-                {note && (
-                    <p className="text-muted-foreground mt-1 text-center text-xs">
-                        {note}
-                    </p>
-                )}
-            </CardContent>
-        </Card>
-    )
-}
-
-
