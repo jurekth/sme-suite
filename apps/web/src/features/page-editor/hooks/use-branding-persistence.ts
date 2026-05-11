@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/toast';
 import { orpc, queryClient } from '@/utils/orpc';
 import { useBuilderStore } from '@f/page-editor/lib/store';
 import { DEFAULT_BRANDING, normalizeBranding } from '@sme-suite/domain/branding';
+import { buildBrandingStoragePatch } from '@sme-suite/domain/project-settings';
 import type { Branding } from '@f/page-editor/lib/types';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -31,7 +32,6 @@ export function useBrandingPersistence(options: UseBrandingPersistenceOptions = 
   });
 
   const setBranding = useBuilderStore((state) => state.setBranding);
-  const branding = useBuilderStore((state) => state.branding);
 
   const { data: project } = useQuery(orpc.project.getOne.queryOptions({ input: { id: projectId } }));
 
@@ -47,15 +47,9 @@ export function useBrandingPersistence(options: UseBrandingPersistenceOptions = 
 
   const saveMutation = useMutation({
     mutationFn: async (newBranding: Branding) => {
-      const currentProject = project ?? queryClient.getQueryData(
-        orpc.project.getOne.key({ input: { id: projectIdRef.current } })
-      ) as any;
-      const currentSettings = currentProject?.settings ?? {};
-      const updatedSettings = { ...currentSettings, branding: newBranding };
-
       return await orpc.project.update.call({
         id: projectIdRef.current,
-        settings: updatedSettings as any,
+        settings: buildBrandingStoragePatch(newBranding),
       });
     },
     onSuccess: (data) => {

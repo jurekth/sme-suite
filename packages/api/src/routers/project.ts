@@ -1,36 +1,18 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
 import { PageIdSchema, ProjectDomainIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
-import { BrandingSchema } from "@sme-suite/domain/branding";
-
-const projectSettingsSchema = z.object({
-    description: z.string().optional(),
-    contact: z.object({
-        email: z.string().optional(),
-        phone: z.string().optional(),
-        address: z.string().optional(),
-    }).optional(),
-    seo: z.object({
-        title: z.string().optional(),
-        description: z.string().optional(),
-    }).optional(),
-    i18n: z.object({
-        defaultLocale: z.string().min(2),
-        locales: z.array(z.string().min(2)).min(1),
-    }).optional(),
-    domains: z.array(z.string()).optional(),
-    branding: BrandingSchema.optional(),
-    features: z.object({
-        forms: z.boolean().optional(),
-        blog: z.boolean().optional(),
-    }).optional(),
-});
+import {
+    ProjectContactSettingsSchema,
+    ProjectNameSchema,
+    ProjectSettingsStorageSchema,
+    ProjectSubdomainSchema,
+} from "@sme-suite/domain/project-settings";
 
 const projectSelectSchema = z.object({
     id: ProjectIdSchema,
     name: z.string(),
     userOwnerId: UserIdSchema,
-    settings: projectSettingsSchema.nullable().optional(),
+    settings: ProjectSettingsStorageSchema.nullable().optional(),
     subdomain: z.string().nullable().optional(),
     isPublished: z.boolean(),
     publishedAt: z.date().nullable().optional(),
@@ -91,47 +73,17 @@ export const pageSelectSchema = z.object({
 
 
 const projectInsertSchema = z.object({
-    name: z.string(),
+    name: ProjectNameSchema,
     description: z.string().optional(),
-    contact: z.object({
-        email: z.email().optional().or(z.literal('')),
-        phone: z.string().optional(),
-        address: z.string().optional(),
-    }).optional(),
+    contact: ProjectContactSettingsSchema.optional(),
 });
 
 const projectUpdateSchema = z.object({
     id: ProjectIdSchema,
-    name: z.string().optional(),
-    subdomain: z.string()
-        .min(3, "Subdomain must be at least 3 characters")
-        .max(63, "Subdomain must be at most 63 characters")
-        .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Invalid subdomain format")
-        .nullable()
-        .optional(),
+    name: ProjectNameSchema.optional(),
+    subdomain: ProjectSubdomainSchema.nullable().optional(),
     isPublished: z.boolean().optional(),
-    settings: z.object({
-        description: z.string().optional(),
-        contact: z.object({
-            email: z.email().optional().or(z.literal('')),
-            phone: z.string().optional(),
-            address: z.string().optional(),
-        }).optional(),
-        seo: z.object({
-            title: z.string().optional(),
-            description: z.string().optional(),
-        }).optional(),
-        i18n: z.object({
-            defaultLocale: z.string().min(2),
-            locales: z.array(z.string().min(2)).min(1),
-        }).optional(),
-        domains: z.array(z.string()).optional(),
-        branding: BrandingSchema.optional(),
-        features: z.object({
-            forms: z.boolean().optional(),
-            blog: z.boolean().optional(),
-        }).optional(),
-    }).optional(),
+    settings: ProjectSettingsStorageSchema.partial().optional(),
 });
 
 const getAllProjects = authorizedContractBase

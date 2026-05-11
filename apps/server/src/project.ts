@@ -8,6 +8,7 @@ import {
     createDefaultHomePageContent,
 } from "./default-builder-documents";
 import { DEFAULT_BRANDING } from "@sme-suite/domain/branding";
+import { mergeProjectSettingsStorage } from "@sme-suite/domain/project-settings";
 
 export const createProject = protectedProcedure.project.create
     .handler(async ({ input, context }) => {
@@ -102,8 +103,7 @@ export const updateProject = protectedProcedure.project.update
                 ))
                 .limit(1);
 
-            const existingSettings = (existing?.settings ?? {}) as Record<string, unknown>;
-            const mergedSettings = { ...existingSettings, ...data.settings };
+            const mergedSettings = mergeProjectSettingsStorage(existing?.settings, data.settings);
 
             const { settings: _settings, ...rest } = data;
             updateData = { ...rest, settings: mergedSettings as any };

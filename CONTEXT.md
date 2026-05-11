@@ -16,6 +16,14 @@ _Avoid_: app shell, dashboard
 Operational configuration for a Site / Project that is not part of the Customer Site's visual identity.
 _Avoid_: branding settings, theme settings
 
+**Project Features**:
+Operational switches that enable or hide product capabilities for a Site / Project, such as Forms and Blog.
+_Avoid_: nav flags, feature JSON
+
+**Project Domain**:
+The web address configuration for a Site / Project, including the platform subdomain, connected custom www domain, DNS status, and the URL used when publishing the Customer Site.
+_Avoid_: domain UI state, publishing URL helper
+
 **Branding**:
 The visual identity system for a Customer Site, including colors and typography, which may evolve independently from Project Settings.
 _Avoid_: theme config, style settings
@@ -32,6 +40,8 @@ _Avoid_: persisted branding fields
 
 - A **Site / Project** has one **Branding** configuration.
 - A **Site / Project** has one **Project Settings** record.
+- A **Site / Project** has **Project Features** that belong to **Project Settings**.
+- A **Site / Project** may have one active **Project Domain** used to publish the **Customer Site**.
 - A **Customer Site** is rendered from Pages, shared layout, and **Branding**.
 - **Branding** is stored with the **Site / Project** today, but it is not merely a **Project Settings** field.
 - The **Branding Module** owns the canonical Branding shape and Customer Site theme variable generation.

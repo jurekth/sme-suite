@@ -9,65 +9,83 @@ import {
   IconForms
 } from "@tabler/icons-react"
 import { useParams } from "@tanstack/react-router"
+import { isProjectFeatureEnabled } from "@sme-suite/domain/project-settings"
 
 import { NavMain } from "@/components/nav-main"
 import { ProjectSwitcher } from "@/features/projects/components/project-switcher"
 import { authClient } from "@/lib/auth-client"
 import { Skeleton } from "../ui/skeleton"
+import { useProject } from "@/hooks/use-project"
 
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
-  SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { NavFooter } from "./nav-footer"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { projectId } = useParams({ strict: false })
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
+  const { data: project, isLoading: isProjectLoading } = useProject(projectId)
 
-  const navMain = React.useMemo(() => [
-    {
-      title: "Overview",
-      url: `/project/${projectId}`,
-      icon: IconDashboard,
-      exact: true,
-    },
-    {
-      title: "Pages",
-      url: `/project/${projectId}/pages`,
-      icon: IconBrowser,
-    },
-    {
-      title: "Analytics",
-      url: `/project/${projectId}/analytics`,
-      icon: IconChartBar,
-    },
-    {
-      title: "Media",
-      url: `/project/${projectId}/media`,
-      icon: IconWorld,
-    },
-    {
-      title: "Forms",
-      url: `/project/${projectId}/forms`,
-      icon: IconForms,
-    },
-    {
-      title: "Blog",
-      url: `/project/${projectId}/blog`,
-      icon: IconFileDescription,
-    },
-    {
-      title: "Branding",
-      url: `/project/${projectId}/branding`,
-      icon: IconPalette,
-    },
+  const features = React.useMemo(() => {
+    return {
+      forms: isProjectFeatureEnabled(project?.settings, "forms"),
+      blog: isProjectFeatureEnabled(project?.settings, "blog"),
+    }
+  }, [project])
 
-  ], [projectId])
+  const navMain = React.useMemo(() => {
+    if (!projectId) return []
+    const items = [
+      {
+        title: "Overview",
+        url: `/project/${projectId}`,
+        icon: IconDashboard,
+        exact: true,
+      },
+      {
+        title: "Pages",
+        url: `/project/${projectId}/pages`,
+        icon: IconBrowser,
+      },
+      {
+        title: "Analytics",
+        url: `/project/${projectId}/analytics`,
+        icon: IconChartBar,
+      },
+      {
+        title: "Media",
+        url: `/project/${projectId}/media`,
+        icon: IconWorld,
+      },
+      {
+        title: "Forms",
+        url: `/project/${projectId}/forms`,
+        icon: IconForms,
+      },
+      {
+        title: "Blog",
+        url: `/project/${projectId}/blog`,
+        icon: IconFileDescription,
+      },
+      {
+        title: "Branding",
+        url: `/project/${projectId}/branding`,
+        icon: IconPalette,
+      },
+    ]
+
+    return items.filter((item) => {
+      if (item.title === "Forms" && features.forms === false) return false
+      if (item.title === "Blog" && features.blog === false) return false
+      return true
+    })
+  }, [projectId, features])
+
+  const isPending = isSessionPending || isProjectLoading
 
   if (isPending) {
     return (

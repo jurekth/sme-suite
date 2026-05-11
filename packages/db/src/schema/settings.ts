@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { BrandingSchema } from "@sme-suite/domain/branding";
+import {
+  ProjectContactSettingsSchema,
+  ProjectNameSchema,
+  ProjectSettingsStorageSchema,
+  ProjectSubdomainSchema,
+  type ProjectSettingsStorage,
+} from "@sme-suite/domain/project-settings";
 
 // 1. Define Icon Names as simple strings (No React dependencies)
 export type IconName = "dashboard" | "phone" | "globe" | "rocket" | "creditCard" | "languages";
@@ -22,12 +28,7 @@ type SectionDefinition = {
 };
 
 // Subdomain validation: lowercase letters, numbers, hyphens, 3-63 chars
-const subdomainSchema = z.string()
-  .min(3, "Subdomain must be at least 3 characters")
-  .max(63, "Subdomain must be at most 63 characters")
-  .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Subdomain can only contain lowercase letters, numbers, and hyphens (cannot start or end with hyphen)")
-  .optional()
-  .or(z.literal(""));
+const subdomainSchema = ProjectSubdomainSchema;
 
 // 3. The Single Source of Truth for UI config
 export const SETTINGS_CONFIG = {
@@ -96,6 +97,25 @@ export const SETTINGS_CONFIG = {
     description: "Configure which content languages are available in the editor and on published pages.",
     fields: {},
   },
+  features: {
+    title: "Features",
+    icon: "rocket",
+    description: "Turn features on or off for your project.",
+    fields: {
+      forms: {
+        label: "Forms",
+        type: "text",
+        description: "Enable the Forms feature to collect leads and inquiries.",
+        schema: z.boolean().optional(),
+      },
+      blog: {
+        label: "Blog",
+        type: "text",
+        description: "Enable the Blog feature to publish articles.",
+        schema: z.boolean().optional(),
+      },
+    },
+  },
   publishing: {
     title: "Publishing",
     icon: "rocket",
@@ -114,33 +134,14 @@ export const SETTINGS_CONFIG = {
 // Note: 'name' is stored as a separate column in the project table, not in settings
 // Note: 'subdomain' is stored as a separate column in the project table
 export const settingsFormSchema = z.object({
-  name: z.string().min(1, "Project name is required"),
-  subdomain: z.string()
-    .min(3, "Subdomain must be at least 3 characters")
-    .max(63, "Subdomain must be at most 63 characters")
-    .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Subdomain can only contain lowercase letters, numbers, and hyphens")
-    .optional()
-    .or(z.literal("")),
-  description: z.string().optional(),
-  contact: z.object({
-    email: z.string().email("Invalid email").optional().or(z.literal("")),
-    phone: z.string().optional(),
-    address: z.string().optional(),
-  }).optional(),
-  seo: z.object({
-    title: z.string().optional(),
-    description: z.string().optional(),
-  }).optional(),
-  i18n: z.object({
-    defaultLocale: z.string().min(2),
-    locales: z.array(z.string().min(2)).min(1),
-  }).optional(),
-  domains: z.array(z.string()).optional(),
-  branding: BrandingSchema.optional(),
+  name: ProjectNameSchema,
+  subdomain: ProjectSubdomainSchema,
+  ...ProjectSettingsStorageSchema.shape,
 });
 
 // Type for the full form (includes name and subdomain for form handling)
 export type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
 // Type for database storage (excludes name and subdomain since they're separate columns)
-export type ProjectSettings = Omit<SettingsFormValues, 'name' | 'subdomain'>;
+export type ProjectSettings = ProjectSettingsStorage;
+export { ProjectContactSettingsSchema, ProjectSettingsStorageSchema, ProjectSubdomainSchema };
