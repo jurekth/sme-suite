@@ -23,7 +23,7 @@ import { SiteWrapper } from '@/components/site-wrapper'
 import { useProject } from '@/hooks/use-project'
 import { orpc } from '@/utils/orpc'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   AreaChart,
   Area,
@@ -48,19 +48,12 @@ import { useSettingsStore } from "@/features/settings/lib/store"
 import { UpgradeDialog } from "@/features/billing/components/upgrade-dialog"
 import { LiveIndicatorDot } from '@/features/page-editor/components/live-indicator-dot'
 import { KpiCard } from "@f/analytics/components/kpi-card"
-import type { TrafficPoint } from "@f/analytics/lib/types"
-import type { DeltaTone } from "@f/analytics/lib/constants"
-
-// --- Mock Data ---
-const mockTrafficData: TrafficPoint[] = [
-  { label: "Mon", visitors: 124, sessions: 142, bounceRate: 0.42, avgDuration: 128 },
-  { label: "Tue", visitors: 156, sessions: 178, bounceRate: 0.38, avgDuration: 145 },
-  { label: "Wed", visitors: 189, sessions: 215, bounceRate: 0.35, avgDuration: 162 },
-  { label: "Thu", visitors: 147, sessions: 168, bounceRate: 0.41, avgDuration: 118 },
-  { label: "Fri", visitors: 203, sessions: 234, bounceRate: 0.33, avgDuration: 175 },
-  { label: "Sat", visitors: 118, sessions: 134, bounceRate: 0.46, avgDuration: 98 },
-  { label: "Sun", visitors: 165, sessions: 188, bounceRate: 0.39, avgDuration: 138 },
-]
+import {
+  formatDuration,
+  getTrend,
+  sum,
+} from "@f/analytics/lib/utils"
+import type { AnalyticsDashboardData, TrafficPoint } from "@f/analytics/lib/types"
 
 // --- Helper Functions ---
 
@@ -93,6 +86,34 @@ function RouteComponent() {
   const { data: customDomainData } = useQuery(
     orpc.project.getDomain.queryOptions({ input: { projectId } })
   )
+  const { from, to } = useMemo(() => getOverviewRange(), [])
+  const { data: analyticsData } = useQuery(
+    orpc.analytics.getDashboardStats.queryOptions({
+      input: { projectId, from, to },
+    }),
+  )
+  const trafficData = useMemo(
+    () => getOverviewTrafficData(analyticsData?.traffic, from),
+    [analyticsData?.traffic, from],
+  )
+  const stats = analyticsData?.kpi ?? {
+    visitors: 0,
+    pageviews: 0,
+    bounceRate: 0,
+    avgDuration: 0,
+    activeNow: 0,
+  }
+  const totalVisitors = stats.visitors || sum(trafficData.map((point) => point.visitors))
+  const totalPageviews = stats.pageviews || sum(trafficData.map((point) => point.sessions))
+  const avgDuration =
+    stats.avgDuration ||
+    averageNonZero(trafficData.map((point) => point.avgDuration))
+  const visitorTrend = getTrend(trafficData.map((point) => point.visitors))
+  const durationTrend = getTrend(
+    trafficData.map((point) => point.avgDuration),
+    "average",
+  )
+  const pageviewTrend = getTrend(trafficData.map((point) => point.sessions))
 
   if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader message="Loading..." /></div>
   if (error || !project) return <div className="p-8 text-center text-red-500">Error loading project</div>
@@ -143,28 +164,28 @@ function RouteComponent() {
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           <KpiCard
             label="Total Visitors"
-            value="1,102"
-            delta={{ label: "12", tone: "positive" as DeltaTone }}
+            value={totalVisitors.toLocaleString()}
+            delta={visitorTrend}
             color="#27d779"
-            data={mockTrafficData}
+            data={trafficData}
             dataKey="visitors"
           />
 
           <KpiCard
             label="Avg. Session"
-            value="2m 8s"
-            delta={{ label: "5", tone: "negative" as DeltaTone }}
+            value={formatDuration(avgDuration)}
+            delta={durationTrend}
             color="#1288ff"
-            data={mockTrafficData}
+            data={trafficData}
             dataKey="avgDuration"
           />
 
           <KpiCard
             label="Page Views"
-            value="1,349"
-            delta={{ label: "8", tone: "positive" as DeltaTone }}
+            value={totalPageviews.toLocaleString()}
+            delta={pageviewTrend}
             color="#ff981a"
-            data={mockTrafficData}
+            data={trafficData}
             dataKey="sessions"
           />
 
@@ -218,7 +239,7 @@ function RouteComponent() {
             <CardContent className="pl-2">
               <div className="h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={mockTrafficData}>
+                  <AreaChart data={trafficData}>
                     <defs>
                       <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#8884d8" stopOpacity={0.3} />
@@ -410,4 +431,86 @@ function RouteComponent() {
       </div>
     </SiteWrapper>
   )
+}
+
+function getOverviewRange() {
+  const endDate = new Date()
+  const startDate = new Date(endDate)
+  startDate.setUTCDate(endDate.getUTCDate() - 6)
+  startDate.setUTCHours(0, 0, 0, 0)
+
+  return {
+    from: startDate.toISOString(),
+    to: endDate.toISOString(),
+  }
+}
+
+function getOverviewTrafficData(
+  traffic: AnalyticsDashboardData["traffic"] | undefined,
+  from: string,
+): TrafficPoint[] {
+  const startDate = new Date(from)
+  const dailyTraffic = new Map<string, DailyTrafficBucket>()
+
+  for (let index = 0; index < 7; index += 1) {
+    const date = new Date(startDate)
+    date.setUTCDate(startDate.getUTCDate() + index)
+    dailyTraffic.set(getDayKey(date), {
+      label: date.toLocaleDateString("en-US", { weekday: "short" }),
+      visitors: 0,
+      sessions: 0,
+      bounceRateTotal: 0,
+      avgDurationTotal: 0,
+    })
+  }
+
+  for (const entry of traffic ?? []) {
+    const date = parseTrafficDate(entry.date)
+    const day = dailyTraffic.get(getDayKey(date))
+
+    if (!day) continue
+
+    day.visitors += entry.visitors
+    day.sessions += entry.sessions
+    day.bounceRateTotal += entry.bounceRate * entry.visitors
+    day.avgDurationTotal += entry.avgDuration * entry.visitors
+  }
+
+  return Array.from(dailyTraffic.values()).map((day) => ({
+    label: day.label,
+    visitors: day.visitors,
+    sessions: day.sessions,
+    bounceRate: day.visitors > 0 ? day.bounceRateTotal / day.visitors : 0,
+    avgDuration: day.visitors > 0 ? day.avgDurationTotal / day.visitors : 0,
+  }))
+}
+
+interface DailyTrafficBucket {
+  label: string
+  visitors: number
+  sessions: number
+  bounceRateTotal: number
+  avgDurationTotal: number
+}
+
+function parseTrafficDate(value: string) {
+  return new Date(value.includes("T") ? value : `${value.replace(" ", "T")}Z`)
+}
+
+function getDayKey(date: Date) {
+  const year = date.getUTCFullYear()
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+  const day = String(date.getUTCDate()).padStart(2, "0")
+
+  return `${year}-${month}-${day}`
+}
+
+function averageNonZero(values: number[]) {
+  const nonZeroValues = values.filter((value) => value > 0)
+
+  if (!nonZeroValues.length) {
+    return 0
+  }
+
+  return sum(nonZeroValues) / nonZeroValues.length
 }
