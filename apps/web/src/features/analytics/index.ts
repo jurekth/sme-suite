@@ -1,6 +1,9 @@
 export { AnalyticsScreen } from "./components/analytics-screen"
 export { CalendarDateRangePicker } from "./components/date-range-picker"
-export { RealtimeVisitorsCard } from "./components/realtime-visitors-card"
+export {
+  ActivityByHourCard,
+  RealtimeVisitorsCard,
+} from "./components/realtime-visitors-card"
 export { TrafficBreakdown } from "./components/traffic-breakdown"
 export type {
   TrafficBreakdownEntry,

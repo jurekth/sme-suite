@@ -44,6 +44,7 @@ import { DeltaBadge } from "@f/analytics/components/delta-badge"
 import { KpiCard } from "@f/analytics/components/kpi-card"
 import { TrafficChart } from "@f/analytics/components/traffic-chart"
 
+import { ActivityByHourCard } from "./realtime-visitors-card"
 import { TrafficBreakdown } from "./traffic-breakdown"
 
 export function AnalyticsScreen() {
@@ -321,6 +322,11 @@ export function AnalyticsScreen() {
             defaultGroupId="sources"
             emptyLabel="No source data yet"
             className="h-[360px] w-full"
+          />
+          <ActivityByHourCard
+            activity={analyticsData?.activity ?? []}
+            className="h-[220px] w-full lg:col-span-2 xl:col-span-3"
+            rangeLabel={selectedRange.label}
           />
         </div>
       </div>
