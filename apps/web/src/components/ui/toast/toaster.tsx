@@ -102,7 +102,7 @@ function ToastItem({
       </div>
 
       <div className="flex h-full gap-2">
-        {toast.action ? (
+        {/*toast.action ? (
           <Button
             variant="ghost"
             size="sm"
@@ -111,7 +111,7 @@ function ToastItem({
           >
             {toast.action.label}
           </Button>
-        ) : null}
+        ) : null*/}
         <Button
           variant="secondary"
           size="sm"
@@ -139,8 +139,8 @@ export function Toaster() {
     : expanded
       ? stackedToasts.length * TOAST_HEIGHT + (stackedToasts.length - 1) * TOAST_GAP
       : TOAST_HEIGHT
-        + (Math.min(stackedToasts.length, COLLAPSED_VISIBLE_COUNT) - 1)
-        * COLLAPSED_OFFSET;
+      + (Math.min(stackedToasts.length, COLLAPSED_VISIBLE_COUNT) - 1)
+      * COLLAPSED_OFFSET;
 
   return (
     <div

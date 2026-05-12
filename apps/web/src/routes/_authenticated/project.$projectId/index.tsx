@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -17,14 +17,13 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { Badge } from '@/components/ui/badge'
 import { Text } from '@/components/ui/text'
 import Loader from '@/components/loader'
 import { SiteWrapper } from '@/components/site-wrapper'
 import { useProject } from '@/hooks/use-project'
 import { orpc } from '@/utils/orpc'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AreaChart,
   Area,
@@ -35,26 +34,34 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import {
-  FileText,
   ArrowRight,
   Activity,
   Plus,
   BarChart2,
   Globe,
-  Users,
-  MousePointerClick,
   CheckCircle2,
   Circle,
   ExternalLink,
   Zap,
-  Eye,
-  Clock,
-  Monitor
 } from 'lucide-react'
 import { env } from "@sme-suite/env/web"
 import { useSettingsStore } from "@/features/settings/lib/store"
 import { UpgradeDialog } from "@/features/billing/components/upgrade-dialog"
 import { LiveIndicatorDot } from '@/features/page-editor/components/live-indicator-dot'
+import { KpiCard } from "@f/analytics/components/kpi-card"
+import type { TrafficPoint } from "@f/analytics/lib/types"
+import type { DeltaTone } from "@f/analytics/lib/constants"
+
+// --- Mock Data ---
+const mockTrafficData: TrafficPoint[] = [
+  { label: "Mon", visitors: 124, sessions: 142, bounceRate: 0.42, avgDuration: 128 },
+  { label: "Tue", visitors: 156, sessions: 178, bounceRate: 0.38, avgDuration: 145 },
+  { label: "Wed", visitors: 189, sessions: 215, bounceRate: 0.35, avgDuration: 162 },
+  { label: "Thu", visitors: 147, sessions: 168, bounceRate: 0.41, avgDuration: 118 },
+  { label: "Fri", visitors: 203, sessions: 234, bounceRate: 0.33, avgDuration: 175 },
+  { label: "Sat", visitors: 118, sessions: 134, bounceRate: 0.46, avgDuration: 98 },
+  { label: "Sun", visitors: 165, sessions: 188, bounceRate: 0.39, avgDuration: 138 },
+]
 
 // --- Helper Functions ---
 
@@ -100,26 +107,6 @@ function RouteComponent() {
   const { hasVisited: hasVisitedBranding, markVisited: markBrandingVisited } = useBrandingVisited(projectId)
   const openSettings = useSettingsStore((state) => state.openSettings)
 
-  // Fetch real analytics data for the last 7 days
-  const { from, to } = useMemo(() => {
-    const today = new Date()
-    const startDate = new Date()
-    startDate.setDate(today.getDate() - 7)
-    return {
-      from: startDate.toISOString(),
-      to: today.toISOString()
-    }
-  }, [])
-
-  const { data: analyticsData, isLoading: isAnalyticsLoading } = useQuery(
-    orpc.analytics.getDashboardStats.queryOptions({
-      input: {
-        projectId,
-        from,
-        to
-      }
-    })
-  )
   const { data: customDomainData } = useQuery(
     orpc.project.getDomain.queryOptions({ input: { projectId } })
   )
@@ -134,74 +121,20 @@ function RouteComponent() {
 
   // Calculate real onboarding progress based on project state
   const onboardingSteps = [
-    { id: 1, label: "Create your account", completed: true },
-    { id: 2, label: "Generate your first site", completed: project.pages.length > 0 },
-    { id: 3, label: "Customize your branding", completed: hasVisitedBranding },
-    { id: 4, label: "Connect a custom domain", completed: customDomainData?.domain?.status === "active" },
-    { id: 5, label: "Publish your site", completed: project.isPublished },
+    { id: 1, label: "Generate your first site", completed: project.pages.length > 0 },
+    { id: 2, label: "Customize your branding", completed: hasVisitedBranding },
+    { id: 3, label: "Publish your site", completed: project.isPublished },
   ]
 
   const completedSteps = onboardingSteps.filter(s => s.completed).length
   const progressPercentage = (completedSteps / onboardingSteps.length) * 100
 
-  // Get the most recently updated page
-  const mostRecentPage = useMemo(() => {
-    if (!project.pages || project.pages.length === 0) return null
-    return project.pages.reduce((latest, page) => {
-      if (!page.updatedAt) return latest
-      if (!latest || !latest.updatedAt) return page
-      return new Date(page.updatedAt) > new Date(latest.updatedAt) ? page : latest
-    }, null as typeof project.pages[0] | null)
-  }, [project.pages])
-
-  // Format analytics data for the chart
-  const trafficData = useMemo(() => {
-    if (!analyticsData?.traffic) return []
-
-    // Generate array of last 7 days
-    const dates = []
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date()
-      d.setDate(d.getDate() - i)
-      dates.push(d.toISOString().split('T')[0])
-    }
-
-    const dataMap = new Map(analyticsData.traffic.map(d => [d.date, d]))
-
-    return dates.map(dateStr => {
-      const entry = dataMap.get(dateStr)
-      const dateObj = new Date(dateStr)
-      const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'short' })
-
-      return {
-        name: dayName,
-        visits: entry?.visitors || 0,
-        unique: entry?.visitors || 0
-      }
-    })
-  }, [analyticsData])
-
-  // Analytics stats
-  const stats = analyticsData?.kpi || {
-    visitors: 0,
-    pageviews: 0,
-    bounceRate: 0,
-    avgDuration: 0,
-    activeNow: 0
-  }
-
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = Math.floor(seconds % 60)
-    return `${mins}m ${secs}s`
-  }
-
   return (
     <SiteWrapper title="Overview">
-      <div className="space-y-6 p-6 max-w-7xl mx-auto w-full">
+      <div className="space-y-3 p-6 max-w-7xl mx-auto w-full">
 
         {/* --- Header Actions --- */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <Text variant={"h2"}>Welcome back!</Text>
             <Text variant={"body"}>Here's what's happening with <span className="font-medium text-foreground">{project.name || 'your site'}</span> today.</Text>
@@ -224,72 +157,64 @@ function RouteComponent() {
         </div>
 
         {/* --- KPI Stats Row --- */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+          <KpiCard
+            label="Total Visitors"
+            value="1,102"
+            delta={{ label: "12", tone: "positive" as DeltaTone }}
+            color="#27d779"
+            data={mockTrafficData}
+            dataKey="visitors"
+          />
+
+          <KpiCard
+            label="Avg. Session"
+            value="2m 8s"
+            delta={{ label: "5", tone: "negative" as DeltaTone }}
+            color="#1288ff"
+            data={mockTrafficData}
+            dataKey="avgDuration"
+          />
+
+          <KpiCard
+            label="Page Views"
+            value="1,349"
+            delta={{ label: "8", tone: "positive" as DeltaTone }}
+            color="#ff981a"
+            data={mockTrafficData}
+            dataKey="sessions"
+          />
+
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle>Total Visitors</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats.visitors.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Last 7 days
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Pages</CardTitle>
-              <FileText className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{project.pages.length}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {mostRecentPage?.updatedAt
-                  ? `Last updated ${formatRelativeTime(mostRecentPage.updatedAt)}`
-                  : 'No updates yet'}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Avg. Session</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{formatDuration(stats.avgDuration)}</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Last 7 days
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Site Status</CardTitle>
-              <Activity className="h-4 w-4 text-muted-foreground" />
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <CardTitle>Site Status</CardTitle>
             </CardHeader>
             <CardContent>
               {project.isPublished ? (
                 <>
-                  <div className="text-2xl font-bold text-green-600 flex items-center gap-2">
+                  <div className="text-xl font-bold text-green-600 flex items-center gap-2">
                     <LiveIndicatorDot />
                     Live
                   </div>
+
+                  <div className="flex items-center gap-1 mt-1">
+                    <Text variant={"body"} className="">No problems detected.</Text></div>
                   <p className="text-xs text-muted-foreground mt-1">
                     {liveSiteHost
                       ? `Live at ${liveSiteHost}`
                       : "Your site is online and reachable."}
                   </p>
+
                 </>
               ) : (
                 <>
-                  <div className="text-2xl font-bold text-blue-600 flex items-center gap-2">
+                  <Text variant={"h2"} className="text-yellow-500 flex items-center gap-2">
                     <Globe className="h-6 w-6" />
-                    Private
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
+                    Unpublished
+                  </Text>
+                  <Text variant={"body"}>
                     Site is in draft mode. Only you can see it.
-                  </p>
+                  </Text>
                 </>
               )}
             </CardContent>
@@ -297,7 +222,7 @@ function RouteComponent() {
         </div>
 
         {/* --- Main Content Grid --- */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-7">
 
           {/* Main Chart (Visitors) */}
           <Card className="col-span-4 lg:col-span-4">
@@ -309,53 +234,43 @@ function RouteComponent() {
             </CardHeader>
             <CardContent className="pl-2">
               <div className="h-[300px] w-full">
-                {isAnalyticsLoading ? (
-                  <div className="h-full flex items-center justify-center">
-                    <Loader />
-                  </div>
-                ) : trafficData.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={trafficData}>
-                      <defs>
-                        <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#8884d8" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#8884d8" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                      <XAxis
-                        dataKey="name"
-                        stroke="#888888"
-                        fontSize={12}
-                        tickLine={false}
-                        axisLine={false}
-                      />
-                      <YAxis
-                        stroke="#888888"
-                        fontSize={12}
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={(value) => `${value}`}
-                      />
-                      <Tooltip
-                        contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
-                        labelFormatter={((label) => "Visits")}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="visits"
-                        stroke="#8884d8"
-                        fillOpacity={1}
-                        fill="url(#colorVisits)"
-                        strokeWidth={2}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground">
-                    No traffic data yet
-                  </div>
-                )}
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={mockTrafficData}>
+                    <defs>
+                      <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#8884d8" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#8884d8" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                    <XAxis
+                      dataKey="label"
+                      stroke="#888888"
+                      fontSize={12}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      stroke="#888888"
+                      fontSize={12}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(value) => `${value}`}
+                    />
+                    <Tooltip
+                      contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
+                      labelFormatter={((label) => "Visits")}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="visitors"
+                      stroke="#8884d8"
+                      fillOpacity={1}
+                      fill="url(#colorVisits)"
+                      strokeWidth={2}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
               </div>
             </CardContent>
           </Card>
@@ -431,14 +346,14 @@ function RouteComponent() {
               </div>
             </CardContent>
 
-            <CardFooter className="bg-muted/50 p-6 border-t">
+            <CardFooter className=" p-6 border-t">
               <p className="text-xs text-muted-foreground">Need help? <a href="#" className="underline">Contact Support</a></p>
             </CardFooter>
           </Card>
         </div>
 
         {/* --- Bottom Row: Quick Actions & Leads --- */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-7">
 
           {/* Recent Leads / Activity */}
           <Card className="col-span-4">

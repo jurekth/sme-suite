@@ -30,7 +30,7 @@ export function NavMain({
               <SidebarMenuButton
                 tooltip={item.title} // 1. This prop handles the collapsed tooltip automatically
                 asChild
-                className="group/menu-btn hover:bg-layer-2 data-[active=true]:bg-layer-3 transition-all duration-200 ease-in-out" // Keep your custom group
+                className="group/menu-btn hover:bg-layer-2 pl-3 data-[active=true]:bg-layer-3 transition-all duration-200 ease-in-out" // Keep your custom group
               >
                 <Link
                   to={item.url}

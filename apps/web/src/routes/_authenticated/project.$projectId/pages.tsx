@@ -55,6 +55,8 @@ import {
     type BuilderDocumentContent,
 } from '@f/page-editor/lib/page-content'
 import { PublicSiteRenderer } from '@f/page-editor/components/public-page-renderer'
+import { Text } from '@/components/ui/text'
+import { Surface } from '@/components/ui/surface'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/pages')({
     component: RouteComponent,
@@ -100,48 +102,22 @@ function RouteComponent() {
     return (
         <SiteWrapper title="Pages">
             <div className="min-h-screen p-8 w-full">
-                <div className="max-w-[1800px] mx-auto space-y-8">
-
-                    {/* --- Header Section --- */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-
-                        {/* Left: Title and Tabs */}
-                        <div className="flex items-center gap-6">
-                            <h1 className="text-2xl font-bold tracking-tight">Pages</h1>
-
-                            {/* Tabs implemented with standard Button variants */}
-                            {/*<Tabs>
-                                <TabsList className=''>
-                                    <TabsTrigger
-                                        onClick={() => setActiveTab('active')}
-                                        className="h-8 text-xs flex-1 leading-none px-2"
-                                        value='active'
-                                    >
-                                        Active
-                                    </TabsTrigger>
-                                    <TabsTrigger
-                                        onClick={() => setActiveTab('active')}
-                                        className="h-8 text-xs flex-1 leading-none px-2"
-                                        value='archive'
-                                    >
-                                        Archive
-                                    </TabsTrigger>
-                                </TabsList>
-                            </Tabs>*/}
-                        </div>
-
-                        {/* Right: Actions Toolbar */}
-                        <div className="flex items-center gap-2">
-                            <Button onClick={() => setIsCreateOpen(true)}>
-                                <Plus className="h-4 w-4" /> Create Page
-                            </Button>
-                        </div>
+                <div className="max-w-[1200px] mx-auto space-y-8">
+                    <div className='flex justify-between'>
+                        <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
+                            <TabsList>
+                                <TabsTrigger value="active">Active</TabsTrigger>
+                                <TabsTrigger value="archive">Archive</TabsTrigger>
+                            </TabsList>
+                        </Tabs>
+                        <Button onClick={() => setIsCreateOpen(true)}>
+                            <Plus className="h-4 w-4" /> Create Page
+                        </Button>
                     </div>
 
-                    <Separator />
 
                     {/* --- The Grid --- */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-6">
                         {pages?.map((page) => (
                             <PageCard
                                 key={page.id}
@@ -154,15 +130,15 @@ function RouteComponent() {
                         ))}
 
                         {/* "Create" Placeholder Card */}
-                        <button
+                        <Surface
                             onClick={() => setIsCreateOpen(true)}
-                            className="group flex flex-col items-center justify-center rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="group flex flex-col items-center justify-center "
                         >
                             <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border">
                                 <Plus className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
                             </div>
                             <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Create New Page</span>
-                        </button>
+                        </Surface>
                     </div>
 
                 </div>
@@ -170,7 +146,7 @@ function RouteComponent() {
                 {/* --- Dialogs --- */}
                 <CreatePageDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} projectId={projectId} />
             </div>
-        </SiteWrapper>
+        </SiteWrapper >
     )
 }
 
@@ -215,9 +191,9 @@ function PageCard({
 
     return (
         <>
-            <div className="group flex flex-col bg-white border border-neutral-200 rounded-2xl">
+            <Surface className="group flex flex-col">
                 {/* 1. Thumbnail Area */}
-                <div className="relative aspect-[16/10] bg-background rounded-xl overflow-hidden border transition-all duration-300">
+                <div className="relative aspect-[16/10] overflow-hidden transition-all duration-300">
 
 
                     {/* Loading overlay */}
@@ -296,7 +272,7 @@ function PageCard({
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
-            </div >
+            </Surface >
 
             {/* Delete Confirmation */}
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
@@ -348,7 +324,7 @@ function PageThumbnailPreview({
 
     if (!content?.page || content.page.rootOrder.length === 0) {
         return (
-            <div className="absolute inset-0 flex items-center justify-center bg-muted/30 text-xs font-medium text-muted-foreground">
+            <div className="absolute inset-0 flex items-center justify-center text-xs font-medium text-muted-foreground">
                 No saved content
             </div>
         )

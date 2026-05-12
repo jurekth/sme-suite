@@ -63,7 +63,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "relative inline-flex h-9 w-fit items-center justify-center rounded-full bg-muted p-1",
+        "relative bg-neutral-200/70 inline-flex h-9 w-fit items-center justify-center rounded-full p-1",
         className
       )}
       {...props}
@@ -85,8 +85,8 @@ function TabsTrigger({
       data-slot="tabs-trigger"
       value={value}
       className={cn(
-        "relative z-0 flex-1 h-full inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
-        "text-muted-foreground data-[state=active]:text-foreground",
+        "relative z-0 flex-1 h-full inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
+        " data-[state=active]:text-foreground",
         className
       )}
       {...props}
@@ -94,8 +94,8 @@ function TabsTrigger({
       {isActive && context && (
         <motion.div
           layoutId={context.layoutId}
-          className="absolute inset-0 bg-background rounded-full shadow-sm transform-gpu"
-          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+          className="absolute inset-0 bg-white rounded-full shadow-sm transform-gpu"
+          transition={{ type: "spring", stiffness: 1200, damping: 60 }}
           initial={false}
         />
       )}

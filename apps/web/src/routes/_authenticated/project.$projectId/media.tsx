@@ -6,27 +6,27 @@ import { orpc, queryClient } from '@/utils/orpc'
 import { useMediaUpload } from '@f/media/hooks/use-media-upload'
 import { useMediaUrl, useProjectMedia } from '@f/media/hooks/use-media'
 import type { ProjectId } from '@sme-suite/domain'
-import { 
-  Upload, 
-  Search, 
-  MoreHorizontal, 
-  Trash2, 
-  Copy, 
-  Download, 
-  Image as ImageIcon, 
-  FileText, 
-  File, 
-  Music, 
-  Video,
-  Loader2,
-  X,
-  CheckCircle2
+import {
+    Upload,
+    Search,
+    MoreHorizontal,
+    Trash2,
+    Copy,
+    Download,
+    Image as ImageIcon,
+    FileText,
+    File,
+    Music,
+    Video,
+    Loader2,
+    X,
+    CheckCircle2
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
-import { 
+import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
@@ -35,13 +35,13 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog"
 import { SiteWrapper } from '@/components/site-wrapper'
 import Loader from '@/components/loader'
@@ -50,138 +50,136 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/media')({
-  component: RouteComponent,
+    component: RouteComponent,
 })
 
 function RouteComponent() {
-  const { projectId } = Route.useParams()
-  const [searchQuery, setSearchQuery] = useState('')
-  const [filterType, setFilterType] = useState<'all' | 'image' | 'video' | 'document'>('all')
-  const [isUploadOpen, setIsUploadOpen] = useState(false)
-  
-  // Fetch media from API
-  const { data, isLoading, error } = useProjectMedia({
-    projectId: projectId as ProjectId,
-    type: filterType === 'all' ? undefined : filterType,
-  })
+    const { projectId } = Route.useParams()
+    const [searchQuery, setSearchQuery] = useState('')
+    const [filterType, setFilterType] = useState<'all' | 'image' | 'video' | 'document'>('all')
+    const [isUploadOpen, setIsUploadOpen] = useState(false)
 
-  // Filter by search query (client-side)
-  const filteredMedia = data?.items.filter(item => 
-    item.originalFilename.toLowerCase().includes(searchQuery.toLowerCase())
-  ) ?? []
+    // Fetch media from API
+    const { data, isLoading, error } = useProjectMedia({
+        projectId: projectId as ProjectId,
+        type: filterType === 'all' ? undefined : filterType,
+    })
 
-  if (error) {
+    // Filter by search query (client-side)
+    const filteredMedia = data?.items.filter(item =>
+        item.originalFilename.toLowerCase().includes(searchQuery.toLowerCase())
+    ) ?? []
+
+    if (error) {
+        return (
+            <SiteWrapper title="Media Library">
+                <div className="p-8 text-center text-destructive">
+                    Error loading media: {error.message}
+                </div>
+            </SiteWrapper>
+        )
+    }
+
     return (
-      <SiteWrapper title="Media Library">
-        <div className="p-8 text-center text-destructive">
-          Error loading media: {error.message}
-        </div>
-      </SiteWrapper>
-    )
-  }
+        <SiteWrapper title="Media Library">
+            <div className="min-h-screen p-8 w-full">
+                <div className="max-w-[1200px] mx-auto space-y-8">
 
-  return (
-    <SiteWrapper title="Media Library">
-      <div className="min-h-screen p-8 w-full">
-        <div className="max-w-[1800px] mx-auto space-y-8">
-        
-          {/* --- Header Section --- */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              
-              {/* Left: Title and Tabs */}
-              <div className="flex items-center gap-6">
-                  <h1 className="text-2xl font-bold tracking-tight">Media Library</h1>
-                  
-                  <Tabs value={filterType} onValueChange={(v) => setFilterType(v as typeof filterType)}>
-                    <TabsList>
-                      <TabsTrigger value="all">All Files</TabsTrigger>
-                      <TabsTrigger value="image">Images</TabsTrigger>
-                      <TabsTrigger value="video">Videos</TabsTrigger>
-                      <TabsTrigger value="document">Documents</TabsTrigger>
-                    </TabsList>
-                  </Tabs>
-              </div>
-              
-              {/* Right: Actions Toolbar */}
-              <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1 mr-2 relative">
-                       <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                       <Input 
-                          placeholder="Search files..." 
-                          className="pl-8 w-[200px] bg-secondary border-none h-9 text-sm" 
-                          value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
-                       />
-                  </div>
+                    {/* --- Header Section --- */}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
 
-                  <Button onClick={() => setIsUploadOpen(true)} className="h-9">
-                      <Upload className="mr-2 h-4 w-4" /> Upload File
-                  </Button>
-              </div>
-          </div>
+                        {/* Left: Title and Tabs */}
+                        <div className="flex items-center gap-6">
 
-          <Separator />
+                            <Tabs value={filterType} onValueChange={(v) => setFilterType(v as typeof filterType)}>
+                                <TabsList>
+                                    <TabsTrigger value="all">All Files</TabsTrigger>
+                                    <TabsTrigger value="image">Images</TabsTrigger>
+                                    <TabsTrigger value="video">Videos</TabsTrigger>
+                                    <TabsTrigger value="document">Documents</TabsTrigger>
+                                </TabsList>
+                            </Tabs>
+                        </div>
 
-          {/* Loading State */}
-          {isLoading && (
-            <div className="py-20 flex justify-center">
-              <Loader message="Loading media..." />
-            </div>
-          )}
+                        {/* Right: Actions Toolbar */}
+                        <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1 mr-2 relative">
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="Search files..."
+                                    className="pl-8 w-[200px] bg-secondary border-none h-9 text-sm"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                            </div>
 
-          {/* --- The Grid --- */}
-          {!isLoading && (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
-                
-                {/* Upload Placeholder */}
-                <button 
-                    onClick={() => setIsUploadOpen(true)}
-                    className="group flex flex-col items-center justify-center aspect-square rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                    <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border shadow-sm">
-                        <Upload className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
+                            <Button onClick={() => setIsUploadOpen(true)} className="h-9">
+                                <Upload className="mr-2 h-4 w-4" /> Upload File
+                            </Button>
+                        </div>
                     </div>
-                    <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Upload New</span>
-                </button>
 
-                {/* Media Items */}
-                {filteredMedia.map((item) => (
-                    <MediaCard key={item.id} item={item} projectId={projectId as ProjectId} />
-                ))}
+
+                    {/* Loading State */}
+                    {isLoading && (
+                        <div className="py-20 flex justify-center">
+                            <Loader message="Loading media..." />
+                        </div>
+                    )}
+
+                    {/* --- The Grid --- */}
+                    {!isLoading && (
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+
+                            {/* Upload Placeholder */}
+                            <button
+                                onClick={() => setIsUploadOpen(true)}
+                                className="group flex flex-col items-center justify-center aspect-square rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border shadow-sm">
+                                    <Upload className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
+                                </div>
+                                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Upload New</span>
+                            </button>
+
+                            {/* Media Items */}
+                            {filteredMedia.map((item) => (
+                                <MediaCard key={item.id} item={item} projectId={projectId as ProjectId} />
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Empty State */}
+                    {!isLoading && filteredMedia.length === 0 && (
+                        <div className="py-20 text-center text-muted-foreground">
+                            <p>No files found.</p>
+                        </div>
+                    )}
+
+                </div>
+
+                {/* --- Upload Dialog --- */}
+                <UploadDialog
+                    open={isUploadOpen}
+                    onOpenChange={setIsUploadOpen}
+                    projectId={projectId as ProjectId}
+                />
             </div>
-          )}
-          
-          {/* Empty State */}
-          {!isLoading && filteredMedia.length === 0 && (
-             <div className="py-20 text-center text-muted-foreground">
-                <p>No files found.</p>
-             </div>
-          )}
-
-        </div>
-
-        {/* --- Upload Dialog --- */}
-        <UploadDialog 
-          open={isUploadOpen} 
-          onOpenChange={setIsUploadOpen} 
-          projectId={projectId as ProjectId}
-        />
-      </div>
-    </SiteWrapper>
-  )
+        </SiteWrapper>
+    )
 }
 
 // --- Types for Media Item ---
 interface MediaItem {
-  id: string;
-  originalFilename: string;
-  filename: string;
-  mimeType: string;
-  size: number;
-  type: 'image' | 'video' | 'document' | 'other';
-  width: number | null;
-  height: number | null;
-  createdAt: Date;
+    id: string;
+    originalFilename: string;
+    filename: string;
+    mimeType: string;
+    size: number;
+    type: 'image' | 'video' | 'document' | 'other';
+    width: number | null;
+    height: number | null;
+    createdAt: Date;
 }
 
 // --- Component: Media Card ---
@@ -199,10 +197,10 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
     const handleCopyLink = async () => {
         try {
             // Get a fresh full-size URL for sharing
-            const result = await orpc.media.requestMediaUrl.call({ 
+            const result = await orpc.media.requestMediaUrl.call({
                 projectId,
-                id: item.id as any, 
-                options: { width: 1920 } 
+                id: item.id as any,
+                options: { width: 1920 }
             })
             navigator.clipboard.writeText(result.url)
             toast.success("Link copied to clipboard")
@@ -213,10 +211,10 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
 
     const handleDownload = async () => {
         try {
-             // Get full size URL for download
-             const result = await orpc.media.requestMediaUrl.call({ 
+            // Get full size URL for download
+            const result = await orpc.media.requestMediaUrl.call({
                 projectId,
-                id: item.id as any, 
+                id: item.id as any,
                 options: { width: 0, resizeType: 'force' } // Original size
             })
             window.open(result.url, '_blank')
@@ -245,7 +243,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
 
     // Determine Icon based on type
     const FileIcon = () => {
-        switch(item.type) {
+        switch (item.type) {
             case 'document': return <FileText className="h-8 w-8 text-orange-500" strokeWidth={1.5} />
             case 'video': return <Video className="h-8 w-8 text-purple-500" strokeWidth={1.5} />
             default: return <File className="h-8 w-8 text-gray-400" strokeWidth={1.5} />
@@ -254,133 +252,133 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
 
     return (
         <>
-        <div className="group flex flex-col gap-2">
-            {/* 1. Thumbnail Area */}
-            <div className="relative aspect-square bg-background rounded-xl overflow-hidden border group-hover:border-foreground/20 transition-all duration-300">
-                
-                {/* Visual Content */}
-                <div className="w-full h-full bg-muted/5 flex items-center justify-center relative">
-                   {item.type === 'image' ? (
-                       <img 
-                        src={viewUrlData?.url} 
-                        alt={item.originalFilename} 
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-                        onError={(e) => {
-                            // Hide broken images
-                            e.currentTarget.style.display = 'none'
-                        }}
-                       />
-                   ) : (
-                       <div className="flex flex-col items-center gap-2">
-                           <div className="p-3 bg-background rounded-xl border shadow-sm">
-                                <FileIcon />
-                           </div>
-                           <Badge variant="secondary" className="uppercase text-[10px] font-mono">
-                                {item.originalFilename.split('.').pop()}
-                           </Badge>
-                       </div>
-                   )}
-                </div>
+            <div className="group flex flex-col gap-2">
+                {/* 1. Thumbnail Area */}
+                <div className="relative aspect-square bg-background rounded-xl overflow-hidden border group-hover:border-foreground/20 transition-all duration-300">
 
-                {/* Overlay on Hover */}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/[0.02] transition-colors pointer-events-none" />
-            </div>
-
-            {/* 2. Footer Area (Info + Actions) */}
-            <div className="flex items-center justify-between pl-1">
-                <div className="flex flex-col min-w-0 gap-0.5">
-                    <h3 className="font-medium text-sm leading-none truncate pr-2 text-foreground" title={item.originalFilename}>
-                        {item.originalFilename}
-                    </h3>
-                    <div className="flex items-center gap-2">
-                         <span className="text-xs text-muted-foreground truncate font-mono">
-                            {formatSize(item.size)}
-                         </span>
+                    {/* Visual Content */}
+                    <div className="w-full h-full bg-muted/5 flex items-center justify-center relative">
+                        {item.type === 'image' ? (
+                            <img
+                                src={viewUrlData?.url}
+                                alt={item.originalFilename}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                onError={(e) => {
+                                    // Hide broken images
+                                    e.currentTarget.style.display = 'none'
+                                }}
+                            />
+                        ) : (
+                            <div className="flex flex-col items-center gap-2">
+                                <div className="p-3 bg-background rounded-xl border shadow-sm">
+                                    <FileIcon />
+                                </div>
+                                <Badge variant="secondary" className="uppercase text-[10px] font-mono">
+                                    {item.originalFilename.split('.').pop()}
+                                </Badge>
+                            </div>
+                        )}
                     </div>
+
+                    {/* Overlay on Hover */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/[0.02] transition-colors pointer-events-none" />
                 </div>
 
-                {/* Dropdown Menu */}
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 text-muted-foreground hover:text-foreground">
-                            <MoreHorizontal className="h-4 w-4" />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuItem onClick={handleCopyLink}>
-                            <Copy className="mr-2 h-4 w-4" /> Copy Link
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={handleDownload}>
-                            <Download className="mr-2 h-4 w-4" /> 
-                            Download
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem 
-                            className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                            onClick={() => setDeleteOpen(true)}
-                        >
-                            <Trash2 className="mr-2 h-4 w-4" /> Delete
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
-        </div>
+                {/* 2. Footer Area (Info + Actions) */}
+                <div className="flex items-center justify-between pl-1">
+                    <div className="flex flex-col min-w-0 gap-0.5">
+                        <h3 className="font-medium text-sm leading-none truncate pr-2 text-foreground" title={item.originalFilename}>
+                            {item.originalFilename}
+                        </h3>
+                        <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground truncate font-mono">
+                                {formatSize(item.size)}
+                            </span>
+                        </div>
+                    </div>
 
-        {/* Delete Confirmation */}
-        <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Delete File</DialogTitle>
-                    <DialogDescription>
-                        Are you sure you want to delete <span className="font-medium text-foreground">"{item.originalFilename}"</span>? 
-                        This action cannot be undone.
-                    </DialogDescription>
-                </DialogHeader>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button variant="secondary">Cancel</Button>
-                    </DialogClose>
-                    <Button
-                        onClick={() => {
-                            deleteMutation.mutate({ projectId, id: item.id as any })
-                        }}
-                        disabled={deleteMutation.isPending}
-                        variant="destructive"
-                    >
-                        {deleteMutation.isPending ? "Deleting..." : "Delete"}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                    {/* Dropdown Menu */}
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 text-muted-foreground hover:text-foreground">
+                                <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuItem onClick={handleCopyLink}>
+                                <Copy className="mr-2 h-4 w-4" /> Copy Link
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={handleDownload}>
+                                <Download className="mr-2 h-4 w-4" />
+                                Download
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                                className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                                onClick={() => setDeleteOpen(true)}
+                            >
+                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
+
+            {/* Delete Confirmation */}
+            <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Delete File</DialogTitle>
+                        <DialogDescription>
+                            Are you sure you want to delete <span className="font-medium text-foreground">"{item.originalFilename}"</span>?
+                            This action cannot be undone.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="secondary">Cancel</Button>
+                        </DialogClose>
+                        <Button
+                            onClick={() => {
+                                deleteMutation.mutate({ projectId, id: item.id as any })
+                            }}
+                            disabled={deleteMutation.isPending}
+                            variant="destructive"
+                        >
+                            {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </>
     )
 }
 
 // --- Upload Dialog with real S3 upload ---
 interface UploadDialogProps {
-  open: boolean
-  onOpenChange: (v: boolean) => void
-  projectId: ProjectId
+    open: boolean
+    onOpenChange: (v: boolean) => void
+    projectId: ProjectId
 }
 
 interface UploadingFile {
-  id: string
-  file: File
-  status: 'pending' | 'uploading' | 'success' | 'error'
-  progress: number
-  error?: string
+    id: string
+    file: File
+    status: 'pending' | 'uploading' | 'success' | 'error'
+    progress: number
+    error?: string
 }
 
 function generateUUID() {
-  return crypto.randomUUID();
+    return crypto.randomUUID();
 }
 
 function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
     const [isDragOver, setIsDragOver] = useState(false)
     const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([])
     const fileInputRef = useRef<HTMLInputElement>(null)
-    
+
     const { upload, progress, status } = useMediaUpload({
         projectId,
         onSuccess: () => {
@@ -393,7 +391,7 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
 
     const handleFiles = useCallback(async (files: FileList | File[]) => {
         const fileArray = Array.from(files)
-        
+
         // Add files to uploading state
         const newUploadingFiles: UploadingFile[] = fileArray.map(file => ({
             id: generateUUID(),
@@ -401,30 +399,30 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
             status: 'pending' as const,
             progress: 0,
         }))
-        
+
         setUploadingFiles(prev => [...prev, ...newUploadingFiles])
 
         // Upload files sequentially
         for (const uploadingFile of newUploadingFiles) {
-            setUploadingFiles(prev => 
-                prev.map(f => f.id === uploadingFile.id 
-                    ? { ...f, status: 'uploading' as const } 
+            setUploadingFiles(prev =>
+                prev.map(f => f.id === uploadingFile.id
+                    ? { ...f, status: 'uploading' as const }
                     : f
                 )
             )
 
             try {
                 await upload(uploadingFile.file)
-                setUploadingFiles(prev => 
-                    prev.map(f => f.id === uploadingFile.id 
-                        ? { ...f, status: 'success' as const, progress: 100 } 
+                setUploadingFiles(prev =>
+                    prev.map(f => f.id === uploadingFile.id
+                        ? { ...f, status: 'success' as const, progress: 100 }
                         : f
                     )
                 )
             } catch (err) {
-                setUploadingFiles(prev => 
-                    prev.map(f => f.id === uploadingFile.id 
-                        ? { ...f, status: 'error' as const, error: (err as Error).message } 
+                setUploadingFiles(prev =>
+                    prev.map(f => f.id === uploadingFile.id
+                        ? { ...f, status: 'error' as const, error: (err as Error).message }
                         : f
                     )
                 )
@@ -455,7 +453,7 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
         setUploadingFiles(prev => prev.filter(f => f.id !== id))
     }
 
-    const allComplete = uploadingFiles.length > 0 && 
+    const allComplete = uploadingFiles.length > 0 &&
         uploadingFiles.every(f => f.status === 'success' || f.status === 'error')
 
     return (
@@ -465,7 +463,7 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                     <DialogTitle>Upload Media</DialogTitle>
                     <DialogDescription>Drag and drop files here or click to browse.</DialogDescription>
                 </DialogHeader>
-                
+
                 {/* Hidden file input */}
                 <input
                     ref={fileInputRef}
@@ -477,7 +475,7 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                 />
 
                 {/* Dropzone */}
-                <div 
+                <div
                     className={`
                         mt-4 border-2 border-dashed rounded-xl p-10 flex flex-col items-center justify-center gap-4 text-center cursor-pointer transition-colors
                         ${isDragOver ? 'border-primary bg-primary/5' : 'border-muted-foreground/25 hover:bg-muted/30'}

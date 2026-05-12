@@ -6,7 +6,6 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 export interface SidebarDialogItem {
   id: string;
   label: string;
-  icon: LucideIcon;
   content: React.ReactNode;
 }
 
@@ -76,7 +75,6 @@ export function SidebarDialog({
 
             <nav className="space-y-[2px]" aria-label="Sidebar sections">
               {items.map((item) => {
-                const Icon = item.icon;
                 const isActive = activeId === item.id;
                 return (
                   <button
@@ -86,11 +84,10 @@ export function SidebarDialog({
                     className={cn(
                       "flex h-[31px] w-full items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] transition-colors",
                       isActive
-                        ? "bg-[#e5e5e5] text-[#111]"
+                        ? "bg-neutral-200/80 text-[#111]"
                         : "hover:bg-[#eaeaea] hover:text-[#333]",
                     )}
                   >
-                    <Icon className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
                     <span>{item.label}</span>
                   </button>
                 );

@@ -208,7 +208,7 @@ export function FormsListPage({ projectId }: { projectId: string }) {
         </Button>
       ) : null}
     >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 p-6">
         {forms.length === 0 ? (
           <Card className="border-dashed">
             <CardContent className="flex min-h-[320px] flex-col items-center justify-center gap-4 text-center">
