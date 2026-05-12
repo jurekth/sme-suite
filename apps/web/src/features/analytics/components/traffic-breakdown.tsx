@@ -1,0 +1,169 @@
+import { useState } from "react"
+
+import { cn } from "@/lib/utils"
+
+export type TrafficBreakdownTab = "countries" | "regions" | "cities"
+
+export interface TrafficBreakdownEntry {
+  name: string
+  value: number
+  countryCode: string
+}
+
+export type TrafficBreakdownItems = Record<
+  TrafficBreakdownTab,
+  TrafficBreakdownEntry[]
+>
+
+interface TrafficBreakdownProps
+  extends Omit<React.ComponentProps<"section">, "children"> {
+  activeTab?: TrafficBreakdownTab
+  defaultTab?: TrafficBreakdownTab
+  heading?: string
+  itemsByTab?: Partial<TrafficBreakdownItems>
+  onTabChange?: (tab: TrafficBreakdownTab) => void
+}
+
+const tabs: Array<{ label: string; value: TrafficBreakdownTab }> = [
+  { label: "Countries", value: "countries" },
+  { label: "Regions", value: "regions" },
+  { label: "Cities", value: "cities" },
+]
+
+const defaultTrafficBreakdownItems: TrafficBreakdownItems = {
+  countries: [
+    { name: "United States", value: 3984, countryCode: "us" },
+    { name: "United Kingdom", value: 1833, countryCode: "gb" },
+    { name: "India", value: 1517, countryCode: "in" },
+    { name: "Vietnam", value: 961, countryCode: "vn" },
+    { name: "South Korea", value: 956, countryCode: "kr" },
+    { name: "Canada", value: 887, countryCode: "ca" },
+    { name: "Germany", value: 704, countryCode: "de" },
+  ],
+  regions: [
+    { name: "California", value: 2964, countryCode: "us" },
+    { name: "England", value: 1833, countryCode: "gb" },
+    { name: "Maharashtra", value: 1229, countryCode: "in" },
+    { name: "New York", value: 1020, countryCode: "us" },
+    { name: "Ho Chi Minh", value: 961, countryCode: "vn" },
+    { name: "Seoul", value: 956, countryCode: "kr" },
+    { name: "Karnataka", value: 887, countryCode: "in" },
+  ],
+  cities: [
+    { name: "Los Angeles", value: 1246, countryCode: "us" },
+    { name: "London", value: 1183, countryCode: "gb" },
+    { name: "Mumbai", value: 927, countryCode: "in" },
+    { name: "New York City", value: 861, countryCode: "us" },
+    { name: "Ho Chi Minh City", value: 812, countryCode: "vn" },
+    { name: "Seoul", value: 789, countryCode: "kr" },
+    { name: "Bengaluru", value: 744, countryCode: "in" },
+  ],
+}
+
+const numberFormatter = new Intl.NumberFormat("en-US")
+
+export function TrafficBreakdown({
+  activeTab,
+  className,
+  defaultTab = "regions",
+  heading = "Locations",
+  itemsByTab,
+  onTabChange,
+  style,
+  ...props
+}: TrafficBreakdownProps) {
+  const [internalTab, setInternalTab] = useState<TrafficBreakdownTab>(defaultTab)
+  const selectedTab = activeTab ?? internalTab
+  const rows = itemsByTab?.[selectedTab] ?? defaultTrafficBreakdownItems[selectedTab]
+  const maxValue = Math.max(...rows.map((row) => row.value), 1)
+
+  function handleTabChange(tab: TrafficBreakdownTab) {
+    if (activeTab === undefined) {
+      setInternalTab(tab)
+    }
+
+    onTabChange?.(tab)
+  }
+
+  return (
+    <section
+      className={cn(
+        "relative h-[322px] w-[356px] overflow-hidden rounded-[17px] border border-[#eceef0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
+        className,
+      )}
+      style={{
+        fontFamily:
+          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        letterSpacing: 0,
+        ...style,
+      }}
+      {...props}
+    >
+      <div className="flex h-[55px] items-start justify-between px-[16px] pt-[18px]">
+        <h3 className="text-[16px] font-semibold leading-[18px] text-[#05070d]">
+          {heading}
+        </h3>
+        <div className="flex items-center gap-[13px] pt-[2px] text-[14px] leading-[17px]">
+          {tabs.map((tab) => {
+            const isSelected = tab.value === selectedTab
+
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                aria-pressed={isSelected}
+                className={cn(
+                  "p-0 font-semibold text-[#8f8b86] outline-none transition-colors",
+                  "focus-visible:text-[#05070d]",
+                  isSelected && "text-[#05070d]",
+                )}
+                onClick={() => handleTabChange(tab.value)}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <ol className="px-[10px]">
+        {rows.map((row) => {
+          const barWidth = `${Math.max((row.value / maxValue) * 100, 6)}%`
+
+          return (
+            <li key={`${selectedTab}-${row.name}`} className="relative mb-[4px] h-[36px]">
+              <span
+                className="absolute inset-y-0 left-0 rounded-[7px] bg-[#eeeeef]"
+                style={{ width: barWidth }}
+              />
+              <div className="relative grid h-full grid-cols-[minmax(0,1fr)_72px] items-center pl-[10px] pr-[13px]">
+                <div className="flex min-w-0 items-center gap-[8px]">
+                  <Flag countryCode={row.countryCode} />
+                  <span className="truncate text-[14px] font-medium leading-none text-[#17191d]">
+                    {row.name}
+                  </span>
+                </div>
+                <span className="text-right text-[14px] font-medium leading-none text-[#666a70]">
+                  {numberFormatter.format(row.value)}
+                </span>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      <div className="pointer-events-none absolute inset-x-[1px] bottom-0 h-[35px] rounded-b-[17px] bg-gradient-to-b from-white/0 via-white/70 to-white" />
+    </section>
+  )
+}
+
+function Flag({ countryCode }: { countryCode: string }) {
+  return (
+    <span
+      className="flex h-[16px] w-[16px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f3f4f5] shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]"
+      aria-hidden="true"
+    >
+      <span className={cn("fi fis text-[16px]", `fi-${countryCode.toLowerCase()}`)} />
+    </span>
+  )
+}
