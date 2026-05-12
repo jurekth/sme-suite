@@ -1,4 +1,5 @@
 import {
+    createMockAnalyticsData,
     getCountries,
     getDashboardStats as chGetStats,
     getDeviceStats,
@@ -9,6 +10,7 @@ import {
     getTrafficData,
     trackEvent as chTrackEvent,
 } from "@sme-suite/analytics";
+import { env } from "@sme-suite/env/server";
 
 import { assertOwnedProject, protectedProcedure, publicProcedure } from "./auth";
 
@@ -44,6 +46,10 @@ export const getDashboardStats = protectedProcedure.analytics.getDashboardStats.
         const from = input.from ? new Date(input.from) : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
         const activityFrom = new Date(Math.max(from.getTime(), to.getTime() - 30 * 24 * 60 * 60 * 1000));
         const projectId = ownedProject.id;
+
+        if (env.USE_MOCK_DATA) {
+            return createMockAnalyticsData(from, to);
+        }
 
         const [kpiData, trafficData, activityData, sourcesData, pagesData, deviceData, countriesData, activeVisitors] = await Promise.all([
             chGetStats(projectId, from, to),
