@@ -1,7 +1,7 @@
 const cardShadow =
   "shadow-[0_1px_0_rgba(15,23,42,0.04),0_8px_18px_rgba(15,23,42,0.08)]"
 
-const USE_MOCK_ANALYTICS_DATA = true
+const USE_MOCK_ANALYTICS_DATA = false
 
 const ranges = [
   { label: "7D", value: "7d", days: 7, bucketHours: 6 },
