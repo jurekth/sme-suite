@@ -7,6 +7,7 @@ export interface SidebarDialogItem {
   id: string;
   label: string;
   content: React.ReactNode;
+  icon?: LucideIcon;
 }
 
 export interface SidebarDialogProps {

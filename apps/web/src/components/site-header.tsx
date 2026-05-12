@@ -1,7 +1,3 @@
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { SidebarTrigger } from "@/components/ui/sidebar"
-import { HelpCircle } from "lucide-react"
 import type { ReactNode } from "react"
 
 export function SiteHeader({ title, middle, right }: { title: string, middle?: ReactNode, right?: ReactNode }) {

@@ -1,18 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-import {
-  Brush,
-  Check,
-  Circle,
-  Palette,
-  Sparkles,
-  SwatchBook,
-  Type,
-  Loader2,
-} from "lucide-react"
 
 import { SiteWrapper } from "@/components/site-wrapper"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -20,10 +8,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { useProject } from "@/hooks/use-project"
-import { orpc, queryClient } from "@/utils/orpc"
 
 export const Route = createFileRoute("/_authenticated/project/$projectId/branding")({
   component: BrandingPage,
@@ -31,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/project/$projectId/brandin
 
 
 function BrandingPage() {
-  const { data: project, projectId } = useProject()
+  useProject()
 
 
   return (

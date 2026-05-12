@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import {
   FileText,
@@ -6,31 +6,15 @@ import {
   PenSquare,
   Trash2,
   ExternalLink,
-  BookOpenText,
-  Clock,
-  Rocket,
   MoreHorizontal,
-  ArrowRight,
-  Eye,
-  Users,
-  Timer,
-  TrendingUp,
-  Trophy,
 } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "@/components/ui/toast";
 
 import Loader from "@/components/loader";
 import { SiteWrapper } from "@/components/site-wrapper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -81,36 +65,11 @@ type BlogPost = {
   updatedAt: Date;
 };
 
-const MOCK_ANALYTICS = {
-  views: 12480,
-  visitors: 3892,
-  avgReadTime: 4.2,
-  engagementRate: 62,
-  topPost: "Spring Menu Updates",
-};
-
 export function BlogOverview({ projectId }: BlogOverviewProps) {
   const navigate = useNavigate();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const { data: posts, isLoading, error } = useProjectBlogPosts(projectId);
-
-  const stats = useMemo(() => {
-    const items = posts ?? [];
-    const published = items.filter((post) => post.status === "published");
-    const totalWords = items.reduce((sum, post) => {
-      return sum + post.content.trim().split(/\s+/).filter(Boolean).length;
-    }, 0);
-    const latest = items[0] ?? null;
-
-    return {
-      total: items.length,
-      published: published.length,
-      drafts: items.length - published.length,
-      totalWords,
-      latest,
-    };
-  }, [posts]);
 
   if (isLoading) {
     return (

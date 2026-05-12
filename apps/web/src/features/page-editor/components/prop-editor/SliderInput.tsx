@@ -19,7 +19,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({ value, onChange, label
             </div>
             <Slider
                 value={[typeof value === 'number' ? value : min]}
-                onValueChange={([val]) => onChange(val)}
+                onValueChange={([val]) => { if (val !== undefined) onChange(val); }}
                 min={min}
                 max={max}
                 step={step}

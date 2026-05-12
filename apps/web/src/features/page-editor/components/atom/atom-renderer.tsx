@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useState } from "react";
 import { useBuilderStore, useNode } from "../../lib/store";
 import {
     ATOM_REGISTRY,
@@ -54,6 +54,7 @@ const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
     const resolvedMediaUrl = urlData?.url ?? mediaUrl;
 
     const ImageAtom = ATOM_REGISTRY.image;
+    if (!ImageAtom) return null;
     return <ImageAtom mediaId={mediaId} mediaUrl={resolvedMediaUrl} {...rest} />;
 };
 
@@ -84,6 +85,7 @@ const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
     const resolvedMediaUrl = mediaUrlData?.url ?? mediaUrl;
     const resolvedPosterUrl = posterUrlData?.url ?? posterUrl;
     const VideoAtom = ATOM_REGISTRY.video;
+    if (!VideoAtom) return null;
     return (
         <VideoAtom
             mediaId={mediaId}
@@ -249,12 +251,8 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
     const updateProps = useBuilderStore((state) => state.updateProps);
     const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
 
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditing] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
-
-    const handleEditModeChange = useCallback((editing: boolean) => {
-        setIsEditing(editing);
-    }, []);
 
     if (!node || !isAtomNode(node)) {
         return (

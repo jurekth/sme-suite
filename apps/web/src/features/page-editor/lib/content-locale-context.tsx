@@ -21,13 +21,13 @@ export function ContentLocaleProvider({
   children,
 }: ContentLocaleProviderProps) {
   const normalizedLocales = locales.length > 0 ? locales : [defaultLocale];
-  const [currentLocale, setCurrentLocale] = useState(
-    normalizedLocales.includes(defaultLocale) ? defaultLocale : normalizedLocales[0]
+  const [currentLocale, setCurrentLocale] = useState<string>(
+    normalizedLocales.includes(defaultLocale) ? defaultLocale : (normalizedLocales[0] ?? defaultLocale)
   );
 
   useEffect(() => {
     if (!normalizedLocales.includes(currentLocale)) {
-      setCurrentLocale(normalizedLocales.includes(defaultLocale) ? defaultLocale : normalizedLocales[0]);
+      setCurrentLocale(normalizedLocales.includes(defaultLocale) ? defaultLocale : (normalizedLocales[0] ?? defaultLocale));
     }
   }, [currentLocale, defaultLocale, normalizedLocales]);
 

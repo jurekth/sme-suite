@@ -41,7 +41,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Slider } from '@/components/ui/slider'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
@@ -153,13 +152,6 @@ export function ImageField({
       ...value,
       mediaId: image.id,
       alt: value.alt || image.originalFilename,
-    })
-  }
-
-  const handleClearImage = () => {
-    onChange({
-      ...value,
-      mediaId: null,
     })
   }
 
@@ -370,7 +362,7 @@ function DimensionInput({ icon, value, onChange }: DimensionInputProps) {
   const cycleUnit = () => {
     const units: DimensionUnit[] = ['px', '%', 'auto']
     const currentIndex = units.indexOf(value.unit)
-    const nextUnit = units[(currentIndex + 1) % units.length]
+    const nextUnit = units[(currentIndex + 1) % units.length] ?? 'px'
     onChange({ ...value, unit: nextUnit })
   }
 

@@ -43,7 +43,7 @@ export const ImageQuickSelect = ({ projectId,
     onSelect,
     selectedId,
 }: ImagePickerPopoverProps) => {
-    const [searchQuery, setSearchQuery] = useState('')
+    const [searchQuery] = useState('')
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     // Fetch images from media library

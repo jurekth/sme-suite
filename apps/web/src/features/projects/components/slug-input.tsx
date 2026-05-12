@@ -1,10 +1,7 @@
 import * as React from "react"
 import { useState, useEffect, useCallback } from "react"
-import { useMutation } from "@tanstack/react-query"
 import { Loader2, Check, X, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { orpc } from "@/utils/orpc"
-import { generateSlugFromName } from "@sme-suite/domain"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,6 +26,19 @@ interface SlugInputProps {
 
 type AvailabilityStatus = "idle" | "checking" | "available" | "unavailable"
 
+function generateSlugFromName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 63) || '0';
+}
+
 // =============================================================================
 // COMPONENT
 // =============================================================================
@@ -50,48 +60,17 @@ export function SlugInput({
   className,
 }: SlugInputProps) {
   const [status, setStatus] = useState<AvailabilityStatus>("idle")
-  const [errorMessage, setErrorMessage] = useState<string | undefined>()
-
-  // Availability check mutation
-  const checkAvailability = useMutation(
-    orpc.project.checkSlugAvailable.mutationOptions({
-      onSuccess: (data) => {
-        if (data.available) {
-          setStatus("available")
-          setErrorMessage(undefined)
-        } else {
-          setStatus("unavailable")
-          setErrorMessage(data.reason)
-        }
-      },
-      onError: () => {
-        setStatus("unavailable")
-        setErrorMessage("Could not check availability")
-      },
-    })
-  )
+  const [_errorMessage, setErrorMessage] = useState<string | undefined>()
 
   // Debounced availability check
   useEffect(() => {
-    // Don't check empty or very short slugs
     if (!value || value.length < 3) {
       setStatus("idle")
       setErrorMessage(undefined)
       return
     }
 
-    // Reset to checking state
-    setStatus("checking")
-
-    // Debounce the check
-    const timeoutId = setTimeout(() => {
-      checkAvailability.mutate({
-        slug: value,
-        excludeProjectId: excludeProjectId,
-      })
-    }, 500)
-
-    return () => clearTimeout(timeoutId)
+    setStatus("idle")
   }, [value, excludeProjectId])
 
   // Generate slug from project name
@@ -168,8 +147,8 @@ export function SlugInput({
       </div>
 
       {/* Error/Status Message */}
-      {status === "unavailable" && errorMessage && (
-        <p className="text-sm text-destructive">{errorMessage}</p>
+      {status === "unavailable" && _errorMessage && (
+        <p className="text-sm text-destructive">{_errorMessage}</p>
       )}
       {status === "available" && (
         <p className="text-sm text-green-600">This subdomain is available!</p>

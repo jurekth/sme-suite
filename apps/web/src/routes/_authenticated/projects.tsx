@@ -11,7 +11,7 @@ function RouteComponent() {
   const projects = useQuery(orpc.project.getAll.queryOptions());
 
   if (projects.data && projects.data.length > 0) {
-    return <Navigate to="/project/$projectId" params={{ projectId: String(projects.data[0].id) }} />
+    return <Navigate to="/project/$projectId" params={{ projectId: String(projects.data[0]!.id) }} />
   }
 
   // This should theoretically not be reached due to the parent route's onboarding check,

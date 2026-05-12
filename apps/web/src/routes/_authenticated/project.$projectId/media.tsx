@@ -13,10 +13,8 @@ import {
     Trash2,
     Copy,
     Download,
-    Image as ImageIcon,
     FileText,
     File,
-    Music,
     Video,
     Loader2,
     X,
@@ -24,7 +22,7 @@ import {
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
 import {
     DropdownMenu,
@@ -45,7 +43,6 @@ import {
 } from "@/components/ui/dialog"
 import { SiteWrapper } from '@/components/site-wrapper'
 import Loader from '@/components/loader'
-import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 
@@ -185,7 +182,6 @@ interface MediaItem {
 // --- Component: Media Card ---
 function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId }) {
     const [deleteOpen, setDeleteOpen] = useState(false)
-    const [imageUrl, setImageUrl] = useState<string | null>(null)
 
     // Fetch signed URL for viewing (using preview preset for grid)
     const { data: viewUrlData } = useMediaUrl({
@@ -379,7 +375,7 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
     const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([])
     const fileInputRef = useRef<HTMLInputElement>(null)
 
-    const { upload, progress, status } = useMediaUpload({
+    const { upload, progress } = useMediaUpload({
         projectId,
         onSuccess: () => {
             // Will be handled per-file

@@ -3,17 +3,15 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createORPCClient } from "@orpc/client";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { HeadContent, Link, Outlet, createRootRouteWithContext, useNavigate } from "@tanstack/react-router";
+import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useState } from "react";
 
-import { AuthUIProvider } from "@daveyplate/better-auth-ui"
 import { Toaster } from "@/components/ui/toast";
 import { link, orpc } from "@/utils/orpc";
 
 import "../index.css";
 import "leaflet/dist/leaflet.css";
-import { authClient } from "@/lib/auth-client";
 import type { AppRouterClient } from "@sme-suite/server/orpc";
 
 export interface RouterAppContext {
@@ -47,7 +45,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootComponent() {
   const [client] = useState<AppRouterClient>(() => createORPCClient(link));
-  const [orpcUtils] = useState(() => createTanstackQueryUtils(client));
+  const [_orpcUtils] = useState(() => createTanstackQueryUtils(client));
 
 
   return (

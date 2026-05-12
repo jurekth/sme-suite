@@ -15,12 +15,9 @@ import {
     Loader2,
     Plus,
     Trash2,
-    Search,
     MoreHorizontal,
     Pencil,
     Copy,
-    Filter,
-    Folder,
     ExternalLink,
 } from 'lucide-react'
 
@@ -46,7 +43,6 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { SiteWrapper } from '@/components/site-wrapper'
-import { Separator } from "@/components/ui/separator"
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useProjectPages } from '@f/page-editor/hooks/use-page'
 import {
@@ -55,7 +51,6 @@ import {
     type BuilderDocumentContent,
 } from '@f/page-editor/lib/page-content'
 import { PublicSiteRenderer } from '@f/page-editor/components/public-page-renderer'
-import { Text } from '@/components/ui/text'
 import { Surface } from '@/components/ui/surface'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/pages')({
@@ -72,7 +67,7 @@ type PageCardPage = {
 function RouteComponent() {
     const { projectId } = Route.useParams()
     const [isCreateOpen, setIsCreateOpen] = useState(false)
-    const [activeTab, setActiveTab] = useState<'active' | 'archive'>('active')
+    const [, setActiveTab] = useState<'active' | 'archive'>('active')
 
     const { data: pages, isLoading, error } = useProjectPages(projectId)
     const {
@@ -104,7 +99,7 @@ function RouteComponent() {
             <div className="min-h-screen p-8 w-full">
                 <div className="max-w-[1200px] mx-auto space-y-8">
                     <div className='flex justify-between'>
-                        <Tabs defaultValue={activeTab} onValueChange={setActiveTab}>
+                        <Tabs defaultValue="active" onValueChange={(v) => setActiveTab(v as 'active' | 'archive')}>
                             <TabsList>
                                 <TabsTrigger value="active">Active</TabsTrigger>
                                 <TabsTrigger value="archive">Archive</TabsTrigger>

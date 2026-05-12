@@ -67,11 +67,27 @@ export function formatDeviceName(value: string) {
 }
 
 export function formatSourceName(value: string) {
-  const normalized = value.toLowerCase()
+  const normalized = value
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split("/")[0]
+    ?.replace(/^www\./, "") ?? value.toLowerCase()
+
   if (normalized === "direct") return "Direct"
   if (normalized === "organic") return "Organic Search"
   if (normalized === "referral") return "Referral"
   if (normalized === "social") return "Social"
+  if (normalized.includes("google")) return "Google"
+  if (normalized.includes("chatgpt") || normalized.includes("openai")) return "ChatGPT"
+  if (normalized.includes("reddit")) return "Reddit"
+  if (normalized.includes("bing")) return "Bing"
+  if (normalized.includes("youtube")) return "YouTube"
+  if (normalized.includes("facebook")) return "Facebook"
+  if (normalized.includes("linkedin")) return "LinkedIn"
+  if (normalized.includes("instagram")) return "Instagram"
+  if (normalized.includes("duckduckgo")) return "DuckDuckGo"
+
   return formatTitleCase(value)
 }
 

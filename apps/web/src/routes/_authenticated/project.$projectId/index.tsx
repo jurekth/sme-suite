@@ -35,7 +35,6 @@ import {
 } from 'recharts'
 import {
   ArrowRight,
-  Activity,
   Plus,
   BarChart2,
   Globe,
@@ -64,22 +63,6 @@ const mockTrafficData: TrafficPoint[] = [
 ]
 
 // --- Helper Functions ---
-
-function formatRelativeTime(date: Date | string | null | undefined): string {
-  if (!date) return 'Never'
-  const now = new Date()
-  const then = new Date(date)
-  const diffMs = now.getTime() - then.getTime()
-  const diffMins = Math.floor(diffMs / 60000)
-  const diffHours = Math.floor(diffMs / 3600000)
-  const diffDays = Math.floor(diffMs / 86400000)
-
-  if (diffMins < 1) return 'Just now'
-  if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`
-  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`
-  if (diffDays < 30) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`
-  return then.toLocaleDateString()
-}
 
 function useBrandingVisited(projectId: string) {
   const [hasVisited, setHasVisited] = useState(false)
@@ -259,7 +242,7 @@ function RouteComponent() {
                     />
                     <Tooltip
                       contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
-                      labelFormatter={((label) => "Visits")}
+                      labelFormatter={((_label) => "Visits")}
                     />
                     <Area
                       type="monotone"
@@ -415,7 +398,7 @@ function RouteComponent() {
                 )}
               </UpgradeDialog>
               <Button variant="outline" className="justify-start h-12" asChild>
-                <Link to="/project/$projectId/discoverability" params={{ projectId }}>
+                <Link to="/project/$projectId/media" params={{ projectId }}>
                   <BarChart2 className="mr-2 h-4 w-4" />
                   Configure SEO Settings
                 </Link>

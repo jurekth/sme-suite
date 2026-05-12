@@ -10,16 +10,16 @@ export function DeltaBadge({
 }) {
   const className =
     tone === "positive"
-      ? "bg-[#d8f7e8] text-[#00af55]"
+      ? "bg-[#d8f7e888] text-[#00af55]"
       : tone === "negative"
-        ? "bg-[#ffe1e1] text-[#d52f2f]"
-        : "bg-[#e9eaec] text-[#22252a]"
+        ? "bg-[#ffe1e188] text-[#d52f2f]"
+        : "bg-[#e9eaec88] text-[#22252a]"
 
-  const icon = tone === "positive" ? <ArrowUp className="size-3.5" /> : tone === "negative" ? <ArrowDown className="size-3.5" /> : null
+  const icon = tone === "positive" ? <ArrowUp className="size-3" /> : tone === "negative" ? <ArrowDown className="size-3" /> : null
 
   return (
     <span
-      className={`flex items-center rounded-full px-2 py-[3px] text-sm font-semibold leading-none ${className}`}
+      className={`flex items-center rounded-full px-1 py-[3px] text-xs font-semibold leading-none ${className}`}
     >
       <span className="flex items-center gap-0.5">
         {icon}

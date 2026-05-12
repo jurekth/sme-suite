@@ -1,5 +1,4 @@
 import { Label } from "@/components/ui/label"
-import { Surface } from "@/components/ui/surface"
 import { Text } from "@/components/ui/text"
 import { DeltaBadge } from "./delta-badge"
 import {
@@ -60,7 +59,7 @@ export function KpiCard({
         <div
           className="
       pointer-events-none absolute inset-0 z-50
-      bg-[linear-gradient(to_right,white,transparent_19%,transparent_81%,white),linear-gradient(to_bottom,white,transparent_18%,transparent_82%,white)]
+      bg-[linear-gradient(to_right,white,white_2%,transparent_11%,transparent_89%,white_98%,white),linear-gradient(to_bottom,white,white_3%,transparent_6%,transparent_94%,white)]
     "
         />
       </div>

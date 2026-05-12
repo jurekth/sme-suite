@@ -54,6 +54,37 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --background: oklch(0.974 0 0);
@@ -111,7 +142,7 @@
 
 @theme inline {
   --font-sans: "Raveo", sans-serif;
-  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-display: "Cal Sans", sans-serif;
 
   /* User theme colors (theme-* prefix for page builder canvas) */
   --color-theme-display: var(--color-theme-display);

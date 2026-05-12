@@ -4,7 +4,7 @@ import { orpc } from "@/utils/orpc"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { AnimatePresence, motion } from "framer-motion"
-import { ArrowRight, Sparkles, Loader2, ArrowLeft, Globe } from "lucide-react"
+import { ArrowRight, Sparkles, Loader2, ArrowLeft } from "lucide-react"
 import { useState } from "react"
 import { toast } from "@/components/ui/toast"
 
@@ -46,13 +46,15 @@ export function OnboardingFlow() {
 
   const handleNext = () => {
     const currentIndex = STEPS.indexOf(step)
-    if (currentIndex < STEPS.length - 1) setStep(STEPS[currentIndex + 1])
+    const nextStep = STEPS[currentIndex + 1]
+    if (nextStep) setStep(nextStep)
     else handleSubmit()
   }
 
   const handleBack = () => {
     const currentIndex = STEPS.indexOf(step)
-    if (currentIndex > 0) setStep(STEPS[currentIndex - 1])
+    const prevStep = STEPS[currentIndex - 1]
+    if (prevStep) setStep(prevStep)
   }
 
   const handleSubmit = () => {

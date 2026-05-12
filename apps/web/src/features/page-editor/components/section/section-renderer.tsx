@@ -1,5 +1,5 @@
-import React, { type ReactNode, useMemo, useState, useEffect, createContext, useContext, useRef, useLayoutEffect, useCallback } from 'react';
-import { Plus, Settings, Trash2, ArrowUp, ArrowDown, Copy, RotateCcw, ChevronDown, Settings2, Loader, ChevronLeft, Trash } from 'lucide-react';
+import React, { type ReactNode, useMemo, useState, useEffect } from 'react';
+import { Plus, Trash2, Settings2, Loader, ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,7 +23,6 @@ import {
   getSlotDefinition,
   getSlotPropName,
   createSection,
-  toVariantId,
 } from '@sme-suite/editor-content';
 import { AtomRenderer } from '../atom';
 import { AnimatePresence, motion } from 'motion/react';
@@ -36,18 +35,6 @@ import { orpc, queryClient } from '@/utils/orpc';
 import { useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import type { FormId, ProjectId } from '@sme-suite/domain';
-
-// =============================================================================
-// SECTION SETTINGS CONTEXT
-// =============================================================================
-
-interface SectionSettingsContextValue {
-  openSettings: (nodeId: string) => void;
-  closeSettings: () => void;
-  openNodeId: string | null;
-}
-
-const SectionSettingsContext = createContext<SectionSettingsContextValue | null>(null);
 
 // =============================================================================
 // 2. SLOT RENDERER
@@ -275,22 +262,19 @@ interface SectionRendererProps {
 export const SectionRenderer: React.FC<SectionRendererProps> = ({
   nodeId,
   index = 0,
-  totalSections = 1,
 }) => {
   const { projectId } = useParams({ strict: false });
   const node = useNode(nodeId);
   const selectNode = useBuilderStore((state) => state.selectNode);
   const removeNode = useBuilderStore((state) => state.removeNode);
   const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
-  const rootOrder = useBuilderStore((state) => state.page.rootOrder);
-  const reorderRootSections = useBuilderStore((state) => state.reorderRootSections);
 
   const [sectionMenuState, setSectionMenuState] = useState<'design' | 'content' | false>(false);
 
   // Hover state for visual feedback
   const [isHovered, setIsHovered] = useState(false);
   // Delete confirmation state
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const setShowDeleteConfirm = useState(false)[1];
   const contactFormId = node && isSectionNode(node) && node.variantId === 'contact-form'
     ? (node.props as Record<string, unknown>).formId
     : null;
@@ -318,7 +302,6 @@ export const SectionRenderer: React.FC<SectionRendererProps> = ({
   const showSectionToolbar = isSelected || (!selectedNodeId && isHovered);
   const section = node as SectionNode;
   const isFirst = index === 0;
-  const isLast = index === totalSections - 1;
 
   useEffect(() => {
     if (!isSelected) {

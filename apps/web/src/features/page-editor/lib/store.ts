@@ -245,7 +245,7 @@ type BuilderStore = BuilderState & BuilderActions;
 
 export const useBuilderStore = create<BuilderStore>()(
   temporal(
-    immer((set, get) => ({
+    immer((set, _get) => ({
       // --- Initial State ---
       ...createMockInitialState(),
 
@@ -607,7 +607,9 @@ export const useBuilderStore = create<BuilderStore>()(
           // Clone all nodes with new IDs and updated references
           for (const oldId of idsToClone) {
             const originalNode = state.page.nodes[oldId];
+            if (!originalNode) continue;
             const newId = idMap[oldId];
+            if (!newId) continue;
 
             if (isSectionNode(originalNode)) {
               // Clone section with updated slot references
@@ -641,10 +643,10 @@ export const useBuilderStore = create<BuilderStore>()(
           const originalIndex = state.page.rootOrder.indexOf(sectionId);
           if (originalIndex !== -1) {
             const newSectionId = idMap[sectionId];
-            state.page.rootOrder.splice(originalIndex + 1, 0, newSectionId);
-
-            // Select the newly created section
-            state.page.selectedNodeId = newSectionId;
+            if (newSectionId) {
+              state.page.rootOrder.splice(originalIndex + 1, 0, newSectionId);
+              state.page.selectedNodeId = newSectionId;
+            }
           }
         }),
 

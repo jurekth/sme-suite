@@ -13,16 +13,20 @@ interface WeightedSegment {
 }
 
 const sourceMix: WeightedSegment[] = [
-  { name: "organic", weight: 0.31 },
-  { name: "direct", weight: 0.21 },
-  { name: "social", weight: 0.16 },
-  { name: "referral", weight: 0.105 },
-  { name: "paid search", weight: 0.083 },
-  { name: "email", weight: 0.047 },
-  { name: "display ads", weight: 0.031 },
-  { name: "affiliate", weight: 0.023 },
-  { name: "video", weight: 0.019 },
-  { name: "newsletter", weight: 0.011 },
+  { name: "direct", weight: 0.2 },
+  { name: "google", weight: 0.18 },
+  { name: "chatgpt", weight: 0.13 },
+  { name: "reddit", weight: 0.105 },
+  { name: "bing", weight: 0.09 },
+  { name: "youtube", weight: 0.074 },
+  { name: "facebook", weight: 0.061 },
+  { name: "linkedin", weight: 0.048 },
+  { name: "instagram", weight: 0.037 },
+  { name: "duckduckgo", weight: 0.029 },
+  { name: "newsletter", weight: 0.021 },
+  { name: "yelp", weight: 0.014 },
+  { name: "nextdoor", weight: 0.009 },
+  { name: "referral", weight: 0.006 },
 ]
 
 const deviceMix: WeightedSegment[] = [

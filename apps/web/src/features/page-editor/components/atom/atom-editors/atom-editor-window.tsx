@@ -103,8 +103,8 @@ function DynamicScrollArea({ children }: { children: React.ReactNode }) {
         const el = contentRef.current;
         if (!el) return;
 
-        const observer = new ResizeObserver(([entry]) => {
-            setContentHeight(entry.contentRect.height);
+        const observer = new ResizeObserver((entries) => {
+            setContentHeight(entries[0]?.contentRect.height ?? 0);
         });
         observer.observe(el);
         return () => observer.disconnect();
@@ -189,7 +189,7 @@ export function PageEditorAtomEditorWindow() {
 
         return (
             <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-neutral-950">{entry.label}</p>
+                <p className="truncate text-sm font-semibold text-neutral-950">{entry?.label}</p>
                 <p className="truncate text-[11px] text-neutral-500">{selectedAtom.atomType}</p>
             </div>
         );

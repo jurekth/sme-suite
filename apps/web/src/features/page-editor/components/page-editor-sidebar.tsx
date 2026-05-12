@@ -5,7 +5,6 @@ import {
   Home,
   Palette,
   LayoutGrid,
-  Plus,
   type LucideIcon
 } from "lucide-react"
 import { IconBrowser } from "@tabler/icons-react"
@@ -13,7 +12,6 @@ import { IconBrowser } from "@tabler/icons-react"
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -27,7 +25,6 @@ import { LoaderLink } from "@/components/loader-link"
 import { BrandingPanel } from "./branding-panel"
 import { SectionsPanel } from "./sections-panel"
 import { useSidebarNav } from "@f/page-editor/lib/sidebar-nav-context"
-import { Separator } from "@/components/ui/separator"
 
 // =============================================================================
 // TYPES

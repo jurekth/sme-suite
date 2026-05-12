@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import {
   Check,
   AlertCircle,
-  Copy,
-  Eye,
   Loader2,
   Monitor,
   Redo2,
@@ -82,7 +80,7 @@ export const MiddleToolbar = ({
   );
   const selectedViewportOption =
     viewportOptions.find((option) => option.value === viewportMode) ??
-    viewportOptions[0];
+    viewportOptions[0]!;
   const SelectedViewportIcon = selectedViewportOption.icon;
 
   return (
@@ -228,21 +226,14 @@ export const RightToolbar = ({
   const { projectId, pageId } = useParams({
     from: "/_authenticated/project/$projectId/page/$pageId",
   });
-  const rootOrder = useBuilderStore((state) => state.page.rootOrder);
-  const nodes = useBuilderStore((state) => state.page.nodes);
   const setPage = useBuilderStore((state) => state.setPage);
   const setBranding = useBuilderStore((state) => state.setBranding);
   const { data: page } = useSuspenseQuery(
     orpc.page.getOne.queryOptions({ input: { projectId, id: pageId } }),
   );
   const { data: project } = useProject();
-  const [copied, setCopied] = useState(false);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [generationPrompt, setGenerationPrompt] = useState("");
-
-  const previewTo = page.slug
-    ? "/project/$projectId/preview/$slug"
-    : "/project/$projectId/preview";
 
   const generateMutation = useMutation({
     mutationFn: async (prompt: string) =>
@@ -284,30 +275,6 @@ export const RightToolbar = ({
       toast.error(`Generation failed: ${error.message}`);
     },
   });
-
-  const handleCopyState = async () => {
-    const content =
-      documentScope === "page"
-        ? {
-            page: {
-              rootOrder,
-              nodes,
-            },
-          }
-        : {
-            rootOrder,
-            nodes,
-          };
-
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(content, null, 2));
-      setCopied(true);
-      toast.success("State copied");
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error("Copy failed");
-    }
-  };
 
   const handleGenerate = () => {
     const prompt = generationPrompt.trim();

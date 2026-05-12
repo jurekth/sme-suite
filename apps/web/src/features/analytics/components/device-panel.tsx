@@ -1,5 +1,4 @@
-import { cardShadow, deviceColors } from "@f/analytics/lib/constants"
-import { formatCompact, formatDeviceName, sum } from "@f/analytics/lib/utils"
+import { formatCompact, sum } from "@f/analytics/lib/utils"
 import { ScreenshotTooltip } from "./screenshot-tooltip"
 import {
   Pie,
@@ -13,13 +12,10 @@ import type { NamedValue } from "../lib/types"
 
 export function DevicePanel({
   devices,
-  totalSessions,
 }: {
   devices: NamedValue[]
-  totalSessions: number
 }) {
   const total = sum(devices.map((device) => device.value))
-  const displayTotal = total || totalSessions
 
   return (
     <Surface className={`h-[360px]`}>

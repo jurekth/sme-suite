@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { SiteWrapper } from '@/components/site-wrapper'
 import { PageEditorRoute } from '@/features/page-editor/components/page-editor-route'
 import { orpc } from '@/utils/orpc'
 import Loader from '@/components/loader'

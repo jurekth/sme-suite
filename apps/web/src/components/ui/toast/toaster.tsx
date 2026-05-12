@@ -69,11 +69,6 @@ function ToastItem({
       ? 0
       : 1 - stackDepth * COLLAPSED_OPACITY_STEP;
 
-  const handleAction = () => {
-    toast.action?.onClick?.();
-    dismissToast(toast.id);
-  };
-
   return (
     <motion.div
       layout

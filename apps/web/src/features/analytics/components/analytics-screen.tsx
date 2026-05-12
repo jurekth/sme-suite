@@ -1,8 +1,27 @@
 import Loader from "@/components/loader"
 import { Surface } from "@/components/ui/surface"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Text } from "@/components/ui/text"
 import { useProject } from "@/hooks/use-project"
 import { orpc } from "@/utils/orpc"
+import {
+  Bing,
+  Duckduckgo,
+  Facebook,
+  Google,
+  Instagram,
+  Linkedin,
+  Nextdoor,
+  Openai,
+  OpenaiChatgpt,
+  Reddit,
+  Youtube,
+  Yelp,
+} from "@thesvg/react"
+import type { SvgIconProps } from "@thesvg/react"
 import { useQuery } from "@tanstack/react-query"
+import { MousePointer2 } from "lucide-react"
+import type { ForwardRefExoticComponent, RefAttributes } from "react"
 import { useMemo, useState } from "react"
 
 import { USE_MOCK_ANALYTICS_DATA, ranges } from "@f/analytics/lib/constants"
@@ -16,7 +35,6 @@ import {
   formatTrafficBucketKey,
   formatTrafficBucketLabel,
   formatDuration,
-  formatDeviceName,
   formatSourceName,
   sum,
   getTrend,
@@ -25,11 +43,7 @@ import {
 import { DeltaBadge } from "@f/analytics/components/delta-badge"
 import { KpiCard } from "@f/analytics/components/kpi-card"
 import { TrafficChart } from "@f/analytics/components/traffic-chart"
-import { DevicePanel } from "@f/analytics/components/device-panel"
-import { ChannelsPanel } from "@f/analytics/components/channels-panel"
 
-import { deviceColors } from "@f/analytics/lib/constants"
-import { Text } from "@/components/ui/text"
 import { TrafficBreakdown } from "./traffic-breakdown"
 
 export function AnalyticsScreen() {
@@ -146,12 +160,6 @@ export function AnalyticsScreen() {
     trafficData.map((point) => point.avgDuration),
     "average",
   )
-  const devices =
-    analyticsData?.devices.map((device, index) => ({
-      name: formatDeviceName(device.name),
-      value: device.value,
-      color: deviceColors[index % deviceColors.length] ?? deviceColors[0]!,
-    })) || []
   const channels =
     analyticsData?.sources.map((source) => ({
       name: formatSourceName(source.name),
@@ -180,10 +188,21 @@ export function AnalyticsScreen() {
         })) || [],
     },
   ]
+  const sourceBreakdownGroups = [
+    {
+      id: "sources",
+      label: "Sources",
+      items: channels.map((channel) => ({
+        name: channel.name,
+        value: channel.value,
+        icon: getSourceIcon(channel.name),
+      })),
+    },
+  ]
 
   return (
     <main
-      className="min-h-full bg-[#f3f3f3] px-3 pb-3 pt-[14px] text-[#202126]"
+      className="min-h-full px-3 pb-3 pt-[14px]"
       style={{
         fontFamily:
           'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -191,26 +210,27 @@ export function AnalyticsScreen() {
       }}
     >
       <div className="mx-auto w-full max-w-[1200px]">
-        <div className="mb-[17px] flex h-[14px] items-center justify-between">
+        <div className="mb-[17px] flex items-center justify-between gap-4">
           <Text variant={"h5"} className="text-neutral-600 font-semibold">
             Explore how your product is performing.
           </Text>
-          <div className="flex items-center rounded-full bg-[#e9eaed] p-[2px] text-[10px] font-medium leading-none text-[#737983]">
-            {ranges.map((range) => (
-              <button
-                key={range.value}
-                type="button"
-                className={
-                  range.value === timeRange
-                    ? "rounded-full bg-white px-[10px] py-[6px] text-[#202126] shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
-                    : "px-[8px] py-[6px]"
-                }
-                onClick={() => setTimeRange(range.value)}
-              >
-                {range.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            value={timeRange}
+            onValueChange={(v) => setTimeRange(v as RangeValue)}
+            className="shrink-0"
+          >
+            <TabsList className="h-8">
+              {ranges.map((range) => (
+                <TabsTrigger
+                  key={range.value}
+                  value={range.value}
+                  className="px-3 py-1 text-xs"
+                >
+                  {range.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
 
         <div className="grid grid-cols-1 gap-[9px] sm:grid-cols-2 lg:grid-cols-4">
@@ -280,11 +300,7 @@ export function AnalyticsScreen() {
           </div>
         </Surface>
 
-        <div className="mt-[13px] grid grid-cols-1 gap-[9px] lg:grid-cols-2">
-          <DevicePanel devices={devices} totalSessions={totalSessions} />
-          <ChannelsPanel channels={channels} />
-        </div>
-        <div className="mt-[13px] grid grid-cols-1 gap-[9px] lg:grid-cols-2">
+        <div className="mt-[13px] grid grid-cols-1 gap-[9px] lg:grid-cols-2 xl:grid-cols-3">
           <TrafficBreakdown
             heading="Locations"
             groups={locationBreakdownGroups}
@@ -297,6 +313,13 @@ export function AnalyticsScreen() {
             groups={pageBreakdownGroups}
             defaultGroupId="pages"
             emptyLabel="No page views yet"
+            className="h-[360px] w-full"
+          />
+          <TrafficBreakdown
+            heading="Source / channels"
+            groups={sourceBreakdownGroups}
+            defaultGroupId="sources"
+            emptyLabel="No source data yet"
             className="h-[360px] w-full"
           />
         </div>
@@ -335,4 +358,51 @@ function formatPageName(value: string) {
   } catch {
     return path
   }
+}
+
+function getSourceIcon(value: string) {
+  const normalized = value.toLowerCase()
+
+  if (normalized.includes("direct")) {
+    return <MousePointer2 className="h-[17px] w-[17px]" strokeWidth={2.1} />
+  }
+
+  const SourceIcon = getSourceIconComponent(value)
+
+  if (!SourceIcon) {
+    return undefined
+  }
+
+  return (
+    <SourceIcon
+      width={18}
+      height={18}
+      className="block h-[18px] w-[18px]"
+      aria-hidden="true"
+      focusable="false"
+    />
+  )
+}
+
+type SvgComponent = ForwardRefExoticComponent<
+  SvgIconProps & RefAttributes<SVGSVGElement>
+>
+
+function getSourceIconComponent(value: string): SvgComponent | undefined {
+  const normalized = value.toLowerCase()
+
+  if (normalized.includes("google")) return Google
+  if (normalized.includes("chatgpt")) return OpenaiChatgpt
+  if (normalized.includes("openai")) return Openai
+  if (normalized.includes("reddit")) return Reddit
+  if (normalized.includes("bing")) return Bing
+  if (normalized.includes("youtube")) return Youtube
+  if (normalized.includes("facebook")) return Facebook
+  if (normalized.includes("linkedin")) return Linkedin
+  if (normalized.includes("instagram")) return Instagram
+  if (normalized.includes("duckduckgo")) return Duckduckgo
+  if (normalized.includes("yelp")) return Yelp
+  if (normalized.includes("nextdoor")) return Nextdoor
+
+  return undefined
 }

@@ -1,4 +1,3 @@
-import { FileText } from "lucide-react"
 import { useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
@@ -80,7 +79,7 @@ export function TrafficBreakdown({
   groups,
   heading = "Locations",
   itemsByTab,
-  maxRows = 7,
+  maxRows,
   onGroupChange,
   onTabChange,
   showTabs,
@@ -96,7 +95,9 @@ export function TrafficBreakdown({
   const requestedGroupId = activeGroupId ?? activeTab ?? internalGroupId
   const selectedGroup =
     resolvedGroups.find((group) => group.id === requestedGroupId) ?? resolvedGroups[0]
-  const rows = selectedGroup?.items.slice(0, maxRows) ?? []
+  const rows = maxRows
+    ? selectedGroup?.items.slice(0, maxRows) ?? []
+    : selectedGroup?.items ?? []
   const maxValue = Math.max(...rows.map((row) => row.value), 1)
   const shouldShowTabs = showTabs ?? resolvedGroups.length > 1
 
@@ -152,7 +153,7 @@ export function TrafficBreakdown({
         )}
       </div>
 
-      <ol className="px-[10px]">
+      <ol className="absolute inset-x-0 bottom-0 top-[55px] overflow-y-auto overscroll-contain px-[10px] pb-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {rows.length ? rows.map((row) => {
           const barWidth = `${Math.max((row.value / maxValue) * 100, 6)}%`
 
@@ -213,12 +214,16 @@ function TrafficBreakdownIcon({ item }: { item: TrafficBreakdownEntry }) {
     return <Flag countryCode={item.countryCode} />
   }
 
+  if (!item.icon) {
+    return null
+  }
+
   return (
     <span
-      className="flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[#f1f2f3] text-[#7d858f] shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]"
+      className="flex h-[18px] w-[18px] shrink-0 items-center justify-center"
       aria-hidden="true"
     >
-      {item.icon ?? <FileText className="h-[10px] w-[10px]" strokeWidth={2.2} />}
+      {item.icon}
     </span>
   )
 }

@@ -1,6 +1,3 @@
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { SidebarTrigger } from "@/components/ui/sidebar"
 import { cx } from "class-variance-authority"
 import { SiteHeader } from "./site-header"
 

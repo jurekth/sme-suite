@@ -28,12 +28,12 @@ export function useNav(initialScreen: Screen): Nav {
     }, []);
 
     return useMemo(() => ({
-        current: stack[stack.length - 1],
+        current: stack[stack.length - 1] ?? initialScreen,
         canGoBack: stack.length > 1,
         push,
         pop,
         reset,
-    }), [pop, push, reset, stack]);
+    }), [initialScreen, pop, push, reset, stack]);
 }
 
 // ---------------------------------------------------------------------------

@@ -13,12 +13,6 @@ import type {
 } from '@sme-suite/editor-content';
 import type { Branding } from '@sme-suite/domain/branding';
 
-import {
-  isAtomNode,
-  isContainerNode,
-  isSectionNode,
-} from '@sme-suite/editor-content';
-
 export type {
   AtomDraft,
   AtomNode,
@@ -142,3 +136,15 @@ export type SectionSettings = SectionProps;
  * @deprecated Use SectionSettings instead.
  */
 export type SectionContent = SectionProps;
+
+export type StructuredItemType =
+  | 'feature'
+  | 'testimonial'
+  | 'stat'
+  | 'logo'
+  | 'team-member'
+  | 'pricing-tier'
+  | 'faq-item'
+  | 'timeline-step'
+  | 'gallery-item'
+  | 'blog-post';

@@ -1,6 +1,5 @@
-import * as React from "react"
 import { useState } from "react"
-import { ChevronsUpDown, Loader, Plus } from "lucide-react"
+import { ChevronsUpDown, Plus } from "lucide-react"
 
 import {
   DropdownMenu,

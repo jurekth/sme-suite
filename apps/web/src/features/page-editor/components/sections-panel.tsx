@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { GripVertical, Trash2, Plus, type LucideIcon, Sparkles, Navigation2, LayoutGrid, Image, MessageSquareQuote, Footprints, LayoutTemplate } from 'lucide-react';
+import { GripVertical, Trash2, type LucideIcon, Sparkles, Navigation2, LayoutGrid, Image, MessageSquareQuote, Footprints, LayoutTemplate } from 'lucide-react';
 import {
   DndContext,
   closestCenter,
@@ -21,7 +21,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useBuilderStore } from '../lib/store';
 import { isSectionNode, type SectionNode } from '../lib/types';
-import { fromVariantId, getRegistryEntry, type SectionType } from '@sme-suite/editor-content';
+import { fromVariantId, getRegistryEntry } from '@sme-suite/editor-content';
 
 const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
   hero: Sparkles,

@@ -16,7 +16,6 @@ interface AtomEditorSectionProps {
 
 export function AtomEditorSection({
   title,
-  description,
   children,
   className,
 }: AtomEditorSectionProps) {

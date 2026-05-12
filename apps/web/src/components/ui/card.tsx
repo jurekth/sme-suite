@@ -2,7 +2,6 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { cva } from "class-variance-authority"
-import { Text } from "./text"
 import { Label } from "./label"
 
 const cardVariants = cva(

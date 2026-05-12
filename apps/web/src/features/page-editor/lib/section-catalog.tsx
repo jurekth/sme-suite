@@ -1,7 +1,6 @@
-import React from "react";
 import { type LucideIcon, Sparkles, Navigation2, LayoutGrid, MessageSquareQuote, BarChart3, Image, Phone, CreditCard, LayoutTemplate, Footprints } from "lucide-react";
 import type { SidebarDialogItem } from "@/components/sidebar-dialog";
-import { sectionRegistry, type SectionType, type SectionVariantId, getRegistryEntry } from "@sme-suite/editor-content";
+import { sectionRegistry, type SectionType, type SectionVariantId } from "@sme-suite/editor-content";
 import { SectionPreviewRenderer } from "../components/section/section-preview-renderer";
 
 const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
@@ -46,7 +45,7 @@ function VariantGrid({ sectionType, onSelect }: { sectionType: SectionType, onSe
 
     return (
         <div className="grid grid-cols-2 gap-4">
-            {variantEntries.map(([variant, entry]) => {
+            {variantEntries.map(([variant, _entry]) => {
                 const variantId = `${sectionType}-${variant}` as SectionVariantId;
                 return (
                     <button

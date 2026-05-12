@@ -10,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { Separator } from '@/components/ui/separator'
 import Loader from '@/components/loader'
 import { SiteWrapper } from '@/components/site-wrapper'
 import { useProject } from '@/hooks/use-project'
@@ -82,7 +81,7 @@ export const Route = createFileRoute('/_authenticated/project/$projectId/_discov
 })
 
 function RouteComponent() {
-  const { projectId } = Route.useParams()
+  Route.useParams()
   const { data: project, isLoading, error } = useProject()
 
   // Derived State
@@ -231,7 +230,7 @@ function ScoreCard({ score }: { score: number }) {
                   stroke="none"
                   cornerRadius={10}
                 >
-                  {data.map((entry, index) => (
+                  {data.map((_entry, index) => (
                     <Cell key={`cell-${index}`} fill={colors[index]} />
                   ))}
                 </Pie>

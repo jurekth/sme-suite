@@ -1,4 +1,4 @@
-import { Edit, PanelBottom, PanelTop, Pen } from "lucide-react";
+import { Pen } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
