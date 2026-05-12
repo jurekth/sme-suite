@@ -8,7 +8,7 @@ import { useMemo, useState } from "react"
 import { USE_MOCK_ANALYTICS_DATA, ranges } from "@f/analytics/lib/constants"
 import type { RangeValue } from "@f/analytics/lib/constants"
 import { createMockAnalyticsData } from "@f/analytics/lib/mock-data"
-import type { AnalyticsDashboardData, TrafficPoint } from "@f/analytics/lib/types"
+import type { AnalyticsDashboardData } from "@f/analytics/lib/types"
 import {
   getRange,
   floorToTrafficBucket,
@@ -30,6 +30,7 @@ import { ChannelsPanel } from "@f/analytics/components/channels-panel"
 
 import { deviceColors } from "@f/analytics/lib/constants"
 import { Text } from "@/components/ui/text"
+import { TrafficBreakdown } from "./traffic-breakdown"
 
 export function AnalyticsScreen() {
   const { projectId } = useProject()
@@ -156,6 +157,29 @@ export function AnalyticsScreen() {
       name: formatSourceName(source.name),
       value: source.value,
     })) || []
+  const locationBreakdownGroups = [
+    {
+      id: "countries",
+      label: "Countries",
+      items:
+        analyticsData?.countries.map((country) => ({
+          name: formatCountryName(country.name),
+          value: country.value,
+          countryCode: getCountryCode(country.name),
+        })) || [],
+    },
+  ]
+  const pageBreakdownGroups = [
+    {
+      id: "pages",
+      label: "Pages",
+      items:
+        analyticsData?.pages.map((page) => ({
+          name: formatPageName(page.name),
+          value: page.value,
+        })) || [],
+    },
+  ]
 
   return (
     <main
@@ -260,7 +284,55 @@ export function AnalyticsScreen() {
           <DevicePanel devices={devices} totalSessions={totalSessions} />
           <ChannelsPanel channels={channels} />
         </div>
+        <div className="mt-[13px] grid grid-cols-1 gap-[9px] lg:grid-cols-2">
+          <TrafficBreakdown
+            heading="Locations"
+            groups={locationBreakdownGroups}
+            defaultGroupId="countries"
+            emptyLabel="No location data yet"
+            className="h-[360px] w-full"
+          />
+          <TrafficBreakdown
+            heading="Top pages"
+            groups={pageBreakdownGroups}
+            defaultGroupId="pages"
+            emptyLabel="No page views yet"
+            className="h-[360px] w-full"
+          />
+        </div>
       </div>
     </main>
   )
+}
+
+const countryDisplayNames = new Intl.DisplayNames(["en"], { type: "region" })
+
+function getCountryCode(value: string) {
+  const code = value.trim().toLowerCase()
+
+  return /^[a-z]{2}$/.test(code) ? code : undefined
+}
+
+function formatCountryName(value: string) {
+  const code = getCountryCode(value)
+
+  if (!code) {
+    return value || "Unknown"
+  }
+
+  return countryDisplayNames.of(code.toUpperCase()) ?? code.toUpperCase()
+}
+
+function formatPageName(value: string) {
+  const path = value || "/"
+
+  if (path === "/") {
+    return "Home"
+  }
+
+  try {
+    return decodeURI(path)
+  } catch {
+    return path
+  }
 }

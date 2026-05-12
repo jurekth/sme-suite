@@ -1,34 +1,42 @@
-import { useState } from "react"
+import { FileText } from "lucide-react"
+import { useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 
-export type TrafficBreakdownTab = "countries" | "regions" | "cities"
+export type TrafficBreakdownTab = string
 
 export interface TrafficBreakdownEntry {
   name: string
   value: number
-  countryCode: string
+  countryCode?: string
+  icon?: ReactNode
+  valueLabel?: string
 }
 
-export type TrafficBreakdownItems = Record<
-  TrafficBreakdownTab,
-  TrafficBreakdownEntry[]
->
+export interface TrafficBreakdownGroup {
+  id: string
+  label: string
+  items: TrafficBreakdownEntry[]
+}
+
+export type TrafficBreakdownItems = Record<TrafficBreakdownTab, TrafficBreakdownEntry[]>
 
 interface TrafficBreakdownProps
   extends Omit<React.ComponentProps<"section">, "children"> {
-  activeTab?: TrafficBreakdownTab
-  defaultTab?: TrafficBreakdownTab
+  activeGroupId?: string
+  activeTab?: string
+  defaultGroupId?: string
+  defaultTab?: string
+  emptyLabel?: string
+  groups?: TrafficBreakdownGroup[]
   heading?: string
   itemsByTab?: Partial<TrafficBreakdownItems>
-  onTabChange?: (tab: TrafficBreakdownTab) => void
+  maxRows?: number
+  onGroupChange?: (groupId: string) => void
+  onTabChange?: (tab: string) => void
+  showTabs?: boolean
+  valueFormatter?: (value: number, item: TrafficBreakdownEntry) => string
 }
-
-const tabs: Array<{ label: string; value: TrafficBreakdownTab }> = [
-  { label: "Countries", value: "countries" },
-  { label: "Regions", value: "regions" },
-  { label: "Cities", value: "cities" },
-]
 
 const defaultTrafficBreakdownItems: TrafficBreakdownItems = {
   countries: [
@@ -63,26 +71,42 @@ const defaultTrafficBreakdownItems: TrafficBreakdownItems = {
 const numberFormatter = new Intl.NumberFormat("en-US")
 
 export function TrafficBreakdown({
+  activeGroupId,
   activeTab,
   className,
+  defaultGroupId,
   defaultTab = "regions",
+  emptyLabel = "No traffic data",
+  groups,
   heading = "Locations",
   itemsByTab,
+  maxRows = 7,
+  onGroupChange,
   onTabChange,
+  showTabs,
   style,
+  valueFormatter = formatNumber,
   ...props
 }: TrafficBreakdownProps) {
-  const [internalTab, setInternalTab] = useState<TrafficBreakdownTab>(defaultTab)
-  const selectedTab = activeTab ?? internalTab
-  const rows = itemsByTab?.[selectedTab] ?? defaultTrafficBreakdownItems[selectedTab]
+  const resolvedGroups =
+    groups?.length ? groups : getGroupsFromItems(itemsByTab ?? defaultTrafficBreakdownItems)
+  const initialGroupId =
+    defaultGroupId ?? defaultTab ?? resolvedGroups[0]?.id ?? "regions"
+  const [internalGroupId, setInternalGroupId] = useState<string>(initialGroupId)
+  const requestedGroupId = activeGroupId ?? activeTab ?? internalGroupId
+  const selectedGroup =
+    resolvedGroups.find((group) => group.id === requestedGroupId) ?? resolvedGroups[0]
+  const rows = selectedGroup?.items.slice(0, maxRows) ?? []
   const maxValue = Math.max(...rows.map((row) => row.value), 1)
+  const shouldShowTabs = showTabs ?? resolvedGroups.length > 1
 
-  function handleTabChange(tab: TrafficBreakdownTab) {
-    if (activeTab === undefined) {
-      setInternalTab(tab)
+  function handleGroupChange(groupId: string) {
+    if (activeGroupId === undefined && activeTab === undefined) {
+      setInternalGroupId(groupId)
     }
 
-    onTabChange?.(tab)
+    onGroupChange?.(groupId)
+    onTabChange?.(groupId)
   }
 
   return (
@@ -103,57 +127,99 @@ export function TrafficBreakdown({
         <h3 className="text-[16px] font-semibold leading-[18px] text-[#05070d]">
           {heading}
         </h3>
-        <div className="flex items-center gap-[13px] pt-[2px] text-[14px] leading-[17px]">
-          {tabs.map((tab) => {
-            const isSelected = tab.value === selectedTab
+        {shouldShowTabs && (
+          <div className="flex items-center gap-[13px] pt-[2px] text-[14px] leading-[17px]">
+            {resolvedGroups.map((group) => {
+              const isSelected = group.id === selectedGroup?.id
 
-            return (
-              <button
-                key={tab.value}
-                type="button"
-                aria-pressed={isSelected}
-                className={cn(
-                  "p-0 font-semibold text-[#8f8b86] outline-none transition-colors",
-                  "focus-visible:text-[#05070d]",
-                  isSelected && "text-[#05070d]",
-                )}
-                onClick={() => handleTabChange(tab.value)}
-              >
-                {tab.label}
-              </button>
-            )
-          })}
-        </div>
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  className={cn(
+                    "p-0 font-semibold text-[#8f8b86] outline-none transition-colors",
+                    "focus-visible:text-[#05070d]",
+                    isSelected && "text-[#05070d]",
+                  )}
+                  onClick={() => handleGroupChange(group.id)}
+                >
+                  {group.label}
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       <ol className="px-[10px]">
-        {rows.map((row) => {
+        {rows.length ? rows.map((row) => {
           const barWidth = `${Math.max((row.value / maxValue) * 100, 6)}%`
 
           return (
-            <li key={`${selectedTab}-${row.name}`} className="relative mb-[4px] h-[36px]">
+            <li
+              key={`${selectedGroup?.id}-${row.name}`}
+              className="relative mb-[4px] h-[36px]"
+            >
               <span
                 className="absolute inset-y-0 left-0 rounded-[7px] bg-[#eeeeef]"
                 style={{ width: barWidth }}
               />
               <div className="relative grid h-full grid-cols-[minmax(0,1fr)_72px] items-center pl-[10px] pr-[13px]">
                 <div className="flex min-w-0 items-center gap-[8px]">
-                  <Flag countryCode={row.countryCode} />
+                  <TrafficBreakdownIcon item={row} />
                   <span className="truncate text-[14px] font-medium leading-none text-[#17191d]">
                     {row.name}
                   </span>
                 </div>
                 <span className="text-right text-[14px] font-medium leading-none text-[#666a70]">
-                  {numberFormatter.format(row.value)}
+                  {row.valueLabel ?? valueFormatter(row.value, row)}
                 </span>
               </div>
             </li>
           )
-        })}
+        }) : (
+          <li className="flex h-[104px] items-center justify-center text-[13px] font-medium text-[#8f8b86]">
+            {emptyLabel}
+          </li>
+        )}
       </ol>
 
       <div className="pointer-events-none absolute inset-x-[1px] bottom-0 h-[35px] rounded-b-[17px] bg-gradient-to-b from-white/0 via-white/70 to-white" />
     </section>
+  )
+}
+
+function getGroupsFromItems(itemsByTab: Partial<TrafficBreakdownItems>) {
+  return Object.entries(itemsByTab).map(([id, items]) => ({
+    id,
+    label: formatGroupLabel(id),
+    items: items ?? [],
+  }))
+}
+
+function formatGroupLabel(value: string) {
+  return value
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+}
+
+function formatNumber(value: number) {
+  return numberFormatter.format(value)
+}
+
+function TrafficBreakdownIcon({ item }: { item: TrafficBreakdownEntry }) {
+  if (item.countryCode) {
+    return <Flag countryCode={item.countryCode} />
+  }
+
+  return (
+    <span
+      className="flex h-[16px] w-[16px] shrink-0 items-center justify-center rounded-full bg-[#f1f2f3] text-[#7d858f] shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]"
+      aria-hidden="true"
+    >
+      {item.icon ?? <FileText className="h-[10px] w-[10px]" strokeWidth={2.2} />}
+    </span>
   )
 }
 
