@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { orpc, queryClient } from '@/utils/orpc'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -14,11 +14,7 @@ import Loader from '@/components/loader'
 import {
     Loader2,
     Plus,
-    Trash2,
     MoreHorizontal,
-    Pencil,
-    Copy,
-    ExternalLink,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -244,25 +240,28 @@ function PageCard({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                            <DropdownMenuItem asChild>
-                                <Link to={'/project/$projectId/page/$pageId'} params={{ projectId, pageId: page.id.toString() }}>
-                                    <Pencil className="mr-2 h-4 w-4" /> Edit Design
-                                </Link>
+                            <DropdownMenuItem
+                                onSelect={() =>
+                                    navigate({
+                                        to: '/project/$projectId/page/$pageId',
+                                        params: { projectId, pageId: page.id.toString() },
+                                    })
+                                }
+                            >
+                                Edit Design
                             </DropdownMenuItem>
                             <DropdownMenuItem>
-                                <Copy className="mr-2 h-4 w-4" /> Duplicate
+                                Duplicate
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                                <a href="#" target="_blank">
-                                    <ExternalLink className="mr-2 h-4 w-4" /> Open Live
-                                </a>
+                            <DropdownMenuItem>
+                                Open Live
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 className="text-destructive focus:text-destructive focus:bg-destructive/10"
                                 onClick={() => setDeleteOpen(true)}
                             >
-                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                Delete
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>

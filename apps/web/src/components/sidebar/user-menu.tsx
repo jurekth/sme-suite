@@ -1,12 +1,4 @@
-import {
-  IconCreditCard,
-  IconDotsVertical,
-  IconLogout,
-  IconNotification,
-  IconUserCircle,
-  IconMoon,
-  IconSun
-} from "@tabler/icons-react"
+import { IconDotsVertical } from "@tabler/icons-react"
 
 import {
   Avatar,
@@ -84,19 +76,15 @@ export function UserMenu({
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>
-                <IconUserCircle />
                 Account
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <IconCreditCard />
                 Billing
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <IconNotification />
                 Notifications
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
-                {theme === "dark" ? <IconSun /> : <IconMoon />}
                 {theme === "dark" ? "Light Mode" : "Dark Mode"}
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -108,7 +96,6 @@ export function UserMenu({
                 }
               }
             })}>
-              <IconLogout />
               Log out
             </DropdownMenuItem>
           </DropdownMenuContent>

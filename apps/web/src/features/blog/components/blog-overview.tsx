@@ -3,9 +3,6 @@ import { useMutation } from "@tanstack/react-query";
 import {
   FileText,
   Plus,
-  PenSquare,
-  Trash2,
-  ExternalLink,
   MoreHorizontal,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -228,12 +225,10 @@ function BlogPostRow({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onEdit}>
-                <PenSquare className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>
               {post.status === 'published' && (
                 <DropdownMenuItem disabled>
-                  <ExternalLink className="mr-2 h-4 w-4" />
                   View Live
                 </DropdownMenuItem>
               )}
@@ -242,7 +237,6 @@ function BlogPostRow({
                 className="text-destructive focus:text-destructive"
                 onClick={() => setIsDeleting(true)}
               >
-                <Trash2 className="mr-2 h-4 w-4" />
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>

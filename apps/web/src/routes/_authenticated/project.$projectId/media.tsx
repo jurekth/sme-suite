@@ -10,9 +10,6 @@ import {
     Upload,
     Search,
     MoreHorizontal,
-    Trash2,
-    Copy,
-    Download,
     FileText,
     File,
     Video,
@@ -303,10 +300,9 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                         <DropdownMenuContent align="end" className="w-48">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuItem onClick={handleCopyLink}>
-                                <Copy className="mr-2 h-4 w-4" /> Copy Link
+                                Copy Link
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={handleDownload}>
-                                <Download className="mr-2 h-4 w-4" />
                                 Download
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -314,7 +310,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                                 className="text-destructive focus:text-destructive focus:bg-destructive/10"
                                 onClick={() => setDeleteOpen(true)}
                             >
-                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                Delete
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
