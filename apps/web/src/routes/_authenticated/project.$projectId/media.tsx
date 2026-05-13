@@ -307,7 +307,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
-                                className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                                className="text-destructive focus:text-destructive"
                                 onClick={() => setDeleteOpen(true)}
                             >
                                 Delete

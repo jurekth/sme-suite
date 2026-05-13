@@ -5,6 +5,20 @@ import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+type DropdownMenuHighlightRect = {
+  top: number
+  left: number
+  width: number
+  height: number
+}
+
+type DropdownMenuHighlightContextValue = {
+  setActiveElement: (element: HTMLElement | null) => void
+}
+
+const DropdownMenuHighlightContext =
+  React.createContext<DropdownMenuHighlightContextValue | null>(null)
+
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
@@ -41,19 +55,79 @@ function DropdownMenuTrigger({
 function DropdownMenuContent({
   className,
   sideOffset = 8,
+  children,
+  onPointerLeave,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const [highlightRect, setHighlightRect] =
+    React.useState<DropdownMenuHighlightRect | null>(null)
+
+  const setActiveElement = React.useCallback((element: HTMLElement | null) => {
+    const contentElement = contentRef.current
+
+    if (!element || !contentElement) {
+      setHighlightRect(null)
+      return
+    }
+
+    const contentRect = contentElement.getBoundingClientRect()
+    const elementRect = element.getBoundingClientRect()
+    const nextRect = {
+      top: elementRect.top - contentRect.top,
+      left: elementRect.left - contentRect.left,
+      width: elementRect.width,
+      height: elementRect.height,
+    }
+
+    setHighlightRect((currentRect) => {
+      if (
+        currentRect &&
+        currentRect.top === nextRect.top &&
+        currentRect.left === nextRect.left &&
+        currentRect.width === nextRect.width &&
+        currentRect.height === nextRect.height
+      ) {
+        return currentRect
+      }
+
+      return nextRect
+    })
+  }, [])
+
+  const contextValue = React.useMemo<DropdownMenuHighlightContextValue>(
+    () => ({ setActiveElement }),
+    [setActiveElement]
+  )
+
   return (
     <DropdownMenuPrimitive.Portal>
-      <DropdownMenuPrimitive.Content
-        data-slot="dropdown-menu-content"
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 min-w-[12rem] overflow-hidden rounded-3xl bg-white p-2 shadow-xl",
-          className
-        )}
-        {...props}
-      />
+      <DropdownMenuHighlightContext.Provider value={contextValue}>
+        <DropdownMenuPrimitive.Content
+          ref={contentRef}
+          data-slot="dropdown-menu-content"
+          sideOffset={sideOffset}
+          className={cn(
+            "relative z-50 min-w-[12rem] overflow-hidden rounded-3xl bg-white p-2 shadow-xl",
+            className
+          )}
+          onPointerLeave={(event) => {
+            setActiveElement(null)
+            onPointerLeave?.(event)
+          }}
+          {...props}
+        >
+          {highlightRect && (
+            <motion.div
+              className="pointer-events-none absolute z-0 rounded-xl bg-gray-100"
+              initial={false}
+              animate={highlightRect}
+              transition={{ type: "spring", stiffness: 700, damping: 45 }}
+            />
+          )}
+          {children}
+        </DropdownMenuPrimitive.Content>
+      </DropdownMenuHighlightContext.Provider>
     </DropdownMenuPrimitive.Portal>
   )
 }
@@ -71,30 +145,50 @@ function DropdownMenuItem({
   inset,
   variant = "default",
   children,
+  disabled,
+  onFocus,
+  onPointerEnter,
+  onPointerMove,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
+}: Omit<React.ComponentProps<typeof DropdownMenuPrimitive.Item>, "asChild"> & {
   inset?: boolean
   variant?: "default" | "destructive"
 }) {
+  const highlightContext = React.useContext(DropdownMenuHighlightContext)
+
+  const activateItem = React.useCallback((element: HTMLElement) => {
+    if (!disabled) {
+      highlightContext?.setActiveElement(element)
+    }
+  }, [disabled, highlightContext])
+
   return (
     <DropdownMenuPrimitive.Item
       {...props}
       data-slot="dropdown-menu-item"
       data-inset={inset}
       data-variant={variant}
-      asChild
+      disabled={disabled}
       className={cn(
-        "relative flex cursor-default items-center rounded-xl px-3 py-2.5 text-sm outline-hidden select-none focus:bg-gray-100 data-[variant=destructive]:text-red-500 data-[variant=destructive]:focus:bg-red-50 data-[variant=destructive]:focus:text-red-600 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 transition-colors [&_svg]:hidden",
+        "relative z-10 flex cursor-default items-center rounded-xl px-3 py-2.5 text-sm outline-hidden select-none data-[variant=destructive]:text-red-500 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:hidden",
         className
       )}
+      onFocus={(event) => {
+        activateItem(event.currentTarget)
+        onFocus?.(event)
+      }}
+      onPointerEnter={(event) => {
+        activateItem(event.currentTarget)
+        onPointerEnter?.(event)
+      }}
+      onPointerMove={(event) => {
+        activateItem(event.currentTarget)
+        onPointerMove?.(event)
+      }}
     >
-      <motion.div
-        layout
-        initial={false}
-        transition={{ type: "spring", stiffness: 700, damping: 45 }}
-      >
+      <span className="flex min-w-0 flex-1 items-center">
         {children}
-      </motion.div>
+      </span>
     </DropdownMenuPrimitive.Item>
   )
 }
