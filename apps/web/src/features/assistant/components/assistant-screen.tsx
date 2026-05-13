@@ -127,13 +127,15 @@ function ThreadButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "block w-full rounded-md px-3 py-2.5 text-left transition-colors",
-        active ? "bg-layer-3 text-foreground" : "text-muted-foreground hover:bg-layer-2 hover:text-foreground",
+        "block w-full rounded-[14px] border px-3 py-3 text-left transition-colors",
+        active
+          ? "border-[#dbe7ff] bg-[#f5f9ff] text-foreground"
+          : "border-transparent text-neutral-500 hover:border-[#eef0f3] hover:bg-[#f8f9fb] hover:text-foreground",
       )}
     >
       <span className="block min-w-0">
-        <span className="block truncate text-sm font-medium">{thread.title}</span>
-        <span className="block truncate text-xs">{formatThreadTime(new Date(thread.updatedAt))}</span>
+        <span className="block truncate text-sm font-semibold">{thread.title}</span>
+        <span className="mt-1 block truncate text-xs text-neutral-500">{formatThreadTime(new Date(thread.updatedAt))}</span>
       </span>
     </button>
   );
@@ -148,6 +150,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
   const abortControllerRef = useRef<AbortController | null>(null);
   const streamingMessageIdRef = useRef<AssistantMessageId | null>(null);
   const didAutoSelectThreadRef = useRef(false);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const messageEndRef = useRef<HTMLDivElement | null>(null);
 
   const threadsQuery = useQuery(
@@ -308,6 +311,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
       streamingMessageIdRef.current = null;
       setStreamingMessageId(null);
       await invalidateAssistantQueries(currentThreadId);
+      inputRef.current?.focus();
     }
   }
 
@@ -316,50 +320,24 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
   }
 
   function handleInputKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key !== "Enter" || event.shiftKey) return;
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
     event.preventDefault();
     void sendMessage();
   }
 
-  return (
-    <div className="flex h-full min-h-0 bg-background">
-      <aside className="hidden w-72 shrink-0 border-r border-border bg-sidebar p-3 md:flex md:flex-col">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="text-sm font-semibold">Threads</div>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              didAutoSelectThreadRef.current = true;
-              setActiveThreadId(null);
-              setMessages([]);
-              setStreamError(null);
-            }}
-            title="New chat"
-          >
-            New
-          </Button>
-        </div>
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="space-y-1 pr-2">
-            {threads.map((thread) => (
-              <ThreadButton
-                key={thread.id}
-                thread={thread}
-                active={thread.id === activeThreadId}
-                onClick={() => {
-                  if (isStreaming) return;
-                  setActiveThreadId(thread.id);
-                  setStreamError(null);
-                }}
-              />
-            ))}
-          </div>
-        </ScrollArea>
-      </aside>
+  const threadCountLabel = threads.length === 1 ? "1 chat" : `${threads.length} chats`;
 
-      <main className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 border-b border-border px-3 py-2 md:hidden">
+  return (
+    <div
+      className="box-border flex h-full min-h-0 gap-3 bg-[#f7f8fa] px-3 pb-3 pt-[14px]"
+      style={{
+        fontFamily:
+          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        letterSpacing: 0,
+      }}
+    >
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[18px] border border-[#eef0f3] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.03)]">
+        <div className="flex items-center gap-2 border-b border-[#eef0f3] px-3 py-2 md:hidden">
           <Button
             type="button"
             variant="secondary"
@@ -375,7 +353,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             New
           </Button>
           <select
-            className="min-w-0 flex-1 rounded-md border border-border bg-background px-2 py-2 text-sm"
+            className="min-w-0 flex-1 rounded-[12px] border border-[#eef0f3] bg-white px-2 py-2 text-sm text-neutral-700"
             value={activeThreadId ?? ""}
             onChange={(event) => {
               didAutoSelectThreadRef.current = true;
@@ -396,12 +374,12 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
         <ScrollArea className="min-h-0 flex-1">
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-6">
             {threadQuery.isLoading && activeThreadId ? (
-              <div className="flex items-center justify-center py-16 text-muted-foreground">
+              <div className="flex items-center justify-center py-16 text-neutral-500">
                 Loading
               </div>
             ) : messages.length === 0 ? (
               <div className="flex min-h-[45vh] flex-col items-center justify-center text-center">
-                <h2 className="text-lg font-semibold">Assistant</h2>
+                <h2 className="text-lg font-semibold text-neutral-800">Assistant</h2>
               </div>
             ) : (
               messages.map((message) => (
@@ -416,7 +394,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           </div>
         </ScrollArea>
 
-        <div className="border-t border-border bg-background p-3">
+        <div className="border-t border-[#eef0f3] bg-white p-3">
           <div className="mx-auto flex max-w-4xl flex-col gap-2">
             {streamError && (
               <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -425,11 +403,14 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             )}
             <div className="flex items-end gap-2">
               <Textarea
+                ref={inputRef}
+                autoResize
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 onKeyDown={handleInputKeyDown}
                 placeholder="Ask about this project"
-                className="min-h-20 resize-none"
+                rows={1}
+                className="max-h-48 min-h-12 leading-5"
                 disabled={isStreaming}
               />
               {isStreaming ? (
@@ -448,6 +429,54 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           </div>
         </div>
       </main>
+
+      <aside className="hidden min-h-0 w-80 shrink-0 md:flex">
+        <section className="flex min-h-0 w-full flex-col rounded-[18px] border border-[#eef0f3] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.03)]">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div>
+              <div className="text-sm font-semibold leading-5 text-neutral-800">Threads</div>
+              <div className="text-xs leading-5 text-neutral-500">{threadCountLabel}</div>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                didAutoSelectThreadRef.current = true;
+                setActiveThreadId(null);
+                setMessages([]);
+                setStreamError(null);
+              }}
+              title="New chat"
+            >
+              New
+            </Button>
+          </div>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="space-y-1 pr-2">
+              {threadsQuery.isLoading ? (
+                <div className="rounded-[14px] px-3 py-3 text-sm text-neutral-500">Loading chats</div>
+              ) : threads.length === 0 ? (
+                <div className="rounded-[14px] border border-dashed border-[#e5e7eb] px-3 py-4 text-sm text-neutral-500">
+                  No chats yet
+                </div>
+              ) : (
+                threads.map((thread) => (
+                  <ThreadButton
+                    key={thread.id}
+                    thread={thread}
+                    active={thread.id === activeThreadId}
+                    onClick={() => {
+                      if (isStreaming) return;
+                      setActiveThreadId(thread.id);
+                      setStreamError(null);
+                    }}
+                  />
+                ))
+              )}
+            </div>
+          </ScrollArea>
+        </section>
+      </aside>
     </div>
   );
 }
