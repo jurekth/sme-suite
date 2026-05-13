@@ -28,13 +28,13 @@ export function KpiCard({
   return (
     <Card className="relative h-42 overflow-hidden">
       <div className="flex flex-col gap-2">
-        <Label>{label}</Label>
+        <Text variant={"subheading"}>{label}</Text>
         <div className="flex items-center justify-start gap-3">
-          <Text variant={"h3"}>{value}</Text>
+          <Text variant={"metric"}>{value}</Text>
           <DeltaBadge tone={delta.tone}>{delta.label}</DeltaBadge>
         </div>
       </div>
-      <div className="absolute bottom-[14px] left-0 h-[45px] w-full">
+      <div className="absolute bottom-[6px] left-0 h-[65px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 0, bottom: 2, left: 0 }}>
             <defs>

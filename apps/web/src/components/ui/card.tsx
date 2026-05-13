@@ -10,7 +10,7 @@ const cardVariants = cva(
     variants: {
       variant: {
         border: "bg-white border border-neutral-200 shadow-[0px_4px_16px_0px_rgba(0,0,0,0.1)]",
-        secondary: "bg-white border border-neutral-200/60",
+        secondary: "rounded-[18px] border border-[#eef0f377] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.02)]",
       },
     },
     defaultVariants: {

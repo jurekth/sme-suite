@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-const textVariants = cva("", {
+const textVariants = cva("text-foreground", {
   variants: {
     variant: {
       h1: "text-4xl font-semibold tracking-tight",
@@ -16,10 +16,13 @@ const textVariants = cva("", {
       body: "text-base leading-7",
       "body-sm": "text-sm leading-6",
       "body-xs": "text-xs leading-5",
+      "subheading": "text-sm text-neutral-500 font-semibold leading-[20px]",
+      "metric": "text-xl text-foreground font-semibold leading-tight tracking-tight",
+      "heading-sm": "text-sm text-neutral-800 font-semibold leading-[20px] tracking-tight"
     },
     textColor: {
-      gray: "text-neutral-500",
-      black: "text-foreground"
+      gray: "",
+      black: ""
     }
   },
   defaultVariants: {
@@ -38,6 +41,9 @@ const compMap = {
   body: "p",
   "body-sm": "p",
   "body-xs": "p",
+  "subheading": "p",
+  "metric": "p",
+  "heading-sm": "p",
 }
 
 const Text = React.forwardRef<

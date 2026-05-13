@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Card } from "@/components/ui/card"
 
 interface ActivitySlot {
   slot: number
@@ -48,10 +49,10 @@ export function ActivityByHourCard({
   const peakLabel = hasActivity ? formatHour(peak.hour) : "No activity"
 
   return (
-    <section
+    <Card
       aria-label={`Daily activity by hour for ${rangeLabel}`}
       className={cn(
-        "relative h-[156px] w-[354px] overflow-hidden rounded-[18px] border border-[#eef0f3] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.05)]",
+        "relative h-[156px] w-[354px] overflow-hidden ",
         className,
       )}
       style={{
@@ -74,12 +75,7 @@ export function ActivityByHourCard({
         </div>
       </div>
 
-      <span
-        className="absolute right-[15px] top-[16px] flex h-[26px] items-center gap-[3px] rounded-full bg-[#f7f7f8] px-[10px] text-[12px] font-semibold leading-none text-[#3f3f45]"
-      >
-        {rangeLabel}
-        <ChevronRight className="h-[13px] w-[13px] text-[#6f737a]" strokeWidth={2.5} />
-      </span>
+
 
       <div className="absolute bottom-[24px] left-[17px] right-[17px] top-[69px] flex items-end gap-[3px]">
         {hourlyActivity.map(({ hour, sessions }) => {
@@ -92,7 +88,7 @@ export function ActivityByHourCard({
               className="min-w-0 flex-1 rounded-t-[4px]"
               key={hour}
               style={{
-                backgroundColor: "#8d86f7",
+                backgroundColor: "var(--primary)",
                 height: `${height}%`,
                 opacity: hasActivity ? 0.24 + intensity * 0.76 : 0.18,
               }}
@@ -109,7 +105,7 @@ export function ActivityByHourCard({
         <span>18</span>
         <span>24h</span>
       </div>
-    </section>
+    </Card>
   )
 }
 

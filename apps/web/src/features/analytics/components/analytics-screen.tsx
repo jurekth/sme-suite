@@ -233,101 +233,99 @@ export function AnalyticsScreen() {
             </TabsList>
           </Tabs>
         </div>
+        <div className="flex flex-col gap-3">
 
-        <div className="grid grid-cols-1 gap-[9px] sm:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
-            label="Sessions"
-            value={totalSessions.toLocaleString()}
-            delta={sessionTrend}
-            color="#1288ff"
-            data={trafficData}
-            dataKey="sessions"
-          />
-          <KpiCard
-            label="Unique users"
-            value={totalVisitors.toLocaleString()}
-            delta={visitorTrend}
-            color="#27d779"
-            data={trafficData}
-            dataKey="visitors"
-          />
-          <KpiCard
-            label="Bounce rate"
-            value={`${(stats.bounceRate * 100).toFixed(1)}%`}
-            delta={bounceTrend}
-            color="#848994"
-            data={trafficData}
-            dataKey="bounceRate"
-          />
-          <KpiCard
-            label="Avg. session"
-            value={formatDuration(stats.avgDuration)}
-            delta={durationTrend}
-            color="#ff981a"
-            data={trafficData}
-            dataKey="avgDuration"
-          />
-        </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <KpiCard
+              label="Sessions"
+              value={totalSessions.toLocaleString()}
+              delta={sessionTrend}
+              color="#1288ff"
+              data={trafficData}
+              dataKey="sessions"
+            />
+            <KpiCard
+              label="Unique users"
+              value={totalVisitors.toLocaleString()}
+              delta={visitorTrend}
+              color="#27d779"
+              data={trafficData}
+              dataKey="visitors"
+            />
+            <KpiCard
+              label="Bounce rate"
+              value={`${(stats.bounceRate * 100).toFixed(1)}%`}
+              delta={bounceTrend}
+              color="#848994"
+              data={trafficData}
+              dataKey="bounceRate"
+            />
+            <KpiCard
+              label="Session duration"
+              value={formatDuration(stats.avgDuration)}
+              delta={durationTrend}
+              color="#ff981a"
+              data={trafficData}
+              dataKey="avgDuration"
+            />
+          </div>
 
-        <Surface className="mt-[11px]">
-          <div className="flex items-start justify-between px-[13px] pt-[15px]">
-            <div>
-              <h2 className="text-[14px] font-semibold leading-none text-[#202126]">
-                Sessions over time
-              </h2>
-              <div className="mt-[11px] flex items-center gap-[8px]">
-                <span className="text-[22px] font-bold leading-none text-[#202126]">
-                  {totalSessions.toLocaleString()}
-                </span>
-                <DeltaBadge tone={sessionTrend.tone}>{sessionTrend.label}</DeltaBadge>
+          <div className="flex gap-3">
+            <Surface className="flex-1 p-card">
+              <div className="flex items-start justify-between">
+                <div>
+                  <Text variant="subheading">Sessions over time</Text>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Text variant="metric" className="text-foreground">{totalSessions.toLocaleString()}</Text>
+                    <DeltaBadge tone={sessionTrend.tone}>{sessionTrend.label}</DeltaBadge>
+                  </div>
+
+                </div>
+                <div className="mt-[2px] flex items-center gap-[18px] text-[10px] leading-none text-[#737b86]">
+                  <span className="flex items-center gap-[5px]">
+                    <span className="h-[10px] w-[10px] rounded-full bg-[#096fe8]" />
+                    Sessions
+                  </span>
+                  <span className="flex items-center gap-[5px]">
+                    <span className="h-[10px] w-[10px] rounded-full bg-[#3ba1ff]" />
+                    Users
+                  </span>
+                </div>
               </div>
-              <p className="mt-[8px] text-[10px] leading-none text-[#747b85]">
-                vs. previous {Math.round(selectedRange.days / 2)} days in this range
-              </p>
-            </div>
-            <div className="mt-[2px] flex items-center gap-[18px] text-[10px] leading-none text-[#737b86]">
-              <span className="flex items-center gap-[5px]">
-                <span className="h-[10px] w-[10px] rounded-full bg-[#096fe8]" />
-                Sessions
-              </span>
-              <span className="flex items-center gap-[5px]">
-                <span className="h-[10px] w-[10px] rounded-full bg-[#3ba1ff]" />
-                Users
-              </span>
-            </div>
+              <div className="h-[203px]">
+                <TrafficChart data={trafficData} />
+              </div>
+            </Surface>
+            <ActivityByHourCard
+              activity={analyticsData?.activity ?? []}
+              rangeLabel={selectedRange.label}
+            />
           </div>
-          <div className="mt-[15px] h-[203px] px-[18px]">
-            <TrafficChart data={trafficData} />
-          </div>
-        </Surface>
 
-        <div className="mt-[13px] grid grid-cols-1 gap-[9px] lg:grid-cols-2 xl:grid-cols-3">
-          <TrafficBreakdown
-            heading="Locations"
-            groups={locationBreakdownGroups}
-            defaultGroupId="countries"
-            emptyLabel="No location data yet"
-            className="h-[360px] w-full"
-          />
-          <TrafficBreakdown
-            heading="Top pages"
-            groups={pageBreakdownGroups}
-            defaultGroupId="pages"
-            emptyLabel="No page views yet"
-            className="h-[360px] w-full"
-          />
-          <TrafficBreakdown
-            heading="Source / channels"
-            groups={sourceBreakdownGroups}
-            defaultGroupId="sources"
-            emptyLabel="No source data yet"
-            className="h-[360px] w-full"
-          />
-          <ActivityByHourCard
-            activity={analyticsData?.activity ?? []}
-            className="h-[220px] w-full lg:col-span-2 xl:col-span-3"
-            rangeLabel={selectedRange.label}
-          />
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
+            <TrafficBreakdown
+              heading="Locations"
+              groups={locationBreakdownGroups}
+              defaultGroupId="countries"
+              emptyLabel="No location data yet"
+              className="h-[360px] w-full"
+            />
+            <TrafficBreakdown
+              heading="Top pages"
+              groups={pageBreakdownGroups}
+              defaultGroupId="pages"
+              emptyLabel="No page views yet"
+              className="h-[360px] w-full"
+            />
+            <TrafficBreakdown
+              heading="Source / channels"
+              groups={sourceBreakdownGroups}
+              defaultGroupId="sources"
+              emptyLabel="No source data yet"
+              className="h-[360px] w-full"
+            />
+
+          </div>
         </div>
       </div>
     </main>

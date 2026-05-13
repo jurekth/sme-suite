@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
+import { Text } from "@/components/ui/text"
+import { Surface } from "@/components/ui/surface"
 
 export type TrafficBreakdownTab = string
 
@@ -21,7 +23,7 @@ export interface TrafficBreakdownGroup {
 export type TrafficBreakdownItems = Record<TrafficBreakdownTab, TrafficBreakdownEntry[]>
 
 interface TrafficBreakdownProps
-  extends Omit<React.ComponentProps<"section">, "children"> {
+  extends Omit<React.ComponentProps<"div">, "children"> {
   activeGroupId?: string
   activeTab?: string
   defaultGroupId?: string
@@ -111,9 +113,9 @@ export function TrafficBreakdown({
   }
 
   return (
-    <section
+    <Surface
       className={cn(
-        "relative h-[322px] w-[356px] overflow-hidden rounded-[17px] border border-[#eceef0] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
+        "relative h-[322px] w-[356px]  overflow-hidden p-4",
         className,
       )}
       style={{
@@ -124,12 +126,10 @@ export function TrafficBreakdown({
       }}
       {...props}
     >
-      <div className="flex h-[55px] items-start justify-between px-[16px] pt-[18px]">
-        <h3 className="text-[16px] font-semibold leading-[18px] text-[#05070d]">
-          {heading}
-        </h3>
+      <div className="flex items-start justify-between mb-2">
+        <Text variant="heading-sm">{heading}</Text>
         {shouldShowTabs && (
-          <div className="flex items-center gap-[13px] pt-[2px] text-[14px] leading-[17px]">
+          <div className="flex items-center gap-[13px] text-[14px] leading-[17px]">
             {resolvedGroups.map((group) => {
               const isSelected = group.id === selectedGroup?.id
 
@@ -153,20 +153,20 @@ export function TrafficBreakdown({
         )}
       </div>
 
-      <ol className="absolute inset-x-0 bottom-0 top-[55px] overflow-y-auto overscroll-contain px-[10px] pb-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ol className="overflow-y-auto overscroll-contain pb-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {rows.length ? rows.map((row) => {
           const barWidth = `${Math.max((row.value / maxValue) * 100, 6)}%`
 
           return (
             <li
               key={`${selectedGroup?.id}-${row.name}`}
-              className="relative mb-[4px] h-[36px]"
+              className="relative pl-2 mb-[4px] h-[36px]"
             >
               <span
-                className="absolute inset-y-0 left-0 rounded-[7px] bg-[#eeeeef]"
+                className="absolute inset-y-0 left-0 rounded-md bg-neutral-200/50"
                 style={{ width: barWidth }}
               />
-              <div className="relative grid h-full grid-cols-[minmax(0,1fr)_72px] items-center pl-[10px] pr-[13px]">
+              <div className="relative grid h-full grid-cols-[minmax(0,1fr)_72px] items-center">
                 <div className="flex min-w-0 items-center gap-[8px]">
                   <TrafficBreakdownIcon item={row} />
                   <span className="truncate text-[14px] font-medium leading-none text-[#17191d]">
@@ -186,8 +186,9 @@ export function TrafficBreakdown({
         )}
       </ol>
 
+
       <div className="pointer-events-none absolute inset-x-[1px] bottom-0 h-[35px] rounded-b-[17px] bg-gradient-to-b from-white/0 via-white/70 to-white" />
-    </section>
+    </Surface>
   )
 }
 

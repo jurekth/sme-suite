@@ -135,7 +135,7 @@ function RouteComponent() {
 
   return (
     <SiteWrapper title="Overview">
-      <div className="space-y-3 p-6 max-w-7xl mx-auto w-full">
+      <div className="space-y-3 p-6 max-w-[1200px] mx-auto w-full">
 
         {/* --- Header Actions --- */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
