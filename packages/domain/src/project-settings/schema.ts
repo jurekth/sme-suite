@@ -22,8 +22,17 @@ export const ProjectFeaturesSchema = z.object({
   blog: z.boolean().optional(),
 });
 
+export const ProjectProfileSettingsSchema = z.object({
+  category: z.string().optional(),
+  audience: z.string().optional(),
+  location: z.string().optional(),
+  offerings: z.array(z.string()).optional(),
+  goals: z.array(z.string()).optional(),
+});
+
 export const ProjectSettingsSchema = z.object({
   description: z.string().optional(),
+  profile: ProjectProfileSettingsSchema.optional(),
   contact: ProjectContactSettingsSchema.optional(),
   seo: ProjectSeoSettingsSchema.optional(),
   i18n: ProjectI18nSettingsSchema.optional(),
@@ -53,6 +62,13 @@ export const ProjectSubdomainSchema = z
 export const GeneralProjectSettingsFormSchema = z.object({
   name: ProjectNameSchema,
   description: z.string().optional(),
+  profile: z.object({
+    category: z.string().optional(),
+    audience: z.string().optional(),
+    location: z.string().optional(),
+    offerings: z.string().optional(),
+    goals: z.string().optional(),
+  }).optional(),
 });
 
 export const DomainProjectSettingsFormSchema = z.object({
@@ -65,6 +81,7 @@ export type ProjectContactSettings = z.infer<typeof ProjectContactSettingsSchema
 export type ProjectSeoSettings = z.infer<typeof ProjectSeoSettingsSchema>;
 export type ProjectI18nSettings = z.infer<typeof ProjectI18nSettingsSchema>;
 export type ProjectFeatures = z.infer<typeof ProjectFeaturesSchema>;
+export type ProjectProfileSettings = z.infer<typeof ProjectProfileSettingsSchema>;
 export type ProjectSettings = z.infer<typeof ProjectSettingsSchema>;
 export type ProjectSettingsStorage = z.infer<typeof ProjectSettingsStorageSchema>;
 export type GeneralProjectSettingsFormValues = z.infer<typeof GeneralProjectSettingsFormSchema>;

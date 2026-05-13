@@ -6,10 +6,12 @@ import {
 import {
   ProjectContactSettingsSchema,
   ProjectFeaturesSchema,
+  ProjectProfileSettingsSchema,
   ProjectSettingsSchema,
   ProjectSettingsStorageSchema,
   type ProjectContactSettings,
   type ProjectFeatures,
+  type ProjectProfileSettings,
   type ProjectSettings,
   type ProjectSettingsStorage,
 } from "./schema";
@@ -34,6 +36,19 @@ export function normalizeProjectFeatures(input: unknown): Required<ProjectFeatur
   };
 }
 
+export function normalizeProjectProfileSettings(input: unknown): ProjectProfileSettings {
+  const parsed = ProjectProfileSettingsSchema.safeParse(input);
+  if (!parsed.success) return {};
+
+  return {
+    category: parsed.data.category,
+    audience: parsed.data.audience,
+    location: parsed.data.location,
+    offerings: parsed.data.offerings ?? [],
+    goals: parsed.data.goals ?? [],
+  };
+}
+
 export function normalizeProjectSettings(input: unknown): ProjectSettings {
   const parsed = ProjectSettingsSchema.safeParse(input);
   const settings = parsed.success ? parsed.data : {};
@@ -41,6 +56,7 @@ export function normalizeProjectSettings(input: unknown): ProjectSettings {
   return {
     ...DEFAULT_PROJECT_SETTINGS,
     ...settings,
+    profile: normalizeProjectProfileSettings(settings.profile),
     contact: normalizeProjectContactSettings(settings.contact),
     features: normalizeProjectFeatures(settings.features),
   };

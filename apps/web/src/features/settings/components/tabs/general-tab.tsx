@@ -67,13 +67,28 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
     defaultValues: {
       name: project.name,
       description: settings.description || "",
+      profile: {
+        category: settings.profile?.category || "",
+        audience: settings.profile?.audience || "",
+        location: settings.profile?.location || "",
+        offerings: (settings.profile?.offerings ?? []).join("\n"),
+        goals: (settings.profile?.goals ?? []).join("\n"),
+      },
     },
   });
 
   useEffect(() => {
+    const settings = normalizeProjectSettings(project.settings);
     form.reset({
       name: project.name,
-      description: normalizeProjectSettings(project.settings).description || "",
+      description: settings.description || "",
+      profile: {
+        category: settings.profile?.category || "",
+        audience: settings.profile?.audience || "",
+        location: settings.profile?.location || "",
+        offerings: (settings.profile?.offerings ?? []).join("\n"),
+        goals: (settings.profile?.goals ?? []).join("\n"),
+      },
     });
   }, [project, form]);
 
@@ -83,6 +98,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
       name: data.name,
       settings: buildGeneralProjectSettingsPatch({
         description: data.description,
+        profile: data.profile,
       }),
     });
   }
@@ -120,6 +136,75 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
               </FormItem>
             )}
           />
+          <div className="grid gap-[22px] md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="profile.category"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Category</FormLabel>
+                  <FormControl>
+                    <Input {...field} value={field.value ?? ""} placeholder="Local service, nonprofit, creator" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="profile.location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Location</FormLabel>
+                  <FormControl>
+                    <Input {...field} value={field.value ?? ""} placeholder="City, region, or online" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <FormField
+            control={form.control}
+            name="profile.audience"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Audience</FormLabel>
+                <FormControl>
+                  <Textarea {...field} value={field.value ?? ""} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="grid gap-[22px] md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="profile.offerings"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Offerings</FormLabel>
+                  <FormControl>
+                    <Textarea {...field} value={field.value ?? ""} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="profile.goals"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Goals</FormLabel>
+                  <FormControl>
+                    <Textarea {...field} value={field.value ?? ""} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
         <SaveButton isPending={updateProject.isPending} />
       </form>

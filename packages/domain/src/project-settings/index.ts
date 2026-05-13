@@ -5,6 +5,7 @@ export {
 export {
   normalizeProjectContactSettings,
   normalizeProjectFeatures,
+  normalizeProjectProfileSettings,
   normalizeProjectSettings,
   normalizeProjectSettingsStorage,
 } from "./normalize";
@@ -29,6 +30,7 @@ export {
   ProjectFeaturesSchema,
   ProjectI18nSettingsSchema,
   ProjectNameSchema,
+  ProjectProfileSettingsSchema,
   ProjectSeoSettingsSchema,
   ProjectSettingsSchema,
   ProjectSettingsStorageSchema,
@@ -39,6 +41,7 @@ export {
   type ProjectContactSettings,
   type ProjectFeatures,
   type ProjectI18nSettings,
+  type ProjectProfileSettings,
   type ProjectSeoSettings,
   type ProjectSettings,
   type ProjectSettingsStorage,

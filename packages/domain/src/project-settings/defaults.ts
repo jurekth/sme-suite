@@ -6,5 +6,6 @@ export const DEFAULT_PROJECT_FEATURES: Required<ProjectFeatures> = {
 };
 
 export const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
+  profile: {},
   features: DEFAULT_PROJECT_FEATURES,
 };

@@ -29,6 +29,7 @@ describe("Project Settings domain model", () => {
 
     expect(settings).toEqual({
       description: "A bakery",
+      profile: {},
       contact: {},
       features: {
         forms: false,
