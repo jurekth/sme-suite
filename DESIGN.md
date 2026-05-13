@@ -195,6 +195,8 @@ Guidance:
 Authenticated pages use a left sidebar and top site header:
 
 - Sidebar width is `16rem`; collapsed width is `3rem`.
+- On Full HD desktop viewports and larger (`min-width: 1920px`), the app
+  sidebar floats as a rounded, shadowed panel inset from the viewport edge.
 - Sidebar supports icon collapse and hover-expanded sheet behavior.
 - Top header uses `--header-height`, border-bottom, and compact controls.
 - Navigation items use Tabler/Lucide icons and active background layers.

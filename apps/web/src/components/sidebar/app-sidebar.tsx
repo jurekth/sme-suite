@@ -16,6 +16,7 @@ import { ProjectSwitcher } from "@/features/projects/components/project-switcher
 import { authClient } from "@/lib/auth-client"
 import { Skeleton } from "../ui/skeleton"
 import { useProject } from "@/hooks/use-project"
+import { cn } from "@/lib/utils"
 
 import {
   Sidebar,
@@ -24,6 +25,35 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar"
 import { NavFooter } from "./nav-footer"
+
+function AppSidebarFrame({
+  children,
+  className,
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="hidden shrink-0 min-[1920px]:block min-[1920px]:w-[calc(var(--sidebar-width)+2rem)]"
+      />
+      <Sidebar
+        {...props}
+        collapsible="none"
+        variant="floating"
+        className={cn(
+          "border-r border-neutral-200",
+          "min-[1920px]:fixed min-[1920px]:left-4 min-[1920px]:top-4 min-[1920px]:z-30",
+          "min-[1920px]:h-[calc(100svh-2rem)] min-[1920px]:overflow-hidden min-[1920px]:rounded-2xl",
+          "min-[1920px]:border min-[1920px]:border-neutral-200 min-[1920px]:shadow-[0_24px_60px_rgba(15,23,42,0.14)]",
+          className
+        )}
+      >
+        {children}
+      </Sidebar>
+    </>
+  )
+}
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { projectId } = useParams({ strict: false })
@@ -89,9 +119,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   if (isPending) {
     return (
-      <Sidebar collapsible="icon" {...props}
-        className=""
-      >
+      <AppSidebarFrame {...props}>
         <SidebarHeader>
           <Skeleton className="h-12 w-full" />
         </SidebarHeader>
@@ -100,12 +128,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <Skeleton className="h-8 w-full mb-2" />
           <Skeleton className="h-8 w-full mb-2" />
         </SidebarContent>
-      </Sidebar>
+      </AppSidebarFrame>
     );
   }
 
   return (
-    <Sidebar collapsible="none" variant="floating" className="border-r border-neutral-200" {...props}>
+    <AppSidebarFrame {...props}>
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <ProjectSwitcher />
@@ -119,6 +147,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarFooter>
         {!session ? <p>invalid session</p> : <NavFooter user={session.user} />}
       </SidebarFooter>
-    </Sidebar>
+    </AppSidebarFrame>
   )
 }
