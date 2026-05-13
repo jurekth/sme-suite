@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { ChevronsUpDown, Plus } from "lucide-react"
+import { ChevronsUpDown } from "lucide-react"
 
 import {
   DropdownMenu,
@@ -7,7 +7,6 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -19,7 +18,6 @@ import {
 import { useQuery } from "@tanstack/react-query"
 import { orpc } from "@/utils/orpc"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { IconFolder } from "@tabler/icons-react"
 import { AddProjectDialog } from "./add-project-dialog"
 
 export function ProjectSwitcher() {
@@ -53,7 +51,7 @@ export function ProjectSwitcher() {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg p-1"
             align="start"
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
@@ -65,21 +63,17 @@ export function ProjectSwitcher() {
               <DropdownMenuItem
                 key={project.id}
                 onClick={() => navigate({ to: "/project/$projectId", params: { projectId: project.id } })}
-                className="gap-2 p-2"
+                className="px-2 py-2 font-medium"
               >
-                <div className="flex size-6 items-center justify-center rounded-sm border">
-                  <IconFolder className="size-4 shrink-0" />
-                </div>
                 {project.name}
-                <DropdownMenuShortcut>⌘{projects.data.indexOf(project) + 1}</DropdownMenuShortcut>
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2" onSelect={() => setAddDialogOpen(true)}>
-              <div className="flex size-6 items-center justify-center rounded-md border bg-background">
-                <Plus className="size-4" />
-              </div>
-              <div className="font-medium text-muted-foreground">Add project</div>
+            <DropdownMenuItem
+              className="px-2 py-2 font-medium text-muted-foreground"
+              onSelect={() => setAddDialogOpen(true)}
+            >
+              Add project
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
