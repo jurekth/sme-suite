@@ -2,7 +2,6 @@ import type { AssistantStreamEvent } from "@sme-suite/api/routers/assistant";
 import type { AssistantMessageId, AssistantThreadId, ProjectId } from "@sme-suite/domain";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { Loader2, MessageSquare, Plus, Send, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
@@ -91,10 +90,10 @@ function MessageBubble({ message, isStreaming }: { message: AssistantMessage; is
     <div className={cn("flex w-full", isUser ? "justify-end" : "justify-start")}>
       <div
         className={cn(
-          "max-w-[min(720px,85%)] rounded-lg px-4 py-3 text-sm leading-6",
+          "max-w-[min(720px,85%)] text-sm leading-6",
           isUser
-            ? "bg-primary text-primary-foreground"
-            : "border border-border bg-card text-card-foreground",
+            ? "rounded-lg bg-primary px-4 py-3 text-primary-foreground"
+            : "px-1 py-1 text-card-foreground",
         )}
       >
         {isUser ? (
@@ -102,9 +101,8 @@ function MessageBubble({ message, isStreaming }: { message: AssistantMessage; is
         ) : message.content ? (
           <AssistantMarkdown>{message.content}</AssistantMarkdown>
         ) : (
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span>{isStreaming ? "Thinking" : "No response"}</span>
+          <div className="text-muted-foreground">
+            {isStreaming ? "Thinking" : "No response"}
           </div>
         )}
         {message.finishReason === "aborted" && (
@@ -129,12 +127,11 @@ function ThreadButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-start gap-3 rounded-md px-3 py-2.5 text-left transition-colors",
+        "block w-full rounded-md px-3 py-2.5 text-left transition-colors",
         active ? "bg-layer-3 text-foreground" : "text-muted-foreground hover:bg-layer-2 hover:text-foreground",
       )}
     >
-      <MessageSquare className="mt-0.5 h-4 w-4 shrink-0" />
-      <span className="min-w-0 flex-1">
+      <span className="block min-w-0">
         <span className="block truncate text-sm font-medium">{thread.title}</span>
         <span className="block truncate text-xs">{formatThreadTime(new Date(thread.updatedAt))}</span>
       </span>
@@ -331,7 +328,6 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           <div className="text-sm font-semibold">Threads</div>
           <Button
             type="button"
-            size="icon"
             variant="secondary"
             onClick={() => {
               didAutoSelectThreadRef.current = true;
@@ -341,7 +337,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             }}
             title="New chat"
           >
-            <Plus className="h-4 w-4" />
+            New
           </Button>
         </div>
         <ScrollArea className="min-h-0 flex-1">
@@ -376,7 +372,6 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             }}
             disabled={isStreaming}
           >
-            <Plus className="h-4 w-4" />
             New
           </Button>
           <select
@@ -402,14 +397,10 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-6">
             {threadQuery.isLoading && activeThreadId ? (
               <div className="flex items-center justify-center py-16 text-muted-foreground">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Loading
               </div>
             ) : messages.length === 0 ? (
               <div className="flex min-h-[45vh] flex-col items-center justify-center text-center">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card">
-                  <MessageSquare className="h-5 w-5 text-muted-foreground" />
-                </div>
                 <h2 className="text-lg font-semibold">Assistant</h2>
               </div>
             ) : (
@@ -442,12 +433,12 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
                 disabled={isStreaming}
               />
               {isStreaming ? (
-                <Button type="button" variant="secondary" size="icon" onClick={stopStreaming} title="Stop">
-                  <Square className="h-4 w-4" />
+                <Button type="button" variant="secondary" onClick={stopStreaming}>
+                  Stop
                 </Button>
               ) : (
-                <Button type="button" size="icon" onClick={() => void sendMessage()} disabled={!input.trim()}>
-                  <Send className="h-4 w-4" />
+                <Button type="button" onClick={() => void sendMessage()} disabled={!input.trim()}>
+                  Send
                 </Button>
               )}
             </div>
