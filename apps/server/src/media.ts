@@ -188,6 +188,10 @@ function normalizePexelsPhoto(photo: PexelsPhoto) {
     };
 }
 
+function getPexelsApiKey() {
+    return env.PEXELS_API_KEY ?? process.env.PEXELS_API_KEY;
+}
+
 async function generateImageWithOpenRouter(input: {
     prompt: string;
     aspectRatio: string;
@@ -269,6 +273,7 @@ async function uploadBufferToStorage(input: {
 }
 
 async function searchPexels(input: {
+    apiKey: string;
     query: string;
     orientation?: "landscape" | "portrait" | "square";
     page: number;
@@ -285,7 +290,7 @@ async function searchPexels(input: {
 
     const response = await fetch(url, {
         headers: {
-            Authorization: env.PEXELS_API_KEY!,
+            Authorization: input.apiKey,
         },
     });
 
@@ -309,10 +314,10 @@ async function searchPexels(input: {
     };
 }
 
-async function getPexelsPhoto(photoId: number): Promise<PexelsPhoto | null> {
+async function getPexelsPhoto(photoId: number, apiKey: string): Promise<PexelsPhoto | null> {
     const response = await fetch(`https://api.pexels.com/v1/photos/${photoId}`, {
         headers: {
-            Authorization: env.PEXELS_API_KEY!,
+            Authorization: apiKey,
         },
     });
 
@@ -747,12 +752,14 @@ export const searchPexelsImages = protectedProcedure.media.searchPexelsImages.ha
             () => errors.FORBIDDEN(),
         );
 
-        if (!env.PEXELS_API_KEY) {
+        const pexelsApiKey = getPexelsApiKey();
+        if (!pexelsApiKey) {
             throw errors.PEXELS_NOT_CONFIGURED();
         }
 
         try {
             return await searchPexels({
+                apiKey: pexelsApiKey,
                 query: input.query.trim(),
                 orientation: input.orientation,
                 page: input.page,
@@ -771,14 +778,15 @@ export const importPexelsImage = protectedProcedure.media.importPexelsImage.hand
             () => errors.FORBIDDEN(),
         );
 
-        if (!env.PEXELS_API_KEY) {
+        const pexelsApiKey = getPexelsApiKey();
+        if (!pexelsApiKey) {
             throw errors.PEXELS_NOT_CONFIGURED();
         }
 
         let photo: PexelsPhoto | null;
 
         try {
-            photo = await getPexelsPhoto(input.photoId);
+            photo = await getPexelsPhoto(input.photoId, pexelsApiKey);
         } catch (error) {
             console.error("[media.importPexelsImage]", error);
             throw errors.PEXELS_IMPORT_FAILED();
