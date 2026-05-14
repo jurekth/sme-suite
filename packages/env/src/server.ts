@@ -8,6 +8,7 @@ import {
   imgproxySchema,
   analyticsSchema,
   aiSchema,
+  pexelsSchema,
   commonServerSchema,
 } from "./schemas";
 import { z } from "zod";
@@ -21,6 +22,7 @@ export const env = createEnv({
     ...imgproxySchema,
     ...analyticsSchema,
     ...aiSchema,
+    ...pexelsSchema,
     ...commonServerSchema,
     CORS_ORIGIN: z.url(),
     PUBLIC_DOMAIN: z.string().min(1).default("localhost"),

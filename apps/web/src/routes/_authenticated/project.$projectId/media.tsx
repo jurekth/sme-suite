@@ -15,18 +15,30 @@ import {
     Video,
     Loader2,
     X,
-    CheckCircle2
+    CheckCircle2,
+    Sparkles,
+    ImagePlus,
+    ExternalLink,
+    ChevronLeft,
+    ChevronRight
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { Label } from '@/components/ui/label'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
@@ -52,6 +64,8 @@ function RouteComponent() {
     const [searchQuery, setSearchQuery] = useState('')
     const [filterType, setFilterType] = useState<'all' | 'image' | 'video' | 'document'>('all')
     const [isUploadOpen, setIsUploadOpen] = useState(false)
+    const [isGenerateOpen, setIsGenerateOpen] = useState(false)
+    const [isFindMediaOpen, setIsFindMediaOpen] = useState(false)
 
     // Fetch media from API
     const { data, isLoading, error } = useProjectMedia({
@@ -96,18 +110,24 @@ function RouteComponent() {
                         </div>
 
                         {/* Right: Actions Toolbar */}
-                        <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1 mr-2 relative">
+                        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+                            <div className="relative mr-0 flex w-full items-center gap-1 sm:mr-2 sm:w-auto">
                                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="Search files..."
-                                    className="pl-8 w-[200px] bg-secondary border-none h-9 text-sm"
+                                    className="h-9 w-full border-none bg-secondary pl-8 text-sm sm:w-[200px]"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                 />
                             </div>
 
-                            <Button onClick={() => setIsUploadOpen(true)} className="h-9">
+                            <Button onClick={() => setIsFindMediaOpen(true)} variant="secondary" className="h-9 flex-1 sm:flex-none">
+                                <ImagePlus className="mr-2 h-4 w-4" /> Find Media
+                            </Button>
+                            <Button onClick={() => setIsGenerateOpen(true)} variant="secondary" className="h-9 flex-1 sm:flex-none">
+                                <Sparkles className="mr-2 h-4 w-4" /> Generate Image
+                            </Button>
+                            <Button onClick={() => setIsUploadOpen(true)} className="h-9 flex-1 sm:flex-none">
                                 <Upload className="mr-2 h-4 w-4" /> Upload File
                             </Button>
                         </div>
@@ -124,6 +144,28 @@ function RouteComponent() {
                     {/* --- The Grid --- */}
                     {!isLoading && (
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+
+                            {/* Find Media Placeholder */}
+                            <button
+                                onClick={() => setIsFindMediaOpen(true)}
+                                className="group flex flex-col items-center justify-center aspect-square rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border shadow-sm">
+                                    <ImagePlus className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
+                                </div>
+                                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Find Media</span>
+                            </button>
+
+                            {/* Generate Placeholder */}
+                            <button
+                                onClick={() => setIsGenerateOpen(true)}
+                                className="group flex flex-col items-center justify-center aspect-square rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border shadow-sm">
+                                    <Sparkles className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
+                                </div>
+                                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Generate Image</span>
+                            </button>
 
                             {/* Upload Placeholder */}
                             <button
@@ -156,6 +198,16 @@ function RouteComponent() {
                 <UploadDialog
                     open={isUploadOpen}
                     onOpenChange={setIsUploadOpen}
+                    projectId={projectId as ProjectId}
+                />
+                <GenerateImageDialog
+                    open={isGenerateOpen}
+                    onOpenChange={setIsGenerateOpen}
+                    projectId={projectId as ProjectId}
+                />
+                <FindMediaDialog
+                    open={isFindMediaOpen}
+                    onOpenChange={setIsFindMediaOpen}
                     projectId={projectId as ProjectId}
                 />
             </div>
@@ -298,14 +350,12 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuItem onClick={handleCopyLink}>
                                 Copy Link
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={handleDownload}>
                                 Download
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 className="text-destructive focus:text-destructive"
                                 onClick={() => setDeleteOpen(true)}
@@ -362,8 +412,453 @@ interface UploadingFile {
     error?: string
 }
 
+type PexelsOrientation = 'any' | 'landscape' | 'portrait' | 'square'
+
+interface PexelsSearchPhoto {
+    id: number
+    width: number
+    height: number
+    url: string
+    photographer: string
+    photographerUrl: string
+    alt: string | null
+    src: {
+        original: string
+        large2x: string
+        large: string
+        medium: string
+        small: string
+        portrait: string
+        landscape: string
+        tiny: string
+    }
+}
+
+type GeneratedImageAspectRatio =
+    | '1:1'
+    | '2:3'
+    | '3:2'
+    | '3:4'
+    | '4:3'
+    | '4:5'
+    | '5:4'
+    | '9:16'
+    | '16:9'
+    | '21:9'
+    | '1:4'
+    | '4:1'
+    | '1:8'
+    | '8:1'
+
+type GeneratedImageSize = '0.5K' | '1K' | '2K' | '4K'
+
+const ASPECT_RATIO_OPTIONS: Array<{ value: GeneratedImageAspectRatio; label: string }> = [
+    { value: '1:1', label: 'Square 1:1' },
+    { value: '4:3', label: 'Landscape 4:3' },
+    { value: '16:9', label: 'Wide 16:9' },
+    { value: '3:4', label: 'Portrait 3:4' },
+    { value: '9:16', label: 'Story 9:16' },
+    { value: '21:9', label: 'Hero 21:9' },
+    { value: '4:1', label: 'Banner 4:1' },
+    { value: '8:1', label: 'Panorama 8:1' },
+    { value: '1:4', label: 'Tall 1:4' },
+    { value: '1:8', label: 'Skyscraper 1:8' },
+    { value: '2:3', label: 'Portrait 2:3' },
+    { value: '3:2', label: 'Landscape 3:2' },
+    { value: '4:5', label: 'Portrait 4:5' },
+    { value: '5:4', label: 'Landscape 5:4' },
+]
+
+const IMAGE_SIZE_OPTIONS: Array<{ value: GeneratedImageSize; label: string }> = [
+    { value: '0.5K', label: '0.5K' },
+    { value: '1K', label: '1K' },
+    { value: '2K', label: '2K' },
+    { value: '4K', label: '4K' },
+]
+
+const PEXELS_PER_PAGE = 18
+
+const PEXELS_ORIENTATION_OPTIONS: Array<{ value: PexelsOrientation; label: string }> = [
+    { value: 'any', label: 'Any orientation' },
+    { value: 'landscape', label: 'Landscape' },
+    { value: 'portrait', label: 'Portrait' },
+    { value: 'square', label: 'Square' },
+]
+
 function generateUUID() {
     return crypto.randomUUID();
+}
+
+function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
+    const [pexelsQuery, setPexelsQuery] = useState('')
+    const [orientation, setOrientation] = useState<PexelsOrientation>('any')
+    const [page, setPage] = useState(1)
+
+    const trimmedQuery = pexelsQuery.trim()
+
+    const searchMutation = useMutation({
+        mutationFn: (input: { page: number }) =>
+            orpc.media.searchPexelsImages.call({
+                projectId,
+                query: trimmedQuery,
+                orientation: orientation === 'any' ? undefined : orientation,
+                page: input.page,
+                perPage: PEXELS_PER_PAGE,
+            }),
+        onError: (error) => {
+            toast.error(error.message)
+        },
+    })
+
+    const importMutation = useMutation({
+        mutationFn: (photoId: number) =>
+            orpc.media.importPexelsImage.call({
+                projectId,
+                photoId,
+            }),
+        onSuccess: async () => {
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: orpc.media.getAll.key({ input: { projectId } }),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: orpc.media.getAll.key({ input: { projectId, type: 'image' } }),
+                }),
+            ])
+            toast.success("Image added to media library")
+        },
+        onError: (error) => {
+            toast.error(error.message)
+        },
+    })
+
+    const runSearch = (nextPage = 1) => {
+        if (!trimmedQuery) return
+        setPage(nextPage)
+        searchMutation.mutate({ page: nextPage })
+    }
+
+    const handleOpenChange = (nextOpen: boolean) => {
+        if (!nextOpen && !importMutation.isPending) {
+            setPexelsQuery('')
+            setOrientation('any')
+            setPage(1)
+            searchMutation.reset()
+        }
+
+        onOpenChange(nextOpen)
+    }
+
+    const photos = (searchMutation.data?.photos ?? []) as PexelsSearchPhoto[]
+    const totalPages = searchMutation.data
+        ? Math.max(1, Math.ceil(searchMutation.data.totalResults / searchMutation.data.perPage))
+        : 1
+    const importingPhotoId = importMutation.isPending ? importMutation.variables : null
+
+    return (
+        <Dialog open={open} onOpenChange={handleOpenChange}>
+            <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-[900px]">
+                <DialogHeader>
+                    <DialogTitle>Find Media</DialogTitle>
+                    <DialogDescription>
+                        <a
+                            href="https://www.pexels.com"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-primary hover:underline"
+                        >
+                            Photos provided by Pexels
+                            <ExternalLink className="h-3 w-3" />
+                        </a>
+                    </DialogDescription>
+                </DialogHeader>
+
+                <form
+                    className="flex flex-col gap-3 sm:flex-row"
+                    onSubmit={(event) => {
+                        event.preventDefault()
+                        runSearch(1)
+                    }}
+                >
+                    <div className="relative min-w-0 flex-1">
+                        <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            value={pexelsQuery}
+                            onChange={(event) => setPexelsQuery(event.target.value)}
+                            placeholder="Bakery, salon, repair shop..."
+                            className="h-9 border-none bg-secondary pl-8 text-sm"
+                            disabled={searchMutation.isPending}
+                        />
+                    </div>
+
+                    <Select
+                        value={orientation}
+                        onValueChange={(value) => {
+                            setOrientation(value as PexelsOrientation)
+                            setPage(1)
+                        }}
+                        disabled={searchMutation.isPending}
+                    >
+                        <SelectTrigger className="w-full sm:w-[170px]">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {PEXELS_ORIENTATION_OPTIONS.map((option) => (
+                                <SelectItem key={option.value} value={option.value}>
+                                    {option.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+
+                    <Button type="submit" disabled={!trimmedQuery || searchMutation.isPending}>
+                        {searchMutation.isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            <Search className="h-4 w-4" />
+                        )}
+                        Search
+                    </Button>
+                </form>
+
+                <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                    {searchMutation.isPending && photos.length === 0 ? (
+                        <div className="flex min-h-72 items-center justify-center">
+                            <Loader message="Searching Pexels..." />
+                        </div>
+                    ) : photos.length > 0 ? (
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {photos.map((photo) => (
+                                <div key={photo.id} className="overflow-hidden rounded-xl border bg-background">
+                                    <div className="aspect-[4/3] bg-muted">
+                                        <img
+                                            src={photo.src.medium}
+                                            alt={photo.alt ?? `Photo by ${photo.photographer}`}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    </div>
+                                    <div className="space-y-3 p-3">
+                                        <div className="min-w-0 space-y-1">
+                                            <p className="truncate text-sm font-medium">
+                                                {photo.alt || "Pexels photo"}
+                                            </p>
+                                            <a
+                                                href={photo.photographerUrl}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="inline-flex max-w-full items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+                                            >
+                                                <span className="truncate">{photo.photographer}</span>
+                                                <ExternalLink className="h-3 w-3 shrink-0" />
+                                            </a>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <Button
+                                                size="sm"
+                                                className="flex-1"
+                                                onClick={() => importMutation.mutate(photo.id)}
+                                                disabled={importMutation.isPending}
+                                            >
+                                                {importingPhotoId === photo.id ? (
+                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                ) : (
+                                                    <ImagePlus className="h-4 w-4" />
+                                                )}
+                                                Add
+                                            </Button>
+                                            <Button variant="secondary" size="icon-sm" asChild>
+                                                <a href={photo.url} target="_blank" rel="noreferrer" aria-label="Open on Pexels">
+                                                    <ExternalLink className="h-4 w-4" />
+                                                </a>
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="flex min-h-72 items-center justify-center text-center text-sm text-muted-foreground">
+                            Search Pexels to find photos.
+                        </div>
+                    )}
+                </div>
+
+                {searchMutation.data && (
+                    <div className="flex items-center justify-between gap-3 border-t pt-3">
+                        <p className="text-xs text-muted-foreground">
+                            Page {page} of {totalPages}
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => runSearch(page - 1)}
+                                disabled={page <= 1 || searchMutation.isPending}
+                            >
+                                <ChevronLeft className="h-4 w-4" />
+                                Previous
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => runSearch(page + 1)}
+                                disabled={!searchMutation.data.nextPage || searchMutation.isPending}
+                            >
+                                Next
+                                <ChevronRight className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
+    const [prompt, setPrompt] = useState('')
+    const [aspectRatio, setAspectRatio] = useState<GeneratedImageAspectRatio>('1:1')
+    const [imageSize, setImageSize] = useState<GeneratedImageSize>('1K')
+
+    const trimmedPrompt = prompt.trim()
+
+    const generateMutation = useMutation({
+        mutationFn: () =>
+            orpc.media.generateImage.call({
+                projectId,
+                prompt: trimmedPrompt,
+                aspectRatio,
+                imageSize,
+            }),
+        onSuccess: async () => {
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: orpc.media.getAll.key({ input: { projectId } }),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: orpc.media.getAll.key({ input: { projectId, type: 'image' } }),
+                }),
+            ])
+            toast.success("Image generated")
+            setPrompt('')
+            setAspectRatio('1:1')
+            setImageSize('1K')
+            onOpenChange(false)
+        },
+        onError: (error) => {
+            toast.error(error.message)
+        },
+    })
+
+    const handleOpenChange = (nextOpen: boolean) => {
+        if (!nextOpen && !generateMutation.isPending) {
+            setPrompt('')
+            setAspectRatio('1:1')
+            setImageSize('1K')
+        }
+
+        onOpenChange(nextOpen)
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={handleOpenChange}>
+            <DialogContent className="sm:max-w-[560px]">
+                <form
+                    className="space-y-5"
+                    onSubmit={(event) => {
+                        event.preventDefault()
+                        if (trimmedPrompt.length >= 10) {
+                            generateMutation.mutate()
+                        }
+                    }}
+                >
+                    <DialogHeader>
+                        <DialogTitle>Generate Image</DialogTitle>
+                        <DialogDescription>
+                            Create an image with Gemini 3.1 Flash Image and save it to this media library.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="ai-image-prompt">Prompt</Label>
+                        <Textarea
+                            id="ai-image-prompt"
+                            value={prompt}
+                            onChange={(event) => setPrompt(event.target.value)}
+                            placeholder="A warm, modern bakery storefront with fresh pastries in the window"
+                            className="min-h-32 rounded-xl bg-secondary"
+                            disabled={generateMutation.isPending}
+                        />
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <Label>Aspect ratio</Label>
+                            <Select
+                                value={aspectRatio}
+                                onValueChange={(value) => setAspectRatio(value as GeneratedImageAspectRatio)}
+                                disabled={generateMutation.isPending}
+                            >
+                                <SelectTrigger className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {ASPECT_RATIO_OPTIONS.map((option) => (
+                                        <SelectItem key={option.value} value={option.value}>
+                                            {option.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label>Image size</Label>
+                            <Select
+                                value={imageSize}
+                                onValueChange={(value) => setImageSize(value as GeneratedImageSize)}
+                                disabled={generateMutation.isPending}
+                            >
+                                <SelectTrigger className="w-full">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {IMAGE_SIZE_OPTIONS.map((option) => (
+                                        <SelectItem key={option.value} value={option.value}>
+                                            {option.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="secondary" disabled={generateMutation.isPending}>
+                                Cancel
+                            </Button>
+                        </DialogClose>
+                        <Button type="submit" disabled={trimmedPrompt.length < 10 || generateMutation.isPending}>
+                            {generateMutation.isPending ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    Generating
+                                </>
+                            ) : (
+                                <>
+                                    <Sparkles className="h-4 w-4" />
+                                    Generate
+                                </>
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    )
 }
 
 function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
