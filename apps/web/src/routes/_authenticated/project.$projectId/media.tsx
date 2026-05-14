@@ -91,7 +91,7 @@ function RouteComponent() {
     return (
         <SiteWrapper title="Media Library">
             <div className="min-h-screen p-8 w-full">
-                <div className="max-w-[1200px] mx-auto space-y-8">
+                <div className="max-w-[1800px] mx-auto space-y-8">
 
                     {/* --- Header Section --- */}
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -141,47 +141,17 @@ function RouteComponent() {
                         </div>
                     )}
 
-                    {/* --- The Grid --- */}
+                    {/* --- The Masonry Board --- */}
                     {!isLoading && (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
+                        <div className="space-y-4">
+                            <h2 className="text-lg font-semibold tracking-tight">Latest creations</h2>
 
-                            {/* Find Media Placeholder */}
-                            <button
-                                onClick={() => setIsFindMediaOpen(true)}
-                                className="group flex flex-col items-center justify-center aspect-square rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                                <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border shadow-sm">
-                                    <ImagePlus className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
-                                </div>
-                                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Find Media</span>
-                            </button>
-
-                            {/* Generate Placeholder */}
-                            <button
-                                onClick={() => setIsGenerateOpen(true)}
-                                className="group flex flex-col items-center justify-center aspect-square rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                                <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border shadow-sm">
-                                    <Sparkles className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
-                                </div>
-                                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Generate Image</span>
-                            </button>
-
-                            {/* Upload Placeholder */}
-                            <button
-                                onClick={() => setIsUploadOpen(true)}
-                                className="group flex flex-col items-center justify-center aspect-square rounded-xl border border-dashed hover:border-primary/50 hover:bg-muted/40 transition-all cursor-pointer bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            >
-                                <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border shadow-sm">
-                                    <Upload className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
-                                </div>
-                                <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Upload New</span>
-                            </button>
-
-                            {/* Media Items */}
-                            {filteredMedia.map((item) => (
-                                <MediaCard key={item.id} item={item} projectId={projectId as ProjectId} />
-                            ))}
+                            <div className="[column-gap:1rem] [column-width:11rem] sm:[column-gap:1.25rem] sm:[column-width:14rem] lg:[column-gap:1.5rem] lg:[column-width:16rem] 2xl:[column-width:18rem]">
+                                {/* Media Items */}
+                                {filteredMedia.map((item) => (
+                                    <MediaCard key={item.id} item={item} projectId={projectId as ProjectId} />
+                                ))}
+                            </div>
                         </div>
                     )}
 
@@ -231,12 +201,16 @@ interface MediaItem {
 // --- Component: Media Card ---
 function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId }) {
     const [deleteOpen, setDeleteOpen] = useState(false)
+    const hasImageDimensions = item.type === 'image' && item.width !== null && item.height !== null
+    const placeholderStyle = hasImageDimensions
+        ? { aspectRatio: `${item.width} / ${item.height}` }
+        : undefined
 
     // Fetch signed URL for viewing (using preview preset for grid)
     const { data: viewUrlData } = useMediaUrl({
         projectId,
         mediaId: item.id,
-        options: { width: 300, resizeType: 'fit' },
+        options: { width: 640, resizeType: 'fit' },
     })
 
     const handleCopyLink = async () => {
@@ -297,55 +271,57 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
 
     return (
         <>
-            <div className="group flex flex-col gap-2">
-                {/* 1. Thumbnail Area */}
-                <div className="relative aspect-square bg-background rounded-xl overflow-hidden border group-hover:border-foreground/20 transition-all duration-300">
-
-                    {/* Visual Content */}
-                    <div className="w-full h-full bg-muted/5 flex items-center justify-center relative">
-                        {item.type === 'image' ? (
+            <div className="group relative mb-4 w-full break-inside-avoid overflow-hidden rounded-xl bg-background shadow-sm ring-1 ring-border/80 transition-shadow duration-300 hover:shadow-md sm:mb-5 lg:mb-6">
+                {item.type === 'image' ? (
+                    <div className="relative w-full overflow-hidden bg-muted/30">
+                        {viewUrlData?.url ? (
                             <img
-                                src={viewUrlData?.url}
+                                src={viewUrlData.url}
                                 alt={item.originalFilename}
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                width={item.width ?? undefined}
+                                height={item.height ?? undefined}
+                                loading="lazy"
+                                decoding="async"
+                                className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"
                                 onError={(e) => {
                                     // Hide broken images
                                     e.currentTarget.style.display = 'none'
                                 }}
                             />
                         ) : (
-                            <div className="flex flex-col items-center gap-2">
-                                <div className="p-3 bg-background rounded-xl border shadow-sm">
-                                    <FileIcon />
-                                </div>
-                                <Badge variant="secondary" className="uppercase text-[10px] font-mono">
-                                    {item.originalFilename.split('.').pop()}
-                                </Badge>
-                            </div>
+                            <div
+                                className="min-h-40 w-full animate-pulse bg-muted"
+                                style={placeholderStyle}
+                            />
                         )}
                     </div>
+                ) : (
+                    <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 bg-muted/40">
+                        <div className="rounded-xl border bg-background p-3 shadow-sm">
+                            <FileIcon />
+                        </div>
+                        <Badge variant="secondary" className="font-mono text-[10px] uppercase">
+                            {item.originalFilename.split('.').pop()}
+                        </Badge>
+                    </div>
+                )}
 
-                    {/* Overlay on Hover */}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/[0.02] transition-colors pointer-events-none" />
-                </div>
-
-                {/* 2. Footer Area (Info + Actions) */}
-                <div className="flex items-center justify-between pl-1">
-                    <div className="flex flex-col min-w-0 gap-0.5">
-                        <h3 className="font-medium text-sm leading-none truncate pr-2 text-foreground" title={item.originalFilename}>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+                    <div className="min-w-0 space-y-1">
+                        <h3 className="truncate text-sm font-medium leading-none text-white" title={item.originalFilename}>
                             {item.originalFilename}
                         </h3>
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground truncate font-mono">
-                                {formatSize(item.size)}
-                            </span>
-                        </div>
+                        <p className="truncate font-mono text-xs text-white/75">
+                            {formatSize(item.size)}
+                        </p>
                     </div>
+                </div>
 
-                    {/* Dropdown Menu */}
+                {/* Dropdown Menu */}
+                <div className="absolute right-2 top-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 text-muted-foreground hover:text-foreground">
+                            <Button variant="secondary" size="icon" className="h-8 w-8 bg-background/90 text-foreground shadow-sm backdrop-blur hover:bg-background">
                                 <MoreHorizontal className="h-4 w-4" />
                             </Button>
                         </DropdownMenuTrigger>
