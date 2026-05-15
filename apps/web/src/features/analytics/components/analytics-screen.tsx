@@ -20,9 +20,9 @@ import {
 } from "@thesvg/react"
 import type { SvgIconProps } from "@thesvg/react"
 import { useQuery } from "@tanstack/react-query"
-import { MousePointer2 } from "lucide-react"
+import { Loader2, MousePointer2 } from "lucide-react"
 import type { ForwardRefExoticComponent, RefAttributes } from "react"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { USE_MOCK_ANALYTICS_DATA, ranges } from "@f/analytics/lib/constants"
 import type { RangeValue } from "@f/analytics/lib/constants"
@@ -50,7 +50,12 @@ import { TrafficBreakdown } from "./traffic-breakdown"
 export function AnalyticsScreen() {
   const { projectId } = useProject()
   const [timeRange, setTimeRange] = useState<RangeValue>("30d")
+  const [pendingTimeRange, setPendingTimeRange] = useState<RangeValue | null>(null)
+  const [showPendingSpinner, setShowPendingSpinner] = useState(false)
+  const [displayAnalyticsData, setDisplayAnalyticsData] = useState<AnalyticsDashboardData | undefined>()
   const selectedRange = getRange(timeRange)
+  const queryTimeRange = pendingTimeRange ?? timeRange
+  const queryRange = getRange(queryTimeRange)
 
   const { from, to } = useMemo(() => {
     const endDate = new Date()
@@ -63,9 +68,20 @@ export function AnalyticsScreen() {
     }
   }, [selectedRange.days])
 
-  const { data, isLoading } = useQuery(
+  const { from: queryFrom, to: queryTo } = useMemo(() => {
+    const endDate = new Date()
+    const startDate = new Date(endDate)
+    startDate.setDate(endDate.getDate() - queryRange.days)
+
+    return {
+      from: startDate.toISOString(),
+      to: endDate.toISOString(),
+    }
+  }, [queryRange.days])
+
+  const { data, isFetching, isLoading } = useQuery(
     orpc.analytics.getDashboardStats.queryOptions({
-      input: { projectId, from, to },
+      input: { projectId, from: queryFrom, to: queryTo },
     }),
   )
   const mockAnalyticsData = useMemo(
@@ -73,7 +89,52 @@ export function AnalyticsScreen() {
     [from, to],
   )
   const analyticsData: AnalyticsDashboardData | typeof data =
-    USE_MOCK_ANALYTICS_DATA ? mockAnalyticsData : data
+    USE_MOCK_ANALYTICS_DATA ? mockAnalyticsData : displayAnalyticsData
+
+  useEffect(() => {
+    if (USE_MOCK_ANALYTICS_DATA) return
+    setDisplayAnalyticsData(undefined)
+    setPendingTimeRange(null)
+  }, [projectId])
+
+  useEffect(() => {
+    setShowPendingSpinner(false)
+
+    if (!pendingTimeRange) return
+
+    const timeoutId = window.setTimeout(() => {
+      setShowPendingSpinner(true)
+    }, 400)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [pendingTimeRange])
+
+  useEffect(() => {
+    if (USE_MOCK_ANALYTICS_DATA || !data || isFetching) return
+
+    setDisplayAnalyticsData(data)
+
+    if (pendingTimeRange === queryTimeRange) {
+      setTimeRange(queryTimeRange)
+      setPendingTimeRange(null)
+    }
+  }, [data, isFetching, pendingTimeRange, queryTimeRange])
+
+  function handleTimeRangeChange(value: string) {
+    const nextRange = value as RangeValue
+
+    if (nextRange === timeRange) {
+      setPendingTimeRange(null)
+      return
+    }
+
+    if (USE_MOCK_ANALYTICS_DATA) {
+      setTimeRange(nextRange)
+      return
+    }
+
+    setPendingTimeRange(nextRange)
+  }
 
   const trafficData = useMemo(() => {
     const trafficDataMap = new Map(
@@ -133,7 +194,7 @@ export function AnalyticsScreen() {
     })
   }, [analyticsData?.traffic, from, selectedRange.bucketHours, timeRange, to])
 
-  if (isLoading && !USE_MOCK_ANALYTICS_DATA) {
+  if (!analyticsData && isLoading && !USE_MOCK_ANALYTICS_DATA) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
         <Loader message="Loading analytics..." />
@@ -216,8 +277,8 @@ export function AnalyticsScreen() {
             Explore how your product is performing.
           </Text>
           <Tabs
-            value={timeRange}
-            onValueChange={(v) => setTimeRange(v as RangeValue)}
+            value={pendingTimeRange ?? timeRange}
+            onValueChange={handleTimeRangeChange}
             className="shrink-0"
           >
             <TabsList className="h-8">
@@ -227,7 +288,12 @@ export function AnalyticsScreen() {
                   value={range.value}
                   className="px-3 py-1 text-xs"
                 >
-                  {range.label}
+                  <span className="flex items-center gap-1.5">
+                    {showPendingSpinner && pendingTimeRange === range.value && (
+                      <Loader2 className="size-3 animate-spin" />
+                    )}
+                    <span>{range.label}</span>
+                  </span>
                 </TabsTrigger>
               ))}
             </TabsList>
