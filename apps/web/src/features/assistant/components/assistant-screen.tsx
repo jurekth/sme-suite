@@ -2,7 +2,16 @@ import type { AssistantStreamEvent } from "@sme-suite/api/routers/assistant";
 import type { AssistantMessageId, AssistantThreadId, ProjectId } from "@sme-suite/domain";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, Check, Copy, Plus, ThumbsDown, ThumbsUp } from "lucide-react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEventHandler,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
@@ -83,8 +92,9 @@ function AssistantMarkdown({ children, isStreaming }: { children: string; isStre
   return (
     <div
       className={cn(
+        "break-words text-[15px] leading-7 text-[#0d0d0d]",
         isStreaming &&
-          "[&>:last-child:after]:ml-1 [&>:last-child:after]:inline-block [&>:last-child:after]:h-4 [&>:last-child:after]:w-[2px] [&>:last-child:after]:animate-pulse [&>:last-child:after]:rounded-full [&>:last-child:after]:bg-neutral-400 [&>:last-child:after]:align-[-2px] [&>:last-child:after]:content-['']",
+          "[&>:last-child:after]:ml-1 [&>:last-child:after]:inline-block [&>:last-child:after]:h-4 [&>:last-child:after]:w-[2px] [&>:last-child:after]:animate-pulse [&>:last-child:after]:rounded-full [&>:last-child:after]:bg-[#9b9b9b] [&>:last-child:after]:align-[-2px] [&>:last-child:after]:content-['']",
       )}
     >
       <ReactMarkdown
@@ -99,8 +109,13 @@ function AssistantMarkdown({ children, isStreaming }: { children: string; isStre
               {children}
             </a>
           ),
+          pre: ({ children }) => (
+            <pre className="mb-3 overflow-x-auto rounded-2xl bg-[#f4f4f4] p-4 text-sm leading-6 last:mb-0">
+              {children}
+            </pre>
+          ),
           code: ({ children }) => (
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
+            <code className="rounded bg-[#f4f4f4] px-1.5 py-0.5 font-mono text-[0.9em]">
               {children}
             </code>
           ),
@@ -114,7 +129,7 @@ function AssistantMarkdown({ children, isStreaming }: { children: string; isStre
 
 function ThinkingIndicator() {
   return (
-    <div className="flex items-center gap-2 text-muted-foreground" role="status" aria-live="polite">
+    <div className="flex items-center gap-2 text-[15px] text-[#5d5d5d]" role="status" aria-live="polite">
       <span>Thinking</span>
       <span className="flex items-center gap-1" aria-hidden="true">
         <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-160ms]" />
@@ -125,29 +140,167 @@ function ThinkingIndicator() {
   );
 }
 
+function AssistantActionButton({
+  label,
+  active,
+  onClick,
+  children,
+}: {
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "flex size-8 items-center justify-center rounded-md text-[#5d5d5d] transition-colors hover:bg-[#0d0d0d]/5 hover:text-[#0d0d0d]",
+        active && "bg-[#0d0d0d]/5 text-[#0d0d0d]",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
 function MessageBubble({ message, isStreaming }: { message: AssistantMessage; isStreaming?: boolean }) {
   const isUser = message.role === "user";
+  const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState<"positive" | "negative" | null>(null);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeoutId = window.setTimeout(() => setCopied(false), 1400);
+    return () => window.clearTimeout(timeoutId);
+  }, [copied]);
+
+  async function copyMessage() {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopied(true);
+    } catch {
+      toast.error("Could not copy response");
+    }
+  }
 
   return (
-    <div className={cn("flex w-full", isUser ? "justify-end" : "justify-start")}>
-      <div
-        className={cn(
-          "max-w-[min(720px,85%)] text-sm leading-6",
-          isUser
-            ? "rounded-lg bg-primary px-4 py-3 text-primary-foreground"
-            : "px-1 py-1 text-card-foreground",
-        )}
-      >
-        {isUser ? (
+    <div className={cn("mx-auto flex w-full max-w-3xl", isUser ? "justify-end" : "justify-start")}>
+      {isUser ? (
+        <div className="max-w-[80%] rounded-3xl bg-[#f4f4f4] px-5 py-2.5 text-[15px] leading-7 text-[#0d0d0d] break-words">
           <p className="whitespace-pre-wrap">{message.content}</p>
-        ) : message.content ? (
-          <AssistantMarkdown isStreaming={isStreaming}>{message.content}</AssistantMarkdown>
-        ) : (
-          isStreaming ? <ThinkingIndicator /> : <div className="text-muted-foreground">No response</div>
-        )}
-        {message.finishReason === "aborted" && (
-          <p className="mt-2 text-xs text-muted-foreground">Stopped</p>
-        )}
+        </div>
+      ) : (
+        <div className="group flex w-full flex-col items-start">
+          <div className="w-full px-0.5">
+            {message.content ? (
+              <AssistantMarkdown isStreaming={isStreaming}>{message.content}</AssistantMarkdown>
+            ) : (
+              isStreaming ? <ThinkingIndicator /> : <div className="text-[15px] text-[#5d5d5d]">No response</div>
+            )}
+            {message.finishReason === "aborted" && (
+              <p className="mt-2 text-xs text-[#5d5d5d]">Stopped</p>
+            )}
+          </div>
+          {message.content && !isStreaming && (
+            <div className="-ml-2 flex h-9 items-center gap-0.5 pt-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <AssistantActionButton label={copied ? "Copied" : "Copy"} active={copied} onClick={() => void copyMessage()}>
+                {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              </AssistantActionButton>
+              <AssistantActionButton
+                label="Good response"
+                active={feedback === "positive"}
+                onClick={() => setFeedback((current) => current === "positive" ? null : "positive")}
+              >
+                <ThumbsUp className="size-4" />
+              </AssistantActionButton>
+              <AssistantActionButton
+                label="Bad response"
+                active={feedback === "negative"}
+                onClick={() => setFeedback((current) => current === "negative" ? null : "negative")}
+              >
+                <ThumbsDown className="size-4" />
+              </AssistantActionButton>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AssistantComposer({
+  input,
+  remainingChars,
+  isStreaming,
+  inputRef,
+  onInputChange,
+  onKeyDown,
+  onSend,
+  onStop,
+  onNewChat,
+}: {
+  input: string;
+  remainingChars: number;
+  isStreaming: boolean;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  onInputChange: (value: string) => void;
+  onKeyDown: KeyboardEventHandler<HTMLTextAreaElement>;
+  onSend: () => void;
+  onStop: () => void;
+  onNewChat: () => void;
+}) {
+  const canSend = input.trim().length > 0 && !isStreaming;
+
+  return (
+    <div className="group/composer flex w-full flex-col rounded-[28px] border border-[#e5e5e5] bg-white px-2 py-2 shadow-[0_2px_6px_-2px_rgba(0,0,0,0.05)] focus-within:border-[#d0d0d0]">
+      <Textarea
+        ref={inputRef}
+        autoResize
+        value={input}
+        onChange={(event) => onInputChange(event.target.value)}
+        onKeyDown={onKeyDown}
+        placeholder="Ask anything"
+        rows={1}
+        className="max-h-48 min-h-9 resize-none rounded-none bg-transparent px-3 pb-1 pt-2 text-base leading-6 text-[#0d0d0d] placeholder:text-[#8e8e8e] focus-visible:ring-0"
+        disabled={isStreaming}
+      />
+
+      <div className="flex items-center justify-between gap-2 px-1 pt-1">
+        <button
+          type="button"
+          onClick={onNewChat}
+          disabled={isStreaming}
+          aria-label="New chat"
+          title="New chat"
+          className="flex size-9 items-center justify-center rounded-full text-[#5d5d5d] transition-colors hover:bg-[#0d0d0d]/5 hover:text-[#0d0d0d] disabled:pointer-events-none disabled:opacity-40"
+        >
+          <Plus className="size-[18px]" />
+        </button>
+
+        <div className="flex items-center gap-2">
+          <span className={cn("hidden text-xs sm:inline", remainingChars < 0 ? "text-destructive" : "text-[#8e8e8e]")}>
+            {remainingChars.toLocaleString()}
+          </span>
+          <button
+            type="button"
+            onClick={isStreaming ? onStop : onSend}
+            disabled={!isStreaming && !canSend}
+            aria-label={isStreaming ? "Stop response" : "Send message"}
+            title={isStreaming ? "Stop response" : "Send message"}
+            className="flex size-9 items-center justify-center rounded-full bg-[#0d0d0d] text-white transition-opacity disabled:opacity-30"
+          >
+            {isStreaming ? (
+              <span className="size-2.5 rounded-[2px] bg-current" />
+            ) : (
+              <ArrowUp className="size-5" />
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -167,15 +320,15 @@ function ThreadButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "block w-full rounded-[14px] border px-3 py-3 text-left transition-colors",
+        "block w-full rounded-2xl px-3 py-3 text-left transition-colors",
         active
-          ? "border-[#dbe7ff] bg-[#f5f9ff] text-foreground"
-          : "border-transparent text-neutral-500 hover:border-[#eef0f3] hover:bg-[#f8f9fb] hover:text-foreground",
+          ? "bg-[#f4f4f4] text-[#0d0d0d]"
+          : "text-[#5d5d5d] hover:bg-[#0d0d0d]/5 hover:text-[#0d0d0d]",
       )}
     >
       <span className="block min-w-0">
         <span className="block truncate text-sm font-semibold">{thread.title}</span>
-        <span className="mt-1 block truncate text-xs text-neutral-500">{formatThreadTime(new Date(thread.updatedAt))}</span>
+        <span className="mt-1 block truncate text-xs text-[#8e8e8e]">{formatThreadTime(new Date(thread.updatedAt))}</span>
       </span>
     </button>
   );
@@ -520,36 +673,69 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
     abortControllerRef.current?.abort();
   }
 
-  function handleInputKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+  const handleInputKeyDown: KeyboardEventHandler<HTMLTextAreaElement> = (event) => {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
     event.preventDefault();
     void sendMessage();
+  };
+
+  function startNewChat() {
+    if (isStreaming) return;
+    finishActiveStreamAnimation();
+    didAutoSelectThreadRef.current = true;
+    setActiveThreadId(null);
+    setMessages([]);
+    setStreamError(null);
+  }
+
+  function renderComposerSurface({ showDisclaimer = true }: { showDisclaimer?: boolean } = {}) {
+    return (
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
+        {streamError && (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+            {streamError}
+          </div>
+        )}
+        <AssistantComposer
+          input={input}
+          remainingChars={remainingChars}
+          isStreaming={isStreaming}
+          inputRef={inputRef}
+          onInputChange={setInput}
+          onKeyDown={handleInputKeyDown}
+          onSend={() => void sendMessage()}
+          onStop={stopStreaming}
+          onNewChat={startNewChat}
+        />
+        {showDisclaimer && (
+          <p className="text-center text-xs text-[#5d5d5d]">
+            Assistant can make mistakes. Check important info.
+          </p>
+        )}
+      </div>
+    );
   }
 
   const threadCountLabel = threads.length === 1 ? "1 chat" : `${threads.length} chats`;
+  const isThreadLoading = Boolean(activeThreadId && threadQuery.isLoading);
+  const showEmptyState = !isThreadLoading && messages.length === 0;
 
   return (
-    <div className="flex h-full gap-6"
-    >
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-[#eef0f3] px-3 py-2 md:hidden">
+    <div className="flex h-full bg-white text-[#0d0d0d]">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white">
+        <div className="flex items-center gap-2 border-b border-[#ededed] bg-white px-3 py-2 md:hidden">
           <Button
             type="button"
             variant="secondary"
             size="sm"
-            onClick={() => {
-              finishActiveStreamAnimation();
-              didAutoSelectThreadRef.current = true;
-              setActiveThreadId(null);
-              setMessages([]);
-              setStreamError(null);
-            }}
+            onClick={startNewChat}
             disabled={isStreaming}
+            className="rounded-full"
           >
             New
           </Button>
           <select
-            className="min-w-0 flex-1 rounded-[12px] border border-[#eef0f3] bg-white px-2 py-2 text-sm text-neutral-700"
+            className="min-w-0 flex-1 rounded-2xl border border-[#e5e5e5] bg-white px-3 py-2 text-sm text-[#5d5d5d]"
             value={activeThreadId ?? ""}
             onChange={(event) => {
               finishActiveStreamAnimation();
@@ -568,15 +754,18 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           </select>
         </div>
 
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 py-6">
-            {threadQuery.isLoading && activeThreadId ? (
-              <div className="flex items-center justify-center py-16 text-neutral-500">
+        <ScrollArea className="min-h-0 flex-1" viewportClassName="flex flex-col">
+          <div className={cn("flex w-full flex-1 flex-col px-4", showEmptyState ? "justify-center py-10" : "gap-8 pb-8 pt-16")}>
+            {isThreadLoading ? (
+              <div className="flex flex-1 items-center justify-center py-16 text-[#5d5d5d]">
                 Loading
               </div>
-            ) : messages.length === 0 ? (
-              <div className="flex min-h-[45vh] flex-col items-center justify-center text-center">
-                <h2 className="text-lg font-semibold text-neutral-800">Assistant</h2>
+            ) : showEmptyState ? (
+              <div className="mx-auto flex w-full max-w-3xl flex-col items-stretch gap-6">
+                <h1 className="text-center text-2xl font-medium text-[#0d0d0d] sm:text-3xl">
+                  Where should we begin?
+                </h1>
+                {renderComposerSurface({ showDisclaimer: false })}
               </div>
             ) : (
               messages.map((message) => (
@@ -591,62 +780,27 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           </div>
         </ScrollArea>
 
-        <div className="p-3">
-          <div className="mx-auto flex max-w-4xl flex-col gap-2">
-            {streamError && (
-              <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-                {streamError}
-              </div>
-            )}
-            <div className="flex items-end gap-2">
-              <Textarea
-                ref={inputRef}
-                autoResize
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                onKeyDown={handleInputKeyDown}
-                placeholder="Ask about this project"
-                rows={1}
-                className="max-h-48 min-h-12 leading-5"
-                disabled={isStreaming}
-              />
-              {isStreaming ? (
-                <Button type="button" variant="secondary" onClick={stopStreaming}>
-                  Stop
-                </Button>
-              ) : (
-                <Button type="button" onClick={() => void sendMessage()} disabled={!input.trim()}>
-                  Send
-                </Button>
-              )}
-            </div>
-            <div className={cn("text-right text-xs", remainingChars < 0 ? "text-destructive" : "text-muted-foreground")}>
-              {remainingChars.toLocaleString()}
-            </div>
+        {!showEmptyState && (
+          <div className="bg-white px-3 pb-3 pt-2">
+            {renderComposerSurface()}
           </div>
-        </div>
+        )}
       </main>
 
-      <aside className="hidden min-h-0 w-80 shrink-0 md:flex">
-        <section className="flex min-h-0 w-full flex-col rounded-[18px] border border-[#eef0f3] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.03)]">
+      <aside className="hidden min-h-0 w-80 shrink-0 border-l border-[#ededed] bg-white p-3 md:flex">
+        <section className="flex min-h-0 w-full flex-col">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
-              <div className="text-sm font-semibold leading-5 text-neutral-800">Threads</div>
-              <div className="text-xs leading-5 text-neutral-500">{threadCountLabel}</div>
+              <div className="text-sm font-semibold leading-5 text-[#0d0d0d]">Threads</div>
+              <div className="text-xs leading-5 text-[#8e8e8e]">{threadCountLabel}</div>
             </div>
             <Button
               type="button"
               variant="secondary"
-              onClick={() => {
-                if (isStreaming) return;
-                finishActiveStreamAnimation();
-                didAutoSelectThreadRef.current = true;
-                setActiveThreadId(null);
-                setMessages([]);
-                setStreamError(null);
-              }}
+              onClick={startNewChat}
               disabled={isStreaming}
               title="New chat"
+              className="rounded-full"
             >
               New
             </Button>
@@ -654,9 +808,9 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           <ScrollArea className="min-h-0 flex-1">
             <div className="space-y-1 pr-2">
               {threadsQuery.isLoading ? (
-                <div className="rounded-[14px] px-3 py-3 text-sm text-neutral-500">Loading chats</div>
+                <div className="rounded-2xl px-3 py-3 text-sm text-[#5d5d5d]">Loading chats</div>
               ) : threads.length === 0 ? (
-                <div className="rounded-[14px] border border-dashed border-[#e5e7eb] px-3 py-4 text-sm text-neutral-500">
+                <div className="rounded-2xl border border-dashed border-[#e5e5e5] px-3 py-4 text-sm text-[#5d5d5d]">
                   No chats yet
                 </div>
               ) : (
