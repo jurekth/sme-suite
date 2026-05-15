@@ -87,6 +87,9 @@ export function formatSourceName(value: string) {
   if (normalized.includes("linkedin")) return "LinkedIn"
   if (normalized.includes("instagram")) return "Instagram"
   if (normalized.includes("duckduckgo")) return "DuckDuckGo"
+  if (normalized.includes("producthunt")) return "Product Hunt"
+  if (normalized.includes("indiehackers")) return "Indie Hackers"
+  if (normalized.includes("newsletter")) return "Newsletter"
 
   return formatTitleCase(value)
 }

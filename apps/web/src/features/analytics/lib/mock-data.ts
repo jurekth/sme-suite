@@ -12,53 +12,94 @@ interface WeightedSegment {
   weight: number
 }
 
+interface Campaign {
+  name: string
+  peakDay: number
+  width: number
+  lift: number
+  engagementLift: number
+  bounceDelta: number
+}
+
 const sourceMix: WeightedSegment[] = [
-  { name: "direct", weight: 0.2 },
-  { name: "google", weight: 0.18 },
-  { name: "chatgpt", weight: 0.13 },
-  { name: "reddit", weight: 0.105 },
-  { name: "bing", weight: 0.09 },
-  { name: "youtube", weight: 0.074 },
-  { name: "facebook", weight: 0.061 },
-  { name: "linkedin", weight: 0.048 },
-  { name: "instagram", weight: 0.037 },
-  { name: "duckduckgo", weight: 0.029 },
-  { name: "newsletter", weight: 0.021 },
-  { name: "yelp", weight: 0.014 },
-  { name: "nextdoor", weight: 0.009 },
-  { name: "referral", weight: 0.006 },
+  { name: "google", weight: 0.3 },
+  { name: "direct", weight: 0.17 },
+  { name: "linkedin", weight: 0.12 },
+  { name: "chatgpt", weight: 0.09 },
+  { name: "reddit", weight: 0.075 },
+  { name: "newsletter", weight: 0.065 },
+  { name: "youtube", weight: 0.05 },
+  { name: "bing", weight: 0.045 },
+  { name: "instagram", weight: 0.032 },
+  { name: "facebook", weight: 0.026 },
+  { name: "duckduckgo", weight: 0.018 },
+  { name: "referral", weight: 0.014 },
+  { name: "producthunt", weight: 0.01 },
+  { name: "indiehackers", weight: 0.005 },
 ]
 
 const deviceMix: WeightedSegment[] = [
-  { name: "mobile", weight: 0.615 },
-  { name: "desktop", weight: 0.323 },
-  { name: "tablet", weight: 0.062 },
+  { name: "desktop", weight: 0.56 },
+  { name: "mobile", weight: 0.37 },
+  { name: "tablet", weight: 0.07 },
 ]
 
 const pageMix: WeightedSegment[] = [
-  { name: "/", weight: 0.39 },
-  { name: "/pricing", weight: 0.16 },
-  { name: "/services", weight: 0.13 },
-  { name: "/booking", weight: 0.095 },
-  { name: "/gallery", weight: 0.076 },
-  { name: "/about", weight: 0.062 },
-  { name: "/contact", weight: 0.052 },
-  { name: "/blog/how-to-choose-a-local-service", weight: 0.035 },
+  { name: "/", weight: 0.29 },
+  { name: "/features", weight: 0.17 },
+  { name: "/pricing", weight: 0.145 },
+  { name: "/demo", weight: 0.115 },
+  { name: "/templates", weight: 0.085 },
+  { name: "/blog/launching-a-small-business-website", weight: 0.062 },
+  { name: "/customers", weight: 0.052 },
+  { name: "/docs/getting-started", weight: 0.04 },
+  { name: "/about", weight: 0.025 },
+  { name: "/contact", weight: 0.016 },
 ]
 
 const countryMix: WeightedSegment[] = [
-  { name: "US", weight: 0.58 },
-  { name: "GB", weight: 0.14 },
-  { name: "CA", weight: 0.105 },
-  { name: "DE", weight: 0.066 },
-  { name: "AU", weight: 0.044 },
-  { name: "NL", weight: 0.027 },
-  { name: "FR", weight: 0.021 },
-  { name: "ES", weight: 0.017 },
+  { name: "US", weight: 0.47 },
+  { name: "GB", weight: 0.13 },
+  { name: "CA", weight: 0.095 },
+  { name: "DE", weight: 0.082 },
+  { name: "AU", weight: 0.055 },
+  { name: "IN", weight: 0.052 },
+  { name: "NL", weight: 0.031 },
+  { name: "FR", weight: 0.029 },
+  { name: "ES", weight: 0.022 },
+  { name: "SE", weight: 0.014 },
 ]
 
-const hourlyPattern = [0.48, 0.82, 1.33, 1.14]
-const weekdayPattern = [0.72, 0.98, 1.06, 1.1, 1.12, 0.97, 0.84]
+const campaigns: Campaign[] = [
+  {
+    name: "Founder community launch",
+    peakDay: 108,
+    width: 5.5,
+    lift: 0.36,
+    engagementLift: 0.08,
+    bounceDelta: -0.012,
+  },
+  {
+    name: "Paid search experiment",
+    peakDay: 139,
+    width: 7,
+    lift: 0.24,
+    engagementLift: -0.02,
+    bounceDelta: 0.022,
+  },
+  {
+    name: "Product update campaign",
+    peakDay: 167,
+    width: 6.5,
+    lift: 0.47,
+    engagementLift: 0.12,
+    bounceDelta: -0.026,
+  },
+]
+
+const bucketShare = [0.08, 0.24, 0.39, 0.29]
+const weekdayPattern = [0.66, 1.07, 1.16, 1.18, 1.12, 0.96, 0.7]
+const millisecondsPerDay = 24 * 60 * 60 * 1000
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value))
@@ -83,22 +124,52 @@ function allocateByWeight(total: number, segments: WeightedSegment[]) {
   })
 }
 
-function getSeasonality(date: Date) {
-  const dayOfYear = Math.floor(
-    (date.getTime() - new Date(Date.UTC(date.getUTCFullYear(), 0, 0)).getTime()) /
-      86400000,
-  )
+function seededUnit(seed: number) {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453
+  return x - Math.floor(x)
+}
 
-  return 1 + Math.sin((dayOfYear / 365) * Math.PI * 2 - 0.75) * 0.07
+function daysBetween(start: Date, end: Date) {
+  return (end.getTime() - start.getTime()) / millisecondsPerDay
+}
+
+function getProductGrowth(daysSinceLaunch: number) {
+  if (daysSinceLaunch < 0) return 0
+
+  const earlyAudience = 7 + Math.min(daysSinceLaunch, 90) * 0.42
+  const recentProgress = clamp((daysSinceLaunch - 90) / 92, 0, 1)
+  const organicSearchRamp = 42 / (1 + Math.exp(-10 * (recentProgress - 0.58)))
+  const recentGrowth = 150 * Math.pow(recentProgress, 1.38)
+
+  return earlyAudience + recentGrowth + organicSearchRamp
+}
+
+function getCampaignEffect(daysSinceLaunch: number) {
+  return campaigns.reduce(
+    (effect, campaign) => {
+      const intensity = Math.exp(
+        -Math.pow((daysSinceLaunch - campaign.peakDay) / campaign.width, 2),
+      )
+
+      return {
+        lift: effect.lift + campaign.lift * intensity,
+        engagementLift: effect.engagementLift + campaign.engagementLift * intensity,
+        bounceDelta: effect.bounceDelta + campaign.bounceDelta * intensity,
+      }
+    },
+    { lift: 0, engagementLift: 0, bounceDelta: 0 },
+  )
 }
 
 function getActivitySlots(totalSessions: number) {
   const weights = Array.from({ length: 96 }, (_, slot) => {
     const hour = slot / 4
-    const morningPeak = Math.exp(-Math.pow((hour - 10.6) / 3.2, 2)) * 0.95
-    const eveningPeak = Math.exp(-Math.pow((hour - 18.8) / 3.8, 2)) * 0.75
-    const overnight = hour < 5 ? 0.12 : 0
-    return 0.12 + morningPeak + eveningPeak + overnight
+    const morningResearch = Math.exp(-Math.pow((hour - 10.2) / 3.3, 2)) * 0.85
+    const afternoonEvaluation = Math.exp(-Math.pow((hour - 15.6) / 3.9, 2)) * 1.05
+    const eveningCatchup = Math.exp(-Math.pow((hour - 20.5) / 3.2, 2)) * 0.42
+    const overnight = hour < 5 ? 0.05 : 0
+
+    return 0.08 + morningResearch + afternoonEvaluation + eveningCatchup + overnight
   })
   const weightTotal = sum(weights)
 
@@ -116,63 +187,66 @@ export function createMockAnalyticsData(from: string, to: string): AnalyticsDash
     bounceRate: number
     avgDuration: number
   }> = []
-  let currentDate = floorToTrafficBucket(new Date(from), 6)
+  const startDate = new Date(from)
   const endDate = new Date(to)
-  const totalRangeMs = Math.max(endDate.getTime() - currentDate.getTime(), 1)
+  const launchDate = new Date(endDate)
+  launchDate.setUTCDate(endDate.getUTCDate() - 182)
+
+  let currentDate = floorToTrafficBucket(startDate, 6)
   let index = 0
 
   while (currentDate <= endDate && index < 1500) {
-    const progress = (currentDate.getTime() - new Date(from).getTime()) / totalRangeMs
+    const daysSinceLaunch = daysBetween(launchDate, currentDate)
     const weekday = currentDate.getUTCDay()
     const bucketOfDay = Math.floor(currentDate.getUTCHours() / 6)
-    const hourFactor = hourlyPattern[bucketOfDay] ?? 1
-    const weekdayFactor = weekdayPattern[weekday] ?? 1
-    const seasonality = getSeasonality(currentDate)
-    const trend = 0.86 + progress * 0.31
-    const campaignLift =
-      progress > 0.62 && progress < 0.74
-        ? 1 + Math.sin((progress - 0.62) * Math.PI * 8.3) * 0.1
-        : 1
-    const deterministicNoise =
-      1 + Math.sin(index * 1.71) * 0.035 + Math.sin(index * 0.33) * 0.055
-    const sessions = Math.max(
-      24,
-      Math.round(
-        1040 *
-          hourFactor *
-          weekdayFactor *
-          seasonality *
-          trend *
-          campaignLift *
-          deterministicNoise,
-      ),
+    const growth = getProductGrowth(daysSinceLaunch)
+    const campaign = getCampaignEffect(daysSinceLaunch)
+    const maturity = clamp(daysSinceLaunch / 182, 0, 1)
+    const weeklyFactor = weekdayPattern[weekday] ?? 1
+    const dailyNoise = 0.88 + seededUnit(Math.floor(daysSinceLaunch) + 11) * 0.24
+    const bucketNoise = 0.91 + seededUnit(index + 101) * 0.18
+    const midMonthVariation = 1 + Math.sin(daysSinceLaunch * 0.37) * 0.045
+    const dailyVisitors =
+      growth * weeklyFactor * (1 + campaign.lift) * dailyNoise * midMonthVariation
+    const visitors = Math.max(
+      daysSinceLaunch < 0 ? 0 : 1,
+      Math.round(dailyVisitors * (bucketShare[bucketOfDay] ?? 0.25) * bucketNoise),
     )
-    const visitorRatio = clamp(
-      0.705 + Math.sin(index * 0.19) * 0.024 - (bucketOfDay === 0 ? 0.018 : 0),
-      0.65,
-      0.76,
+    const pagesPerVisitor = clamp(
+      1.42 +
+        maturity * 0.24 +
+        campaign.engagementLift +
+        (bucketOfDay === 2 ? 0.11 : 0) +
+        (weekday === 0 || weekday === 6 ? -0.08 : 0) +
+        (seededUnit(index + 211) - 0.5) * 0.12,
+      1.22,
+      2.18,
     )
     const bounceRate = clamp(
-      0.415 +
-        (weekday === 0 || weekday === 6 ? 0.026 : -0.006) +
-        (bucketOfDay === 2 ? -0.018 : 0.006) +
-        Math.sin(index * 0.23) * 0.018,
-      0.33,
-      0.52,
+      0.56 -
+        maturity * 0.095 +
+        campaign.bounceDelta +
+        (weekday === 0 || weekday === 6 ? 0.035 : 0) +
+        (bucketOfDay === 0 ? 0.03 : 0) +
+        (seededUnit(index + 307) - 0.5) * 0.05,
+      0.39,
+      0.64,
     )
     const avgDuration = clamp(
-      222 +
+      82 +
+        maturity * 44 +
         (1 - bounceRate) * 58 +
+        campaign.engagementLift * 80 +
         (bucketOfDay === 2 ? 18 : 0) +
-        Math.sin(index * 0.17) * 15,
-      150,
-      360,
+        (seededUnit(index + 409) - 0.5) * 28,
+      58,
+      230,
     )
 
     rawTraffic.push({
       date: new Date(currentDate),
-      sessions,
-      visitors: Math.round(sessions * visitorRatio),
+      sessions: Math.max(visitors, Math.round(visitors * pagesPerVisitor)),
+      visitors,
       bounceRate,
       avgDuration,
     })
@@ -190,6 +264,7 @@ export function createMockAnalyticsData(from: string, to: string): AnalyticsDash
   }))
   const visitors = sum(traffic.map((point) => point.visitors))
   const pageviews = sum(traffic.map((point) => point.sessions))
+  const recentPageviews = sum(traffic.slice(-4).map((point) => point.sessions))
 
   return {
     kpi: {
@@ -197,12 +272,12 @@ export function createMockAnalyticsData(from: string, to: string): AnalyticsDash
       pageviews,
       bounceRate: average(traffic.map((point) => point.bounceRate)),
       avgDuration: average(traffic.map((point) => point.avgDuration)),
-      activeNow: Math.max(3, Math.round((pageviews / Math.max(traffic.length, 1)) * 0.018)),
+      activeNow: Math.max(2, Math.round(recentPageviews * 0.018)),
     },
     traffic,
     sources: allocateByWeight(pageviews, sourceMix),
     devices: allocateByWeight(pageviews, deviceMix),
-    pages: allocateByWeight(Math.round(pageviews * 1.34), pageMix),
+    pages: allocateByWeight(Math.round(pageviews * 1.08), pageMix),
     countries: allocateByWeight(visitors, countryMix),
     activity: getActivitySlots(pageviews),
   }
