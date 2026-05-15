@@ -196,9 +196,9 @@ export function TrafficBreakdown({
         </ol>
 
         {isScrolled && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[24px] bg-gradient-to-b from-white via-white/70 to-white/0" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[24px] bg-gradient-to-b from-white/85 via-white/55 to-white/0" />
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[35px] rounded-b-[17px] bg-gradient-to-b from-white/0 via-white/70 to-white" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[35px] rounded-b-[17px] bg-gradient-to-b from-white/0 via-white/55 to-white/85" />
       </div>
     </Surface>
   )
