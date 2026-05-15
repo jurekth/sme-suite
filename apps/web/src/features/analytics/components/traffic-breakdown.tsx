@@ -115,7 +115,7 @@ export function TrafficBreakdown({
   return (
     <Surface
       className={cn(
-        "relative h-[322px] w-[356px]  overflow-hidden p-4",
+        "relative flex h-[322px] w-[356px] flex-col overflow-hidden p-4",
         className,
       )}
       style={{
@@ -126,7 +126,7 @@ export function TrafficBreakdown({
       }}
       {...props}
     >
-      <div className="flex items-start justify-between mb-2">
+      <div className="mb-2 flex shrink-0 items-start justify-between">
         <Text variant="heading-sm">{heading}</Text>
         {shouldShowTabs && (
           <div className="flex items-center gap-[13px] text-[14px] leading-[17px]">
@@ -153,7 +153,7 @@ export function TrafficBreakdown({
         )}
       </div>
 
-      <ol className="overflow-y-auto overscroll-contain pb-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {rows.length ? rows.map((row) => {
           const barWidth = `${Math.max((row.value / maxValue) * 100, 6)}%`
 
