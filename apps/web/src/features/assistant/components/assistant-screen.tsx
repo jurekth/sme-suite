@@ -15,8 +15,10 @@ import {
 import ReactMarkdown from "react-markdown";
 
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
+import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { client, orpc, queryClient } from "@/utils/orpc";
@@ -92,16 +94,16 @@ function AssistantMarkdown({ children, isStreaming }: { children: string; isStre
   return (
     <div
       className={cn(
-        "break-words text-[15px] leading-7 text-[#0d0d0d]",
+        "break-words text-card-foreground",
         isStreaming &&
-          "[&>:last-child:after]:ml-1 [&>:last-child:after]:inline-block [&>:last-child:after]:h-4 [&>:last-child:after]:w-[2px] [&>:last-child:after]:animate-pulse [&>:last-child:after]:rounded-full [&>:last-child:after]:bg-[#9b9b9b] [&>:last-child:after]:align-[-2px] [&>:last-child:after]:content-['']",
+          "[&>:last-child:after]:ml-1 [&>:last-child:after]:inline-block [&>:last-child:after]:h-4 [&>:last-child:after]:w-[2px] [&>:last-child:after]:animate-pulse [&>:last-child:after]:rounded-full [&>:last-child:after]:bg-muted-foreground [&>:last-child:after]:align-[-2px] [&>:last-child:after]:content-['']",
       )}
     >
       <ReactMarkdown
         components={{
-          p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
-          ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>,
-          ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
+          p: ({ children }) => <Text variant="body-sm" className="mb-3 last:mb-0">{children}</Text>,
+          ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-5 text-sm leading-6 last:mb-0">{children}</ul>,
+          ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-5 text-sm leading-6 last:mb-0">{children}</ol>,
           li: ({ children }) => <li className="pl-1">{children}</li>,
           strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
           a: ({ children, href }) => (
@@ -110,12 +112,12 @@ function AssistantMarkdown({ children, isStreaming }: { children: string; isStre
             </a>
           ),
           pre: ({ children }) => (
-            <pre className="mb-3 overflow-x-auto rounded-2xl bg-[#f4f4f4] p-4 text-sm leading-6 last:mb-0">
+            <pre className="mb-3 overflow-x-auto rounded-xl bg-muted p-4 text-sm leading-6 last:mb-0">
               {children}
             </pre>
           ),
           code: ({ children }) => (
-            <code className="rounded bg-[#f4f4f4] px-1.5 py-0.5 font-mono text-[0.9em]">
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
               {children}
             </code>
           ),
@@ -129,12 +131,12 @@ function AssistantMarkdown({ children, isStreaming }: { children: string; isStre
 
 function ThinkingIndicator() {
   return (
-    <div className="flex items-center gap-2 text-[15px] text-[#5d5d5d]" role="status" aria-live="polite">
-      <span>Thinking</span>
+    <div className="flex items-center gap-2" role="status" aria-live="polite">
+      <Text variant="body-sm" className="text-muted-foreground">Thinking</Text>
       <span className="flex items-center gap-1" aria-hidden="true">
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-160ms]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-80ms]" />
-        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-160ms]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:-80ms]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground" />
       </span>
     </div>
   );
@@ -152,19 +154,21 @@ function AssistantActionButton({
   children: ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon-sm"
       aria-label={label}
       title={label}
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex size-8 items-center justify-center rounded-md text-[#5d5d5d] transition-colors hover:bg-[#0d0d0d]/5 hover:text-[#0d0d0d]",
-        active && "bg-[#0d0d0d]/5 text-[#0d0d0d]",
+        "rounded-xl text-muted-foreground hover:bg-layer-2 hover:text-foreground",
+        active && "bg-layer-2 text-foreground",
       )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -191,19 +195,19 @@ function MessageBubble({ message, isStreaming }: { message: AssistantMessage; is
   return (
     <div className={cn("mx-auto flex w-full max-w-3xl", isUser ? "justify-end" : "justify-start")}>
       {isUser ? (
-        <div className="max-w-[80%] rounded-3xl bg-[#f4f4f4] px-5 py-2.5 text-[15px] leading-7 text-[#0d0d0d] break-words">
-          <p className="whitespace-pre-wrap">{message.content}</p>
-        </div>
+        <Card className="max-w-[min(34rem,85%)] gap-0 rounded-[18px] border-[#eef0f3] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.02),0_8px_20px_rgba(15,23,42,0.02)]">
+          <Text variant="body-sm" className="break-words whitespace-pre-wrap">{message.content}</Text>
+        </Card>
       ) : (
         <div className="group flex w-full flex-col items-start">
           <div className="w-full px-0.5">
             {message.content ? (
               <AssistantMarkdown isStreaming={isStreaming}>{message.content}</AssistantMarkdown>
             ) : (
-              isStreaming ? <ThinkingIndicator /> : <div className="text-[15px] text-[#5d5d5d]">No response</div>
+              isStreaming ? <ThinkingIndicator /> : <Text variant="body-sm" className="text-muted-foreground">No response</Text>
             )}
             {message.finishReason === "aborted" && (
-              <p className="mt-2 text-xs text-[#5d5d5d]">Stopped</p>
+              <Text variant="body-xs" className="mt-2 text-muted-foreground">Stopped</Text>
             )}
           </div>
           {message.content && !isStreaming && (
@@ -257,52 +261,56 @@ function AssistantComposer({
   const canSend = input.trim().length > 0 && !isStreaming;
 
   return (
-    <div className="group/composer flex w-full flex-col rounded-[28px] border border-[#e5e5e5] bg-white px-2 py-2 shadow-[0_2px_6px_-2px_rgba(0,0,0,0.05)] focus-within:border-[#d0d0d0]">
+    <Card className="group/composer gap-2 rounded-[18px] border-[#eef0f3] bg-white p-2 focus-within:border-neutral-300">
       <Textarea
         ref={inputRef}
         autoResize
         value={input}
         onChange={(event) => onInputChange(event.target.value)}
         onKeyDown={onKeyDown}
-        placeholder="Ask anything"
+        placeholder="Ask about this project"
         rows={1}
-        className="max-h-48 min-h-9 resize-none rounded-none bg-transparent px-3 pb-1 pt-2 text-base leading-6 text-[#0d0d0d] placeholder:text-[#8e8e8e] focus-visible:ring-0"
+        className="max-h-48 min-h-10 resize-none rounded-xl bg-transparent px-3 py-2 text-sm leading-6 placeholder:text-neutral-500 focus-visible:ring-0"
         disabled={isStreaming}
       />
 
       <div className="flex items-center justify-between gap-2 px-1 pt-1">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={onNewChat}
           disabled={isStreaming}
           aria-label="New chat"
           title="New chat"
-          className="flex size-9 items-center justify-center rounded-full text-[#5d5d5d] transition-colors hover:bg-[#0d0d0d]/5 hover:text-[#0d0d0d] disabled:pointer-events-none disabled:opacity-40"
+          className="rounded-2xl text-muted-foreground"
         >
           <Plus className="size-[18px]" />
-        </button>
+        </Button>
 
         <div className="flex items-center gap-2">
-          <span className={cn("hidden text-xs sm:inline", remainingChars < 0 ? "text-destructive" : "text-[#8e8e8e]")}>
+          <Text variant="body-xs" className={cn("hidden sm:block", remainingChars < 0 ? "text-destructive" : "text-muted-foreground")}>
             {remainingChars.toLocaleString()}
-          </span>
-          <button
+          </Text>
+          <Button
             type="button"
             onClick={isStreaming ? onStop : onSend}
             disabled={!isStreaming && !canSend}
             aria-label={isStreaming ? "Stop response" : "Send message"}
             title={isStreaming ? "Stop response" : "Send message"}
-            className="flex size-9 items-center justify-center rounded-full bg-[#0d0d0d] text-white transition-opacity disabled:opacity-30"
+            size="icon"
+            variant={isStreaming ? "secondary" : "default"}
+            className="rounded-2xl"
           >
             {isStreaming ? (
               <span className="size-2.5 rounded-[2px] bg-current" />
             ) : (
               <ArrowUp className="size-5" />
             )}
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -322,13 +330,17 @@ function ThreadButton({
       className={cn(
         "block w-full rounded-2xl px-3 py-3 text-left transition-colors",
         active
-          ? "bg-[#f4f4f4] text-[#0d0d0d]"
-          : "text-[#5d5d5d] hover:bg-[#0d0d0d]/5 hover:text-[#0d0d0d]",
+          ? "bg-layer-2 text-foreground"
+          : "text-muted-foreground hover:bg-layer-2 hover:text-foreground",
       )}
     >
       <span className="block min-w-0">
-        <span className="block truncate text-sm font-semibold">{thread.title}</span>
-        <span className="mt-1 block truncate text-xs text-[#8e8e8e]">{formatThreadTime(new Date(thread.updatedAt))}</span>
+        <Text asChild variant="heading-sm">
+          <span className="block truncate">{thread.title}</span>
+        </Text>
+        <Text asChild variant="body-xs" className="mt-1 block truncate text-muted-foreground">
+          <span>{formatThreadTime(new Date(thread.updatedAt))}</span>
+        </Text>
       </span>
     </button>
   );
@@ -692,9 +704,9 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
     return (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-2">
         {streamError && (
-          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            {streamError}
-          </div>
+          <Card className="rounded-[18px] border-destructive/30 bg-destructive/5 p-3 shadow-none">
+            <Text variant="body-sm" className="text-destructive">{streamError}</Text>
+          </Card>
         )}
         <AssistantComposer
           input={input}
@@ -708,9 +720,9 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
           onNewChat={startNewChat}
         />
         {showDisclaimer && (
-          <p className="text-center text-xs text-[#5d5d5d]">
+          <Text variant="body-xs" className="text-center text-muted-foreground">
             Assistant can make mistakes. Check important info.
-          </p>
+          </Text>
         )}
       </div>
     );
@@ -721,9 +733,9 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
   const showEmptyState = !isThreadLoading && messages.length === 0;
 
   return (
-    <div className="flex h-full bg-white text-[#0d0d0d]">
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white">
-        <div className="flex items-center gap-2 border-b border-[#ededed] bg-white px-3 py-2 md:hidden">
+    <div className="flex h-full gap-3 p-3">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="mb-3 flex items-center gap-2 md:hidden">
           <Button
             type="button"
             variant="secondary"
@@ -735,7 +747,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             New
           </Button>
           <select
-            className="min-w-0 flex-1 rounded-2xl border border-[#e5e5e5] bg-white px-3 py-2 text-sm text-[#5d5d5d]"
+            className="min-w-0 flex-1 rounded-2xl border border-[#eef0f3] bg-white px-3 py-2 text-sm text-muted-foreground shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
             value={activeThreadId ?? ""}
             onChange={(event) => {
               finishActiveStreamAnimation();
@@ -755,16 +767,19 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
         </div>
 
         <ScrollArea className="min-h-0 flex-1" viewportClassName="flex flex-col">
-          <div className={cn("flex w-full flex-1 flex-col px-4", showEmptyState ? "justify-center py-10" : "gap-8 pb-8 pt-16")}>
+          <div className={cn("flex w-full flex-1 flex-col px-3", showEmptyState ? "justify-center py-10" : "gap-6 pb-8 pt-6")}>
             {isThreadLoading ? (
-              <div className="flex flex-1 items-center justify-center py-16 text-[#5d5d5d]">
+              <div className="flex flex-1 items-center justify-center py-16 text-muted-foreground">
                 Loading
               </div>
             ) : showEmptyState ? (
-              <div className="mx-auto flex w-full max-w-3xl flex-col items-stretch gap-6">
-                <h1 className="text-center text-2xl font-medium text-[#0d0d0d] sm:text-3xl">
-                  Where should we begin?
-                </h1>
+              <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+                <div className="text-center">
+                  <Text variant="h5">Assistant</Text>
+                  <Text variant="body-sm" className="mt-1 text-muted-foreground">
+                    Ask for help with pages, content, discoverability, or project setup.
+                  </Text>
+                </div>
                 {renderComposerSurface({ showDisclaimer: false })}
               </div>
             ) : (
@@ -781,18 +796,18 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
         </ScrollArea>
 
         {!showEmptyState && (
-          <div className="bg-white px-3 pb-3 pt-2">
+          <div className="px-3 pb-0 pt-2">
             {renderComposerSurface()}
           </div>
         )}
       </main>
 
-      <aside className="hidden min-h-0 w-80 shrink-0 border-l border-[#ededed] bg-white p-3 md:flex">
-        <section className="flex min-h-0 w-full flex-col">
-          <div className="mb-3 flex items-start justify-between gap-3">
+      <aside className="hidden min-h-0 w-80 shrink-0 md:flex">
+        <Card className="flex min-h-0 w-full flex-col">
+          <CardHeader className="mb-1 flex flex-row items-start justify-between gap-3">
             <div>
-              <div className="text-sm font-semibold leading-5 text-[#0d0d0d]">Threads</div>
-              <div className="text-xs leading-5 text-[#8e8e8e]">{threadCountLabel}</div>
+              <CardTitle>Threads</CardTitle>
+              <CardDescription>{threadCountLabel}</CardDescription>
             </div>
             <Button
               type="button"
@@ -804,33 +819,37 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             >
               New
             </Button>
-          </div>
-          <ScrollArea className="min-h-0 flex-1">
-            <div className="space-y-1 pr-2">
-              {threadsQuery.isLoading ? (
-                <div className="rounded-2xl px-3 py-3 text-sm text-[#5d5d5d]">Loading chats</div>
-              ) : threads.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#e5e5e5] px-3 py-4 text-sm text-[#5d5d5d]">
-                  No chats yet
-                </div>
-              ) : (
-                threads.map((thread) => (
-                  <ThreadButton
-                    key={thread.id}
-                    thread={thread}
-                    active={thread.id === activeThreadId}
-                    onClick={() => {
-                      if (isStreaming) return;
-                      finishActiveStreamAnimation();
-                      setActiveThreadId(thread.id);
-                      setStreamError(null);
-                    }}
-                  />
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        </section>
+          </CardHeader>
+          <CardContent className="min-h-0 flex-1 p-0">
+            <ScrollArea className="min-h-0 flex-1">
+              <div className="space-y-1 pr-2">
+                {threadsQuery.isLoading ? (
+                  <Text variant="body-sm" className="rounded-2xl px-3 py-3 text-muted-foreground">Loading chats</Text>
+                ) : threads.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-[#eef0f3] px-3 py-4">
+                    <Text variant="body-sm" className="text-muted-foreground">
+                      No chats yet
+                    </Text>
+                  </div>
+                ) : (
+                  threads.map((thread) => (
+                    <ThreadButton
+                      key={thread.id}
+                      thread={thread}
+                      active={thread.id === activeThreadId}
+                      onClick={() => {
+                        if (isStreaming) return;
+                        finishActiveStreamAnimation();
+                        setActiveThreadId(thread.id);
+                        setStreamError(null);
+                      }}
+                    />
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+          </CardContent>
+        </Card>
       </aside>
     </div>
   );
