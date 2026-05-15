@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { toast } from "@/components/ui/toast"
 import { useMutation } from '@tanstack/react-query'
 import { orpc, queryClient } from '@/utils/orpc'
@@ -59,26 +59,96 @@ export const Route = createFileRoute('/_authenticated/project/$projectId/media')
     component: RouteComponent,
 })
 
+type MediaFilterType = 'all' | 'image' | 'video' | 'document'
+
+const MEDIA_FILTER_TABS = [
+    { value: 'all', label: 'All Files' },
+    { value: 'image', label: 'Images' },
+    { value: 'video', label: 'Videos' },
+    { value: 'document', label: 'Documents' },
+] satisfies Array<{ value: MediaFilterType; label: string }>
+
 function RouteComponent() {
     const { projectId } = Route.useParams()
     const [searchQuery, setSearchQuery] = useState('')
-    const [filterType, setFilterType] = useState<'all' | 'image' | 'video' | 'document'>('all')
+    const [filterType, setFilterType] = useState<MediaFilterType>('all')
+    const [pendingFilterType, setPendingFilterType] = useState<MediaFilterType | null>(null)
+    const [showPendingFilterSpinner, setShowPendingFilterSpinner] = useState(false)
+    const [displayMediaItems, setDisplayMediaItems] = useState<MediaItem[] | null>(null)
     const [isUploadOpen, setIsUploadOpen] = useState(false)
     const [isGenerateOpen, setIsGenerateOpen] = useState(false)
     const [isFindMediaOpen, setIsFindMediaOpen] = useState(false)
+    const selectedFilterType = pendingFilterType ?? filterType
 
     // Fetch media from API
-    const { data, isLoading, error } = useProjectMedia({
+    const { data, isLoading, isFetching, error } = useProjectMedia({
         projectId: projectId as ProjectId,
-        type: filterType === 'all' ? undefined : filterType,
+        type: selectedFilterType === 'all' ? undefined : selectedFilterType,
     })
 
-    // Filter by search query (client-side)
-    const filteredMedia = data?.items.filter(item =>
-        item.originalFilename.toLowerCase().includes(searchQuery.toLowerCase())
-    ) ?? []
+    useEffect(() => {
+        setDisplayMediaItems(null)
+        setPendingFilterType(null)
+        setShowPendingFilterSpinner(false)
+    }, [projectId])
 
-    if (error) {
+    useEffect(() => {
+        setShowPendingFilterSpinner(false)
+
+        if (!pendingFilterType) {
+            return
+        }
+
+        const timeoutId = window.setTimeout(() => {
+            setShowPendingFilterSpinner(true)
+        }, 400)
+
+        return () => window.clearTimeout(timeoutId)
+    }, [pendingFilterType])
+
+    useEffect(() => {
+        if (!data || isFetching) {
+            return
+        }
+
+        setDisplayMediaItems(data.items)
+
+        if (pendingFilterType) {
+            setFilterType(selectedFilterType)
+            setPendingFilterType(null)
+        }
+    }, [data, isFetching, pendingFilterType, selectedFilterType])
+
+    useEffect(() => {
+        if (!error || !pendingFilterType) {
+            return
+        }
+
+        setPendingFilterType(null)
+        setShowPendingFilterSpinner(false)
+        toast.error(error.message)
+    }, [error, pendingFilterType])
+
+    const handleFilterTypeChange = (value: string) => {
+        const nextFilterType = value as MediaFilterType
+
+        if (nextFilterType === filterType) {
+            setPendingFilterType(null)
+            return
+        }
+
+        setPendingFilterType(nextFilterType)
+    }
+
+    const mediaItems = displayMediaItems ?? data?.items ?? []
+    const isInitialLoading = displayMediaItems === null && isLoading
+
+    // Filter by search query (client-side)
+    const filteredMedia = mediaItems.filter(item =>
+        item.originalFilename.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+
+    if (error && displayMediaItems === null) {
         return (
             <SiteWrapper title="Media Library">
                 <div className="p-8 text-center text-destructive">
@@ -99,12 +169,18 @@ function RouteComponent() {
                         {/* Left: Title and Tabs */}
                         <div className="flex items-center gap-6">
 
-                            <Tabs value={filterType} onValueChange={(v) => setFilterType(v as typeof filterType)}>
+                            <Tabs value={selectedFilterType} onValueChange={handleFilterTypeChange}>
                                 <TabsList>
-                                    <TabsTrigger value="all">All Files</TabsTrigger>
-                                    <TabsTrigger value="image">Images</TabsTrigger>
-                                    <TabsTrigger value="video">Videos</TabsTrigger>
-                                    <TabsTrigger value="document">Documents</TabsTrigger>
+                                    {MEDIA_FILTER_TABS.map((tab) => (
+                                        <TabsTrigger key={tab.value} value={tab.value}>
+                                            <span className="inline-flex items-center gap-1.5">
+                                                {pendingFilterType === tab.value && showPendingFilterSpinner ? (
+                                                    <Loader2 className="size-3 animate-spin" />
+                                                ) : null}
+                                                {tab.label}
+                                            </span>
+                                        </TabsTrigger>
+                                    ))}
                                 </TabsList>
                             </Tabs>
                         </div>
@@ -135,14 +211,14 @@ function RouteComponent() {
 
 
                     {/* Loading State */}
-                    {isLoading && (
+                    {isInitialLoading && (
                         <div className="py-20 flex justify-center">
                             <Loader message="Loading media..." />
                         </div>
                     )}
 
                     {/* --- The Masonry Board --- */}
-                    {!isLoading && (
+                    {!isInitialLoading && (
                         <div className="space-y-4">
                             <h2 className="text-lg font-semibold tracking-tight">Latest creations</h2>
 
@@ -156,7 +232,7 @@ function RouteComponent() {
                     )}
 
                     {/* Empty State */}
-                    {!isLoading && filteredMedia.length === 0 && (
+                    {!isInitialLoading && filteredMedia.length === 0 && (
                         <div className="py-20 text-center text-muted-foreground">
                             <p>No files found.</p>
                         </div>
