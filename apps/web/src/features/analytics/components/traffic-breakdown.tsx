@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
 import { Text } from "@/components/ui/text"
@@ -102,6 +102,11 @@ export function TrafficBreakdown({
     : selectedGroup?.items ?? []
   const maxValue = Math.max(...rows.map((row) => row.value), 1)
   const shouldShowTabs = showTabs ?? resolvedGroups.length > 1
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    setIsScrolled(false)
+  }, [selectedGroup?.id])
 
   function handleGroupChange(groupId: string) {
     if (activeGroupId === undefined && activeTab === undefined) {
@@ -153,41 +158,48 @@ export function TrafficBreakdown({
         )}
       </div>
 
-      <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {rows.length ? rows.map((row) => {
-          const barWidth = `${Math.max((row.value / maxValue) * 100, 6)}%`
+      <div className="relative min-h-0 flex-1">
+        <ol
+          className="h-full overflow-y-auto overscroll-contain pb-[28px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={(event) => setIsScrolled(event.currentTarget.scrollTop > 0)}
+        >
+          {rows.length ? rows.map((row) => {
+            const barWidth = `${Math.max((row.value / maxValue) * 100, 6)}%`
 
-          return (
-            <li
-              key={`${selectedGroup?.id}-${row.name}`}
-              className="relative pl-2 mb-[4px] h-[36px]"
-            >
-              <span
-                className="absolute inset-y-0 left-0 rounded-md bg-neutral-200/50"
-                style={{ width: barWidth }}
-              />
-              <div className="relative grid h-full grid-cols-[minmax(0,1fr)_72px] items-center">
-                <div className="flex min-w-0 items-center gap-[8px]">
-                  <TrafficBreakdownIcon item={row} />
-                  <span className="truncate text-[14px] font-medium leading-none text-[#17191d]">
-                    {row.name}
+            return (
+              <li
+                key={`${selectedGroup?.id}-${row.name}`}
+                className="relative mb-[4px] h-[36px] pl-2"
+              >
+                <span
+                  className="absolute inset-y-0 left-0 rounded-md bg-neutral-200/50"
+                  style={{ width: barWidth }}
+                />
+                <div className="relative grid h-full grid-cols-[minmax(0,1fr)_72px] items-center">
+                  <div className="flex min-w-0 items-center gap-[8px]">
+                    <TrafficBreakdownIcon item={row} />
+                    <span className="truncate text-[14px] font-medium leading-none text-[#17191d]">
+                      {row.name}
+                    </span>
+                  </div>
+                  <span className="text-right text-[14px] font-medium leading-none text-[#666a70]">
+                    {row.valueLabel ?? valueFormatter(row.value, row)}
                   </span>
                 </div>
-                <span className="text-right text-[14px] font-medium leading-none text-[#666a70]">
-                  {row.valueLabel ?? valueFormatter(row.value, row)}
-                </span>
-              </div>
+              </li>
+            )
+          }) : (
+            <li className="flex h-[104px] items-center justify-center text-[13px] font-medium text-[#8f8b86]">
+              {emptyLabel}
             </li>
-          )
-        }) : (
-          <li className="flex h-[104px] items-center justify-center text-[13px] font-medium text-[#8f8b86]">
-            {emptyLabel}
-          </li>
+          )}
+        </ol>
+
+        {isScrolled && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[24px] bg-gradient-to-b from-white via-white/70 to-white/0" />
         )}
-      </ol>
-
-
-      <div className="pointer-events-none absolute inset-x-[1px] bottom-0 h-[35px] rounded-b-[17px] bg-gradient-to-b from-white/0 via-white/70 to-white" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[35px] rounded-b-[17px] bg-gradient-to-b from-white/0 via-white/70 to-white" />
+      </div>
     </Surface>
   )
 }
