@@ -33,6 +33,13 @@ type AssistantMessage = {
 };
 
 const MAX_MESSAGE_LENGTH = 4000;
+const STREAM_BASE_CHARS_PER_SECOND = 72;
+const STREAM_FAST_CHARS_PER_SECOND = 150;
+const STREAM_CATCH_UP_CHARS_PER_SECOND = 260;
+const STREAM_RUSH_CHARS_PER_SECOND = 420;
+const STREAM_FRAME_FALLBACK_MS = 16;
+const STREAM_MAX_ELAPSED_MS = 80;
+const STREAM_CATCH_UP_THRESHOLD = 120;
 
 function getErrorMessage(error: unknown) {
   if (error instanceof Error && error.message.trim()) return error.message;
@@ -57,29 +64,64 @@ function normalizeEventDate<T extends { createdAt?: Date | string; updatedAt?: D
   };
 }
 
-function AssistantMarkdown({ children }: { children: string }) {
+function getStreamCharsPerSecond(pendingLength: number) {
+  if (pendingLength > 800) return STREAM_RUSH_CHARS_PER_SECOND;
+  if (pendingLength > 360) return STREAM_CATCH_UP_CHARS_PER_SECOND;
+  if (pendingLength > STREAM_CATCH_UP_THRESHOLD) return STREAM_FAST_CHARS_PER_SECOND;
+  return STREAM_BASE_CHARS_PER_SECOND;
+}
+
+function getStreamPauseMs(character: string | undefined, pendingLength: number) {
+  if (!character || pendingLength > STREAM_CATCH_UP_THRESHOLD) return 0;
+  if (character === "\n") return 80;
+  if (/[.!?]/.test(character)) return 120;
+  if (/[,;:]/.test(character)) return 55;
+  return 0;
+}
+
+function AssistantMarkdown({ children, isStreaming }: { children: string; isStreaming?: boolean }) {
   return (
-    <ReactMarkdown
-      components={{
-        p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
-        ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>,
-        ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
-        li: ({ children }) => <li className="pl-1">{children}</li>,
-        strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
-        a: ({ children, href }) => (
-          <a href={href} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-4">
-            {children}
-          </a>
-        ),
-        code: ({ children }) => (
-          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
-            {children}
-          </code>
-        ),
-      }}
+    <div
+      className={cn(
+        isStreaming &&
+          "[&>:last-child:after]:ml-1 [&>:last-child:after]:inline-block [&>:last-child:after]:h-4 [&>:last-child:after]:w-[2px] [&>:last-child:after]:animate-pulse [&>:last-child:after]:rounded-full [&>:last-child:after]:bg-neutral-400 [&>:last-child:after]:align-[-2px] [&>:last-child:after]:content-['']",
+      )}
     >
-      {children}
-    </ReactMarkdown>
+      <ReactMarkdown
+        components={{
+          p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
+          ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-5 last:mb-0">{children}</ul>,
+          ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-5 last:mb-0">{children}</ol>,
+          li: ({ children }) => <li className="pl-1">{children}</li>,
+          strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+          a: ({ children, href }) => (
+            <a href={href} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-4">
+              {children}
+            </a>
+          ),
+          code: ({ children }) => (
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]">
+              {children}
+            </code>
+          ),
+        }}
+      >
+        {children}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+function ThinkingIndicator() {
+  return (
+    <div className="flex items-center gap-2 text-muted-foreground" role="status" aria-live="polite">
+      <span>Thinking</span>
+      <span className="flex items-center gap-1" aria-hidden="true">
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-160ms]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-80ms]" />
+        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-current" />
+      </span>
+    </div>
   );
 }
 
@@ -99,11 +141,9 @@ function MessageBubble({ message, isStreaming }: { message: AssistantMessage; is
         {isUser ? (
           <p className="whitespace-pre-wrap">{message.content}</p>
         ) : message.content ? (
-          <AssistantMarkdown>{message.content}</AssistantMarkdown>
+          <AssistantMarkdown isStreaming={isStreaming}>{message.content}</AssistantMarkdown>
         ) : (
-          <div className="text-muted-foreground">
-            {isStreaming ? "Thinking" : "No response"}
-          </div>
+          isStreaming ? <ThinkingIndicator /> : <div className="text-muted-foreground">No response</div>
         )}
         {message.finishReason === "aborted" && (
           <p className="mt-2 text-xs text-muted-foreground">Stopped</p>
@@ -149,6 +189,13 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
   const [streamError, setStreamError] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const streamingMessageIdRef = useRef<AssistantMessageId | null>(null);
+  const streamTargetContentRef = useRef("");
+  const streamVisibleContentRef = useRef("");
+  const streamFinalMessageRef = useRef<AssistantMessage | null>(null);
+  const streamAnimationFrameRef = useRef<number | null>(null);
+  const streamLastFrameAtRef = useRef<number | null>(null);
+  const streamCarryRef = useRef(0);
+  const streamPauseUntilRef = useRef(0);
   const didAutoSelectThreadRef = useRef(false);
   const justFinishedStreamingRef = useRef(false);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -178,12 +225,165 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
   const isStreaming = Boolean(abortControllerRef.current);
   const remainingChars = MAX_MESSAGE_LENGTH - input.length;
 
+  function updateStreamingMessageContent(messageId: AssistantMessageId, content: string) {
+    streamVisibleContentRef.current = content;
+    setMessages((current) =>
+      current.map((message) => message.id === messageId ? { ...message, content } : message),
+    );
+  }
+
+  function cancelStreamAnimation() {
+    if (streamAnimationFrameRef.current !== null) {
+      window.cancelAnimationFrame(streamAnimationFrameRef.current);
+      streamAnimationFrameRef.current = null;
+    }
+
+    streamLastFrameAtRef.current = null;
+    streamCarryRef.current = 0;
+    streamPauseUntilRef.current = 0;
+  }
+
+  function resetStreamRenderer() {
+    cancelStreamAnimation();
+    streamTargetContentRef.current = "";
+    streamVisibleContentRef.current = "";
+    streamFinalMessageRef.current = null;
+  }
+
+  function clearStreamingMessage(messageId?: AssistantMessageId | null) {
+    const activeMessageId = messageId ?? streamingMessageIdRef.current;
+    streamingMessageIdRef.current = null;
+    setStreamingMessageId((current) => !activeMessageId || current === activeMessageId ? null : current);
+  }
+
+  function settleFinalStreamMessage() {
+    const finalMessage = streamFinalMessageRef.current;
+    if (!finalMessage || streamVisibleContentRef.current !== streamTargetContentRef.current) return false;
+
+    setMessages((current) =>
+      current.map((message) => message.id === finalMessage.id ? finalMessage : message),
+    );
+    streamFinalMessageRef.current = null;
+    clearStreamingMessage(finalMessage.id);
+    resetStreamRenderer();
+    return true;
+  }
+
+  function renderStreamFrame(timestamp: number) {
+    streamAnimationFrameRef.current = null;
+
+    const messageId = streamingMessageIdRef.current;
+    if (!messageId) return;
+
+    if (timestamp < streamPauseUntilRef.current) {
+      streamLastFrameAtRef.current = timestamp;
+      scheduleStreamAnimation();
+      return;
+    }
+
+    const targetContent = streamTargetContentRef.current;
+    const visibleContent = streamVisibleContentRef.current;
+
+    if (visibleContent.length >= targetContent.length) {
+      streamCarryRef.current = 0;
+      streamLastFrameAtRef.current = timestamp;
+      settleFinalStreamMessage();
+      return;
+    }
+
+    const elapsedMs =
+      streamLastFrameAtRef.current === null
+        ? STREAM_FRAME_FALLBACK_MS
+        : Math.min(timestamp - streamLastFrameAtRef.current, STREAM_MAX_ELAPSED_MS);
+    streamLastFrameAtRef.current = timestamp;
+
+    const pendingContent = targetContent.slice(visibleContent.length);
+    const charsPerSecond = getStreamCharsPerSecond(pendingContent.length);
+    streamCarryRef.current += (elapsedMs / 1000) * charsPerSecond;
+
+    const revealCount = Math.min(
+      pendingContent.length,
+      Math.max(1, Math.floor(streamCarryRef.current)),
+    );
+    streamCarryRef.current = Math.max(0, streamCarryRef.current - revealCount);
+
+    const nextContent = `${visibleContent}${pendingContent.slice(0, revealCount)}`;
+    updateStreamingMessageContent(messageId, nextContent);
+
+    const remainingLength = targetContent.length - nextContent.length;
+    const pauseMs = getStreamPauseMs(nextContent.at(-1), remainingLength);
+    if (pauseMs > 0) {
+      streamPauseUntilRef.current = timestamp + pauseMs;
+    }
+
+    if (remainingLength > 0 || streamFinalMessageRef.current) {
+      scheduleStreamAnimation();
+    }
+  }
+
+  function scheduleStreamAnimation() {
+    if (streamAnimationFrameRef.current !== null) return;
+    streamAnimationFrameRef.current = window.requestAnimationFrame(renderStreamFrame);
+  }
+
+  function finishActiveStreamAnimation() {
+    const messageId = streamingMessageIdRef.current;
+    if (!messageId) return;
+
+    const finalMessage = streamFinalMessageRef.current;
+    cancelStreamAnimation();
+
+    if (finalMessage) {
+      setMessages((current) =>
+        current.map((message) => message.id === finalMessage.id ? finalMessage : message),
+      );
+    } else if (streamTargetContentRef.current) {
+      updateStreamingMessageContent(messageId, streamTargetContentRef.current);
+    }
+
+    clearStreamingMessage(messageId);
+    resetStreamRenderer();
+  }
+
+  function appendStreamDelta(delta: string) {
+    if (!streamingMessageIdRef.current) return;
+    streamTargetContentRef.current = `${streamTargetContentRef.current}${delta}`;
+    scheduleStreamAnimation();
+  }
+
+  function queueFinalStreamMessage(message: AssistantMessage) {
+    const visibleContent = streamVisibleContentRef.current;
+
+    if (!message.content.startsWith(visibleContent)) {
+      setMessages((current) =>
+        current.map((item) => item.id === message.id ? message : item),
+      );
+      clearStreamingMessage(message.id);
+      resetStreamRenderer();
+      return;
+    }
+
+    streamTargetContentRef.current = message.content;
+    streamFinalMessageRef.current = message;
+    scheduleStreamAnimation();
+  }
+
   useEffect(() => {
+    abortControllerRef.current?.abort();
+    finishActiveStreamAnimation();
     didAutoSelectThreadRef.current = false;
     setActiveThreadId(null);
     setMessages([]);
     setStreamError(null);
   }, [projectId]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+      streamingMessageIdRef.current = null;
+      resetStreamRenderer();
+    };
+  }, []);
 
   useEffect(() => {
     const firstThread = threads[0];
@@ -233,6 +433,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
     }
 
     if (event.type === "assistant_message_started") {
+      resetStreamRenderer();
       const message: AssistantMessage = {
         id: event.messageId,
         threadId: event.threadId,
@@ -247,24 +448,13 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
     }
 
     if (event.type === "delta") {
-      const messageId = streamingMessageIdRef.current;
-      setMessages((current) =>
-        current.map((message) =>
-          message.id === messageId
-            ? { ...message, content: `${message.content}${event.delta}` }
-            : message,
-        ),
-      );
+      appendStreamDelta(event.delta);
       return;
     }
 
     if (event.type === "done") {
       const message = normalizeEventDate(event.message) as AssistantMessage;
-      setMessages((current) =>
-        current.map((item) => item.id === message.id ? message : item),
-      );
-      streamingMessageIdRef.current = null;
-      setStreamingMessageId(null);
+      queueFinalStreamMessage(message);
       return;
     }
 
@@ -277,6 +467,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
   async function sendMessage() {
     const content = input.trim();
     if (!content || isStreaming) return;
+    finishActiveStreamAnimation();
 
     if (content.length > MAX_MESSAGE_LENGTH) {
       toast.error(`Messages must be ${MAX_MESSAGE_LENGTH.toLocaleString()} characters or less.`);
@@ -313,8 +504,12 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
       }
     } finally {
       abortControllerRef.current = null;
-      streamingMessageIdRef.current = null;
-      setStreamingMessageId(null);
+      if (controller.signal.aborted) {
+        clearStreamingMessage();
+        resetStreamRenderer();
+      } else if (!streamFinalMessageRef.current) {
+        finishActiveStreamAnimation();
+      }
       justFinishedStreamingRef.current = true;
       await invalidateAssistantQueries(currentThreadId);
       inputRef.current?.focus();
@@ -343,6 +538,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             variant="secondary"
             size="sm"
             onClick={() => {
+              finishActiveStreamAnimation();
               didAutoSelectThreadRef.current = true;
               setActiveThreadId(null);
               setMessages([]);
@@ -356,6 +552,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
             className="min-w-0 flex-1 rounded-[12px] border border-[#eef0f3] bg-white px-2 py-2 text-sm text-neutral-700"
             value={activeThreadId ?? ""}
             onChange={(event) => {
+              finishActiveStreamAnimation();
               didAutoSelectThreadRef.current = true;
               setActiveThreadId((event.target.value || null) as AssistantThreadId | null);
               setStreamError(null);
@@ -441,11 +638,14 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
               type="button"
               variant="secondary"
               onClick={() => {
+                if (isStreaming) return;
+                finishActiveStreamAnimation();
                 didAutoSelectThreadRef.current = true;
                 setActiveThreadId(null);
                 setMessages([]);
                 setStreamError(null);
               }}
+              disabled={isStreaming}
               title="New chat"
             >
               New
@@ -467,6 +667,7 @@ export function AssistantScreen({ projectId }: { projectId: ProjectId }) {
                     active={thread.id === activeThreadId}
                     onClick={() => {
                       if (isStreaming) return;
+                      finishActiveStreamAnimation();
                       setActiveThreadId(thread.id);
                       setStreamError(null);
                     }}
