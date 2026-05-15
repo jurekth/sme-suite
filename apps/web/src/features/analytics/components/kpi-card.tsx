@@ -7,8 +7,44 @@ import { useId, useMemo } from "react"
 
 const chartWidth = 100
 const chartHeight = 65
+const chartInsetX = 7
 const chartTopPadding = 8
-const chartBottom = chartHeight - 1
+const chartBottom = chartHeight - 8
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value))
+}
+
+function formatPoint(value: number) {
+  return value.toFixed(2)
+}
+
+function getSmoothPath(points: ReadonlyArray<readonly [number, number]>) {
+  if (points.length === 0) return ""
+  if (points.length === 1) {
+    const [x, y] = points[0]!
+    return `M ${formatPoint(x)} ${formatPoint(y)}`
+  }
+
+  const commands = [`M ${formatPoint(points[0]![0])} ${formatPoint(points[0]![1])}`]
+
+  for (let index = 1; index < points.length; index += 1) {
+    const [previousX, previousY] = points[index - 1]!
+    const [x, y] = points[index]!
+    const [beforeX, beforeY] = points[index - 2] ?? [previousX, previousY]
+    const [afterX, afterY] = points[index + 1] ?? [x, y]
+    const controlOneX = previousX + (x - beforeX) / 6
+    const controlOneY = clamp(previousY + (y - beforeY) / 6, chartTopPadding, chartBottom)
+    const controlTwoX = x - (afterX - previousX) / 6
+    const controlTwoY = clamp(y - (afterY - previousY) / 6, chartTopPadding, chartBottom)
+
+    commands.push(
+      `C ${formatPoint(controlOneX)} ${formatPoint(controlOneY)}, ${formatPoint(controlTwoX)} ${formatPoint(controlTwoY)}, ${formatPoint(x)} ${formatPoint(y)}`,
+    )
+  }
+
+  return commands.join(" ")
+}
 
 function getSparklinePath(
   data: TrafficPoint[],
@@ -21,17 +57,18 @@ function getSparklinePath(
   const values = data.map((point) => Math.max(0, Number(point[dataKey]) || 0))
   const maxValue = Math.max(...values, 1)
   const plotHeight = chartBottom - chartTopPadding
+  const plotWidth = chartWidth - chartInsetX * 2
   const lastIndex = Math.max(values.length - 1, 1)
   const points = values.map((value, index) => {
-    const x = (index / lastIndex) * chartWidth
+    const x = chartInsetX + (index / lastIndex) * plotWidth
     const y = chartBottom - (value / maxValue) * plotHeight
 
     return [x, y] as const
   })
-  const linePath = points
-    .map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`)
-    .join(" ")
-  const areaPath = `${linePath} L ${chartWidth} ${chartBottom} L 0 ${chartBottom} Z`
+  const linePath = getSmoothPath(points)
+  const firstPoint = points[0]!
+  const lastPoint = points[points.length - 1]!
+  const areaPath = `${linePath} L ${formatPoint(lastPoint[0])} ${chartBottom} L ${formatPoint(firstPoint[0])} ${chartBottom} Z`
 
   return { linePath, areaPath }
 }
@@ -96,7 +133,7 @@ export function KpiCard({
         <div
           className="
       pointer-events-none absolute inset-0 z-50
-      bg-[linear-gradient(to_bottom,white,white_3%,transparent_6%)]
+      bg-[linear-gradient(to_right,white,white_1.5%,transparent_7%,transparent_93%,white_98.5%,white),linear-gradient(to_bottom,white,white_3%,transparent_7%,transparent_90%,white_100%)]
     "
         />
       </div>
