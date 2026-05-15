@@ -7,7 +7,7 @@ import { useId, useMemo } from "react"
 
 const chartWidth = 100
 const chartHeight = 65
-const chartInsetX = 7
+const chartInsetX = 2
 const chartTopPadding = 8
 const chartBottom = chartHeight - 8
 
@@ -133,7 +133,7 @@ export function KpiCard({
         <div
           className="
       pointer-events-none absolute inset-0 z-50
-      bg-[linear-gradient(to_right,white,white_1.5%,transparent_7%,transparent_93%,white_98.5%,white),linear-gradient(to_bottom,white,white_3%,transparent_7%,transparent_90%,white_100%)]
+      bg-[linear-gradient(to_right,white,transparent_4%,transparent_96%,white),linear-gradient(to_bottom,white,white_3%,transparent_7%,transparent_90%,white_100%)]
     "
         />
       </div>
