@@ -180,7 +180,7 @@ export const sectionDefinitions = {
     slots: [
       { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
       { name: 'actions', label: 'Actions', accepts: ['button', 'link'], maxItems: 3 },
-      { name: 'media', label: 'Media', accepts: ['image', 'video'], maxItems: 1 },
+      { name: 'media', label: 'Media', accepts: ['image', 'video', 'gallery'], maxItems: 1 },
     ],
   },
   'hero-split-copy': {
@@ -241,7 +241,7 @@ export const sectionDefinitions = {
     },
     baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
     slots: [
-      { name: 'media', label: 'Image', accepts: ['image'], maxItems: 1 },
+      { name: 'media', label: 'Image', accepts: ['image', 'gallery'], maxItems: 1 },
     ],
   },
   'navbar-centered': {

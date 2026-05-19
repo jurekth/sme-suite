@@ -212,7 +212,7 @@ export const sectionRegistry = {
                 {
                     name: "media",
                     label: "Media",
-                    accepts: ["image", "video"],
+                    accepts: ["image", "video", "gallery"],
                     maxItems: 1,
                     defaultAtoms: [
                         {
@@ -553,7 +553,7 @@ export const sectionRegistry = {
                 {
                     name: "media",
                     label: "Image",
-                    accepts: ["image"],
+                    accepts: ["image", "gallery"],
                     maxItems: 1,
                     defaultAtoms: [
                         {
