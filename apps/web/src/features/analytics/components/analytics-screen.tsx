@@ -42,6 +42,7 @@ import {
 
 import { DeltaBadge } from "@f/analytics/components/delta-badge"
 import { KpiCard } from "@f/analytics/components/kpi-card"
+import { PerformanceScoreCard } from "@f/analytics/components/performance-score-card"
 import { TrafficChart } from "@f/analytics/components/traffic-chart"
 
 import { ActivityByHourCard } from "./realtime-visitors-card"
@@ -336,7 +337,7 @@ export function AnalyticsScreen() {
             />
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex items-start gap-3">
             <Surface className="flex-1 p-card">
               <div className="flex items-start justify-between">
                 <div>
@@ -362,10 +363,13 @@ export function AnalyticsScreen() {
                 <TrafficChart data={trafficData} />
               </div>
             </Surface>
-            <ActivityByHourCard
-              activity={analyticsData?.activity ?? []}
-              rangeLabel={selectedRange.label}
-            />
+            <div className="flex w-[354px] shrink-0 flex-col gap-3">
+              <ActivityByHourCard
+                activity={analyticsData?.activity ?? []}
+                rangeLabel={selectedRange.label}
+              />
+              <PerformanceScoreCard />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
