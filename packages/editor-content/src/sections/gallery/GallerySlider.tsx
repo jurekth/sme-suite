@@ -40,7 +40,7 @@ export const GallerySlider: React.FC<GallerySliderProps> = ({
           '[&>[data-atom=image]]:w-[220px] [&>[data-atom=image]]:shrink-0',
           '[&>[data-node-type=atom]]:w-[220px] [&>[data-node-type=atom]]:shrink-0',
           'sm:[&>[data-atom=image]]:w-[260px] sm:[&>[data-node-type=atom]]:w-[260px]',
-          'lg:[&>[data-atom=image]]:w-[300px] lg:[&>[data-node-type=atom]]:w-[300px]',
+          '[&_[data-atom=image]]:w-full',
         ].join(' ')}
       >
         {imagesSlot ?? (
@@ -50,28 +50,28 @@ export const GallerySlider: React.FC<GallerySliderProps> = ({
               aspectRatio="4/3"
               objectFit="cover"
               rounded="none"
-              width="260px"
+              width="full"
             />
             <ImageAtom
               alt="Gallery image 2"
               aspectRatio="4/3"
               objectFit="cover"
               rounded="none"
-              width="260px"
+              width="full"
             />
             <ImageAtom
               alt="Gallery image 3"
               aspectRatio="4/3"
               objectFit="cover"
               rounded="none"
-              width="260px"
+              width="full"
             />
             <ImageAtom
               alt="Gallery image 4"
               aspectRatio="4/3"
               objectFit="cover"
               rounded="none"
-              width="260px"
+              width="full"
             />
           </>
         )}

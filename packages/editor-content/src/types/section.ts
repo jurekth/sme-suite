@@ -482,7 +482,7 @@ export const sectionRegistry = {
                                 aspectRatio: "4/3",
                                 objectFit: "cover",
                                 rounded: "none",
-                                width: "260px",
+                                width: "full",
                             },
                         },
                         {
@@ -492,7 +492,7 @@ export const sectionRegistry = {
                                 aspectRatio: "4/3",
                                 objectFit: "cover",
                                 rounded: "none",
-                                width: "260px",
+                                width: "full",
                             },
                         },
                         {
@@ -502,7 +502,7 @@ export const sectionRegistry = {
                                 aspectRatio: "4/3",
                                 objectFit: "cover",
                                 rounded: "none",
-                                width: "260px",
+                                width: "full",
                             },
                         },
                         {
@@ -512,7 +512,7 @@ export const sectionRegistry = {
                                 aspectRatio: "4/3",
                                 objectFit: "cover",
                                 rounded: "none",
-                                width: "260px",
+                                width: "full",
                             },
                         },
                     ],
