@@ -6,8 +6,7 @@ import {
     IMAGE_ROUNDED_OPTIONS,
 } from "@sme-suite/editor-content";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ImageQuickSelect, type MediaImage } from "@/features/media/components/image-quick-select";
+import { ImagePickerPopover, type MediaImage } from "@/features/media/components/image-picker-popover";
 import { useResolvedProjectId } from "@/hooks/use-project";
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import { ImageIcon } from "lucide-react";
@@ -40,40 +39,35 @@ export function ImageAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                 description="Store the media id and let the renderer resolve the signed delivery URL."
             >
                 <div className="mb-3 space-y-2">
-                    <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-                        <PopoverTrigger asChild>
-                            <button
-                                type="button"
-                                className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50"
-                            >
-                                {imageUrl ? (
-                                    <img
-                                        src={imageUrl}
-                                        alt={node.props.alt}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="space-y-2 text-center text-neutral-500">
-                                        <ImageIcon className="mx-auto h-6 w-6" />
-                                        <p className="text-xs">No image selected</p>
-                                    </div>
-                                )}
-                                <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
-                                <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
-                                    Change
-                                </div>
-                            </button>
-                        </PopoverTrigger>
-                        <PopoverContent side="left" sideOffset={16} align="start" className="z-[300] w-[360px] p-4">
-                            <ImageQuickSelect
-                                projectId={projectId}
-                                open={pickerOpen}
-                                onOpenChange={setPickerOpen}
-                                onSelect={handleSelectImage}
-                                selectedId={node.props.mediaId as never}
+                    <button
+                        type="button"
+                        className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50"
+                        onClick={() => setPickerOpen(true)}
+                    >
+                        {imageUrl ? (
+                            <img
+                                src={imageUrl}
+                                alt={node.props.alt}
+                                className="h-full w-full object-cover"
                             />
-                        </PopoverContent>
-                    </Popover>
+                        ) : (
+                            <div className="space-y-2 text-center text-neutral-500">
+                                <ImageIcon className="mx-auto h-6 w-6" />
+                                <p className="text-xs">No image selected</p>
+                            </div>
+                        )}
+                        <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+                        <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
+                            Change
+                        </div>
+                    </button>
+                    <ImagePickerPopover
+                        projectId={projectId}
+                        open={pickerOpen}
+                        onOpenChange={setPickerOpen}
+                        onSelect={handleSelectImage}
+                        selectedId={node.props.mediaId as never}
+                    />
                 </div>
 
                 {node.props.mediaId ? (

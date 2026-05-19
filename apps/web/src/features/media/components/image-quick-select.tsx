@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils"
 import type { MediaId, ProjectId } from "@sme-suite/domain"
 import { CheckCircle2, ImageIcon, Loader2 } from "lucide-react"
 import { useRef, useState } from "react"
-import ImagePickerPopover from "./image-picker-popover"
 import Loader from "@/components/loader"
 import { useMediaUrl, useProjectMedia } from "@f/media/hooks/use-media"
 
@@ -38,7 +37,6 @@ interface MediaListItem {
 }
 
 export const ImageQuickSelect = ({ projectId,
-    open,
     onOpenChange,
     onSelect,
     selectedId,
@@ -102,13 +100,6 @@ export const ImageQuickSelect = ({ projectId,
                 </div>
             )}
         </ScrollArea>
-        <ImagePickerPopover
-            projectId={projectId}
-            open={open}
-            onOpenChange={onOpenChange}
-            onSelect={onSelect}
-            selectedId={selectedId}
-        />
     </div>
 }
 
