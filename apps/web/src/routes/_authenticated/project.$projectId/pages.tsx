@@ -198,8 +198,9 @@ function PageCard({
 
                     <button
                         onClick={handleCardClick}
+                        tabIndex={-1}
                         disabled={isNavigating}
-                        className="absolute inset-0 z-10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring rounded-xl cursor-pointer"
+                        className="absolute inset-0 z-10 rounded-xl cursor-pointer"
                     />
 
 
@@ -325,7 +326,7 @@ function PageThumbnailPreview({
     }
 
     return (
-        <div className="absolute inset-0 overflow-hidden bg-white" aria-hidden="true">
+        <div className="absolute inset-0 overflow-hidden bg-white" aria-hidden="true" inert>
             <div
                 className="pointer-events-none origin-top-left"
                 style={{
