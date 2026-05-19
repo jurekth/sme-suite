@@ -2,6 +2,7 @@ import { BadgeAtomEditor } from "./badge-atom-editor";
 import { ButtonAtomEditor } from "./button-atom-editor";
 import { CardsAtomEditor } from "./cards-atom-editor";
 import { DividerAtomEditor } from "./divider-atom-editor";
+import { GalleryAtomEditor } from "./gallery-atom-editor";
 import { ImageAtomEditor } from "./image-atom-editor";
 import { IconAtomEditor } from "./icon-atom-editor";
 import { LinkAtomEditor } from "./link-atom-editor";
@@ -16,6 +17,7 @@ export const atomEditorRegistry = {
     button: ButtonAtomEditor,
     cards: CardsAtomEditor,
     divider: DividerAtomEditor,
+    gallery: GalleryAtomEditor,
     icon: IconAtomEditor,
     image: ImageAtomEditor,
     link: LinkAtomEditor,

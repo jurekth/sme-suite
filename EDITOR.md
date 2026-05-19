@@ -162,6 +162,7 @@ Current atom types include:
 - `button`
 - `cards`
 - `testimonials`
+- `gallery`
 - `divider`
 - `link`
 - `image`

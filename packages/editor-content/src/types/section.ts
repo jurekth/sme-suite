@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import {
     FooterSimple,
     FeaturesCards,
+    GalleryFeatured,
+    GalleryGrid,
     HeroCentered,
     HeroSplit,
     HeroTextSplit,
@@ -12,6 +14,8 @@ import {
     type ContactFormSectionProps,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
+    type GalleryFeaturedSectionProps,
+    type GalleryGridSectionProps,
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
     type HeroTextSplitSectionProps,
@@ -27,6 +31,7 @@ import {
     type AtomType,
 } from "./atom";
 import { createCardsAtomItem } from "../atoms/CardsAtom";
+import { createGalleryAtomItem } from "../atoms/GalleryAtom";
 import { createTestimonialsAtomItem } from "../atoms/TestimonialsAtom";
 
 export type SectionBaseProps = SectionSurfaceBaseProps;
@@ -368,6 +373,165 @@ export const sectionRegistry = {
                                         body: { content: "Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight." },
                                         cta: { label: "See how", href: "#" },
                                     }, "card-3"),
+                                ],
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+    },
+    gallery: {
+        grid: defineSectionEntry<GalleryGridSectionProps, typeof GalleryGrid, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: GalleryGrid,
+            defaultProps: {
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Gallery",
+            slots: [
+                {
+                    name: "content",
+                    label: "Content",
+                    accepts: ["text"],
+                    maxItems: 4,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Gallery",
+                                as: "eyebrow",
+                                size: "Base",
+                                align: "center",
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Show the work customers want to inspect",
+                                as: "heading",
+                                size: "lg",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Use a structured gallery to present recent projects, locations, team moments, or product details with clear captions.",
+                                as: "paragraph",
+                                size: "LG",
+                                align: "center",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "gallery",
+                    label: "Gallery",
+                    accepts: ["gallery"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "gallery",
+                            props: {
+                                columns: "4",
+                                gap: "md",
+                                variant: "clean",
+                                items: [
+                                    createGalleryAtomItem({
+                                        image: { alt: "Gallery image 1" },
+                                        caption: { content: "Project detail" },
+                                    }, "gallery-1"),
+                                    createGalleryAtomItem({
+                                        image: { alt: "Gallery image 2" },
+                                        caption: { content: "Customer experience" },
+                                    }, "gallery-2"),
+                                    createGalleryAtomItem({
+                                        image: { alt: "Gallery image 3" },
+                                        caption: { content: "Finished result" },
+                                    }, "gallery-3"),
+                                    createGalleryAtomItem({
+                                        image: { alt: "Gallery image 4" },
+                                        caption: { content: "Behind the scenes" },
+                                    }, "gallery-4"),
+                                ],
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+        featured: defineSectionEntry<GalleryFeaturedSectionProps, typeof GalleryFeatured, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: GalleryFeatured,
+            defaultProps: {
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Featured Gallery",
+            slots: [
+                {
+                    name: "content",
+                    label: "Content",
+                    accepts: ["text"],
+                    maxItems: 4,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Featured Work",
+                                as: "eyebrow",
+                                size: "Base",
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Put your strongest proof in context",
+                                as: "heading",
+                                size: "lg",
+                                pretty: true,
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Pair a concise story with a focused gallery so visitors can quickly see the quality and range of your work.",
+                                as: "paragraph",
+                                size: "LG",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+                {
+                    name: "gallery",
+                    label: "Gallery",
+                    accepts: ["gallery"],
+                    maxItems: 1,
+                    defaultAtoms: [
+                        {
+                            atomType: "gallery",
+                            props: {
+                                columns: "2",
+                                gap: "md",
+                                variant: "framed",
+                                items: [
+                                    createGalleryAtomItem({
+                                        image: { alt: "Featured gallery image 1" },
+                                        caption: { content: "Signature project" },
+                                    }, "gallery-1"),
+                                    createGalleryAtomItem({
+                                        image: { alt: "Featured gallery image 2" },
+                                        caption: { content: "Client-ready detail" },
+                                    }, "gallery-2"),
+                                    createGalleryAtomItem({
+                                        image: { alt: "Featured gallery image 3" },
+                                        caption: { content: "Process highlight" },
+                                    }, "gallery-3"),
                                 ],
                             },
                         },

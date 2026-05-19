@@ -4,6 +4,7 @@ export type DefinitionAtomType =
   | 'button'
   | 'cards'
   | 'testimonials'
+  | 'gallery'
   | 'divider'
   | 'link'
   | 'image'
@@ -16,6 +17,8 @@ export type DefinitionSectionVariantId =
   | 'hero-split'
   | 'hero-split-copy'
   | 'features-cards'
+  | 'gallery-grid'
+  | 'gallery-featured'
   | 'media-image'
   | 'navbar-centered'
   | 'testimonials-grid'
@@ -69,6 +72,7 @@ export const definitionAtomTypes = [
   'button',
   'cards',
   'testimonials',
+  'gallery',
   'divider',
   'link',
   'image',
@@ -101,6 +105,12 @@ const atomDefaultProps = {
     gap: 'md',
     align: 'left',
     variant: 'card',
+    items: [],
+  },
+  gallery: {
+    columns: '3',
+    gap: 'md',
+    variant: 'clean',
     items: [],
   },
   divider: {
@@ -197,6 +207,30 @@ export const sectionDefinitions = {
     slots: [
       { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
       { name: 'cards', label: 'Cards', accepts: ['cards'], maxItems: 1 },
+    ],
+  },
+  'gallery-grid': {
+    label: 'Gallery',
+    defaultProps: {
+      sectionSpacingTop: 'large',
+      sectionSpacingBottom: 'large',
+    },
+    baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
+    slots: [
+      { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
+      { name: 'gallery', label: 'Gallery', accepts: ['gallery'], maxItems: 1 },
+    ],
+  },
+  'gallery-featured': {
+    label: 'Featured Gallery',
+    defaultProps: {
+      sectionSpacingTop: 'large',
+      sectionSpacingBottom: 'large',
+    },
+    baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
+    slots: [
+      { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
+      { name: 'gallery', label: 'Gallery', accepts: ['gallery'], maxItems: 1 },
     ],
   },
   'media-image': {
@@ -354,6 +388,28 @@ export function createDefinitionTestimonialsItem(
       avatar: { alt: '' },
       author: values.author,
       role: values.role,
+    },
+  };
+}
+
+export function createDefinitionGalleryItem(
+  values: {
+    mediaId?: string;
+    mediaUrl?: string;
+    alt?: string;
+    caption?: { content: string };
+  },
+  id: string,
+) {
+  return {
+    id,
+    values: {
+      image: {
+        mediaId: values.mediaId,
+        mediaUrl: values.mediaUrl,
+        alt: values.alt ?? 'Gallery image',
+      },
+      caption: values.caption ?? { content: 'Project detail' },
     },
   };
 }
