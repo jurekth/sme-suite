@@ -74,8 +74,6 @@ function renderAtomEditor(
             return renderTypedAtomEditor(node, atomEditorRegistry.cards, updateAtomProps);
         case "divider":
             return renderTypedAtomEditor(node, atomEditorRegistry.divider, updateAtomProps);
-        case "gallery":
-            return renderTypedAtomEditor(node, atomEditorRegistry.gallery, updateAtomProps);
         case "icon":
             return renderTypedAtomEditor(node, atomEditorRegistry.icon, updateAtomProps);
         case "image":

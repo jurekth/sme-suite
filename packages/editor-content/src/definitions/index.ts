@@ -4,7 +4,6 @@ export type DefinitionAtomType =
   | 'button'
   | 'cards'
   | 'testimonials'
-  | 'gallery'
   | 'divider'
   | 'link'
   | 'image'
@@ -18,7 +17,7 @@ export type DefinitionSectionVariantId =
   | 'hero-split-copy'
   | 'features-cards'
   | 'gallery-grid'
-  | 'gallery-featured'
+  | 'gallery-slider'
   | 'media-image'
   | 'navbar-centered'
   | 'testimonials-grid'
@@ -72,7 +71,6 @@ export const definitionAtomTypes = [
   'button',
   'cards',
   'testimonials',
-  'gallery',
   'divider',
   'link',
   'image',
@@ -105,12 +103,6 @@ const atomDefaultProps = {
     gap: 'md',
     align: 'left',
     variant: 'card',
-    items: [],
-  },
-  gallery: {
-    columns: '3',
-    gap: 'md',
-    variant: 'clean',
     items: [],
   },
   divider: {
@@ -180,7 +172,7 @@ export const sectionDefinitions = {
     slots: [
       { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
       { name: 'actions', label: 'Actions', accepts: ['button', 'link'], maxItems: 3 },
-      { name: 'media', label: 'Media', accepts: ['image', 'video', 'gallery'], maxItems: 1 },
+      { name: 'media', label: 'Media', accepts: ['image', 'video'], maxItems: 1 },
     ],
   },
   'hero-split-copy': {
@@ -210,27 +202,25 @@ export const sectionDefinitions = {
     ],
   },
   'gallery-grid': {
-    label: 'Gallery',
+    label: 'Image Grid',
     defaultProps: {
       sectionSpacingTop: 'large',
       sectionSpacingBottom: 'large',
     },
     baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
     slots: [
-      { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
-      { name: 'gallery', label: 'Gallery', accepts: ['gallery'], maxItems: 1 },
+      { name: 'images', label: 'Images', accepts: ['image'], maxItems: 6 },
     ],
   },
-  'gallery-featured': {
-    label: 'Featured Gallery',
+  'gallery-slider': {
+    label: 'Sliding Gallery',
     defaultProps: {
-      sectionSpacingTop: 'large',
-      sectionSpacingBottom: 'large',
+      sectionSpacingTop: 'small',
+      sectionSpacingBottom: 'small',
     },
     baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
     slots: [
-      { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
-      { name: 'gallery', label: 'Gallery', accepts: ['gallery'], maxItems: 1 },
+      { name: 'images', label: 'Images', accepts: ['image'], maxItems: 8 },
     ],
   },
   'media-image': {
@@ -241,7 +231,7 @@ export const sectionDefinitions = {
     },
     baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
     slots: [
-      { name: 'media', label: 'Image', accepts: ['image', 'gallery'], maxItems: 1 },
+      { name: 'media', label: 'Image', accepts: ['image'], maxItems: 1 },
     ],
   },
   'navbar-centered': {
@@ -388,28 +378,6 @@ export function createDefinitionTestimonialsItem(
       avatar: { alt: '' },
       author: values.author,
       role: values.role,
-    },
-  };
-}
-
-export function createDefinitionGalleryItem(
-  values: {
-    mediaId?: string;
-    mediaUrl?: string;
-    alt?: string;
-    caption?: { content: string };
-  },
-  id: string,
-) {
-  return {
-    id,
-    values: {
-      image: {
-        mediaId: values.mediaId,
-        mediaUrl: values.mediaUrl,
-        alt: values.alt ?? 'Gallery image',
-      },
-      caption: values.caption ?? { content: 'Project detail' },
     },
   };
 }

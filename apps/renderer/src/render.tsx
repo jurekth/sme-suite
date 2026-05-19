@@ -5,7 +5,6 @@ import {
   type SectionNode,
   type AtomNode,
   type CardsAtomProps,
-  type GalleryAtomProps,
   type TestimonialsAtomProps,
   type RepeatableItem,
   type RepeatableImageValue,
@@ -13,7 +12,6 @@ import {
   isAtomNode,
   ATOM_REGISTRY,
   CardsAtom,
-  GalleryAtom,
   ImageAtom,
   TestimonialsAtom,
   VideoAtom,
@@ -21,7 +19,6 @@ import {
   getSlotDefinitions,
   getSlotPropName,
   normalizeCardsAtomProps,
-  normalizeGalleryAtomProps,
   normalizeTestimonialsAtomProps,
 } from '@sme-suite/editor-content';
 import {
@@ -57,7 +54,7 @@ export function collectMediaIds(content: PageContent): string[] {
       if (mediaId) mediaIds.add(mediaId);
       if (posterMediaId) mediaIds.add(posterMediaId);
     }
-    if (node.atomType === 'cards' || node.atomType === 'testimonials' || node.atomType === 'gallery') {
+    if (node.atomType === 'cards' || node.atomType === 'testimonials') {
       const items = (p.items as Array<Record<string, unknown>>) ?? [];
       for (const item of items) {
         const values = item.values as Record<string, unknown> | undefined;
@@ -129,18 +126,6 @@ function SsrAtomRenderer({
     const normalized = normalizeTestimonialsAtomProps(node.props as TestimonialsAtomProps);
     const renderField = createSsrRepeatableFieldRenderer(mediaUrls);
     return React.createElement(TestimonialsAtom, {
-      ...(node.props as any),
-      key: node.id,
-      fields: normalized.fields,
-      items: normalized.items as RepeatableItem<typeof normalized.fields>[],
-      renderField,
-    });
-  }
-
-  if (node.atomType === 'gallery') {
-    const normalized = normalizeGalleryAtomProps(node.props as GalleryAtomProps);
-    const renderField = createSsrRepeatableFieldRenderer(mediaUrls);
-    return React.createElement(GalleryAtom, {
       ...(node.props as any),
       key: node.id,
       fields: normalized.fields,

@@ -66,25 +66,6 @@ export {
   type TestimonialsTextField,
   type TestimonialsTextValue,
 } from './TestimonialsAtom';
-export {
-  GalleryAtom,
-  createDefaultGalleryAtomFields,
-  createGalleryAtomItem,
-  mergeGalleryAtomFields,
-  normalizeGalleryAtomProps,
-  type GalleryAtomFieldDefinitions,
-  type GalleryAtomFieldId,
-  type GalleryAtomFieldTarget,
-  type GalleryAtomFields,
-  type GalleryAtomItem,
-  type GalleryAtomItemValues,
-  type GalleryAtomProps,
-  type GalleryAtomStructuredItem,
-  type GalleryImageField,
-  type GalleryImageValue,
-  type GalleryTextField,
-  type GalleryTextValue,
-} from './GalleryAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
 export { TextAtom, getTextAtomRenderSpec, type TextAtomProps, type TextAtomRenderSpec } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';

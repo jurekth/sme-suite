@@ -3,17 +3,14 @@ import { useBuilderStore, useNode } from "../../lib/store";
 import {
     ATOM_REGISTRY,
     CardsAtom,
-    GalleryAtom,
     ImageAtom,
     TestimonialsAtom,
     getRepeatableTextValue,
     isRepeatableTextField,
     normalizeCardsAtomProps,
-    normalizeGalleryAtomProps,
     normalizeTestimonialsAtomProps,
     patchRepeatableTextValue,
     type CardsAtomProps,
-    type GalleryAtomProps,
     type ImageAtomProps,
     type RepeatableFields,
     type RepeatableImageField,
@@ -244,30 +241,6 @@ const TestimonialsWithPresignedUrls: React.FC<{ nodeId: string; props: Testimoni
     );
 };
 
-const GalleryWithPresignedUrls: React.FC<{ nodeId: string; props: GalleryAtomProps }> = ({
-    nodeId,
-    props,
-}) => {
-    const selectNode = useBuilderStore((state) => state.selectNode);
-    const updateProps = useBuilderStore((state) => state.updateProps);
-    const gallery = normalizeGalleryAtomProps(props);
-
-    return (
-        <GalleryAtom
-            {...props}
-            fields={gallery.fields}
-            items={gallery.items}
-            renderField={createInlineRepeatableFieldRenderer({
-                nodeId,
-                fields: gallery.fields,
-                items: gallery.items,
-                selectNode,
-                updateProps,
-            })}
-        />
-    );
-};
-
 interface AtomRendererProps {
     nodeId: string;
 }
@@ -291,7 +264,7 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
 
     const isSelected = selectedNodeId === nodeId;
     const isTextAtom = node.atomType === "text";
-    const supportsInlineEditing = isTextAtom || node.atomType === "cards" || node.atomType === "testimonials" || node.atomType === "gallery";
+    const supportsInlineEditing = isTextAtom || node.atomType === "cards" || node.atomType === "testimonials";
     const showEditOverlay = !supportsInlineEditing && !isEditing;
     const overlayVisible = showEditOverlay && (isHovered || isSelected);
 
@@ -375,8 +348,6 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
                         <CardsWithPresignedUrls nodeId={nodeId} props={node.props as CardsAtomProps} />
                     ) : node.atomType === 'testimonials' ? (
                         <TestimonialsWithPresignedUrls nodeId={nodeId} props={node.props as TestimonialsAtomProps} />
-                    ) : node.atomType === 'gallery' ? (
-                        <GalleryWithPresignedUrls nodeId={nodeId} props={node.props as GalleryAtomProps} />
                     ) : node.atomType === 'video' ? (
                         <VideoWithPresignedUrl {...(node.props as VideoAtomProps)} />
                     ) : AtomComponent ? (

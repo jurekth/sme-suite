@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { GalleryAtom, createGalleryAtomItem, type GalleryAtomProps } from '../../atoms/GalleryAtom';
+import { ImageAtom } from '../../atoms/ImageAtom';
 import {
   SectionSurface,
   type SectionSpacingPreset,
@@ -13,34 +13,13 @@ export interface GalleryGridSectionProps {
 }
 
 export interface GalleryGridProps extends GalleryGridSectionProps {
-  contentSlot?: React.ReactNode;
-  gallerySlot?: React.ReactNode;
+  imagesSlot?: React.ReactNode;
 }
-
-const FALLBACK_GALLERY: GalleryAtomProps['items'] = [
-  createGalleryAtomItem({
-    image: { alt: 'Gallery image 1' },
-    caption: { content: 'Project detail' },
-  }, 'gallery-1'),
-  createGalleryAtomItem({
-    image: { alt: 'Gallery image 2' },
-    caption: { content: 'Customer experience' },
-  }, 'gallery-2'),
-  createGalleryAtomItem({
-    image: { alt: 'Gallery image 3' },
-    caption: { content: 'Finished result' },
-  }, 'gallery-3'),
-  createGalleryAtomItem({
-    image: { alt: 'Gallery image 4' },
-    caption: { content: 'Behind the scenes' },
-  }, 'gallery-4'),
-];
 
 export const GalleryGrid: React.FC<GalleryGridProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
-  contentSlot,
-  gallerySlot,
+  imagesSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
     sectionSpacingTop,
@@ -50,30 +29,23 @@ export const GalleryGrid: React.FC<GalleryGridProps> = ({
   return (
     <SectionSurface
       {...baseProps}
-      contentClassName="flex flex-col gap-12"
+      contentWidth="6xl"
+      contentClassName={[
+        'grid grid-cols-3 gap-2 sm:gap-3',
+        '[&>[data-atom=image]]:min-w-0',
+        '[&>[data-node-type=atom]]:min-w-0',
+      ].join(' ')}
       className="overflow-hidden"
     >
-      <div className="mx-auto flex max-w-2xl flex-col gap-4 text-center">
-        {contentSlot ?? (
-          <>
-            <p className="text-sm/6 font-semibold text-theme-primary">Gallery</p>
-            <h2 className="text-4xl font-semibold tracking-tight text-balance text-theme-foreground sm:text-5xl">
-              Show the work customers want to inspect
-            </h2>
-            <p className="text-lg text-pretty text-theme-muted-foreground sm:text-xl/8">
-              A structured image gallery for recent projects, locations, team moments, or product details.
-            </p>
-          </>
-        )}
-      </div>
-
-      {gallerySlot ?? (
-        <GalleryAtom
-          items={FALLBACK_GALLERY}
-          columns="4"
-          gap="md"
-          variant="clean"
-        />
+      {imagesSlot ?? (
+        <>
+          <ImageAtom alt="Gallery image 1" aspectRatio="square" objectFit="cover" rounded="none" />
+          <ImageAtom alt="Gallery image 2" aspectRatio="square" objectFit="cover" rounded="none" />
+          <ImageAtom alt="Gallery image 3" aspectRatio="square" objectFit="cover" rounded="none" />
+          <ImageAtom alt="Gallery image 4" aspectRatio="square" objectFit="cover" rounded="none" />
+          <ImageAtom alt="Gallery image 5" aspectRatio="square" objectFit="cover" rounded="none" />
+          <ImageAtom alt="Gallery image 6" aspectRatio="square" objectFit="cover" rounded="none" />
+        </>
       )}
     </SectionSurface>
   );

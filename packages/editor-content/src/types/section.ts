@@ -2,8 +2,8 @@ import type { ComponentType } from "react";
 import {
     FooterSimple,
     FeaturesCards,
-    GalleryFeatured,
     GalleryGrid,
+    GallerySlider,
     HeroCentered,
     HeroSplit,
     HeroTextSplit,
@@ -14,8 +14,8 @@ import {
     type ContactFormSectionProps,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
-    type GalleryFeaturedSectionProps,
     type GalleryGridSectionProps,
+    type GallerySliderSectionProps,
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
     type HeroTextSplitSectionProps,
@@ -31,7 +31,6 @@ import {
     type AtomType,
 } from "./atom";
 import { createCardsAtomItem } from "../atoms/CardsAtom";
-import { createGalleryAtomItem } from "../atoms/GalleryAtom";
 import { createTestimonialsAtomItem } from "../atoms/TestimonialsAtom";
 
 export type SectionBaseProps = SectionSurfaceBaseProps;
@@ -212,7 +211,7 @@ export const sectionRegistry = {
                 {
                     name: "media",
                     label: "Media",
-                    accepts: ["image", "video", "gallery"],
+                    accepts: ["image", "video"],
                     maxItems: 1,
                     defaultAtoms: [
                         {
@@ -389,150 +388,131 @@ export const sectionRegistry = {
                 sectionSpacingBottom: "large",
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
-            label: "Gallery",
+            label: "Image Grid",
             slots: [
                 {
-                    name: "content",
-                    label: "Content",
-                    accepts: ["text"],
-                    maxItems: 4,
+                    name: "images",
+                    label: "Images",
+                    accepts: ["image"],
+                    maxItems: 6,
                     defaultAtoms: [
                         {
-                            atomType: "text",
+                            atomType: "image",
                             props: {
-                                content: "Gallery",
-                                as: "eyebrow",
-                                size: "Base",
-                                align: "center",
+                                alt: "Gallery image 1",
+                                aspectRatio: "square",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "full",
                             },
                         },
                         {
-                            atomType: "text",
+                            atomType: "image",
                             props: {
-                                content: "Show the work customers want to inspect",
-                                as: "heading",
-                                size: "lg",
-                                align: "center",
-                                pretty: true,
+                                alt: "Gallery image 2",
+                                aspectRatio: "square",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "full",
                             },
                         },
                         {
-                            atomType: "text",
+                            atomType: "image",
                             props: {
-                                content: "Use a structured gallery to present recent projects, locations, team moments, or product details with clear captions.",
-                                as: "paragraph",
-                                size: "LG",
-                                align: "center",
-                                pretty: true,
+                                alt: "Gallery image 3",
+                                aspectRatio: "square",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "full",
                             },
                         },
-                    ],
-                },
-                {
-                    name: "gallery",
-                    label: "Gallery",
-                    accepts: ["gallery"],
-                    maxItems: 1,
-                    defaultAtoms: [
                         {
-                            atomType: "gallery",
+                            atomType: "image",
                             props: {
-                                columns: "4",
-                                gap: "md",
-                                variant: "clean",
-                                items: [
-                                    createGalleryAtomItem({
-                                        image: { alt: "Gallery image 1" },
-                                        caption: { content: "Project detail" },
-                                    }, "gallery-1"),
-                                    createGalleryAtomItem({
-                                        image: { alt: "Gallery image 2" },
-                                        caption: { content: "Customer experience" },
-                                    }, "gallery-2"),
-                                    createGalleryAtomItem({
-                                        image: { alt: "Gallery image 3" },
-                                        caption: { content: "Finished result" },
-                                    }, "gallery-3"),
-                                    createGalleryAtomItem({
-                                        image: { alt: "Gallery image 4" },
-                                        caption: { content: "Behind the scenes" },
-                                    }, "gallery-4"),
-                                ],
+                                alt: "Gallery image 4",
+                                aspectRatio: "square",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "full",
+                            },
+                        },
+                        {
+                            atomType: "image",
+                            props: {
+                                alt: "Gallery image 5",
+                                aspectRatio: "square",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "full",
+                            },
+                        },
+                        {
+                            atomType: "image",
+                            props: {
+                                alt: "Gallery image 6",
+                                aspectRatio: "square",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "full",
                             },
                         },
                     ],
                 },
             ],
         }),
-        featured: defineSectionEntry<GalleryFeaturedSectionProps, typeof GalleryFeatured, ["sectionSpacingTop", "sectionSpacingBottom"]>({
-            component: GalleryFeatured,
+        slider: defineSectionEntry<GallerySliderSectionProps, typeof GallerySlider, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: GallerySlider,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                sectionSpacingTop: "small",
+                sectionSpacingBottom: "small",
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
-            label: "Featured Gallery",
+            label: "Sliding Gallery",
             slots: [
                 {
-                    name: "content",
-                    label: "Content",
-                    accepts: ["text"],
-                    maxItems: 4,
+                    name: "images",
+                    label: "Images",
+                    accepts: ["image"],
+                    maxItems: 8,
                     defaultAtoms: [
                         {
-                            atomType: "text",
+                            atomType: "image",
                             props: {
-                                content: "Featured Work",
-                                as: "eyebrow",
-                                size: "Base",
+                                alt: "Gallery slide 1",
+                                aspectRatio: "4/3",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "260px",
                             },
                         },
                         {
-                            atomType: "text",
+                            atomType: "image",
                             props: {
-                                content: "Put your strongest proof in context",
-                                as: "heading",
-                                size: "lg",
-                                pretty: true,
+                                alt: "Gallery slide 2",
+                                aspectRatio: "4/3",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "260px",
                             },
                         },
                         {
-                            atomType: "text",
+                            atomType: "image",
                             props: {
-                                content: "Pair a concise story with a focused gallery so visitors can quickly see the quality and range of your work.",
-                                as: "paragraph",
-                                size: "LG",
-                                pretty: true,
+                                alt: "Gallery slide 3",
+                                aspectRatio: "4/3",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "260px",
                             },
                         },
-                    ],
-                },
-                {
-                    name: "gallery",
-                    label: "Gallery",
-                    accepts: ["gallery"],
-                    maxItems: 1,
-                    defaultAtoms: [
                         {
-                            atomType: "gallery",
+                            atomType: "image",
                             props: {
-                                columns: "2",
-                                gap: "md",
-                                variant: "framed",
-                                items: [
-                                    createGalleryAtomItem({
-                                        image: { alt: "Featured gallery image 1" },
-                                        caption: { content: "Signature project" },
-                                    }, "gallery-1"),
-                                    createGalleryAtomItem({
-                                        image: { alt: "Featured gallery image 2" },
-                                        caption: { content: "Client-ready detail" },
-                                    }, "gallery-2"),
-                                    createGalleryAtomItem({
-                                        image: { alt: "Featured gallery image 3" },
-                                        caption: { content: "Process highlight" },
-                                    }, "gallery-3"),
-                                ],
+                                alt: "Gallery slide 4",
+                                aspectRatio: "4/3",
+                                objectFit: "cover",
+                                rounded: "none",
+                                width: "260px",
                             },
                         },
                     ],
@@ -553,7 +533,7 @@ export const sectionRegistry = {
                 {
                     name: "media",
                     label: "Image",
-                    accepts: ["image", "gallery"],
+                    accepts: ["image"],
                     maxItems: 1,
                     defaultAtoms: [
                         {

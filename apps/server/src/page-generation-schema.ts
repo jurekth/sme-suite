@@ -2,7 +2,6 @@ import {
   canAcceptDefinitionAtomInSlot,
   createDefinitionAtom,
   createDefinitionCardsItem,
-  createDefinitionGalleryItem,
   createDefinitionSection,
   createDefinitionTestimonialsItem,
   definitionAtomTypes,
@@ -88,7 +87,6 @@ const GRID_GAPS = ["sm", "md", "lg"] as const;
 const GRID_ALIGNS = ["left", "center"] as const;
 const CARDS_VARIANTS = ["outline", "soft", "elevated"] as const;
 const TESTIMONIALS_VARIANTS = ["card", "soft", "minimal"] as const;
-const GALLERY_VARIANTS = ["clean", "framed", "overlay"] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -405,40 +403,6 @@ function sanitizeTestimonialsProps(raw: Record<string, unknown>) {
   };
 }
 
-function sanitizeGalleryProps(raw: Record<string, unknown>) {
-  const rawItems = Array.isArray(raw.items) ? raw.items : [];
-  const items = rawItems
-    .filter(isRecord)
-    .map((item, index) => {
-      const mediaId = stringField(item.mediaId);
-      const mediaUrl = stringField(item.mediaUrl);
-      const caption = stringField(item.caption);
-      const alt = stringField(item.alt) ?? caption ?? `Gallery image ${index + 1}`;
-
-      if (!mediaId && !mediaUrl && !caption) {
-        return null;
-      }
-
-      return createDefinitionGalleryItem(
-        {
-          mediaId: mediaId ?? undefined,
-          mediaUrl: mediaUrl ?? undefined,
-          alt,
-          caption: { content: caption ?? `Gallery image ${index + 1}` },
-        },
-        `gallery-${index + 1}`,
-      );
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null);
-
-  return {
-    columns: enumField(raw.columns, GRID_COLUMNS) ?? "3",
-    gap: enumField(raw.gap, GRID_GAPS) ?? "md",
-    variant: enumField(raw.variant, GALLERY_VARIANTS) ?? "clean",
-    items,
-  };
-}
-
 function sanitizeAtomProps(atomType: DefinitionAtomType, rawProps: unknown): Record<string, unknown> | null {
   const props = isRecord(rawProps) ? rawProps : {};
 
@@ -457,8 +421,6 @@ function sanitizeAtomProps(atomType: DefinitionAtomType, rawProps: unknown): Rec
       return sanitizeCardsProps(props);
     case "testimonials":
       return sanitizeTestimonialsProps(props);
-    case "gallery":
-      return sanitizeGalleryProps(props);
     case "badge":
       return {
         label: stringField(props.label) ?? "New",

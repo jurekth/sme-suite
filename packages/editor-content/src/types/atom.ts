@@ -20,12 +20,6 @@ import {
   type TestimonialsAtomProps,
 } from '../atoms/TestimonialsAtom';
 import {
-  GalleryAtom,
-  createDefaultGalleryAtomFields,
-  createGalleryAtomItem,
-  type GalleryAtomProps,
-} from '../atoms/GalleryAtom';
-import {
   DividerAtom,
   type DividerAtomProps,
 } from '../atoms/DividerAtom';
@@ -165,30 +159,6 @@ export const atomRegistry = {
       ],
     },
     label: 'Testimonials',
-  }),
-  gallery: defineAtomEntry<GalleryAtomProps>({
-    component: GalleryAtom,
-    defaultProps: {
-      fields: createDefaultGalleryAtomFields(),
-      columns: '3',
-      gap: 'md',
-      variant: 'clean',
-      items: [
-        createGalleryAtomItem({
-          image: { alt: 'Gallery image 1' },
-          caption: { content: 'Before and after detail' },
-        }, 'gallery-1'),
-        createGalleryAtomItem({
-          image: { alt: 'Gallery image 2' },
-          caption: { content: 'Customer-facing work sample' },
-        }, 'gallery-2'),
-        createGalleryAtomItem({
-          image: { alt: 'Gallery image 3' },
-          caption: { content: 'Finished project highlight' },
-        }, 'gallery-3'),
-      ],
-    },
-    label: 'Gallery',
   }),
   divider: defineAtomEntry<DividerAtomProps>({
     component: DividerAtom,

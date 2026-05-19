@@ -5,7 +5,6 @@ import { useMediaUrl } from "@f/media/hooks/use-media";
 import {
   ATOM_REGISTRY,
   CardsAtom,
-  GalleryAtom,
   ImageAtom,
   TestimonialsAtom,
   VideoAtom,
@@ -15,12 +14,10 @@ import {
   isAtomNode,
   isSectionNode,
   normalizeCardsAtomProps,
-  normalizeGalleryAtomProps,
   normalizeTestimonialsAtomProps,
   type AtomNode,
   type BuilderNode,
   type CardsAtomProps,
-  type GalleryAtomProps,
   type ImageAtomProps,
   type RepeatableFields,
   type RepeatableImageField,
@@ -204,22 +201,6 @@ const TestimonialsWithPresignedUrls: React.FC<{
   );
 };
 
-const GalleryWithPresignedUrls: React.FC<{
-  projectId: ProjectId | string;
-  props: GalleryAtomProps;
-}> = ({ projectId, props }) => {
-  const gallery = normalizeGalleryAtomProps(props);
-
-  return (
-    <GalleryAtom
-      {...props}
-      fields={gallery.fields}
-      items={gallery.items as RepeatableItem<typeof gallery.fields>[]}
-      renderField={createPublicRepeatableFieldRenderer(projectId)}
-    />
-  );
-};
-
 const PublicAtomRenderer: React.FC<PublicAtomRendererProps> = ({
   projectId,
   node,
@@ -256,15 +237,6 @@ const PublicAtomRenderer: React.FC<PublicAtomRendererProps> = ({
       <TestimonialsWithPresignedUrls
         projectId={projectId}
         props={node.props as TestimonialsAtomProps}
-      />
-    );
-  }
-
-  if (node.atomType === "gallery") {
-    return (
-      <GalleryWithPresignedUrls
-        projectId={projectId}
-        props={node.props as GalleryAtomProps}
       />
     );
   }

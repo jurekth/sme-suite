@@ -87,18 +87,6 @@ export const TESTIMONIALS_VARIANT_OPTIONS = defineAtomOptions([
 ]);
 export type TestimonialsVariant = AtomOptionValue<typeof TESTIMONIALS_VARIANT_OPTIONS>;
 
-export const GALLERY_COLUMN_OPTIONS = CARDS_COLUMN_OPTIONS;
-export type GalleryAtomColumnCount = AtomOptionValue<typeof GALLERY_COLUMN_OPTIONS>;
-
-export const GALLERY_GAP_OPTIONS = CARDS_GAP_OPTIONS;
-export type GalleryGap = AtomOptionValue<typeof GALLERY_GAP_OPTIONS>;
-
-export const GALLERY_VARIANT_OPTIONS = defineAtomOptions([
-  { value: 'clean', label: 'Clean' },
-  { value: 'framed', label: 'Framed' },
-  { value: 'overlay', label: 'Overlay' },
-]);
-export type GalleryVariant = AtomOptionValue<typeof GALLERY_VARIANT_OPTIONS>;
 
 export const DIVIDER_ORIENTATION_OPTIONS = defineAtomOptions([
   { value: 'horizontal', label: 'Horizontal' },
