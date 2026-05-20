@@ -13,9 +13,7 @@ export interface HeroTextSplitSectionProps {
 
 export interface HeroTextSplitProps extends HeroTextSplitSectionProps {
   contentSlot?: React.ReactNode;
-  headingSlot?: React.ReactNode;
   actionsSlot?: React.ReactNode;
-  bodySlot?: React.ReactNode;
 }
 
 export const HeroTextSplit: React.FC<HeroTextSplitProps> = ({
@@ -23,9 +21,7 @@ export const HeroTextSplit: React.FC<HeroTextSplitProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
   contentSlot,
-  headingSlot,
   actionsSlot,
-  bodySlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
     fullHeight,
@@ -41,10 +37,16 @@ export const HeroTextSplit: React.FC<HeroTextSplitProps> = ({
       contentClassName="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.78fr)] lg:items-start"
     >
       <div className="flex max-w-3xl flex-col items-start gap-8">
-        {headingSlot ?? contentSlot ?? (
-          <h1 className="text-5xl font-semibold tracking-tight text-balance text-theme-foreground sm:text-7xl">
-            Build a website that turns visitors into customers
-          </h1>
+        {contentSlot ?? (
+          <>
+            <h1 className="text-5xl font-semibold tracking-tight text-balance text-theme-foreground sm:text-7xl">
+              Build a website that turns visitors into customers
+            </h1>
+            <p className="text-lg text-pretty text-theme-muted-foreground sm:text-xl/8">
+              Bring your services, proof points, and next steps into one clear presence that helps customers understand
+              what you do and why they should get in touch.
+            </p>
+          </>
         )}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           {actionsSlot ?? (
@@ -64,12 +66,11 @@ export const HeroTextSplit: React.FC<HeroTextSplitProps> = ({
       </div>
 
       <div className="max-w-2xl lg:justify-self-end">
-        {bodySlot ?? (contentSlot ? null : (
+        {contentSlot ? null : (
           <p className="text-lg text-pretty text-theme-muted-foreground sm:text-xl/8">
-            Bring your services, proof points, and next steps into one clear presence that helps customers understand
-            what you do and why they should get in touch.
+            Use a clean split layout when the page needs a focused introduction with a secondary message alongside it.
           </p>
-        ))}
+        )}
       </div>
     </SectionSurface>
   );

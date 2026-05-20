@@ -114,7 +114,7 @@ The public variant ID is built as `${type}-${variant}`. For example:
 
 - `hero-centered`
 - `hero-split`
-- `hero-split-copy`
+- `hero-text-split`
 - `navbar-centered`
 
 Use helpers instead of string parsing in app code:

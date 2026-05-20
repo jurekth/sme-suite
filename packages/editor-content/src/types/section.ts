@@ -225,7 +225,7 @@ export const sectionRegistry = {
                 },
             ],
         }),
-        "split-copy": defineSectionEntry<HeroTextSplitSectionProps, typeof HeroTextSplit, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
+        "text-split": defineSectionEntry<HeroTextSplitSectionProps, typeof HeroTextSplit, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
             component: HeroTextSplit,
             defaultProps: {
                 fullHeight: false,
@@ -236,10 +236,10 @@ export const sectionRegistry = {
             label: "Hero Text Split",
             slots: [
                 {
-                    name: "heading",
-                    label: "Heading",
+                    name: "content",
+                    label: "Content",
                     accepts: ["text"],
-                    maxItems: 1,
+                    maxItems: 4,
                     defaultAtoms: [
                         {
                             atomType: "text",
@@ -247,6 +247,15 @@ export const sectionRegistry = {
                                 content: "Build a website that turns visitors into customers",
                                 as: "heading",
                                 size: "2xl",
+                                pretty: true,
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Bring your services, proof points, and next steps into one clear presence that helps customers understand what you do and why they should get in touch.",
+                                as: "paragraph",
+                                size: "LG",
                                 pretty: true,
                             },
                         },
@@ -269,23 +278,6 @@ export const sectionRegistry = {
                             props: {
                                 label: "Learn more",
                                 href: "#",
-                            },
-                        },
-                    ],
-                },
-                {
-                    name: "body",
-                    label: "Body",
-                    accepts: ["text"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Bring your services, proof points, and next steps into one clear presence that helps customers understand what you do and why they should get in touch.",
-                                as: "paragraph",
-                                size: "LG",
-                                pretty: true,
                             },
                         },
                     ],

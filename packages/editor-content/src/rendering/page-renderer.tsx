@@ -233,6 +233,7 @@ export function PageRenderAtom<TContext, TAtomType extends AtomType>({
   const AtomComponent = entry.component as ComponentType<AtomPropsOf<TAtomType>>;
   const renderDefault: AtomRenderDefault<TAtomType> = (propsPatch) =>
     React.createElement(AtomComponent, {
+      ...entry.defaultProps,
       ...node.props,
       ...(propsPatch ?? {}),
     } as AtomPropsOf<TAtomType>);
@@ -285,8 +286,16 @@ export function PageRenderSection<TContext, TVariantId extends SectionVariantId>
       ...Object.keys(node.slots),
     ]),
   );
-  const slotProps = Object.fromEntries(
-    slotNames.map((slotName) => [
+  const slotPropEntries: Array<[string, ReactNode]> = [];
+
+  for (const slotName of slotNames) {
+    const hasStoredSlot = Object.prototype.hasOwnProperty.call(node.slots, slotName);
+
+    if (!hasStoredSlot && !adapter.EmptySlot) {
+      continue;
+    }
+
+    slotPropEntries.push([
       getSlotPropName(slotName),
       (
         <PageRenderSlot
@@ -298,11 +307,14 @@ export function PageRenderSection<TContext, TVariantId extends SectionVariantId>
           adapter={adapter}
         />
       ),
-    ]),
-  );
+    ]);
+  }
+
+  const slotProps = Object.fromEntries(slotPropEntries);
 
   const renderDefault: SectionRenderDefault<TVariantId> = (propsPatch) =>
     React.createElement(SectionComponent, {
+      ...(entry.defaultProps as Record<string, unknown>),
       ...(node.props as Record<string, unknown>),
       ...(propsPatch ?? {}),
       ...slotProps,

@@ -297,34 +297,12 @@ export const useBuilderStore = create<BuilderStore>()(
           }
 
           /**
-           * CRUCIAL NON-DESTRUCTIVE LOGIC:
-           * 
-           * 1. We ONLY change the `variantId` field
-           * 2. The `content` object is PRESERVED completely
-           *    - Even fields not used by the new variant stay in storage
-           *    - If user swaps back, their data reappears
-           * 3. The `slots` object is PRESERVED completely
-           *    - All child components remain in their slots
-           *    - New variant may display slots differently or hide some
-           *    - But the data stays intact for potential swap-back
-           * 
-           * This is the key UX feature: users can experiment with
-           * different looks without losing their work.
+           * Variant swaps are intentionally non-destructive. We only change the
+           * variant id; matching slot names are reused by the new layout, stored
+           * slots stay intact for swap-back, and render-time defaults cover
+           * target props or slots that were never present on the original layout.
            */
           node.variantId = newVariantId as SectionVariantId;
-
-          // Optional: You could add variant migration logic here
-          // For example, if new variant has additional required fields,
-          // you could set sensible defaults:
-          // 
-          // const variantDef = getVariantDefinition(newVariantId);
-          // if (variantDef.requiredFields) {
-          //   for (const field of variantDef.requiredFields) {
-          //     if (node.content[field] === undefined) {
-          //       node.content[field] = variantDef.defaults[field];
-          //     }
-          //   }
-          // }
         }),
 
       addSectionToPage: (createdSection, insertIndex) =>

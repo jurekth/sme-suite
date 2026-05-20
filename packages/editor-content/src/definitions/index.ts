@@ -14,7 +14,7 @@ export type DefinitionAtomType =
 export type DefinitionSectionVariantId =
   | 'hero-centered'
   | 'hero-split'
-  | 'hero-split-copy'
+  | 'hero-text-split'
   | 'features-cards'
   | 'gallery-grid'
   | 'gallery-slider'
@@ -175,7 +175,7 @@ export const sectionDefinitions = {
       { name: 'media', label: 'Media', accepts: ['image', 'video'], maxItems: 1 },
     ],
   },
-  'hero-split-copy': {
+  'hero-text-split': {
     label: 'Hero Text Split',
     defaultProps: {
       fullHeight: false,
@@ -184,9 +184,8 @@ export const sectionDefinitions = {
     },
     baseProps: ['fullHeight', 'sectionSpacingTop', 'sectionSpacingBottom'],
     slots: [
-      { name: 'heading', label: 'Heading', accepts: ['text'], maxItems: 1 },
+      { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
       { name: 'actions', label: 'Actions', accepts: ['button', 'link'], maxItems: 3 },
-      { name: 'body', label: 'Body', accepts: ['text'], maxItems: 1 },
     ],
   },
   'features-cards': {

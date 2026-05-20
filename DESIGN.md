@@ -13,11 +13,11 @@ The current product design has two related visual layers:
 
 - **Product shell:** the SME Suite app, dashboard, media library, page list,
   settings, and page editor chrome.
-- **Customer site canvas:** the editable website preview and public rendering,
-  controlled by each project's branding settings.
+- **Page canvas:** the editable page preview and public rendering, controlled by
+  each project's branding settings.
 
 Keep these layers visually separate. Builder controls should stay stable and
-neutral even when the customer's website theme changes.
+neutral even when the page theme changes.
 
 ## Core Principles
 
@@ -65,7 +65,7 @@ Guidance:
   or smaller.
 - Marketing headings may be larger and tighter, such as `text-5xl`,
   `sm:text-6xl`, `lg:text-7xl`, with `tracking-tight`.
-- Customer site content should use theme fonts from project branding:
+- Page content should use theme fonts from project branding:
   `font-theme-heading` and `font-theme-body`.
 
 ## Color System
@@ -250,10 +250,10 @@ Guidance:
 - Keep selection, hover, add controls, and floating windows out of public
   rendering.
 
-## Customer Site Canvas
+## Page Canvas
 
-Customer websites are rendered through `@sme-suite/editor-content` and themed
-through branding CSS variables.
+Pages are rendered through `@sme-suite/editor-content` and themed through
+branding CSS variables.
 
 Theme variables include:
 
@@ -358,5 +358,5 @@ Update this file when changing:
 - Shared UI primitive styling.
 - App shell/sidebar/header behavior.
 - Page editor visual interaction patterns.
-- Customer site theme variables or public rendering conventions.
+- Page theme variables or public rendering conventions.
 - Marketing-page visual direction.
