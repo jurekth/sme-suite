@@ -209,9 +209,12 @@ export function AnalyticsScreen() {
     bounceRate: 0,
     avgDuration: 0,
     activeNow: 0,
+    experienceScore: 0,
   }
-  const totalSessions = sum(trafficData.map((point) => point.sessions)) || stats.pageviews
-  const totalVisitors = stats.visitors || sum(trafficData.map((point) => point.visitors))
+  const totalSessions =
+    sum(trafficData.map((point) => point.sessions)) || stats.pageviews
+  const totalVisitors =
+    stats.visitors || sum(trafficData.map((point) => point.visitors))
   const sessionTrend = getTrend(trafficData.map((point) => point.sessions))
   const visitorTrend = getTrend(trafficData.map((point) => point.visitors))
   const bounceTrend = getTrend(
@@ -337,13 +340,15 @@ export function AnalyticsScreen() {
             />
           </div>
 
-          <div className="flex items-start gap-3">
-            <Surface className="flex flex-1 flex-col p-card">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch">
+            <Surface className="flex min-w-0 flex-col p-card">
               <div className="flex items-start justify-between">
                 <div>
                   <Text variant="subheading">Sessions over time</Text>
                   <div className="mt-2 flex items-center gap-2">
-                    <Text variant="metric" className="text-foreground">{totalSessions.toLocaleString()}</Text>
+                    <Text variant="metric" className="text-foreground">
+                      {totalSessions.toLocaleString()}
+                    </Text>
                     <DeltaBadge tone={sessionTrend.tone}>{sessionTrend.label}</DeltaBadge>
                   </div>
 
@@ -363,12 +368,16 @@ export function AnalyticsScreen() {
                 <TrafficChart data={trafficData} />
               </div>
             </Surface>
-            <div className="flex w-[354px] shrink-0 flex-col gap-3">
+            <div className="flex min-w-0 flex-col gap-3">
               <ActivityByHourCard
                 activity={analyticsData?.activity ?? []}
+                className="min-h-0 flex-1"
                 rangeLabel={selectedRange.label}
               />
-              <PerformanceScoreCard />
+              <PerformanceScoreCard
+                className="min-h-0 flex-1"
+                score={stats.experienceScore}
+              />
             </div>
           </div>
 

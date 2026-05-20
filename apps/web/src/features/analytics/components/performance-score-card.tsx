@@ -1,29 +1,28 @@
 import { ChevronRight } from "lucide-react"
 
+import { Card } from "@/components/ui/card"
+import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 
 interface PerformanceScoreCardProps {
   className?: string
-  score?: number
-  label?: string
-  description?: string
+  score: number
 }
 
 export function PerformanceScoreCard({
   className,
-  score = 97,
-  label = "Excellent",
-  description = "Great work. Most of your visitors had an excellent experience.",
+  score,
 }: PerformanceScoreCardProps) {
   const normalizedScore = Math.max(0, Math.min(score, 100))
+  const { label, description } = getExperienceScoreCopy(normalizedScore)
   const radius = 27
   const circumference = 2 * Math.PI * radius
 
   return (
-    <div
+    <Card
       aria-label={`Experience score ${normalizedScore}. ${label}. ${description}`}
       className={cn(
-        "relative h-[139px] w-[354px] overflow-hidden rounded-[16px] border border-[#e8eaed] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.03)]",
+        "min-h-0 w-full overflow-hidden",
         className,
       )}
       style={{
@@ -32,45 +31,94 @@ export function PerformanceScoreCard({
         letterSpacing: 0,
       }}
     >
-      <div className="absolute left-[16px] top-[20px] text-[16px] font-semibold leading-[20px] text-[#030712]">
-        Experience Score
-      </div>
-
-      <div className="absolute right-[16px] top-[18px] flex h-[23px] w-[101px] items-center justify-center gap-[4px] rounded-full bg-[#f5f5f5] text-[12px] font-medium leading-none text-[#d5d6d8]">
-        <span>Performance</span>
-        <ChevronRight className="h-[12px] w-[12px]" strokeWidth={2.1} />
-      </div>
-
-      <div className="absolute left-[17px] top-[57px] h-[64px] w-[64px]">
-        <svg
-          aria-hidden="true"
-          className="h-full w-full -rotate-90"
-          viewBox="0 0 64 64"
+      <div className="flex shrink-0 items-start justify-between">
+        <Text
+          variant="body"
+          className="mt-[2px] text-[16px] font-semibold leading-[20px] tracking-[0] text-[#030712]"
         >
-          <circle
-            cx="32"
-            cy="32"
-            fill="none"
-            r={radius}
-            stroke="#2fc65e"
-            strokeDasharray={`${(circumference * normalizedScore) / 100} ${circumference}`}
-            strokeLinecap="round"
-            strokeWidth="7"
-          />
-        </svg>
-        <div className="absolute inset-0 flex items-center justify-center text-[20px] font-semibold leading-none text-[#111827]">
-          {normalizedScore}
+          Performance Score
+        </Text>
+
+        <div className="flex h-[23px] w-[101px] items-center justify-center gap-[4px] rounded-full bg-[#f5f5f5] text-[12px] font-medium leading-none text-[#d5d6d8]">
+          <Text
+            variant="body-xs"
+            className="text-[12px] font-medium leading-none tracking-[0] text-[#d5d6d8]"
+          >
+            Performance
+          </Text>
+          <ChevronRight className="h-[12px] w-[12px]" strokeWidth={2.1} />
         </div>
       </div>
 
-      <div className="absolute left-[97px] right-[16px] top-[63px]">
-        <div className="text-[16px] font-semibold leading-[20px] text-[#030712]">
-          {label}
+      <div className="flex min-h-0 flex-1 items-center gap-[16px]">
+        <div className="grid h-[64px] w-[64px] shrink-0 place-items-center">
+          <svg
+            aria-hidden="true"
+            className="col-start-1 row-start-1 h-full w-full -rotate-90"
+            viewBox="0 0 64 64"
+          >
+            <circle
+              cx="32"
+              cy="32"
+              fill="none"
+              r={radius}
+              stroke="#2fc65e"
+              strokeDasharray={`${(circumference * normalizedScore) / 100} ${circumference}`}
+              strokeLinecap="round"
+              strokeWidth="7"
+            />
+          </svg>
+          <Text
+            variant="metric"
+            className="col-start-1 row-start-1 text-[20px] font-semibold leading-none tracking-[0] text-[#111827]"
+          >
+            {normalizedScore}
+          </Text>
         </div>
-        <div className="mt-[3px] text-[14px] font-normal leading-[20px] text-[#8b94a3]">
-          {description}
+
+        <div className="min-w-0 pt-[6px]">
+          <Text
+            variant="body"
+            className="text-[16px] font-semibold leading-[20px] tracking-[0] text-[#030712]"
+          >
+            {label}
+          </Text>
+          <Text
+            variant="body-sm"
+            className="mt-[3px] text-[14px] font-normal leading-[20px] tracking-[0] text-[#8b94a3]"
+          >
+            {description}
+          </Text>
         </div>
       </div>
-    </div>
+    </Card>
   )
+}
+
+function getExperienceScoreCopy(score: number) {
+  if (score >= 90) {
+    return {
+      label: "Excellent",
+      description: "Great work. Most of your visitors had an excellent experience.",
+    }
+  }
+
+  if (score >= 75) {
+    return {
+      label: "Good",
+      description: "Most visitors are having a smooth experience on your site.",
+    }
+  }
+
+  if (score >= 50) {
+    return {
+      label: "Fair",
+      description: "Some visitors may be leaving before they find what they need.",
+    }
+  }
+
+  return {
+    label: "Needs work",
+    description: "Many visitors may be struggling to stay engaged on your site.",
+  }
 }

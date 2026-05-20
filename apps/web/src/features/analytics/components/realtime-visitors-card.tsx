@@ -1,5 +1,3 @@
-import { ChevronRight } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/ui/card"
 
@@ -52,7 +50,7 @@ export function ActivityByHourCard({
     <Card
       aria-label={`Daily activity by hour for ${rangeLabel}`}
       className={cn(
-        "relative h-[156px] w-[354px] overflow-hidden ",
+        "min-h-0 w-full overflow-hidden",
         className,
       )}
       style={{
@@ -61,23 +59,23 @@ export function ActivityByHourCard({
         letterSpacing: 0,
       }}
     >
-      <div className="absolute left-[17px] top-[18px]">
+      <div className="shrink-0">
         <div className="flex items-baseline gap-[4px] text-[16px] font-semibold leading-[20px] tracking-[0]">
           <span className="text-[#020617]">{peakLabel}</span>
           <span className="text-[#9aa0a8]">
             {hasActivity ? "is busiest" : "yet"}
           </span>
         </div>
-        <div className="mt-[4px] text-[11px] font-medium leading-none text-[#9aa0a8]">
+        {/*<div className="mt-[4px] text-[11px] font-medium leading-none text-[#9aa0a8]">
           {hasActivity
             ? `${peak.sessions.toLocaleString()} sessions from ${formatHourRange(peak.hour)}`
             : "0-24h combined daily activity"}
-        </div>
+        </div>**/}
       </div>
 
 
 
-      <div className="absolute bottom-[24px] left-[17px] right-[17px] top-[69px] flex items-end gap-[3px]">
+      <div className="flex min-h-0 flex-1 items-end gap-[3px] pt-2">
         {hourlyActivity.map(({ hour, sessions }) => {
           const intensity = hasActivity ? sessions / maxSessions : 0
           const height = hasActivity ? Math.max(8, intensity * 100) : 8
@@ -98,7 +96,7 @@ export function ActivityByHourCard({
         })}
       </div>
 
-      <div className="absolute bottom-[7px] left-[17px] right-[17px] flex justify-between text-[10px] font-semibold leading-none text-[#b4b8c0]">
+      <div className="flex shrink-0 justify-between text-[10px] font-semibold leading-none text-[#b4b8c0]">
         <span>0</span>
         <span>6</span>
         <span>12</span>
