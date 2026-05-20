@@ -61,36 +61,12 @@ function renderTypedAtomEditor<TAtomType extends AtomType>(
     );
 }
 
-function renderAtomEditor(
-    node: AnyTypedAtomNode,
+function renderAtomEditor<TAtomType extends AtomType>(
+    node: AtomNode<TAtomType>,
     updateAtomProps: (nodeId: string, props: Record<string, unknown>) => void,
 ) {
-    switch (node.atomType) {
-        case "badge":
-            return renderTypedAtomEditor(node, atomEditorRegistry.badge, updateAtomProps);
-        case "button":
-            return renderTypedAtomEditor(node, atomEditorRegistry.button, updateAtomProps);
-        case "cards":
-            return renderTypedAtomEditor(node, atomEditorRegistry.cards, updateAtomProps);
-        case "divider":
-            return renderTypedAtomEditor(node, atomEditorRegistry.divider, updateAtomProps);
-        case "icon":
-            return renderTypedAtomEditor(node, atomEditorRegistry.icon, updateAtomProps);
-        case "image":
-            return renderTypedAtomEditor(node, atomEditorRegistry.image, updateAtomProps);
-        case "link":
-            return renderTypedAtomEditor(node, atomEditorRegistry.link, updateAtomProps);
-        case "logo":
-            return renderTypedAtomEditor(node, atomEditorRegistry.logo, updateAtomProps);
-        case "testimonials":
-            return renderTypedAtomEditor(node, atomEditorRegistry.testimonials, updateAtomProps);
-        case "text":
-            return renderTypedAtomEditor(node, atomEditorRegistry.text, updateAtomProps);
-        case "video":
-            return renderTypedAtomEditor(node, atomEditorRegistry.video, updateAtomProps);
-        default:
-            return null;
-    }
+    const Editor = atomEditorRegistry[node.atomType] as AtomEditorComponent<TAtomType>;
+    return renderTypedAtomEditor(node, Editor, updateAtomProps);
 }
 
 const MAX_HEIGHT_CSS = "min(74vh, 760px)";

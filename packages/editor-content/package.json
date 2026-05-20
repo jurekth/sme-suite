@@ -16,6 +16,9 @@
     },
     "./definitions": {
       "default": "./src/definitions/index.ts"
+    },
+    "./rendering": {
+      "default": "./src/rendering/index.ts"
     }
   },
   "scripts": {

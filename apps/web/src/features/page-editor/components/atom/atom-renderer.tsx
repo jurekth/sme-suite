@@ -1,15 +1,22 @@
 import React, { useState } from "react";
 import { useBuilderStore, useNode } from "../../lib/store";
 import {
-    ATOM_REGISTRY,
     CardsAtom,
     ImageAtom,
     TestimonialsAtom,
+    VideoAtom,
+    PageRenderAtom,
+    definePageRenderAdapter,
     getRepeatableTextValue,
     isRepeatableTextField,
     normalizeCardsAtomProps,
     normalizeTestimonialsAtomProps,
     patchRepeatableTextValue,
+    type AnyAtomNode,
+    type AtomRenderComponent,
+    type AtomRenderers,
+    type AtomType,
+    type AtomWrapperProps,
     type CardsAtomProps,
     type ImageAtomProps,
     type RepeatableFields,
@@ -30,21 +37,31 @@ import { useMediaUrl } from "@f/media/hooks/use-media";
 import { Pen } from "lucide-react";
 import { InlineTextEditable } from "../inline-editing/inline-text-editable";
 
+type UpdateProps = ReturnType<typeof useBuilderStore.getState>["updateProps"];
+
+export interface EditorPageRenderContext {
+    projectId?: string;
+    selectedNodeId: string | null;
+    selectNode: (nodeId: string | null) => void;
+    updateProps: UpdateProps;
+}
+
 /**
  * Wrapper component that fetches presigned URLs for images stored in the media library.
  * Uses a raw URL only when one is explicitly provided on the atom props.
  */
 interface ImageWithPresignedUrlProps extends ImageAtomProps {
+    projectId?: string;
     mediaId?: string;
     mediaUrl?: string;
 }
 
 const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
+    projectId,
     mediaId,
     mediaUrl,
     ...rest
 }) => {
-    const { projectId } = useProject();
     const { data: urlData } = useMediaUrl({
         projectId,
         mediaId,
@@ -53,12 +70,11 @@ const ImageWithPresignedUrl: React.FC<ImageWithPresignedUrlProps> = ({
 
     const resolvedMediaUrl = urlData?.url ?? mediaUrl;
 
-    const ImageAtom = ATOM_REGISTRY.image;
-    if (!ImageAtom) return null;
     return <ImageAtom mediaId={mediaId} mediaUrl={resolvedMediaUrl} {...rest} />;
 };
 
 interface VideoWithPresignedUrlProps extends VideoAtomProps {
+    projectId?: string;
     mediaId?: string;
     mediaUrl?: string;
     posterMediaId?: string;
@@ -66,13 +82,13 @@ interface VideoWithPresignedUrlProps extends VideoAtomProps {
 }
 
 const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
+    projectId,
     mediaId,
     mediaUrl,
     posterMediaId,
     posterUrl,
     ...rest
 }) => {
-    const { projectId } = useProject();
     const { data: mediaUrlData } = useMediaUrl({
         projectId,
         mediaId,
@@ -84,8 +100,6 @@ const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
 
     const resolvedMediaUrl = mediaUrlData?.url ?? mediaUrl;
     const resolvedPosterUrl = posterUrlData?.url ?? posterUrl;
-    const VideoAtom = ATOM_REGISTRY.video;
-    if (!VideoAtom) return null;
     return (
         <VideoAtom
             mediaId={mediaId}
@@ -97,16 +111,15 @@ const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
     );
 };
 
-type UpdateProps = ReturnType<typeof useBuilderStore.getState>["updateProps"];
-
 function RepeatableImageWithPresignedUrl({
+    projectId,
     field,
     value,
 }: {
+    projectId?: string;
     field: RepeatableImageField;
     value?: RepeatableImageValue;
 }) {
-    const { projectId } = useProject();
     const { data: urlData } = useMediaUrl({
         projectId,
         mediaId: value?.mediaId,
@@ -126,6 +139,7 @@ function RepeatableImageWithPresignedUrl({
 
 function createInlineRepeatableFieldRenderer<TFields extends RepeatableFields>({
     nodeId,
+    projectId,
     fields,
     items,
     textFallbackAlign,
@@ -133,6 +147,7 @@ function createInlineRepeatableFieldRenderer<TFields extends RepeatableFields>({
     updateProps,
 }: {
     nodeId: string;
+    projectId?: string;
     fields: TFields;
     items: RepeatableItem<TFields>[];
     textFallbackAlign?: TextAlign;
@@ -182,6 +197,7 @@ function createInlineRepeatableFieldRenderer<TFields extends RepeatableFields>({
 
         return (
             <RepeatableImageWithPresignedUrl
+                projectId={projectId}
                 field={field}
                 value={
                     value as RepeatableImageValue | undefined
@@ -191,12 +207,15 @@ function createInlineRepeatableFieldRenderer<TFields extends RepeatableFields>({
     };
 }
 
-const CardsWithPresignedUrls: React.FC<{ nodeId: string; props: CardsAtomProps }> = ({
+const CardsWithPresignedUrls: React.FC<{
+    nodeId: string;
+    props: CardsAtomProps;
+    context: EditorPageRenderContext;
+}> = ({
     nodeId,
     props,
+    context,
 }) => {
-    const selectNode = useBuilderStore((state) => state.selectNode);
-    const updateProps = useBuilderStore((state) => state.updateProps);
     const cards = normalizeCardsAtomProps(props);
 
     return (
@@ -206,22 +225,26 @@ const CardsWithPresignedUrls: React.FC<{ nodeId: string; props: CardsAtomProps }
             items={cards.items}
             renderField={createInlineRepeatableFieldRenderer({
                 nodeId,
+                projectId: context.projectId,
                 fields: cards.fields,
                 items: cards.items,
                 textFallbackAlign: props.align ?? "left",
-                selectNode,
-                updateProps,
+                selectNode: context.selectNode,
+                updateProps: context.updateProps,
             })}
         />
     );
 };
 
-const TestimonialsWithPresignedUrls: React.FC<{ nodeId: string; props: TestimonialsAtomProps }> = ({
+const TestimonialsWithPresignedUrls: React.FC<{
+    nodeId: string;
+    props: TestimonialsAtomProps;
+    context: EditorPageRenderContext;
+}> = ({
     nodeId,
     props,
+    context,
 }) => {
-    const selectNode = useBuilderStore((state) => state.selectNode);
-    const updateProps = useBuilderStore((state) => state.updateProps);
     const testimonials = normalizeTestimonialsAtomProps(props);
 
     return (
@@ -231,28 +254,178 @@ const TestimonialsWithPresignedUrls: React.FC<{ nodeId: string; props: Testimoni
             items={testimonials.items}
             renderField={createInlineRepeatableFieldRenderer({
                 nodeId,
+                projectId: context.projectId,
                 fields: testimonials.fields,
                 items: testimonials.items,
                 textFallbackAlign: props.align ?? "left",
-                selectNode,
-                updateProps,
+                selectNode: context.selectNode,
+                updateProps: context.updateProps,
             })}
         />
     );
 };
 
+const EditorImageAtomRenderer: AtomRenderComponent<"image", EditorPageRenderContext> = ({
+    node,
+    context,
+}) => (
+    <ImageWithPresignedUrl
+        projectId={context.projectId}
+        {...node.props}
+    />
+);
+
+const EditorVideoAtomRenderer: AtomRenderComponent<"video", EditorPageRenderContext> = ({
+    node,
+    context,
+}) => (
+    <VideoWithPresignedUrl
+        projectId={context.projectId}
+        {...node.props}
+    />
+);
+
+const EditorTextAtomRenderer: AtomRenderComponent<"text", EditorPageRenderContext> = ({
+    node,
+    context,
+}) => (
+    <InlineTextEditable
+        target={{ type: "atomText", nodeId: node.id }}
+        value={node.props.content}
+        textProps={node.props}
+        onTargetFocus={() => context.selectNode(node.id)}
+        onCommit={(content) => context.updateProps(node.id, { content })}
+    />
+);
+
+const EditorCardsAtomRenderer: AtomRenderComponent<"cards", EditorPageRenderContext> = ({
+    node,
+    context,
+}) => (
+    <CardsWithPresignedUrls
+        nodeId={node.id}
+        props={node.props}
+        context={context}
+    />
+);
+
+const EditorTestimonialsAtomRenderer: AtomRenderComponent<"testimonials", EditorPageRenderContext> = ({
+    node,
+    context,
+}) => (
+    <TestimonialsWithPresignedUrls
+        nodeId={node.id}
+        props={node.props}
+        context={context}
+    />
+);
+
+export const editorAtomRenderers = {
+    image: EditorImageAtomRenderer,
+    video: EditorVideoAtomRenderer,
+    text: EditorTextAtomRenderer,
+    cards: EditorCardsAtomRenderer,
+    testimonials: EditorTestimonialsAtomRenderer,
+} satisfies AtomRenderers<EditorPageRenderContext>;
+
 interface AtomRendererProps {
     nodeId: string;
 }
+
+export function EditorAtomWrapper<TAtomType extends AtomType>({
+    node,
+    context,
+    children,
+}: AtomWrapperProps<TAtomType, EditorPageRenderContext>) {
+    const [isEditing] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
+
+    const isSelected = context.selectedNodeId === node.id;
+    const isTextAtom = node.atomType === "text";
+    const supportsInlineEditing = isTextAtom || node.atomType === "cards" || node.atomType === "testimonials";
+    const showEditOverlay = !supportsInlineEditing && !isEditing;
+    const overlayVisible = showEditOverlay && (isHovered || isSelected);
+
+    const handleClick = (e: React.MouseEvent) => {
+        if (isEditing) {
+            e.stopPropagation();
+            return;
+        }
+        e.stopPropagation();
+        context.selectNode(node.id);
+    };
+
+    return (
+        <div
+            onClick={handleClick}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            data-node-id={node.id}
+            data-node-type="atom"
+            data-atom-type={node.atomType}
+            data-editing={isEditing || undefined}
+            className={cn(
+                "relative -m-1 cursor-pointer rounded-sm p-1 transition-colors",
+                isTextAtom && "hover:bg-neutral-200",
+                isEditing && 'bg-neutral-200',
+                isSelected && 'bg-neutral-200',
+            )}
+        >
+            {showEditOverlay ? (
+                <div
+                    onClick={handleClick}
+                    className={cn(
+                        "absolute inset-0 z-100 flex items-center justify-center rounded-sm bg-neutral-900/18 transition-opacity",
+                        overlayVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+                    )}
+                >
+                    <div className="relative flex items-center justify-center">
+                        <div
+                            aria-hidden="true"
+                            className={cn(
+                                "pointer-events-none absolute h-40 w-40 rounded-full bg-[radial-gradient(circle,_rgba(255,255,255,0.98)_0%,_rgba(255,255,255,0.82)_28%,_rgba(255,255,255,0.46)_52%,_rgba(255,255,255,0.14)_70%,_transparent_82%)] blur-3xl transition-opacity",
+                                overlayVisible ? "opacity-100" : "opacity-0",
+                            )}
+                        />
+                        <div
+                            aria-hidden="true"
+                            className={cn(
+                                "pointer-events-none absolute h-24 w-24 rounded-full bg-white/80 blur-2xl transition-opacity",
+                                overlayVisible ? "opacity-100" : "opacity-0",
+                            )}
+                        />
+                        <button
+                            type="button"
+                            className="relative inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white/95 px-4 py-2 text-sm font-medium text-neutral-700 shadow-sm backdrop-blur-sm"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                context.selectNode(node.id);
+                            }}
+                        >
+                            <Pen className="h-3.5 w-3.5" />
+                            Edit
+                        </button>
+                    </div>
+                </div>
+            ) : null}
+            <div className={cn(overlayVisible && "pointer-events-none")}>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+export const editorAtomAdapter = definePageRenderAdapter<EditorPageRenderContext>({
+    atomRenderers: editorAtomRenderers,
+    AtomWrapper: EditorAtomWrapper,
+});
 
 export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
     const node = useNode(nodeId);
     const selectNode = useBuilderStore((state) => state.selectNode);
     const updateProps = useBuilderStore((state) => state.updateProps);
     const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
-
-    const [isEditing] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
+    const { projectId } = useProject();
 
     if (!node || !isAtomNode(node)) {
         return (
@@ -262,107 +435,16 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
         );
     }
 
-    const isSelected = selectedNodeId === nodeId;
-    const isTextAtom = node.atomType === "text";
-    const supportsInlineEditing = isTextAtom || node.atomType === "cards" || node.atomType === "testimonials";
-    const showEditOverlay = !supportsInlineEditing && !isEditing;
-    const overlayVisible = showEditOverlay && (isHovered || isSelected);
-
-    const AtomComponent = ATOM_REGISTRY[node.atomType as keyof typeof ATOM_REGISTRY];
-
-    const handleClick = (e: React.MouseEvent) => {
-        if (isEditing) {
-            e.stopPropagation();
-            return;
-        }
-        e.stopPropagation();
-        selectNode(nodeId);
-    };
-
     return (
-        <>
-            <div
-                onClick={handleClick}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-                data-node-id={nodeId}
-                data-node-type="atom"
-                data-atom-type={node.atomType}
-                data-editing={isEditing || undefined}
-                className={cn(
-                    "relative -m-1 cursor-pointer rounded-sm p-1 transition-colors",
-                    isTextAtom && "hover:bg-neutral-200",
-                    isEditing && 'bg-neutral-200',
-                    isSelected && 'bg-neutral-200'
-                )}
-            >
-                {showEditOverlay ? (
-                    <div
-                        onClick={handleClick}
-                        className={cn(
-                            "absolute inset-0 z-100 flex items-center justify-center rounded-sm bg-neutral-900/18 transition-opacity",
-                            overlayVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
-                        )}
-                    >
-                        <div className="relative flex items-center justify-center">
-                            <div
-                                aria-hidden="true"
-                                className={cn(
-                                    "pointer-events-none absolute h-40 w-40 rounded-full bg-[radial-gradient(circle,_rgba(255,255,255,0.98)_0%,_rgba(255,255,255,0.82)_28%,_rgba(255,255,255,0.46)_52%,_rgba(255,255,255,0.14)_70%,_transparent_82%)] blur-3xl transition-opacity",
-                                    overlayVisible ? "opacity-100" : "opacity-0",
-                                )}
-                            />
-                            <div
-                                aria-hidden="true"
-                                className={cn(
-                                    "pointer-events-none absolute h-24 w-24 rounded-full bg-white/80 blur-2xl transition-opacity",
-                                    overlayVisible ? "opacity-100" : "opacity-0",
-                                )}
-                            />
-                            <button
-                                type="button"
-                                className="relative inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white/95 px-4 py-2 text-sm font-medium text-neutral-700 shadow-sm backdrop-blur-sm"
-                                onClick={(event) => {
-                                    event.stopPropagation();
-                                    selectNode(nodeId);
-                                }}
-                            >
-                                <Pen className="h-3.5 w-3.5" />
-                                Edit
-                            </button>
-                        </div>
-                    </div>
-                ) : null}
-                <div className={cn(overlayVisible && "pointer-events-none")}>
-                    {node.atomType === 'image' ? (
-                        <ImageWithPresignedUrl {...(node.props as ImageAtomProps)} />
-                    ) : node.atomType === 'text' ? (
-                        <InlineTextEditable
-                            target={{ type: "atomText", nodeId }}
-                            value={(node.props as TextAtomProps).content}
-                            textProps={node.props as TextAtomProps}
-                            onTargetFocus={() => selectNode(nodeId)}
-                            onCommit={(content) => updateProps(nodeId, { content })}
-                        />
-                    ) : node.atomType === 'cards' ? (
-                        <CardsWithPresignedUrls nodeId={nodeId} props={node.props as CardsAtomProps} />
-                    ) : node.atomType === 'testimonials' ? (
-                        <TestimonialsWithPresignedUrls nodeId={nodeId} props={node.props as TestimonialsAtomProps} />
-                    ) : node.atomType === 'video' ? (
-                        <VideoWithPresignedUrl {...(node.props as VideoAtomProps)} />
-                    ) : AtomComponent ? (
-                        React.createElement(
-                            AtomComponent as React.ComponentType<Record<string, unknown>>,
-                            node.props as Record<string, unknown>,
-                        )
-                    ) : (
-                        <div className="p-2 text-xs text-yellow-600 border border-yellow-300 rounded">
-                            Unknown atom: {node.atomType}
-                        </div>
-                    )}
-                </div>
-            </div>
-
-        </>
+        <PageRenderAtom
+            node={node as AnyAtomNode}
+            context={{
+                projectId,
+                selectedNodeId,
+                selectNode,
+                updateProps,
+            }}
+            adapter={editorAtomAdapter}
+        />
     );
 };

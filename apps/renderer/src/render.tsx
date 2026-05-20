@@ -2,24 +2,22 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import {
   type BuilderNode,
-  type SectionNode,
-  type AtomNode,
   type CardsAtomProps,
   type TestimonialsAtomProps,
   type RepeatableItem,
+  type RepeatableFields,
+  type RepeatableImageField,
   type RepeatableImageValue,
-  isSectionNode,
+  type RepeatableRenderField,
   isAtomNode,
-  ATOM_REGISTRY,
   CardsAtom,
   ImageAtom,
   TestimonialsAtom,
-  VideoAtom,
-  getRegistryEntry,
-  getSlotDefinitions,
-  getSlotPropName,
+  PageNodeTree,
+  definePageRenderAdapter,
   normalizeCardsAtomProps,
   normalizeTestimonialsAtomProps,
+  type AtomRenderComponent,
 } from '@sme-suite/editor-content';
 import {
   DEFAULT_BRANDING,
@@ -36,6 +34,10 @@ export interface PageContent {
 }
 
 export type MediaUrlMap = Record<string, string>;
+
+interface SsrRenderContext {
+  mediaUrls: MediaUrlMap;
+}
 
 export function collectMediaIds(content: PageContent): string[] {
   const mediaIds = new Set<string>();
@@ -87,66 +89,91 @@ export function generateMediaUrls(
   return urlMap;
 }
 
-function SsrAtomRenderer({
+const SsrImageAtomRenderer: AtomRenderComponent<'image', SsrRenderContext> = ({
   node,
-  mediaUrls,
-}: {
-  node: AtomNode;
-  mediaUrls: MediaUrlMap;
-}): React.ReactElement | null {
-  const p = node.props as Record<string, unknown>;
+  context,
+  renderDefault,
+}) => {
+  const mediaId = node.props.mediaId;
+  const mediaUrl = mediaId ? context.mediaUrls[mediaId] : undefined;
 
-  if (node.atomType === 'image') {
-    const mediaId = p.mediaId as string | undefined;
-    if (mediaId && mediaUrls[mediaId]) p.mediaUrl = mediaUrls[mediaId];
-    return React.createElement(ImageAtom, { ...(p as any), key: node.id });
-  }
+  return <>{renderDefault(mediaUrl ? { mediaUrl } : undefined)}</>;
+};
 
-  if (node.atomType === 'video') {
-    const mediaId = p.mediaId as string | undefined;
-    const posterMediaId = p.posterMediaId as string | undefined;
-    if (mediaId && mediaUrls[mediaId]) p.mediaUrl = mediaUrls[mediaId];
-    if (posterMediaId && mediaUrls[posterMediaId]) p.posterUrl = mediaUrls[posterMediaId];
-    return React.createElement(VideoAtom, { ...(p as any), key: node.id });
-  }
+const SsrVideoAtomRenderer: AtomRenderComponent<'video', SsrRenderContext> = ({
+  node,
+  context,
+  renderDefault,
+}) => {
+  const mediaId = node.props.mediaId;
+  const posterMediaId = node.props.posterMediaId;
 
-  if (node.atomType === 'cards') {
-    const normalized = normalizeCardsAtomProps(node.props as CardsAtomProps);
-    const renderField = createSsrRepeatableFieldRenderer(mediaUrls);
-    return React.createElement(CardsAtom, {
-      ...(node.props as any),
-      key: node.id,
-      fields: normalized.fields,
-      items: normalized.items as RepeatableItem<typeof normalized.fields>[],
-      renderField,
-    });
-  }
+  return (
+    <>
+      {renderDefault({
+        ...(mediaId && context.mediaUrls[mediaId]
+          ? { mediaUrl: context.mediaUrls[mediaId] }
+          : {}),
+        ...(posterMediaId && context.mediaUrls[posterMediaId]
+          ? { posterUrl: context.mediaUrls[posterMediaId] }
+          : {}),
+      })}
+    </>
+  );
+};
 
-  if (node.atomType === 'testimonials') {
-    const normalized = normalizeTestimonialsAtomProps(node.props as TestimonialsAtomProps);
-    const renderField = createSsrRepeatableFieldRenderer(mediaUrls);
-    return React.createElement(TestimonialsAtom, {
-      ...(node.props as any),
-      key: node.id,
-      fields: normalized.fields,
-      items: normalized.items as RepeatableItem<typeof normalized.fields>[],
-      renderField,
-    });
-  }
+const SsrCardsAtomRenderer: AtomRenderComponent<'cards', SsrRenderContext> = ({
+  node,
+  context,
+}) => {
+  const normalized = normalizeCardsAtomProps(node.props as CardsAtomProps);
+  const renderField = createSsrRepeatableFieldRenderer(context.mediaUrls);
 
-  const AtomComponent = ATOM_REGISTRY[node.atomType];
-  if (!AtomComponent) return null;
+  return (
+    <CardsAtom
+      {...node.props}
+      fields={normalized.fields}
+      items={normalized.items as RepeatableItem<typeof normalized.fields>[]}
+      renderField={renderField}
+    />
+  );
+};
 
-  return React.createElement(AtomComponent as React.ComponentType<Record<string, unknown>>, {
-    ...node.props,
-    key: node.id,
-  });
-}
+const SsrTestimonialsAtomRenderer: AtomRenderComponent<'testimonials', SsrRenderContext> = ({
+  node,
+  context,
+}) => {
+  const normalized = normalizeTestimonialsAtomProps(node.props as TestimonialsAtomProps);
+  const renderField = createSsrRepeatableFieldRenderer(context.mediaUrls);
 
-function createSsrRepeatableFieldRenderer(mediaUrls: MediaUrlMap) {
-  return ({ field, value }: { field: any; value: any }) => {
+  return (
+    <TestimonialsAtom
+      {...node.props}
+      fields={normalized.fields}
+      items={normalized.items as RepeatableItem<typeof normalized.fields>[]}
+      renderField={renderField}
+    />
+  );
+};
+
+const ssrPageAdapter = definePageRenderAdapter<SsrRenderContext>({
+  atomRenderers: {
+    image: SsrImageAtomRenderer,
+    video: SsrVideoAtomRenderer,
+    cards: SsrCardsAtomRenderer,
+    testimonials: SsrTestimonialsAtomRenderer,
+  },
+});
+
+const SsrPageNodeTree = PageNodeTree<SsrRenderContext>;
+
+function createSsrRepeatableFieldRenderer<TFields extends RepeatableFields>(
+  mediaUrls: MediaUrlMap,
+): RepeatableRenderField<TFields> {
+  return ({ field, value }) => {
     if (field.atomType !== 'image') return undefined;
 
+    const imageField = field as RepeatableImageField;
     const imageValue = value as RepeatableImageValue | undefined;
     const mediaId = imageValue?.mediaId;
     const resolvedMediaUrl = mediaId && mediaUrls[mediaId]
@@ -154,81 +181,13 @@ function createSsrRepeatableFieldRenderer(mediaUrls: MediaUrlMap) {
       : imageValue?.mediaUrl;
 
     return React.createElement(ImageAtom, {
-      ...(field.sharedProps as any),
+      ...imageField.sharedProps,
       mediaId,
       mediaUrl: resolvedMediaUrl,
       alt: imageValue?.alt ?? '',
       caption: imageValue?.caption,
     });
   };
-}
-
-function SsrSlotRenderer({
-  nodeIds,
-  nodes,
-  mediaUrls,
-}: {
-  nodeIds: string[];
-  nodes: Record<string, BuilderNode>;
-  mediaUrls: MediaUrlMap;
-}): React.ReactElement {
-  return React.createElement(
-    React.Fragment,
-    null,
-    ...nodeIds
-      .map((id) => {
-        const node = nodes[id];
-        if (!node) return null;
-        if (isAtomNode(node)) {
-          return React.createElement(SsrAtomRenderer, {
-            node,
-            mediaUrls,
-            key: node.id,
-          });
-        }
-        return null;
-      })
-      .filter(Boolean),
-  );
-}
-
-function SsrSectionRenderer({
-  node,
-  nodes,
-  mediaUrls,
-}: {
-  node: SectionNode;
-  nodes: Record<string, BuilderNode>;
-  mediaUrls: MediaUrlMap;
-}): React.ReactElement | null {
-  const entry = getRegistryEntry(node.variantId);
-  if (!entry) return null;
-
-  const SectionComponent = entry.component;
-  const slotDefinitions = getSlotDefinitions(node.variantId);
-  const slotNames =
-    slotDefinitions.length > 0
-      ? slotDefinitions.map((s) => s.name)
-      : Object.keys(node.slots);
-
-  const slotProps: Record<string, React.ReactNode> = {};
-  for (const slotName of slotNames) {
-    slotProps[getSlotPropName(slotName)] = React.createElement(SsrSlotRenderer, {
-      nodeIds: node.slots[slotName] ?? [],
-      nodes,
-      mediaUrls,
-      key: slotName,
-    });
-  }
-
-  return React.createElement(
-    SectionComponent as React.ComponentType<Record<string, unknown>>,
-    {
-      ...node.props,
-      ...slotProps,
-      key: node.id,
-    },
-  );
 }
 
 function SsrPageContent({
@@ -238,22 +197,15 @@ function SsrPageContent({
   content: PageContent;
   mediaUrls: MediaUrlMap;
 }): React.ReactElement {
-  const sections = content.rootOrder
-    .map((sectionId) => {
-      const node = content.nodes[sectionId];
-      if (node && isSectionNode(node)) {
-        return React.createElement(SsrSectionRenderer, {
-          node,
-          nodes: content.nodes,
-          mediaUrls,
-          key: node.id,
-        });
-      }
-      return null;
-    })
-    .filter(Boolean);
-
-  return React.createElement('main', null, ...sections);
+  return React.createElement(
+    'main',
+    null,
+    React.createElement(SsrPageNodeTree, {
+      document: content,
+      context: { mediaUrls },
+      adapter: ssrPageAdapter,
+    }),
+  );
 }
 
 function SsrNodeTree({
@@ -263,23 +215,11 @@ function SsrNodeTree({
   document: PageContent;
   mediaUrls: MediaUrlMap;
 }): React.ReactElement {
-  const elements = document.rootOrder
-    .map((nodeId) => {
-      const node = document.nodes[nodeId];
-      if (!node) return null;
-      if (isSectionNode(node)) {
-        return React.createElement(SsrSectionRenderer, {
-          node,
-          nodes: document.nodes,
-          mediaUrls,
-          key: node.id,
-        });
-      }
-      return null;
-    })
-    .filter(Boolean);
-
-  return React.createElement(React.Fragment, null, ...elements);
+  return React.createElement(SsrPageNodeTree, {
+    document,
+    context: { mediaUrls },
+    adapter: ssrPageAdapter,
+  });
 }
 
 export function renderPageToHtml(options: {
