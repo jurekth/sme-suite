@@ -13,7 +13,7 @@ import {
 
 export function TrafficChart({ data }: { data: TrafficPoint[] }) {
   return (
-    <ResponsiveContainer width="100%" height="100%">
+    <ResponsiveContainer width="100%" aspect={3.5}>
       <LineChart data={data} margin={{ top: 2, right: 2, bottom: 0, left: -16 }}>
         <CartesianGrid vertical={false} stroke="#e8e9eb" strokeWidth={1} />
         <XAxis

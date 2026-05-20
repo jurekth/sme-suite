@@ -338,7 +338,7 @@ export function AnalyticsScreen() {
           </div>
 
           <div className="flex items-start gap-3">
-            <Surface className="flex h-[307px] flex-1 flex-col p-card">
+            <Surface className="flex flex-1 flex-col p-card">
               <div className="flex items-start justify-between">
                 <div>
                   <Text variant="subheading">Sessions over time</Text>
@@ -359,7 +359,7 @@ export function AnalyticsScreen() {
                   </span>
                 </div>
               </div>
-              <div className="min-h-0 flex-1">
+              <div className="mt-4 w-full">
                 <TrafficChart data={trafficData} />
               </div>
             </Surface>
