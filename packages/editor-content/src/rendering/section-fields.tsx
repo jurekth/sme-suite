@@ -27,11 +27,20 @@ export interface SectionTextFieldRenderArgs<TContext>
   placeholder?: string;
 }
 
+export type SectionImageFit = 'cover' | 'contain';
+
+export interface SectionImageFocalPoint {
+  x: number;
+  y: number;
+}
+
 export interface SectionImageValue {
   mediaId?: string;
   mediaUrl?: string;
   alt: string;
   caption?: string;
+  fit?: SectionImageFit;
+  focalPoint?: SectionImageFocalPoint;
 }
 
 export interface SectionImageFieldRenderArgs<TContext>
@@ -54,6 +63,19 @@ interface SectionFieldScopeValue<TContext = unknown> {
 }
 
 const SectionFieldScopeContext = createContext<SectionFieldScopeValue | null>(null);
+
+export function getSectionImageObjectPosition(
+  focalPoint: SectionImageFocalPoint | null | undefined,
+): string | undefined {
+  if (!focalPoint) {
+    return undefined;
+  }
+
+  const x = Math.max(0, Math.min(1, focalPoint.x));
+  const y = Math.max(0, Math.min(1, focalPoint.y));
+
+  return `${Math.round(x * 100)}% ${Math.round(y * 100)}%`;
+}
 
 export interface SectionInstanceScopeProps<TContext> {
   sectionId: string;
@@ -156,6 +178,8 @@ export function SectionImage({
       mediaUrl={value?.mediaUrl}
       alt={value?.alt ?? ''}
       caption={value?.caption}
+      objectFit={value?.fit ?? imageProps.objectFit}
+      objectPosition={getSectionImageObjectPosition(value?.focalPoint)}
     />
   );
 }

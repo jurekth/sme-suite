@@ -1,15 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, Loader, Plus, Settings2, Trash2 } from 'lucide-react';
+import { ChevronLeft, Image as ImageIcon, Loader, Plus, Settings2, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SidebarDialog, type SidebarDialogItem } from '@/components/sidebar-dialog';
 import { cn } from '@/lib/utils';
 import { orpc, queryClient } from '@/utils/orpc';
@@ -24,12 +33,15 @@ import {
   createSection,
   definePageRenderAdapter,
   getAtomEntry,
+  getSectionImageObjectPosition,
   getSlotDefinition,
   sectionRegistry,
   type AtomType,
   type BuilderNode,
   type SectionFieldAdapter,
+  type SectionImageFit,
   type SectionImageFieldRenderArgs,
+  type SectionImageValue,
   type SectionNode,
   type SectionRenderComponent,
   type SectionTextFieldRenderArgs,
@@ -255,52 +267,202 @@ const EditorSectionImageField = ({
 }: {
   args: SectionImageFieldRenderArgs<EditorPageRenderContext>;
 }) => {
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const projectId = args.context.projectId as ProjectId | undefined;
+  const imageValue: SectionImageValue = {
+    alt: '',
+    ...(args.value ?? {}),
+  };
+  const fit = imageValue.fit ?? 'cover';
+  const focalPoint = imageValue.focalPoint ?? { x: 0.5, y: 0.5 };
   const { data: imageUrlData } = useMediaUrl({
     projectId,
-    mediaId: args.value?.mediaId,
+    mediaId: imageValue.mediaId,
     options: { width: 960, resizeType: 'fit' },
   });
-  const imageUrl = imageUrlData?.url ?? args.value?.mediaUrl;
+  const imageUrl = imageUrlData?.url ?? imageValue.mediaUrl;
+
+  const commitImagePatch = (patch: Partial<SectionImageValue>) => {
+    args.context.updateSectionContent(args.sectionId, args.field, {
+      ...imageValue,
+      ...patch,
+      alt: patch.alt ?? imageValue.alt ?? '',
+    });
+  };
 
   const handleSelectImage = (image: MediaImage) => {
-    args.context.updateSectionContent(args.sectionId, args.field, {
+    commitImagePatch({
       mediaId: image.id,
-      alt: image.originalFilename,
+      mediaUrl: undefined,
+      alt: imageValue.alt || image.originalFilename,
     });
     setPickerOpen(false);
   };
 
+  const updateFocalPointFromEvent = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (fit !== 'cover') return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+
+    commitImagePatch({ focalPoint: { x, y } });
+  };
+
   return (
     <>
-      <button
-        type="button"
-        className="group relative block w-full rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-page-editor-accent"
-        onClick={(event) => {
-          event.stopPropagation();
-          args.context.selectNode(args.sectionId);
-          setPickerOpen(true);
-        }}
-      >
-        <ImageAtom
-          {...args.imageProps}
-          mediaId={args.value?.mediaId}
-          mediaUrl={imageUrl}
-          alt={args.value?.alt ?? ''}
-          caption={args.value?.caption}
-        />
-        <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
-          Replace
-        </span>
-      </button>
+      <Popover open={optionsOpen} onOpenChange={setOptionsOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className="group relative block w-full rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-page-editor-accent"
+            onClick={(event) => {
+              event.stopPropagation();
+              args.context.selectNode(args.sectionId);
+            }}
+          >
+            <ImageAtom
+              {...args.imageProps}
+              mediaId={imageValue.mediaId}
+              mediaUrl={imageUrl}
+              alt={imageValue.alt}
+              caption={imageValue.caption}
+              objectFit={fit}
+              objectPosition={getSectionImageObjectPosition(imageValue.focalPoint)}
+            />
+            <span className="pointer-events-none absolute bottom-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-neutral-950 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+              <ImageIcon className="h-4 w-4" />
+            </span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="center"
+          sideOffset={10}
+          className="z-[300] w-80 space-y-4 rounded-2xl p-3"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50"
+            aria-label="Choose image"
+            onClick={(event) => {
+              event.stopPropagation();
+              if (projectId) {
+                setPickerOpen(true);
+              }
+            }}
+          >
+            {imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={imageValue.alt}
+                className="h-full w-full"
+                style={{
+                  objectFit: fit,
+                  objectPosition: getSectionImageObjectPosition(imageValue.focalPoint),
+                }}
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-neutral-500">
+                <ImageIcon className="h-6 w-6" />
+                <span className="text-xs">No image selected</span>
+              </div>
+            )}
+            <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
+          </button>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Fit</Label>
+              <Select
+                value={fit}
+                onValueChange={(value) => commitImagePatch({ fit: value as SectionImageFit })}
+              >
+                <SelectTrigger className="h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cover" className="text-xs">Fill</SelectItem>
+                  <SelectItem value="contain" className="text-xs">Fit</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Focus</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 w-full text-xs"
+                disabled={fit !== 'cover'}
+                onClick={() => commitImagePatch({ focalPoint: { x: 0.5, y: 0.5 } })}
+              >
+                Center
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-muted-foreground">Focal point</Label>
+            <button
+              type="button"
+              className={cn(
+                'relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100',
+                fit !== 'cover' && 'cursor-not-allowed opacity-60',
+              )}
+              aria-label="Set focal point"
+              disabled={fit !== 'cover'}
+              onPointerDown={updateFocalPointFromEvent}
+            >
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  style={{ objectPosition: getSectionImageObjectPosition(imageValue.focalPoint) }}
+                />
+              ) : null}
+              <span className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.28)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.28)_1px,transparent_1px)] bg-[size:33.333%_33.333%]" />
+              <span
+                className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-page-editor-accent shadow"
+                style={{
+                  left: `${focalPoint.x * 100}%`,
+                  top: `${focalPoint.y * 100}%`,
+                }}
+              />
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Alt text</Label>
+              <Input
+                className="h-8 text-xs"
+                value={imageValue.alt}
+                onChange={(event) => commitImagePatch({ alt: event.target.value })}
+                placeholder="Describe the image"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">Caption</Label>
+              <Input
+                className="h-8 text-xs"
+                value={imageValue.caption ?? ''}
+                onChange={(event) => commitImagePatch({ caption: event.target.value || undefined })}
+                placeholder="Optional caption"
+              />
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
       {projectId ? (
         <ImagePickerPopover
           projectId={projectId}
           open={pickerOpen}
           onOpenChange={setPickerOpen}
           onSelect={handleSelectImage}
-          selectedId={args.value?.mediaId as never}
+          selectedId={imageValue.mediaId as never}
         />
       ) : null}
     </>

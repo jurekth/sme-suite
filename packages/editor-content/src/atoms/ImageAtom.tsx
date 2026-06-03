@@ -11,6 +11,7 @@ export interface ImageAtomProps {
   alt: string;
   aspectRatio?: ImageAspectRatio;
   objectFit?: ImageObjectFit;
+  objectPosition?: string;
   rounded?: ImageRounded;
   caption?: string;
   width?: 'auto' | 'full' | string;
@@ -47,6 +48,7 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
   alt,
   aspectRatio = '4/3',
   objectFit = 'cover',
+  objectPosition,
   rounded = 'lg',
   caption,
   width = 'full',
@@ -69,6 +71,7 @@ export const ImageAtom: React.FC<ImageAtomProps> = ({
           src={mediaUrl}
           alt={alt}
           loading="lazy"
+          style={objectPosition ? { objectPosition } : undefined}
           className={cn(
             'block w-full bg-theme-muted ring-1 ring-theme-border',
             ASPECT_CLASSES[aspectRatio],

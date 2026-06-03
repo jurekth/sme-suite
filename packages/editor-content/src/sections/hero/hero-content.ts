@@ -239,12 +239,14 @@ function legacyMediaFromSlot(
   const image = slotAtoms(nodes, slots, 'media').find((atom) => atom.atomType === 'image');
 
   if (!image) return undefined;
+  const objectFit = stringValue(image.props?.objectFit);
 
   return {
     mediaId: stringValue(image.props?.mediaId),
     mediaUrl: stringValue(image.props?.mediaUrl),
     alt: stringValue(image.props?.alt) ?? 'Hero image',
     caption: stringValue(image.props?.caption),
+    fit: objectFit === 'contain' ? 'contain' : objectFit === 'cover' ? 'cover' : undefined,
   };
 }
 

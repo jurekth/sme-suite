@@ -9,6 +9,7 @@ import {
   VideoAtom,
   PageNodeTree,
   definePageRenderAdapter,
+  getSectionImageObjectPosition,
   normalizeCardsAtomProps,
   normalizeTestimonialsAtomProps,
   type AtomRenderComponent,
@@ -263,6 +264,8 @@ const publicFieldAdapter = {
       mediaUrl={value?.mediaUrl}
       alt={value?.alt ?? ""}
       caption={value?.caption}
+      objectFit={value?.fit ?? imageProps.objectFit}
+      objectPosition={getSectionImageObjectPosition(value?.focalPoint)}
     />
   ),
 } satisfies SectionFieldAdapter<PublicRenderContext>;
