@@ -7,7 +7,6 @@ import {
   IconChartBar,
   IconPalette,
   IconForms,
-  IconMessageChatbot,
 } from "@tabler/icons-react"
 import { useParams } from "@tanstack/react-router"
 import { isProjectFeatureEnabled } from "@sme-suite/domain/project-settings"
@@ -86,11 +85,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: "Analytics",
         url: `/project/${projectId}/analytics`,
         icon: IconChartBar,
-      },
-      {
-        title: "Assistant",
-        url: `/project/${projectId}/assistant`,
-        icon: IconMessageChatbot,
       },
       {
         title: "Media",

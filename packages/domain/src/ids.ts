@@ -33,9 +33,3 @@ export type SubmissionId = z.infer<typeof SubmissionIdSchema>;
 
 export const SubscriptionIdSchema = z.string().brand("SubscriptionId");
 export type SubscriptionId = z.infer<typeof SubscriptionIdSchema>;
-
-export const AssistantThreadIdSchema = z.uuid().brand("AssistantThreadId");
-export type AssistantThreadId = z.infer<typeof AssistantThreadIdSchema>;
-
-export const AssistantMessageIdSchema = z.uuid().brand("AssistantMessageId");
-export type AssistantMessageId = z.infer<typeof AssistantMessageIdSchema>;
