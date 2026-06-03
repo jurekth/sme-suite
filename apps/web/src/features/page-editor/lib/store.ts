@@ -28,6 +28,7 @@ import {
   createSection,
   getSlotDefinition,
   isAtomNode,
+  type SectionFieldPath,
   type SectionVariantId,
 } from '@sme-suite/editor-content';
 import { DEFAULT_BRANDING, normalizeBranding } from '@sme-suite/domain/branding';
@@ -56,6 +57,77 @@ function applyNodePropsUpdate(
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function toFieldPathArray(path: SectionFieldPath): string[] {
+  return typeof path === "string" ? [path] : [...path];
+}
+
+function writeFieldPathValue(
+  target: Record<string, unknown>,
+  path: SectionFieldPath,
+  value: unknown,
+) {
+  const segments = toFieldPathArray(path);
+  if (segments.length === 0) return;
+
+  let current: unknown = target;
+
+  for (const segment of segments.slice(0, -1)) {
+    if (Array.isArray(current)) {
+      let item = current.find((candidate) => isRecord(candidate) && candidate.id === segment);
+
+      if (!item) {
+        item = { id: segment };
+        current.push(item);
+      }
+
+      current = item;
+      continue;
+    }
+
+    if (!isRecord(current)) {
+      return;
+    }
+
+    if (!isRecord(current[segment]) && !Array.isArray(current[segment])) {
+      current[segment] = {};
+    }
+
+    current = current[segment];
+  }
+
+  const lastSegment = segments[segments.length - 1];
+  if (!lastSegment) return;
+
+  if (Array.isArray(current)) {
+    const item = current.find((candidate) => isRecord(candidate) && candidate.id === lastSegment);
+    if (item && isRecord(item)) {
+      Object.assign(item, value);
+    }
+    return;
+  }
+
+  if (isRecord(current)) {
+    current[lastSegment] = value;
+  }
+}
+
+function ensureNodeRecordProp(
+  node: SectionNode,
+  propName: string,
+): Record<string, unknown> {
+  const props = node.props as Record<string, unknown>;
+
+  if (!isRecord(props[propName])) {
+    props[propName] = {};
+  }
+
+  return props[propName] as Record<string, unknown>;
+}
+
 // =============================================================================
 // 1. ACTION TYPES
 // =============================================================================
@@ -79,6 +151,9 @@ interface BuilderActions {
    * @deprecated Use updateProps.
    */
   updateSettings: (nodeId: string, data: Partial<SectionSettings> | Partial<ComponentProps>) => void;
+
+  updateSectionContent: (sectionId: string, path: SectionFieldPath, value: unknown) => void;
+  updateSectionSettings: (sectionId: string, data: Record<string, unknown>) => void;
 
   // --- Section Variant Swapping ---
   /**
@@ -275,6 +350,30 @@ export const useBuilderStore = create<BuilderStore>()(
       updateSettings: (nodeId, data) =>
         set((state) => {
           applyNodePropsUpdate(state, nodeId, data, "updateSettings");
+        }),
+
+      updateSectionContent: (sectionId, path, value) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[updateSectionContent] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          writeFieldPathValue(ensureNodeRecordProp(node, "content"), path, value);
+        }),
+
+      updateSectionSettings: (sectionId, data) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[updateSectionSettings] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          Object.assign(ensureNodeRecordProp(node, "settings"), data);
         }),
 
       // =========================================================================

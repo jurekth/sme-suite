@@ -21,6 +21,7 @@ import {
   type RepeatableImageValue,
   type RepeatableItem,
   type RepeatableRenderField,
+  type SectionFieldAdapter,
   type SectionRenderComponent,
   type TestimonialsAtomProps,
   type VideoAtomProps,
@@ -253,6 +254,19 @@ const PublicContactFormSectionRenderer: SectionRenderComponent<"contact-form", P
   );
 };
 
+const publicFieldAdapter = {
+  image: ({ context, value, imageProps }) => (
+    <ImageWithPresignedUrl
+      projectId={context.projectId}
+      {...imageProps}
+      mediaId={value?.mediaId}
+      mediaUrl={value?.mediaUrl}
+      alt={value?.alt ?? ""}
+      caption={value?.caption}
+    />
+  ),
+} satisfies SectionFieldAdapter<PublicRenderContext>;
+
 const publicPageAdapter = definePageRenderAdapter<PublicRenderContext>({
   atomRenderers: {
     image: PublicImageAtomRenderer,
@@ -263,6 +277,7 @@ const publicPageAdapter = definePageRenderAdapter<PublicRenderContext>({
   sectionRenderers: {
     "contact-form": PublicContactFormSectionRenderer,
   },
+  fieldAdapter: publicFieldAdapter,
 });
 
 const PublicThemeRoot: React.FC<PublicThemeRootProps> = ({

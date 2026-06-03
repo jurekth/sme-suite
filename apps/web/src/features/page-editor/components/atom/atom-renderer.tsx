@@ -44,6 +44,7 @@ export interface EditorPageRenderContext {
     selectedNodeId: string | null;
     selectNode: (nodeId: string | null) => void;
     updateProps: UpdateProps;
+    updateSectionContent: ReturnType<typeof useBuilderStore.getState>["updateSectionContent"];
 }
 
 /**
@@ -424,6 +425,7 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
     const node = useNode(nodeId);
     const selectNode = useBuilderStore((state) => state.selectNode);
     const updateProps = useBuilderStore((state) => state.updateProps);
+    const updateSectionContent = useBuilderStore((state) => state.updateSectionContent);
     const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
     const { projectId } = useProject();
 
@@ -443,6 +445,7 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
                 selectedNodeId,
                 selectNode,
                 updateProps,
+                updateSectionContent,
             }}
             adapter={editorAtomAdapter}
         />

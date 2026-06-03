@@ -12,6 +12,7 @@ import {
   type SectionVariantId,
   type SlotDefinition,
 } from '../types/section';
+import { resolveHeroSectionOwnedPropsForRender } from '../sections/hero/hero-content';
 import {
   isAtomNode,
   isSectionNode,
@@ -19,6 +20,10 @@ import {
   type BuilderNode,
   type SectionNode,
 } from '../types/nodes';
+import {
+  SectionInstanceScope,
+  type SectionFieldAdapter,
+} from './section-fields';
 import { getSlotPropName } from './slots';
 
 export interface PageRenderDocument {
@@ -111,6 +116,7 @@ export interface SlotControlProps<TContext> {
 export interface PageRenderAdapter<TContext> {
   atomRenderers?: AtomRenderers<TContext>;
   sectionRenderers?: SectionRenderers<TContext>;
+  fieldAdapter?: SectionFieldAdapter<TContext>;
   AtomWrapper?: AtomWrapperComponent<TContext>;
   SectionWrapper?: SectionWrapperComponent<TContext>;
   EmptySlot?: ComponentType<SlotControlProps<TContext>>;
@@ -280,6 +286,7 @@ export function PageRenderSection<TContext, TVariantId extends SectionVariantId>
   }
 
   const SectionComponent = entry.component as ComponentType<Record<string, unknown>>;
+  const sectionOwnedProps = getSectionOwnedRenderProps(node, nodes);
   const slotNames = Array.from(
     new Set([
       ...(entry.slots ?? []).map((slot) => slot.name),
@@ -316,6 +323,7 @@ export function PageRenderSection<TContext, TVariantId extends SectionVariantId>
     React.createElement(SectionComponent, {
       ...(entry.defaultProps as Record<string, unknown>),
       ...(node.props as Record<string, unknown>),
+      ...sectionOwnedProps,
       ...(propsPatch ?? {}),
       ...slotProps,
     });
@@ -326,11 +334,21 @@ export function PageRenderSection<TContext, TVariantId extends SectionVariantId>
   const rendered = Renderer
     ? <Renderer node={node} context={context} renderDefault={renderDefault} />
     : renderDefault();
+  const renderedWithFieldScope = (
+    <SectionInstanceScope
+      sectionId={node.id}
+      variantId={node.variantId}
+      context={context}
+      adapter={adapter.fieldAdapter}
+    >
+      {rendered}
+    </SectionInstanceScope>
+  );
 
   const SectionWrapper = adapter.SectionWrapper;
 
   if (!SectionWrapper) {
-    return <>{rendered}</>;
+    return <>{renderedWithFieldScope}</>;
   }
 
   return (
@@ -341,9 +359,29 @@ export function PageRenderSection<TContext, TVariantId extends SectionVariantId>
       rootIndex={rootIndex}
       totalRootNodes={totalRootNodes}
     >
-      {rendered}
+      {renderedWithFieldScope}
     </SectionWrapper>
   );
+}
+
+function getSectionOwnedRenderProps(
+  node: SectionNode,
+  nodes: Record<string, BuilderNode>,
+): Record<string, unknown> {
+  if (!node.variantId.startsWith('hero-')) {
+    return {};
+  }
+
+  return resolveHeroSectionOwnedPropsForRender({
+    variantId: node.variantId,
+    props: node.props as Record<string, unknown>,
+    slots: node.slots,
+    nodes: nodes as unknown as Record<string, {
+      type?: string;
+      atomType?: string;
+      props?: Record<string, unknown>;
+    }>,
+  }) as unknown as Record<string, unknown>;
 }
 
 function PageRenderSlot<TContext>({

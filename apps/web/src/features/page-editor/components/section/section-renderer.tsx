@@ -14,7 +14,10 @@ import { SidebarDialog, type SidebarDialogItem } from '@/components/sidebar-dial
 import { cn } from '@/lib/utils';
 import { orpc, queryClient } from '@/utils/orpc';
 import type { FormId, ProjectId } from '@sme-suite/domain';
+import { ImagePickerPopover, type MediaImage } from '@f/media/components/image-picker-popover';
+import { useMediaUrl } from '@f/media/hooks/use-media';
 import {
+  ImageAtom,
   PageNodeTree,
   PageRenderNode,
   createAtom,
@@ -25,8 +28,11 @@ import {
   sectionRegistry,
   type AtomType,
   type BuilderNode,
+  type SectionFieldAdapter,
+  type SectionImageFieldRenderArgs,
   type SectionNode,
   type SectionRenderComponent,
+  type SectionTextFieldRenderArgs,
   type SectionVariantId,
   type SectionWrapperProps,
   type SlotControlProps,
@@ -42,6 +48,7 @@ import { createSectionCatalogItems } from '../../lib/section-catalog';
 import { ButtonBarIconTextButton } from './button-bar';
 import { SectionDesignEditor } from './section-design-editor';
 import { SectionPropsEditor } from './section-props-editor';
+import { InlineTextEditable } from '../inline-editing/inline-text-editable';
 
 const COMPACT_EMPTY_SLOT_NAMES = new Set([
   'actions',
@@ -224,6 +231,87 @@ const EditorContactFormSectionRenderer: SectionRenderComponent<'contact-form', E
   );
 };
 
+const EditorSectionTextField = ({
+  args,
+}: {
+  args: SectionTextFieldRenderArgs<EditorPageRenderContext>;
+}) => (
+  <InlineTextEditable
+    target={{
+      type: 'sectionText',
+      sectionId: args.sectionId,
+      field: args.field,
+    }}
+    value={args.value}
+    textProps={args.textProps}
+    placeholder={args.placeholder}
+    onTargetFocus={() => args.context.selectNode(args.sectionId)}
+    onCommit={(value) => args.context.updateSectionContent(args.sectionId, args.field, value)}
+  />
+);
+
+const EditorSectionImageField = ({
+  args,
+}: {
+  args: SectionImageFieldRenderArgs<EditorPageRenderContext>;
+}) => {
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const projectId = args.context.projectId as ProjectId | undefined;
+  const { data: imageUrlData } = useMediaUrl({
+    projectId,
+    mediaId: args.value?.mediaId,
+    options: { width: 960, resizeType: 'fit' },
+  });
+  const imageUrl = imageUrlData?.url ?? args.value?.mediaUrl;
+
+  const handleSelectImage = (image: MediaImage) => {
+    args.context.updateSectionContent(args.sectionId, args.field, {
+      mediaId: image.id,
+      alt: image.originalFilename,
+    });
+    setPickerOpen(false);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        className="group relative block w-full rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-page-editor-accent"
+        onClick={(event) => {
+          event.stopPropagation();
+          args.context.selectNode(args.sectionId);
+          setPickerOpen(true);
+        }}
+      >
+        <ImageAtom
+          {...args.imageProps}
+          mediaId={args.value?.mediaId}
+          mediaUrl={imageUrl}
+          alt={args.value?.alt ?? ''}
+          caption={args.value?.caption}
+        />
+        <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+          Replace
+        </span>
+      </button>
+      {projectId ? (
+        <ImagePickerPopover
+          projectId={projectId}
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          onSelect={handleSelectImage}
+          selectedId={args.value?.mediaId as never}
+        />
+      ) : null}
+    </>
+  );
+};
+
+const editorFieldAdapter = {
+  text: (args) => <EditorSectionTextField args={args} />,
+  image: (args) => <EditorSectionImageField args={args} />,
+} satisfies SectionFieldAdapter<EditorPageRenderContext>;
+
 function EditorSectionWrapper<TVariantId extends SectionVariantId>({
   node,
   context,
@@ -370,6 +458,7 @@ export const editorPageAdapter = definePageRenderAdapter<EditorPageRenderContext
   sectionRenderers: {
     'contact-form': EditorContactFormSectionRenderer,
   },
+  fieldAdapter: editorFieldAdapter,
   AtomWrapper: EditorAtomWrapper,
   SectionWrapper: EditorSectionWrapper,
   EmptySlot: EditorEmptySlot,
@@ -438,12 +527,14 @@ function useEditorRenderContext(): EditorPageRenderContext {
   const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
   const selectNode = useBuilderStore((state) => state.selectNode);
   const updateProps = useBuilderStore((state) => state.updateProps);
+  const updateSectionContent = useBuilderStore((state) => state.updateSectionContent);
 
   return {
     projectId,
     selectedNodeId,
     selectNode,
     updateProps,
+    updateSectionContent,
   };
 }
 

@@ -13,6 +13,19 @@ export {
 } from './slots';
 
 export {
+  SectionImage,
+  SectionInstanceScope,
+  SectionText,
+  type PageSectionRecord,
+  type SectionFieldAdapter,
+  type SectionFieldAdapterContext,
+  type SectionFieldPath,
+  type SectionImageFieldRenderArgs,
+  type SectionImageValue,
+  type SectionTextFieldRenderArgs,
+} from './section-fields';
+
+export {
   PageNodeTree,
   PageRenderAtom,
   PageRenderNode,
@@ -25,9 +38,9 @@ export {
   type AtomRenderComponent,
   type AtomRenderDefault,
   type AtomRenderers,
+  type PageRenderAdapter,
   type AtomWrapperComponent,
   type AtomWrapperProps,
-  type PageRenderAdapter,
   type PageRenderDocument,
   type SectionNodeOf,
   type SectionRenderArgs,

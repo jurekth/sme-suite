@@ -11,6 +11,7 @@ import {
     NavbarCentered,
     ContactForm,
     TestimonialsGrid,
+    resolveHeroSectionOwnedProps,
     type ContactFormSectionProps,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
@@ -79,6 +80,7 @@ export const sectionRegistry = {
                 fullHeight: false,
                 sectionSpacingTop: "xl",
                 sectionSpacingBottom: "xl",
+                ...resolveHeroSectionOwnedProps("hero-centered", {}),
             },
             baseProps: ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Hero",
@@ -88,60 +90,12 @@ export const sectionRegistry = {
                     label: "Content",
                     accepts: ["text"],
                     maxItems: 4,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Announcing our next round of funding.",
-                                as: "eyebrow",
-                                size: "Base",
-                                align: "center",
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Data to enrich your online business",
-                                as: "heading",
-                                size: "2xl",
-                                align: "center",
-                                pretty: true,
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat.",
-                                as: "paragraph",
-                                size: "LG",
-                                align: "center",
-                                pretty: true,
-                            },
-                        },
-                    ],
                 },
                 {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
                     maxItems: 3,
-                    defaultAtoms: [
-                        {
-                            atomType: "button",
-                            props: {
-                                label: "Get started",
-                                variant: "primary",
-                            },
-                        },
-                        {
-                            atomType: "link",
-                            props: {
-                                label: "Learn more",
-                                href: "#",
-                                variant: "default",
-                            },
-                        },
-                    ],
                 },
             ],
         }),
@@ -149,6 +103,7 @@ export const sectionRegistry = {
             component: HeroSplit,
             defaultProps: {
                 fullHeight: false,
+                ...resolveHeroSectionOwnedProps("hero-split", {}),
             },
             baseProps: ["fullHeight"] as const,
             label: "Hero Split",
@@ -158,70 +113,18 @@ export const sectionRegistry = {
                     label: "Content",
                     accepts: ["text"],
                     maxItems: 4,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Announcing our next round of funding.",
-                                as: "eyebrow",
-                                size: "Base",
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Data to enrich your online business",
-                                as: "heading",
-                                size: "2xl",
-                                pretty: true,
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat.",
-                                as: "paragraph",
-                                size: "LG",
-                                pretty: true,
-                            },
-                        },
-                    ],
                 },
                 {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
                     maxItems: 3,
-                    defaultAtoms: [
-                        {
-                            atomType: "button",
-                            props: {
-                                label: "Get started",
-                            },
-                        },
-                        {
-                            atomType: "link",
-                            props: {
-                                label: "Learn more",
-                                href: "#",
-                            },
-                        },
-                    ],
                 },
                 {
                     name: "media",
                     label: "Media",
                     accepts: ["image", "video"],
                     maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Placeholder hero image",
-                                aspectRatio: "4/3",
-                            },
-                        },
-                    ],
                 },
             ],
         }),
@@ -231,6 +134,7 @@ export const sectionRegistry = {
                 fullHeight: false,
                 sectionSpacingTop: "xl",
                 sectionSpacingBottom: "xl",
+                ...resolveHeroSectionOwnedProps("hero-text-split", {}),
             },
             baseProps: ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Hero Text Split",
@@ -240,47 +144,12 @@ export const sectionRegistry = {
                     label: "Content",
                     accepts: ["text"],
                     maxItems: 4,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Build a website that turns visitors into customers",
-                                as: "heading",
-                                size: "2xl",
-                                pretty: true,
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Bring your services, proof points, and next steps into one clear presence that helps customers understand what you do and why they should get in touch.",
-                                as: "paragraph",
-                                size: "LG",
-                                pretty: true,
-                            },
-                        },
-                    ],
                 },
                 {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
                     maxItems: 3,
-                    defaultAtoms: [
-                        {
-                            atomType: "button",
-                            props: {
-                                label: "Get started",
-                            },
-                        },
-                        {
-                            atomType: "link",
-                            props: {
-                                label: "Learn more",
-                                href: "#",
-                            },
-                        },
-                    ],
                 },
             ],
         }),

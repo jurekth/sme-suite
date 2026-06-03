@@ -17,8 +17,10 @@ import { useParams } from "@tanstack/react-router";
 import type { FormId, ProjectId } from "@sme-suite/domain";
 import {
     getSectionBaseProps,
+    HERO_HEADING_SIZE_OPTIONS,
     isSectionNode,
     SECTION_SPACING_PRESET_OPTIONS,
+    type HeroHeadingSize,
     type SectionBasePropKey,
     type SectionBaseProps,
     type SectionNode,
@@ -197,6 +199,35 @@ const SectionBasePropsEditor = ({ section }: { section: SectionNode }) => {
     );
 };
 
+const HeroSectionEditor = ({ section }: { section: SectionNode }) => {
+    const updateSectionSettings = useBuilderStore((state) => state.updateSectionSettings);
+
+    if (!section.variantId.startsWith("hero-")) {
+        return null;
+    }
+
+    const settings = (section.props as Record<string, unknown>).settings as
+        | Partial<{ headingSize: HeroHeadingSize }>
+        | undefined;
+
+    return (
+        <div className="space-y-3 rounded-xl border bg-muted/20 p-3">
+            <div>
+                <h3 className="text-sm font-medium">Hero design</h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                    Adjust constrained Hero design settings without changing the section structure.
+                </p>
+            </div>
+            <SelectInput<HeroHeadingSize>
+                label="Heading size"
+                value={settings?.headingSize ?? "statement"}
+                options={HERO_HEADING_SIZE_OPTIONS}
+                onChange={(headingSize) => updateSectionSettings(section.id, { headingSize })}
+            />
+        </div>
+    );
+};
+
 export const SectionPropsEditor = () => {
     const nodeId = useBuilderStore((state) => state.page.selectedNodeId);
     const node = useNode(nodeId);
@@ -206,6 +237,7 @@ export const SectionPropsEditor = () => {
     return (
         <div className="space-y-4">
             <ContactFormSectionEditor section={node} />
+            <HeroSectionEditor section={node} />
             <SectionBasePropsEditor section={node} />
         </div>
     );

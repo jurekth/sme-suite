@@ -15,6 +15,19 @@ export {
 } from './rendering/slots';
 
 export {
+  SectionImage,
+  SectionInstanceScope,
+  SectionText,
+  type PageSectionRecord,
+  type SectionFieldAdapter,
+  type SectionFieldAdapterContext,
+  type SectionFieldPath,
+  type SectionImageFieldRenderArgs,
+  type SectionImageValue,
+  type SectionTextFieldRenderArgs,
+} from './rendering/section-fields';
+
+export {
   PageNodeTree,
   PageRenderAtom,
   PageRenderNode,

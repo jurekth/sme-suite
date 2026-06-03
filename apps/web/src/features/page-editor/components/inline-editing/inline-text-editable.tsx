@@ -16,6 +16,11 @@ export type InlineTextTarget =
         nodeId: string;
         itemId: string;
         fieldId: string;
+    }
+    | {
+        type: "sectionText";
+        sectionId: string;
+        field: string | readonly string[];
     };
 
 interface InlineTextEditableProps<TTarget extends InlineTextTarget = InlineTextTarget> {

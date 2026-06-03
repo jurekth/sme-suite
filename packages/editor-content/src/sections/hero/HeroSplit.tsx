@@ -1,10 +1,19 @@
 import React from 'react';
+import { ButtonAtom } from '../../atoms/ButtonAtom';
+import { LinkAtom } from '../../atoms/LinkAtom';
+import { SectionImage, SectionText } from '../../rendering/section-fields';
 import {
   SectionSurface,
   type SectionSurfaceBaseProps,
 } from '../shared';
+import {
+  getHeroActionButtonVariant,
+  getHeroHeadingTextSize,
+  resolveHeroSectionOwnedProps,
+  type HeroSectionOwnedPropsInput,
+} from './hero-content';
 
-export interface HeroSplitSectionProps {
+export interface HeroSplitSectionProps extends HeroSectionOwnedPropsInput {
   fullHeight?: boolean;
 }
 
@@ -16,6 +25,8 @@ export interface HeroSplitProps extends HeroSplitSectionProps {
 
 export const HeroSplit: React.FC<HeroSplitProps> = ({
   fullHeight,
+  content: rawContent,
+  settings: rawSettings,
   contentSlot,
   actionsSlot,
   mediaSlot,
@@ -23,6 +34,11 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
   const baseProps: SectionSurfaceBaseProps = {
     fullHeight,
   };
+  const hasOwnedContent = rawContent !== undefined;
+  const { content, settings } = resolveHeroSectionOwnedProps('hero-split', {
+    content: rawContent,
+    settings: rawSettings,
+  });
 
   return (
     <SectionSurface
@@ -33,7 +49,38 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
     >
       <div className="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56 lg:w-1/2">
         <div className="flex flex-col items-start gap-8">
-          {contentSlot ?? (
+          {hasOwnedContent ? (
+            <>
+              {content.eyebrow ? (
+                <SectionText
+                  field="eyebrow"
+                  value={content.eyebrow}
+                  as="eyebrow"
+                  size="Base"
+                  className="text-theme-primary"
+                  placeholder="Eyebrow"
+                />
+              ) : null}
+              <SectionText
+                field="heading"
+                value={content.heading}
+                as="heading"
+                size={getHeroHeadingTextSize(settings.headingSize)}
+                pretty
+                placeholder="Hero heading"
+              />
+              {content.body ? (
+                <SectionText
+                  field="body"
+                  value={content.body}
+                  as="paragraph"
+                  size="LG"
+                  pretty
+                  placeholder="Hero body"
+                />
+              ) : null}
+            </>
+          ) : contentSlot ?? (
             <>
               <p className="hidden sm:flex sm:justify-center relative rounded-full px-3 py-1 text-sm/6 text-theme-muted-foreground ring-1 ring-theme-foreground/10 hover:ring-theme-foreground/20">
                 Announcing our next round of funding.{' '}
@@ -52,7 +99,26 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
             </>
           )}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            {actionsSlot ?? (
+            {hasOwnedContent ? (
+              content.actions.map((action) =>
+                action.style === 'link' ? (
+                  <LinkAtom
+                    key={action.id}
+                    label={action.label}
+                    href={action.href}
+                    openInNewTab={action.openInNewTab}
+                  />
+                ) : (
+                  <ButtonAtom
+                    key={action.id}
+                    label={action.label}
+                    href={action.href}
+                    openInNewTab={action.openInNewTab}
+                    variant={getHeroActionButtonVariant(action.style)}
+                  />
+                ),
+              )
+            ) : actionsSlot ?? (
               <>
               <a
                 href="#"
@@ -69,7 +135,17 @@ export const HeroSplit: React.FC<HeroSplitProps> = ({
         </div>
       </div>
       <div className="lg:w-1/2 flex items-center justify-center py-16 lg:py-56">
-        {mediaSlot ?? (
+        {hasOwnedContent ? (
+          <SectionImage
+            field="media"
+            value={content.media}
+            aspectRatio="4/3"
+            objectFit="cover"
+            rounded="lg"
+            width="full"
+            className="w-full max-w-lg"
+          />
+        ) : mediaSlot ?? (
           <div className="w-full max-w-lg aspect-[4/3] rounded-2xl bg-theme-muted ring-1 ring-theme-border" />
         )}
       </div>

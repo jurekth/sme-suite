@@ -10,6 +10,7 @@ import {
   type RepeatableImageValue,
   type RepeatableRenderField,
   isAtomNode,
+  isSectionNode,
   CardsAtom,
   ImageAtom,
   TestimonialsAtom,
@@ -18,6 +19,7 @@ import {
   normalizeCardsAtomProps,
   normalizeTestimonialsAtomProps,
   type AtomRenderComponent,
+  type SectionFieldAdapter,
 } from '@sme-suite/editor-content';
 import {
   DEFAULT_BRANDING,
@@ -43,6 +45,11 @@ export function collectMediaIds(content: PageContent): string[] {
   const mediaIds = new Set<string>();
 
   for (const node of Object.values(content.nodes)) {
+    if (isSectionNode(node)) {
+      collectMediaIdsFromValue((node.props as Record<string, unknown>).content, mediaIds);
+      continue;
+    }
+
     if (!isAtomNode(node)) continue;
     const p = node.props as Record<string, unknown>;
 
@@ -72,6 +79,27 @@ export function collectMediaIds(content: PageContent): string[] {
   }
 
   return Array.from(mediaIds);
+}
+
+function collectMediaIdsFromValue(value: unknown, mediaIds: Set<string>) {
+  if (!value || typeof value !== 'object') return;
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectMediaIdsFromValue(item, mediaIds);
+    }
+    return;
+  }
+
+  const record = value as Record<string, unknown>;
+  const mediaId = record.mediaId;
+  if (typeof mediaId === 'string' && mediaId.length > 0) {
+    mediaIds.add(mediaId);
+  }
+
+  for (const nestedValue of Object.values(record)) {
+    collectMediaIdsFromValue(nestedValue, mediaIds);
+  }
 }
 
 export function generateMediaUrls(
@@ -156,6 +184,23 @@ const SsrTestimonialsAtomRenderer: AtomRenderComponent<'testimonials', SsrRender
   );
 };
 
+const ssrFieldAdapter = {
+  image: ({ context, value, imageProps }) => {
+    const mediaId = value?.mediaId;
+    const mediaUrl = mediaId && context.mediaUrls[mediaId]
+      ? context.mediaUrls[mediaId]
+      : value?.mediaUrl;
+
+    return React.createElement(ImageAtom, {
+      ...imageProps,
+      mediaId,
+      mediaUrl,
+      alt: value?.alt ?? '',
+      caption: value?.caption,
+    });
+  },
+} satisfies SectionFieldAdapter<SsrRenderContext>;
+
 const ssrPageAdapter = definePageRenderAdapter<SsrRenderContext>({
   atomRenderers: {
     image: SsrImageAtomRenderer,
@@ -163,6 +208,7 @@ const ssrPageAdapter = definePageRenderAdapter<SsrRenderContext>({
     cards: SsrCardsAtomRenderer,
     testimonials: SsrTestimonialsAtomRenderer,
   },
+  fieldAdapter: ssrFieldAdapter,
 });
 
 const SsrPageNodeTree = PageNodeTree<SsrRenderContext>;
