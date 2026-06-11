@@ -60,7 +60,13 @@ function InlineNodes({ nodes }: { nodes: readonly RichTextInlineNode[] }) {
   );
 }
 
-function BlockContent({ block }: { block: RichTextBlock }) {
+function BlockContent({
+  block,
+  resolveMediaUrl,
+}: {
+  block: RichTextBlock;
+  resolveMediaUrl?: (mediaId: string) => string | undefined;
+}) {
   switch (block.type) {
     case 'paragraph':
       if (block.children.length === 0) {
@@ -105,7 +111,8 @@ function BlockContent({ block }: { block: RichTextBlock }) {
     case 'divider':
       return <hr className="my-4 border-theme-border" />;
     case 'image': {
-      const src = sanitizeRichTextMediaUrl(block.src);
+      const resolvedMediaUrl = block.mediaId ? resolveMediaUrl?.(block.mediaId) : undefined;
+      const src = sanitizeRichTextMediaUrl(resolvedMediaUrl ?? block.mediaUrl ?? block.src ?? '');
       if (!src) return null;
 
       return (
@@ -170,6 +177,7 @@ function BlockContent({ block }: { block: RichTextBlock }) {
 export interface RichTextContentProps {
   document: RichTextDocument;
   className?: string;
+  resolveMediaUrl?: (mediaId: string) => string | undefined;
 }
 
 /**
@@ -177,11 +185,15 @@ export interface RichTextContentProps {
  * project's Branding in both the SSR renderer and in-app previews. Must stay
  * free of editor and builder dependencies.
  */
-export function RichTextContent({ document, className }: RichTextContentProps) {
+export function RichTextContent({
+  document,
+  className,
+  resolveMediaUrl,
+}: RichTextContentProps) {
   return (
     <div className={cn('flex flex-col gap-5 font-theme-body text-theme-foreground', className)}>
       {document.blocks.map((block, index) => (
-        <BlockContent key={index} block={block} />
+        <BlockContent key={index} block={block} resolveMediaUrl={resolveMediaUrl} />
       ))}
     </div>
   );

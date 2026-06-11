@@ -50,7 +50,8 @@ const sampleDocument: RichTextDocument = {
     { type: "divider" },
     {
       type: "image",
-      src: "https://example.com/window.jpg",
+      mediaId: "11111111-1111-4111-8111-111111111111",
+      mediaUrl: "https://example.com/window.jpg",
       alt: "Storefront window",
       caption: "Fresh pastries every morning.",
     },

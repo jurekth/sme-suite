@@ -233,6 +233,7 @@ function BlogPostForm({
               <RichTextEditor
                 initialValue={content}
                 onChange={setContent}
+                projectId={projectId}
                 placeholder="Start writing..."
               />
             </div>

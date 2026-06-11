@@ -1,5 +1,5 @@
-import { ImageIcon, Plus, Table2, Trash2, Youtube } from "lucide-react";
-import type { ReactNode, SyntheticEvent } from "react";
+import { ImageIcon, Pencil, Plus, Trash2, Youtube } from "lucide-react";
+import { createContext, useContext, useState, type ReactNode, type SyntheticEvent } from "react";
 import {
   $createParagraphNode,
   $getNodeByKey,
@@ -18,9 +18,13 @@ import {
   type RichTextTableBlock,
   type RichTextYoutubeBlock,
 } from "@sme-suite/editor-content/rich-text";
+import type { MediaId, ProjectId } from "@sme-suite/domain";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ImagePickerPopover, type MediaImage } from "@/features/media/components/image-picker-popover";
+import { useMediaUrl } from "@/features/media/hooks/use-media";
 
 type SerializedBlogImageNode = SerializedLexicalNode &
   Omit<RichTextImageBlock, "type"> & {
@@ -39,10 +43,24 @@ type BlogImageData = Omit<RichTextImageBlock, "type">;
 type BlogYoutubeData = Omit<RichTextYoutubeBlock, "type">;
 type BlogTableData = Omit<RichTextTableBlock, "type">;
 
+const BlogMediaContext = createContext<{ projectId?: string }>({});
+
 const DEFAULT_TABLE_ROWS = [
   ["", ""],
   ["", ""],
 ];
+
+export function BlogRichTextMediaProvider({
+  projectId,
+  children,
+}: {
+  projectId?: string;
+  children: ReactNode;
+}) {
+  return (
+    <BlogMediaContext.Provider value={{ projectId }}>{children}</BlogMediaContext.Provider>
+  );
+}
 
 function stopEditorEvent(event: SyntheticEvent) {
   event.stopPropagation();
@@ -119,43 +137,23 @@ function updateTableNode(editor: LexicalEditor, nodeKey: NodeKey, rows: string[]
   });
 }
 
-function BlockShell({
-  icon,
-  title,
-  onRemove,
+function FloatingBlockToolbar({
+  visible,
   children,
 }: {
-  icon: ReactNode;
-  title: string;
-  onRemove: () => void;
+  visible?: boolean;
   children: ReactNode;
 }) {
   return (
     <div
-      contentEditable={false}
-      className="my-4 rounded-lg border bg-background p-3 text-base shadow-sm"
-      onMouseDown={stopEditorEvent}
-      onClick={stopEditorEvent}
+      className={[
+        "absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2 transition-opacity",
+        visible ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+      ].join(" ")}
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2 text-sm font-semibold">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-muted">
-            {icon}
-          </span>
-          <span className="truncate">{title}</span>
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={`Remove ${title.toLowerCase()}`}
-          className="rounded-full"
-          onClick={onRemove}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+      <div className="flex items-center gap-1 rounded-full border bg-popover px-1.5 py-1 text-popover-foreground shadow-lg">
+        {children}
       </div>
-      {children}
     </div>
   );
 }
@@ -169,51 +167,132 @@ function BlogImageEditor({
   nodeKey: NodeKey;
   data: BlogImageData;
 }) {
-  const src = sanitizeRichTextMediaUrl(data.src);
+  const { projectId } = useContext(BlogMediaContext);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const { data: mediaUrlData } = useMediaUrl({
+    projectId,
+    mediaId: data.mediaId,
+    options: { width: 1200, resizeType: "fit" },
+    enabled: Boolean(projectId && data.mediaId),
+  });
+  const src = sanitizeRichTextMediaUrl(mediaUrlData?.url ?? data.mediaUrl ?? data.src ?? "");
+  const hasImage = Boolean(src);
+
+  const handleSelectImage = (image: MediaImage) => {
+    updateImageNode(editor, nodeKey, {
+      mediaId: image.id,
+      mediaUrl: undefined,
+      src: undefined,
+      alt: data.alt?.trim() ? data.alt : image.originalFilename,
+    });
+  };
 
   return (
-    <BlockShell
-      icon={<ImageIcon className="h-4 w-4" />}
-      title="Image"
-      onRemove={() => removeNode(editor, nodeKey)}
+    <figure
+      contentEditable={false}
+      className="group relative my-4 flex flex-col gap-2"
+      onMouseDown={stopEditorEvent}
+      onClick={stopEditorEvent}
     >
-      <div className="space-y-3">
-        <Input
-          value={data.src}
-          onChange={(event) => updateImageNode(editor, nodeKey, { src: event.target.value })}
-          onKeyDown={stopEditorEvent}
-          placeholder="https://example.com/image.jpg"
-          aria-label="Image URL"
+      <FloatingBlockToolbar visible={!hasImage}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={hasImage ? "Change image" : "Choose image"}
+          title={hasImage ? "Change image" : "Choose image"}
+          className="rounded-full"
+          onClick={() => setIsPickerOpen(true)}
+          disabled={!projectId}
+        >
+          <ImageIcon className="h-4 w-4" />
+        </Button>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Image details"
+              title="Image details"
+              className="rounded-full"
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="center" className="w-80 space-y-3 p-3">
+            <Input
+              value={data.alt ?? ""}
+              onChange={(event) => updateImageNode(editor, nodeKey, { alt: event.target.value })}
+              onKeyDown={stopEditorEvent}
+              placeholder="Alt text"
+              aria-label="Image alt text"
+            />
+            <Input
+              value={data.caption ?? ""}
+              onChange={(event) =>
+                updateImageNode(editor, nodeKey, { caption: event.target.value })
+              }
+              onKeyDown={stopEditorEvent}
+              placeholder="Caption"
+              aria-label="Image caption"
+            />
+          </PopoverContent>
+        </Popover>
+
+        {hasImage ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Remove image"
+            title="Remove image"
+            className="rounded-full text-destructive hover:text-destructive"
+            onClick={() =>
+              updateImageNode(editor, nodeKey, {
+                mediaId: undefined,
+                mediaUrl: undefined,
+                src: undefined,
+              })
+            }
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        ) : null}
+      </FloatingBlockToolbar>
+
+      {src ? (
+        <img
+          src={src}
+          alt={data.alt ?? ""}
+          className="w-full rounded-theme-md border border-theme-border object-cover"
         />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Input
-            value={data.alt ?? ""}
-            onChange={(event) => updateImageNode(editor, nodeKey, { alt: event.target.value })}
-            onKeyDown={stopEditorEvent}
-            placeholder="Alt text"
-            aria-label="Image alt text"
-          />
-          <Input
-            value={data.caption ?? ""}
-            onChange={(event) => updateImageNode(editor, nodeKey, { caption: event.target.value })}
-            onKeyDown={stopEditorEvent}
-            placeholder="Caption"
-            aria-label="Image caption"
-          />
-        </div>
-        {src ? (
-          <img
-            src={src}
-            alt={data.alt ?? ""}
-            className="aspect-video w-full rounded-md border object-cover"
-          />
-        ) : (
-          <div className="flex aspect-video items-center justify-center rounded-md border border-dashed bg-muted text-sm text-muted-foreground">
-            Enter an image URL.
-          </div>
-        )}
-      </div>
-    </BlockShell>
+      ) : (
+        <button
+          type="button"
+          className="flex aspect-video w-full items-center justify-center rounded-theme-md border border-dashed bg-muted text-sm text-muted-foreground"
+          onClick={() => setIsPickerOpen(true)}
+          disabled={!projectId}
+        >
+          Choose an image from the media library.
+        </button>
+      )}
+
+      {data.caption?.trim() ? (
+        <figcaption className="text-sm text-theme-muted-foreground">{data.caption}</figcaption>
+      ) : null}
+
+      {projectId ? (
+        <ImagePickerPopover
+          projectId={projectId as ProjectId}
+          open={isPickerOpen}
+          onOpenChange={setIsPickerOpen}
+          onSelect={handleSelectImage}
+          selectedId={(data.mediaId || undefined) as MediaId | undefined}
+        />
+      ) : null}
+    </figure>
   );
 }
 
@@ -227,47 +306,81 @@ function BlogYoutubeEditor({
   data: BlogYoutubeData;
 }) {
   const embedUrl = getYouTubeEmbedUrl(data.videoId);
+  const hasVideo = Boolean(embedUrl);
 
   const handleVideoChange = (value: string) => {
     updateYoutubeNode(editor, nodeKey, { videoId: parseYouTubeVideoId(value) ?? value.trim() });
   };
 
   return (
-    <BlockShell
-      icon={<Youtube className="h-4 w-4" />}
-      title="YouTube"
-      onRemove={() => removeNode(editor, nodeKey)}
+    <div
+      contentEditable={false}
+      className="group relative my-4"
+      onMouseDown={stopEditorEvent}
+      onClick={stopEditorEvent}
     >
-      <div className="space-y-3">
-        <Input
-          value={data.videoId}
-          onChange={(event) => handleVideoChange(event.target.value)}
-          onKeyDown={stopEditorEvent}
-          placeholder="YouTube URL or video ID"
-          aria-label="YouTube URL or video ID"
-        />
-        <Input
-          value={data.title ?? ""}
-          onChange={(event) => updateYoutubeNode(editor, nodeKey, { title: event.target.value })}
-          onKeyDown={stopEditorEvent}
-          placeholder="Video title"
-          aria-label="YouTube video title"
-        />
-        {embedUrl ? (
+      <FloatingBlockToolbar visible={!hasVideo}>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={hasVideo ? "Edit YouTube video" : "Add YouTube video"}
+              title={hasVideo ? "Edit YouTube video" : "Add YouTube video"}
+              className="rounded-full"
+            >
+              <Youtube className="h-4 w-4" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="center" className="w-80 space-y-3 p-3">
+            <Input
+              value={data.videoId}
+              onChange={(event) => handleVideoChange(event.target.value)}
+              onKeyDown={stopEditorEvent}
+              placeholder="YouTube URL or video ID"
+              aria-label="YouTube URL or video ID"
+            />
+            <Input
+              value={data.title ?? ""}
+              onChange={(event) =>
+                updateYoutubeNode(editor, nodeKey, { title: event.target.value })
+              }
+              onKeyDown={stopEditorEvent}
+              placeholder="Video title"
+              aria-label="YouTube video title"
+            />
+          </PopoverContent>
+        </Popover>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Remove YouTube video"
+          title="Remove YouTube video"
+          className="rounded-full text-destructive hover:text-destructive"
+          onClick={() => removeNode(editor, nodeKey)}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </FloatingBlockToolbar>
+
+      {embedUrl ? (
+        <div className="overflow-hidden rounded-theme-md border border-theme-border">
           <iframe
             src={embedUrl}
             title={data.title?.trim() || "YouTube video"}
-            className="aspect-video w-full rounded-md border"
+            className="aspect-video w-full"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
           />
-        ) : (
-          <div className="flex aspect-video items-center justify-center rounded-md border border-dashed bg-muted text-sm text-muted-foreground">
-            Paste a YouTube URL or ID.
-          </div>
-        )}
-      </div>
-    </BlockShell>
+        </div>
+      ) : (
+        <div className="flex aspect-video items-center justify-center rounded-theme-md border border-dashed bg-muted text-sm text-muted-foreground">
+          Paste a YouTube URL from the floating toolbar.
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -315,55 +428,105 @@ function BlogTableEditor({
   };
 
   return (
-    <BlockShell
-      icon={<Table2 className="h-4 w-4" />}
-      title="Table"
-      onRemove={() => removeNode(editor, nodeKey)}
+    <div
+      contentEditable={false}
+      className="group relative my-4"
+      onMouseDown={stopEditorEvent}
+      onClick={stopEditorEvent}
     >
-      <div className="space-y-3">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[360px] border-collapse text-sm">
-            <tbody>
-              {rows.map((row, rowIndex) => (
-                <tr key={rowIndex}>
-                  {row.map((cell, columnIndex) => (
-                    <td key={columnIndex} className="border p-0">
-                      <input
-                        value={cell}
-                        onChange={(event) => updateCell(rowIndex, columnIndex, event.target.value)}
-                        onKeyDown={stopEditorEvent}
-                        className="h-10 w-full min-w-32 bg-transparent px-3 outline-none focus:bg-muted"
-                        aria-label={`Table cell ${rowIndex + 1}, ${columnIndex + 1}`}
-                      />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" onClick={addRow}>
-            <Plus className="h-4 w-4" />
-            Row
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={addColumn}>
-            <Plus className="h-4 w-4" />
-            Column
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={removeRow}>
-            Remove row
-          </Button>
-          <Button type="button" variant="ghost" size="sm" onClick={removeColumn}>
-            Remove column
-          </Button>
-        </div>
+      <FloatingBlockToolbar>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label="Add row"
+          title="Add row"
+          className="h-8 rounded-full px-2"
+          onClick={addRow}
+        >
+          <Plus className="h-4 w-4" />
+          Row
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label="Add column"
+          title="Add column"
+          className="h-8 rounded-full px-2"
+          onClick={addColumn}
+        >
+          <Plus className="h-4 w-4" />
+          Column
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label="Remove row"
+          title="Remove row"
+          className="h-8 rounded-full px-2"
+          onClick={removeRow}
+        >
+          Row
+          <Trash2 className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-label="Remove column"
+          title="Remove column"
+          className="h-8 rounded-full px-2"
+          onClick={removeColumn}
+        >
+          Column
+          <Trash2 className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Remove table"
+          title="Remove table"
+          className="rounded-full text-destructive hover:text-destructive"
+          onClick={() => removeNode(editor, nodeKey)}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </FloatingBlockToolbar>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[360px] border-collapse text-left text-sm">
+          <tbody>
+            {rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, columnIndex) => (
+                  <td
+                    key={columnIndex}
+                    className="border border-theme-border p-0 align-top leading-relaxed"
+                  >
+                    <input
+                      value={cell}
+                      onChange={(event) => updateCell(rowIndex, columnIndex, event.target.value)}
+                      onKeyDown={stopEditorEvent}
+                      className="h-10 w-full min-w-32 bg-transparent px-3 py-2 outline-none focus:bg-muted"
+                      aria-label={`Table cell ${rowIndex + 1}, ${columnIndex + 1}`}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </BlockShell>
+    </div>
   );
 }
 
 export class BlogImageNode extends DecoratorNode<ReactNode> {
+  __mediaId: string;
+  __mediaUrl: string;
   __src: string;
   __alt: string;
   __caption: string;
@@ -373,22 +536,29 @@ export class BlogImageNode extends DecoratorNode<ReactNode> {
   }
 
   static clone(node: BlogImageNode): BlogImageNode {
-    return new BlogImageNode(node.__src, node.__alt, node.__caption, node.__key);
-  }
-
-  static importJSON(serializedNode: SerializedBlogImageNode): BlogImageNode {
     return new BlogImageNode(
-      serializedNode.src,
-      serializedNode.alt ?? "",
-      serializedNode.caption ?? "",
+      {
+        mediaId: node.__mediaId,
+        mediaUrl: node.__mediaUrl,
+        src: node.__src,
+        alt: node.__alt,
+        caption: node.__caption,
+      },
+      node.__key,
     );
   }
 
-  constructor(src = "", alt = "", caption = "", key?: NodeKey) {
+  static importJSON(serializedNode: SerializedBlogImageNode): BlogImageNode {
+    return new BlogImageNode(serializedNode);
+  }
+
+  constructor(data: Partial<BlogImageData> = {}, key?: NodeKey) {
     super(key);
-    this.__src = src;
-    this.__alt = alt;
-    this.__caption = caption;
+    this.__mediaId = data.mediaId ?? "";
+    this.__mediaUrl = data.mediaUrl ?? "";
+    this.__src = data.src ?? "";
+    this.__alt = data.alt ?? "";
+    this.__caption = data.caption ?? "";
   }
 
   createDOM(_config: EditorConfig): HTMLElement {
@@ -405,6 +575,8 @@ export class BlogImageNode extends DecoratorNode<ReactNode> {
     return {
       type: "blog-image",
       version: 1,
+      mediaId: this.__mediaId,
+      mediaUrl: this.__mediaUrl,
       src: this.__src,
       alt: this.__alt,
       caption: this.__caption,
@@ -414,6 +586,8 @@ export class BlogImageNode extends DecoratorNode<ReactNode> {
   getData(): BlogImageData {
     const latest = this.getLatest();
     return {
+      mediaId: latest.__mediaId,
+      mediaUrl: latest.__mediaUrl,
       src: latest.__src,
       alt: latest.__alt,
       caption: latest.__caption,
@@ -422,7 +596,9 @@ export class BlogImageNode extends DecoratorNode<ReactNode> {
 
   setData(data: BlogImageData): void {
     const writable = this.getWritable();
-    writable.__src = data.src;
+    writable.__mediaId = data.mediaId ?? "";
+    writable.__mediaUrl = data.mediaUrl ?? "";
+    writable.__src = data.src ?? "";
     writable.__alt = data.alt ?? "";
     writable.__caption = data.caption ?? "";
   }
@@ -545,7 +721,7 @@ export class BlogTableNode extends DecoratorNode<ReactNode> {
 }
 
 export function $createBlogImageNode(data: Partial<BlogImageData> = {}): BlogImageNode {
-  return new BlogImageNode(data.src ?? "", data.alt ?? "", data.caption ?? "");
+  return new BlogImageNode(data);
 }
 
 export function $createBlogYoutubeNode(data: Partial<BlogYoutubeData> = {}): BlogYoutubeNode {

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { LexicalComposer, type InitialConfigType } from "@lexical/react/LexicalComposer";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
@@ -22,7 +22,13 @@ import {
   $buildRichTextDocumentFromEditor,
   $populateEditorFromRichTextDocument,
 } from "./conversion";
-import { BlogImageNode, BlogTableNode, BlogYoutubeNode } from "./blog-block-nodes";
+import {
+  BlogImageNode,
+  BlogRichTextMediaProvider,
+  BlogTableNode,
+  BlogYoutubeNode,
+} from "./blog-block-nodes";
+import { RichTextEditorDraggableBlocks } from "./draggable-blocks";
 import { RichTextEditorFloatingToolbar, RichTextEditorSlashMenu } from "./toolbar";
 
 /**
@@ -58,6 +64,7 @@ export interface RichTextEditorProps {
   /** Initial document. The editor owns its state after mount; remount (key) to reset. */
   initialValue: RichTextDocument;
   onChange: (document: RichTextDocument) => void;
+  projectId?: string;
   placeholder?: string;
   className?: string;
 }
@@ -65,11 +72,16 @@ export interface RichTextEditorProps {
 export function RichTextEditor({
   initialValue,
   onChange,
+  projectId,
   placeholder = "Start writing...",
   className,
 }: RichTextEditorProps) {
   // LexicalComposer reads initialConfig once; keep the first value stable.
   const initialValueRef = useRef(initialValue);
+  const [dragAnchorElem, setDragAnchorElem] = useState<HTMLElement | null>(null);
+  const setEditorShellRef = useCallback((element: HTMLDivElement | null) => {
+    setDragAnchorElem(element);
+  }, []);
 
   const initialConfig: InitialConfigType = {
     namespace: "blog-rich-text",
@@ -93,36 +105,41 @@ export function RichTextEditor({
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
-      <div className={cn("relative", className)}>
-        <div className="relative">
-          <RichTextPlugin
-            contentEditable={
-              <ContentEditable
-                className="min-h-[55vh] text-lg leading-relaxed outline-none"
-                aria-label="Post body"
-              />
-            }
-            placeholder={
-              <p className="pointer-events-none absolute left-0 top-0 text-lg text-muted-foreground">
-                {placeholder}
-              </p>
-            }
-            ErrorBoundary={LexicalErrorBoundary}
-          />
-          <HistoryPlugin />
-          <ListPlugin />
-          <LinkPlugin validateUrl={(url) => sanitizeRichTextUrl(url) !== null} />
-          <HorizontalRulePlugin />
-          <RichTextEditorSlashMenu />
-          <RichTextEditorFloatingToolbar />
-          <OnChangePlugin
-            ignoreSelectionChange
-            onChange={(editorState) => {
-              onChange(editorState.read($buildRichTextDocumentFromEditor));
-            }}
-          />
+      <BlogRichTextMediaProvider projectId={projectId}>
+        <div className={cn("relative", className)}>
+          <div ref={setEditorShellRef} className="relative pl-10">
+            <RichTextPlugin
+              contentEditable={
+                <ContentEditable
+                  className="ContentEditable__root min-h-[55vh] text-lg leading-relaxed outline-none"
+                  aria-label="Post body"
+                />
+              }
+              placeholder={
+                <p className="pointer-events-none absolute left-10 top-0 text-lg text-muted-foreground">
+                  {placeholder}
+                </p>
+              }
+              ErrorBoundary={LexicalErrorBoundary}
+            />
+            <HistoryPlugin />
+            <ListPlugin />
+            <LinkPlugin validateUrl={(url) => sanitizeRichTextUrl(url) !== null} />
+            <HorizontalRulePlugin />
+            <RichTextEditorSlashMenu />
+            <RichTextEditorFloatingToolbar />
+            {dragAnchorElem ? (
+              <RichTextEditorDraggableBlocks anchorElem={dragAnchorElem} />
+            ) : null}
+            <OnChangePlugin
+              ignoreSelectionChange
+              onChange={(editorState) => {
+                onChange(editorState.read($buildRichTextDocumentFromEditor));
+              }}
+            />
+          </div>
         </div>
-      </div>
+      </BlogRichTextMediaProvider>
     </LexicalComposer>
   );
 }

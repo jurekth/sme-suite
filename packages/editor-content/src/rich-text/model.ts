@@ -82,7 +82,9 @@ export type RichTextDividerBlock = z.infer<typeof RichTextDividerBlockSchema>;
 
 export const RichTextImageBlockSchema = z.object({
   type: z.literal('image'),
-  src: z.string(),
+  mediaId: z.string().optional(),
+  mediaUrl: z.string().optional(),
+  src: z.string().optional(),
   alt: z.string().optional(),
   caption: z.string().optional(),
 });

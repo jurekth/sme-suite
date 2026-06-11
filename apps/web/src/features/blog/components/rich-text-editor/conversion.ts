@@ -123,6 +123,8 @@ function $blockToLexicalNode(block: RichTextBlock): LexicalNode {
       return $createHorizontalRuleNode();
     case "image":
       return $createBlogImageNode({
+        mediaId: block.mediaId,
+        mediaUrl: block.mediaUrl,
         src: block.src,
         alt: block.alt,
         caption: block.caption,
@@ -267,9 +269,11 @@ export function $buildRichTextDocumentFromEditor(): RichTextDocument {
       const data = child.getData();
       blocks.push({
         type: "image",
-        src: data.src,
-        alt: data.alt,
-        caption: data.caption,
+        mediaId: data.mediaId || undefined,
+        mediaUrl: data.mediaUrl || undefined,
+        src: data.src || undefined,
+        alt: data.alt || undefined,
+        caption: data.caption || undefined,
       });
       continue;
     }
