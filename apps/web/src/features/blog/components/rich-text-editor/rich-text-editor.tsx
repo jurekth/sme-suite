@@ -107,7 +107,11 @@ export function RichTextEditor({
     <LexicalComposer initialConfig={initialConfig}>
       <BlogRichTextMediaProvider projectId={projectId}>
         <div className={cn("relative", className)}>
-          <div ref={setEditorShellRef} className="relative pl-10">
+          <div className="relative">
+            <div
+              ref={setEditorShellRef}
+              className="pointer-events-none absolute -left-10 bottom-0 right-0 top-0"
+            />
             <RichTextPlugin
               contentEditable={
                 <ContentEditable
@@ -116,7 +120,7 @@ export function RichTextEditor({
                 />
               }
               placeholder={
-                <p className="pointer-events-none absolute left-10 top-0 text-lg text-muted-foreground">
+                <p className="pointer-events-none absolute left-0 top-0 text-lg text-muted-foreground">
                   {placeholder}
                 </p>
               }

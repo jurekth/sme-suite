@@ -1,6 +1,8 @@
 import { DraggableBlockPlugin_EXPERIMENTAL } from "@lexical/react/LexicalDraggableBlockPlugin";
+import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import { GripVertical } from "lucide-react";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
+import { $getNearestNodeFromDOMNode, $isParagraphNode } from "lexical";
 
 interface RichTextEditorDraggableBlocksProps {
   anchorElem: HTMLElement;
@@ -9,11 +11,28 @@ interface RichTextEditorDraggableBlocksProps {
 export function RichTextEditorDraggableBlocks({
   anchorElem,
 }: RichTextEditorDraggableBlocksProps) {
+  const [editor] = useLexicalComposerContext();
+  const [isCurrentBlockDraggable, setIsCurrentBlockDraggable] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const targetLineRef = useRef<HTMLDivElement>(null);
   const isOnMenu = useCallback(
     (element: HTMLElement) => Boolean(menuRef.current?.contains(element)),
     [],
+  );
+  const onElementChanged = useCallback(
+    (element: HTMLElement | null) => {
+      if (!element) {
+        setIsCurrentBlockDraggable(false);
+        return;
+      }
+
+      const canDrag = editor.getEditorState().read(() => {
+        const node = $getNearestNodeFromDOMNode(element);
+        return !$isParagraphNode(node) || node.getTextContent().trim().length > 0;
+      });
+      setIsCurrentBlockDraggable(canDrag);
+    },
+    [editor],
   );
 
   return (
@@ -22,13 +41,15 @@ export function RichTextEditorDraggableBlocks({
       menuRef={menuRef}
       targetLineRef={targetLineRef}
       menuComponent={
-        <div
-          ref={menuRef}
-          className="absolute left-0 top-0 z-20 hidden size-8 cursor-grab items-center justify-center rounded-md border bg-background text-muted-foreground opacity-0 shadow-sm transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing"
-          title="Drag block"
-        >
-          <GripVertical className="h-4 w-4" aria-hidden="true" />
-        </div>
+        isCurrentBlockDraggable ? (
+          <div
+            ref={menuRef}
+            className="pointer-events-auto absolute left-0 top-0 z-20 hidden size-8 cursor-grab items-center justify-center rounded-md border bg-background text-muted-foreground opacity-0 shadow-sm transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing"
+            title="Drag block"
+          >
+            <GripVertical className="h-4 w-4" aria-hidden="true" />
+          </div>
+        ) : null
       }
       targetLineComponent={
         <div
@@ -37,6 +58,7 @@ export function RichTextEditorDraggableBlocks({
         />
       }
       isOnMenu={isOnMenu}
+      onElementChanged={onElementChanged}
     />
   );
 }
