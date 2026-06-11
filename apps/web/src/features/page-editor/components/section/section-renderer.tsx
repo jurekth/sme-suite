@@ -23,6 +23,7 @@ import { SidebarDialog, type SidebarDialogItem } from '@/components/sidebar-dial
 import { cn } from '@/lib/utils';
 import { orpc, queryClient } from '@/utils/orpc';
 import type { FormId, ProjectId } from '@sme-suite/domain';
+import { isProjectFeatureEnabled } from '@sme-suite/domain/project-settings';
 import { ImagePickerPopover, type MediaImage } from '@f/media/components/image-picker-popover';
 import { useMediaUrl } from '@f/media/hooks/use-media';
 import {
@@ -30,11 +31,14 @@ import {
   PageNodeTree,
   PageRenderNode,
   createAtom,
+  createBlogPostPreview,
   createSection,
   definePageRenderAdapter,
   getAtomEntry,
   getSectionImageObjectPosition,
   getSlotDefinition,
+  normalizeBlogSectionSource,
+  resolveBlogSectionPosts,
   sectionRegistry,
   type AtomType,
   type BuilderNode,
@@ -243,6 +247,35 @@ const EditorContactFormSectionRenderer: SectionRenderComponent<'contact-form', E
       )}
     </>
   );
+};
+
+const EditorBlogPostsSectionRenderer: SectionRenderComponent<'blog-posts', EditorPageRenderContext> = ({
+  node,
+  context,
+  renderDefault,
+}) => {
+  const projectId = context.projectId as ProjectId | undefined;
+  const postsQuery = useQuery({
+    ...orpc.blog.getAll.queryOptions({
+      input: { projectId: (projectId ?? '00000000-0000-0000-0000-000000000000') as ProjectId },
+    }),
+    enabled: Boolean(projectId),
+  });
+
+  const posts = React.useMemo(() => {
+    if (!postsQuery.data) return undefined;
+
+    const publishedPreviews = postsQuery.data
+      .filter((post) => post.status === 'published')
+      .map(createBlogPostPreview);
+
+    return resolveBlogSectionPosts(
+      normalizeBlogSectionSource(node.props.source),
+      publishedPreviews,
+    );
+  }, [postsQuery.data, node.props]);
+
+  return <>{renderDefault(posts ? { posts } : undefined)}</>;
 };
 
 const EditorSectionTextField = ({
@@ -685,6 +718,7 @@ function EditorSectionWrapper<TVariantId extends SectionVariantId>({
 export const editorPageAdapter = definePageRenderAdapter<EditorPageRenderContext>({
   atomRenderers: editorAtomRenderers,
   sectionRenderers: {
+    'blog-posts': EditorBlogPostsSectionRenderer,
     'contact-form': EditorContactFormSectionRenderer,
   },
   fieldAdapter: editorFieldAdapter,
@@ -706,6 +740,14 @@ const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
   const [open, setOpen] = React.useState(false);
   const addSectionToPage = useBuilderStore((state) => state.addSectionToPage);
   const { projectId } = useParams({ strict: false });
+
+  const projectQuery = useQuery({
+    ...orpc.project.getOne.queryOptions({
+      input: { id: (projectId ?? '00000000-0000-0000-0000-000000000000') as ProjectId },
+    }),
+    enabled: Boolean(projectId),
+  });
+  const blogEnabled = isProjectFeatureEnabled(projectQuery.data?.settings, 'blog');
 
   const items: SidebarDialogItem[] = createSectionCatalogItems(sectionRegistry, async (variantId) => {
     setOpen(false);
@@ -730,7 +772,7 @@ const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
     if (createdSection) {
       addSectionToPage(createdSection, insertIndex);
     }
-  });
+  }, { excludeTypes: blogEnabled ? [] : ['blog'] });
 
   return (
     <>

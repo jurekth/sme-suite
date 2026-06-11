@@ -158,6 +158,32 @@ type SlotDefinition = {
 `createSection(variantId, props?)` creates a section plus all default atoms for
 its slots. It returns `{ section, atoms }`.
 
+### Data-Bound Sections
+
+Some sections render live project data. They store a reference or query
+description in props, never the data itself, so page documents cannot go
+stale:
+
+- `contact-form` stores a `formId`; the form schema/settings are injected at
+  render time.
+- `blog-posts` stores a `source` (`{ mode: "latest", count }` or
+  `{ mode: "selected", postIds }`, normalized by
+  `normalizeBlogSectionSource`). The rendering environment resolves it to
+  `BlogPostPreview[]` with `resolveBlogSectionPosts` and injects a `posts`
+  prop. Resolution only ever receives published posts, so drafts cannot leak;
+  dangling selected IDs are skipped silently.
+
+In the editor this injection happens through per-variant `sectionRenderers`
+in `editorPageAdapter` (`section-renderer.tsx`), which fetch via ORPC and call
+`renderDefault(extraProps)`. Public SSR must mirror this in `apps/renderer`
+(see `applyFormRenderData`); the blog equivalent is pending alongside the
+public `/blog` routes. Pure section components render placeholders when the
+injected prop is `undefined`.
+
+The `blog` section type is hidden from the add-section catalog when the
+project's blog feature is disabled (`isProjectFeatureEnabled`), but existing
+instances still render.
+
 ## Atom Registry
 
 Atoms are registered in `packages/editor-content/src/types/atom.ts`.

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { GripVertical, Trash2, type LucideIcon, Sparkles, Navigation2, LayoutGrid, Image, MessageSquareQuote, Footprints, LayoutTemplate } from 'lucide-react';
+import { GripVertical, Trash2, type LucideIcon, Sparkles, Navigation2, LayoutGrid, Image, MessageSquareQuote, Newspaper, Footprints, LayoutTemplate } from 'lucide-react';
 import {
   DndContext,
   closestCenter,
@@ -30,6 +30,7 @@ const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
   media: Image,
   testimonials: MessageSquareQuote,
   footer: Footprints,
+  blog: Newspaper,
 };
 
 const SECTION_TYPE_LABEL_MAP: Record<string, string> = {

@@ -24,3 +24,6 @@ export * from './testimonials';
 
 // Contact sections
 export * from './contact';
+
+// Blog sections
+export * from './blog';

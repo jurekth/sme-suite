@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import {
+    BlogPosts,
+    DEFAULT_BLOG_SECTION_SOURCE,
     FooterSimple,
     FeaturesCards,
     GalleryGrid,
@@ -15,6 +17,7 @@ import {
     resolveGalleryGridOwnedProps,
     resolveGallerySliderOwnedProps,
     resolveMediaImageOwnedProps,
+    type BlogPostsSectionProps,
     type ContactFormSectionProps,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
@@ -402,6 +405,45 @@ export const sectionRegistry = {
                                         role: { content: "Director, Elm Street Wellness" },
                                     }, "testimonial-3"),
                                 ],
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+    },
+    blog: {
+        posts: defineSectionEntry<BlogPostsSectionProps, typeof BlogPosts, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: BlogPosts,
+            defaultProps: {
+                source: DEFAULT_BLOG_SECTION_SOURCE,
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Blog Posts",
+            slots: [
+                {
+                    name: "content",
+                    label: "Content",
+                    accepts: ["text"],
+                    maxItems: 3,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Blog",
+                                as: "eyebrow",
+                                size: "Base",
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Latest from the blog",
+                                as: "heading",
+                                size: "lg",
+                                pretty: true,
                             },
                         },
                     ],

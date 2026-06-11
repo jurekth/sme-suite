@@ -1,4 +1,4 @@
-import { type LucideIcon, Sparkles, Navigation2, LayoutGrid, MessageSquareQuote, BarChart3, Image, Phone, CreditCard, LayoutTemplate, Footprints } from "lucide-react";
+import { type LucideIcon, Sparkles, Navigation2, LayoutGrid, MessageSquareQuote, BarChart3, Image, Newspaper, Phone, CreditCard, LayoutTemplate, Footprints } from "lucide-react";
 import type { SidebarDialogItem } from "@/components/sidebar-dialog";
 import { sectionRegistry, type SectionType, type SectionVariantId } from "@sme-suite/editor-content";
 import { SectionPreviewRenderer } from "../components/section/section-preview-renderer";
@@ -17,6 +17,7 @@ const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
     gallery: Image,
     pricing: CreditCard,
     contact: Phone,
+    blog: Newspaper,
 };
 
 const SECTION_TYPE_LABEL_MAP: Record<string, string> = {
@@ -33,6 +34,7 @@ const SECTION_TYPE_LABEL_MAP: Record<string, string> = {
     gallery: "Gallery",
     pricing: "Pricing",
     contact: "Contact",
+    blog: "Blog",
 };
 
 function VariantGrid({ sectionType, onSelect }: { sectionType: SectionType, onSelect: (variantId: SectionVariantId) => void }) {
@@ -67,10 +69,13 @@ function VariantGrid({ sectionType, onSelect }: { sectionType: SectionType, onSe
 export function createSectionCatalogItems(
     registry: typeof sectionRegistry,
     onSelect: (variantId: SectionVariantId) => void,
+    options?: { excludeTypes?: readonly SectionType[] },
 ): SidebarDialogItem[] {
     const items: SidebarDialogItem[] = [];
+    const excludeTypes = options?.excludeTypes ?? [];
 
     for (const sectionType of Object.keys(registry) as SectionType[]) {
+        if (excludeTypes.includes(sectionType)) continue;
         const icon = SECTION_TYPE_ICON_MAP[sectionType] ?? LayoutTemplate;
         const label = SECTION_TYPE_LABEL_MAP[sectionType] ?? sectionType;
 
