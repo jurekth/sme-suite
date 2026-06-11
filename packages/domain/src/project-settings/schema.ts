@@ -20,6 +20,7 @@ export const ProjectI18nSettingsSchema = z.object({
 export const ProjectFeaturesSchema = z.object({
   forms: z.boolean().optional(),
   blog: z.boolean().optional(),
+  ai: z.boolean().optional(),
 });
 
 export const ProjectProfileSettingsSchema = z.object({

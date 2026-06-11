@@ -16,11 +16,13 @@ export function FeaturesTabForm({ projectId, project, refetchProject }: Settings
   const projectFeatures = normalizeProjectSettings(project.settings).features;
   const [formsEnabled, setFormsEnabled] = useState<boolean>(projectFeatures?.forms ?? true);
   const [blogEnabled, setBlogEnabled] = useState<boolean>(projectFeatures?.blog ?? true);
+  const [aiEnabled, setAiEnabled] = useState<boolean>(projectFeatures?.ai ?? true);
 
   useEffect(() => {
     const features = normalizeProjectSettings(project.settings).features;
     setFormsEnabled(features?.forms ?? true);
     setBlogEnabled(features?.blog ?? true);
+    setAiEnabled(features?.ai ?? true);
   }, [project]);
 
   function handleToggleForms(value: boolean) {
@@ -39,6 +41,16 @@ export function FeaturesTabForm({ projectId, project, refetchProject }: Settings
       id: projectId,
       settings: buildProjectFeaturesPatch(project.settings?.features, {
         blog: value,
+      }),
+    });
+  }
+
+  function handleToggleAi(value: boolean) {
+    setAiEnabled(value);
+    updateProject.mutate({
+      id: projectId,
+      settings: buildProjectFeaturesPatch(project.settings?.features, {
+        ai: value,
       }),
     });
   }
@@ -74,6 +86,20 @@ export function FeaturesTabForm({ projectId, project, refetchProject }: Settings
           <Switch
             checked={blogEnabled}
             onCheckedChange={handleToggleBlog}
+            disabled={updateProject.isPending}
+          />
+        </div>
+
+        <div className="flex items-center justify-between rounded-xl border border-[#e5e5e5] bg-white p-4">
+          <div>
+            <div className="text-[15px] font-semibold text-[#111]">AI</div>
+            <p className="mt-1 text-[13px] font-medium text-[#666]">
+              Enable the AI feature to power content suggestions and intelligent tools.
+            </p>
+          </div>
+          <Switch
+            checked={aiEnabled}
+            onCheckedChange={handleToggleAi}
             disabled={updateProject.isPending}
           />
         </div>

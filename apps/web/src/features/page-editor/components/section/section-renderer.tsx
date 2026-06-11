@@ -39,6 +39,8 @@ import {
   type AtomType,
   type BuilderNode,
   type SectionFieldAdapter,
+  type SectionImageArrayFieldRenderArgs,
+  type SectionImageArrayItem,
   type SectionImageFit,
   type SectionImageFieldRenderArgs,
   type SectionImageValue,
@@ -300,14 +302,37 @@ const EditorSectionImageField = ({
     setPickerOpen(false);
   };
 
-  const updateFocalPointFromEvent = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (fit !== 'cover') return;
+  const computeFocalPoint = (event: React.PointerEvent<HTMLButtonElement> | React.PointerEvent<HTMLDivElement>) => {
+    if (fit !== 'cover') return null;
 
     const rect = event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
     const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
 
-    commitImagePatch({ focalPoint: { x, y } });
+    return { x, y };
+  };
+
+  const focalPointDragRef = React.useRef(false);
+
+  const handleFocalPointPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (fit !== 'cover') return;
+    event.preventDefault();
+    (event.target as HTMLElement).setPointerCapture(event.pointerId);
+
+    const point = computeFocalPoint(event);
+    if (point) commitImagePatch({ focalPoint: point });
+    focalPointDragRef.current = true;
+  };
+
+  const handleFocalPointPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!focalPointDragRef.current || fit !== 'cover') return;
+
+    const point = computeFocalPoint(event);
+    if (point) commitImagePatch({ focalPoint: point });
+  };
+
+  const handleFocalPointPointerUp = () => {
+    focalPointDragRef.current = false;
   };
 
   return (
@@ -408,12 +433,15 @@ const EditorSectionImageField = ({
             <button
               type="button"
               className={cn(
-                'relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100',
+                'relative aspect-[4/3] w-full cursor-crosshair overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100',
                 fit !== 'cover' && 'cursor-not-allowed opacity-60',
               )}
               aria-label="Set focal point"
               disabled={fit !== 'cover'}
-              onPointerDown={updateFocalPointFromEvent}
+              onPointerDown={handleFocalPointPointerDown}
+              onPointerMove={handleFocalPointPointerMove}
+              onPointerUp={handleFocalPointPointerUp}
+              onPointerCancel={handleFocalPointPointerUp}
             >
               {imageUrl ? (
                 <img
@@ -469,9 +497,48 @@ const EditorSectionImageField = ({
   );
 };
 
+const EditorSectionImageArrayField = ({
+  args,
+}: {
+  args: SectionImageArrayFieldRenderArgs<EditorPageRenderContext>;
+}) => {
+  const removeSectionContentImage = useBuilderStore((state) => state.removeSectionContentImage);
+  const basePath = typeof args.field === 'string' ? [args.field] : [...args.field];
+
+  return (
+    <>
+      {args.items.map((item) => (
+        <div key={item.id} className="group/image-item relative">
+          <EditorSectionImageField
+            args={{
+              sectionId: args.sectionId,
+              variantId: args.variantId,
+              context: args.context,
+              field: [...basePath, item.id],
+              value: item,
+              imageProps: args.imageProps,
+            }}
+          />
+          <button
+            type="button"
+            className="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white opacity-0 transition-opacity hover:bg-black/80 group-hover/image-item:opacity-100"
+            onClick={(e) => {
+              e.stopPropagation();
+              removeSectionContentImage(args.sectionId, typeof args.field === 'string' ? args.field : args.field[0], item.id);
+            }}
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        </div>
+      ))}
+    </>
+  );
+};
+
 const editorFieldAdapter = {
   text: (args) => <EditorSectionTextField args={args} />,
   image: (args) => <EditorSectionImageField args={args} />,
+  imageArray: (args) => <EditorSectionImageArrayField args={args} />,
 } satisfies SectionFieldAdapter<EditorPageRenderContext>;
 
 function EditorSectionWrapper<TVariantId extends SectionVariantId>({

@@ -182,7 +182,7 @@ export function TrafficBreakdown({
                       {row.name}
                     </span>
                   </div>
-                  <span className="text-right text-[14px] font-medium leading-none text-[#666a70]">
+                  <span className="text-right pr-2 text-[14px] font-medium leading-none text-[#666a70]">
                     {row.valueLabel ?? valueFormatter(row.value, row)}
                   </span>
                 </div>

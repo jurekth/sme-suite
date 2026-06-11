@@ -43,6 +43,10 @@ export interface SectionImageValue {
   focalPoint?: SectionImageFocalPoint;
 }
 
+export interface SectionImageArrayItem extends SectionImageValue {
+  id: string;
+}
+
 export interface SectionImageFieldRenderArgs<TContext>
   extends SectionFieldAdapterContext<TContext> {
   field: SectionFieldPath;
@@ -50,9 +54,17 @@ export interface SectionImageFieldRenderArgs<TContext>
   imageProps: Omit<ImageAtomProps, 'mediaId' | 'mediaUrl' | 'alt' | 'caption'>;
 }
 
+export interface SectionImageArrayFieldRenderArgs<TContext>
+  extends SectionFieldAdapterContext<TContext> {
+  field: SectionFieldPath;
+  items: SectionImageArrayItem[];
+  imageProps: Omit<ImageAtomProps, 'mediaId' | 'mediaUrl' | 'alt' | 'caption'>;
+}
+
 export interface SectionFieldAdapter<TContext> {
   text?: (args: SectionTextFieldRenderArgs<TContext>) => ReactNode;
   image?: (args: SectionImageFieldRenderArgs<TContext>) => ReactNode;
+  imageArray?: (args: SectionImageArrayFieldRenderArgs<TContext>) => ReactNode;
 }
 
 interface SectionFieldScopeValue<TContext = unknown> {
@@ -181,5 +193,51 @@ export function SectionImage({
       objectFit={value?.fit ?? imageProps.objectFit}
       objectPosition={getSectionImageObjectPosition(value?.focalPoint)}
     />
+  );
+}
+
+export interface SectionImageArrayProps
+  extends Omit<ImageAtomProps, 'mediaId' | 'mediaUrl' | 'alt' | 'caption'> {
+  field: SectionFieldPath;
+  items: SectionImageArrayItem[];
+}
+
+export function SectionImageArray({
+  field,
+  items,
+  ...imageProps
+}: SectionImageArrayProps) {
+  const scope = useSectionFieldScope();
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  const rendered = scope?.adapter?.imageArray?.({
+    sectionId: scope.sectionId,
+    variantId: scope.variantId,
+    context: scope.context,
+    field,
+    items,
+    imageProps,
+  });
+
+  if (rendered !== undefined) {
+    return <>{rendered}</>;
+  }
+
+  const basePath = typeof field === 'string' ? [field] : [...field];
+
+  return (
+    <>
+      {items.map((item) => (
+        <SectionImage
+          key={item.id}
+          field={[...basePath, item.id]}
+          value={item}
+          {...imageProps}
+        />
+      ))}
+    </>
   );
 }

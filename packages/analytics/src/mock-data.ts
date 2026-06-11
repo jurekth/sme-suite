@@ -1,3 +1,5 @@
+import { getExperienceScore } from "./scoring";
+
 interface WeightedSegment {
   name: string;
   weight: number;
@@ -27,6 +29,7 @@ export interface MockAnalyticsDashboardData {
     bounceRate: number;
     avgDuration: number;
     activeNow: number;
+    experienceScore: number;
   };
   traffic: MockTrafficBucket[];
   activity: Array<{ slot: number; sessions: number }>;
@@ -203,14 +206,17 @@ export function createMockAnalyticsData(
   const visitors = sum(traffic.map((point) => point.visitors));
   const pageviews = sum(traffic.map((point) => point.sessions));
   const recentPageviews = sum(traffic.slice(-4).map((point) => point.sessions));
+  const bounceRate = average(traffic.map((point) => point.bounceRate));
+  const avgDuration = average(traffic.map((point) => point.avgDuration));
 
   return {
     kpi: {
       visitors,
       pageviews,
-      bounceRate: average(traffic.map((point) => point.bounceRate)),
-      avgDuration: average(traffic.map((point) => point.avgDuration)),
+      bounceRate,
+      avgDuration,
       activeNow: Math.max(2, Math.round(recentPageviews * 0.018)),
+      experienceScore: getExperienceScore({ bounceRate, avgDuration }),
     },
     traffic,
     activity: getActivitySlots(pageviews),

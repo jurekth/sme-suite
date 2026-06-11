@@ -45,7 +45,7 @@ function RouteComponent() {
 
   return (
     <>
-      <UpgradeDialog featureName="Pro plan">
+      {/*<UpgradeDialog featureName="Pro plan">
         {({ onClick }) => (
           <Popup
             open={popupOpen}
@@ -75,7 +75,7 @@ function RouteComponent() {
             }}
           />
         )}
-      </UpgradeDialog>
+      </UpgradeDialog> */}
       <Outlet />
     </>
   )

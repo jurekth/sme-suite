@@ -33,6 +33,7 @@ export function normalizeProjectFeatures(input: unknown): Required<ProjectFeatur
   return {
     forms: features.forms ?? DEFAULT_PROJECT_FEATURES.forms,
     blog: features.blog ?? DEFAULT_PROJECT_FEATURES.blog,
+    ai: features.ai ?? DEFAULT_PROJECT_FEATURES.ai,
   };
 }
 

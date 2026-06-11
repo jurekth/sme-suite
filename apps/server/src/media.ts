@@ -218,7 +218,7 @@ async function generateImageWithOpenRouter(input: {
                     content: input.prompt,
                 },
             ],
-            modalities: ["image", "text"],
+            modalities: ["image"],
             image_config: {
                 aspect_ratio: input.aspectRatio,
                 image_size: input.imageSize,
@@ -385,507 +385,507 @@ function buildPexelsAlt(photo: PexelsPhoto) {
 }
 
 export const requestMediaUrl = protectedProcedure.media.requestMediaUrl.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
 
-        const existingMedia = await db.query.media.findFirst({
-            where: and(
-                eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
-            ),
-        });
-
-        if (!existingMedia) {
-            throw errors.NOT_FOUND();
-        }
-
-        if (existingMedia.type !== "image") {
-            const url = await generatePresignedDownloadUrl({ s3Key: existingMedia.s3Key });
-            return { url };
-        }
-
-        const url = getOptimizedImageUrl(existingMedia.s3Key, input.options);
-
-        if (!url) {
-            throw new Error("imgproxy is not configured. Please set IMGPROXY_URL, IMGPROXY_KEY, and IMGPROXY_SALT environment variables.");
-        }
-
-        return { url };
+    const existingMedia = await db.query.media.findFirst({
+        where: and(
+            eq(media.id, input.id),
+            eq(media.projectId, ownedProject.id),
+        ),
     });
+
+    if (!existingMedia) {
+        throw errors.NOT_FOUND();
+    }
+
+    if (existingMedia.type !== "image") {
+        const url = await generatePresignedDownloadUrl({ s3Key: existingMedia.s3Key });
+        return { url };
+    }
+
+    const url = getOptimizedImageUrl(existingMedia.s3Key, input.options);
+
+    if (!url) {
+        throw new Error("imgproxy is not configured. Please set IMGPROXY_URL, IMGPROXY_KEY, and IMGPROXY_SALT environment variables.");
+    }
+
+    return { url };
+});
 
 export const requestUploadUrl = protectedProcedure.media.requestUploadUrl.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
 
-        const validation = validateFile(input.mimeType, input.size);
-        if (!validation.valid) {
-            if (validation.error.includes("type")) {
-                throw errors.INVALID_FILE_TYPE();
-            }
-
-            throw errors.FILE_TOO_LARGE();
+    const validation = validateFile(input.mimeType, input.size);
+    if (!validation.valid) {
+        if (validation.error.includes("type")) {
+            throw errors.INVALID_FILE_TYPE();
         }
 
-        const s3Key = generateS3Key(ownedProject.id, input.filename);
-        const mediaType = getMediaType(input.mimeType);
+        throw errors.FILE_TOO_LARGE();
+    }
 
-        const [newMedia] = await db.insert(media).values({
-            projectId: ownedProject.id,
-            filename: s3Key.split("/").pop()!,
-            originalFilename: input.filename,
-            mimeType: input.mimeType,
-            size: input.size,
-            s3Key,
-            s3Bucket: env.S3_BUCKET,
-            type: mediaType,
-            status: "pending",
-        }).returning();
+    const s3Key = generateS3Key(ownedProject.id, input.filename);
+    const mediaType = getMediaType(input.mimeType);
 
-        if (!newMedia) {
-            throw new Error("Failed to create media record");
-        }
+    const [newMedia] = await db.insert(media).values({
+        projectId: ownedProject.id,
+        filename: s3Key.split("/").pop()!,
+        originalFilename: input.filename,
+        mimeType: input.mimeType,
+        size: input.size,
+        s3Key,
+        s3Bucket: env.S3_BUCKET,
+        type: mediaType,
+        status: "pending",
+    }).returning();
 
-        const expiresIn = 15 * 60;
-        const uploadUrl = await generatePresignedUploadUrl({
-            s3Key,
-            contentType: input.mimeType,
-            expiresIn,
-        });
+    if (!newMedia) {
+        throw new Error("Failed to create media record");
+    }
 
-        return {
-            uploadUrl,
-            mediaId: newMedia.id,
-            s3Key,
-            expiresAt: new Date(Date.now() + expiresIn * 1000),
-        };
+    const expiresIn = 15 * 60;
+    const uploadUrl = await generatePresignedUploadUrl({
+        s3Key,
+        contentType: input.mimeType,
+        expiresIn,
     });
 
+    return {
+        uploadUrl,
+        mediaId: newMedia.id,
+        s3Key,
+        expiresAt: new Date(Date.now() + expiresIn * 1000),
+    };
+});
+
 export const confirmUpload = protectedProcedure.media.confirmUpload.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
 
-        const existingMedia = await db.query.media.findFirst({
-            where: and(
-                eq(media.id, input.mediaId),
-                eq(media.projectId, ownedProject.id),
-            ),
-        });
+    const existingMedia = await db.query.media.findFirst({
+        where: and(
+            eq(media.id, input.mediaId),
+            eq(media.projectId, ownedProject.id),
+        ),
+    });
 
-        if (!existingMedia) {
-            throw errors.NOT_FOUND();
-        }
+    if (!existingMedia) {
+        throw errors.NOT_FOUND();
+    }
 
-        const fileExists = await checkFileExists(existingMedia.s3Key);
-        if (!fileExists) {
-            await db.update(media)
-                .set({ status: "failed", updatedAt: new Date() })
-                .where(
-                    and(
-                        eq(media.id, input.mediaId),
-                        eq(media.projectId, ownedProject.id),
-                    ),
-                );
-
-            throw errors.UPLOAD_NOT_FOUND();
-        }
-
-        const [updatedMedia] = await db.update(media)
-            .set({
-                status: "uploaded",
-                width: input.width ?? null,
-                height: input.height ?? null,
-                alt: input.alt ?? null,
-                updatedAt: new Date(),
-            })
+    const fileExists = await checkFileExists(existingMedia.s3Key);
+    if (!fileExists) {
+        await db.update(media)
+            .set({ status: "failed", updatedAt: new Date() })
             .where(
                 and(
                     eq(media.id, input.mediaId),
                     eq(media.projectId, ownedProject.id),
                 ),
-            )
-            .returning();
+            );
 
-        if (!updatedMedia) {
-            throw errors.NOT_FOUND();
-        }
+        throw errors.UPLOAD_NOT_FOUND();
+    }
 
-        return transformMediaResponse(updatedMedia);
-    });
+    const [updatedMedia] = await db.update(media)
+        .set({
+            status: "uploaded",
+            width: input.width ?? null,
+            height: input.height ?? null,
+            alt: input.alt ?? null,
+            updatedAt: new Date(),
+        })
+        .where(
+            and(
+                eq(media.id, input.mediaId),
+                eq(media.projectId, ownedProject.id),
+            ),
+        )
+        .returning();
+
+    if (!updatedMedia) {
+        throw errors.NOT_FOUND();
+    }
+
+    return transformMediaResponse(updatedMedia);
+});
 
 export const getAllMedia = protectedProcedure.media.getAll.handler(async ({ input, context, errors }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
 
-        const conditions = [
-            eq(media.projectId, ownedProject.id),
-            eq(media.status, "uploaded"),
-        ];
+    const conditions = [
+        eq(media.projectId, ownedProject.id),
+        eq(media.status, "uploaded"),
+    ];
 
-        if (input.type) {
-            conditions.push(eq(media.type, input.type));
-        }
+    if (input.type) {
+        conditions.push(eq(media.type, input.type));
+    }
 
-        const items = await db.query.media.findMany({
-            where: and(...conditions),
-            orderBy: [desc(media.createdAt)],
-            limit: input.limit,
-            offset: input.offset,
-        });
-
-        const [countResult] = await db
-            .select({ count: count() })
-            .from(media)
-            .where(and(...conditions));
-
-        return {
-            items: items.map(transformMediaResponse),
-            total: countResult?.count ?? 0,
-        };
+    const items = await db.query.media.findMany({
+        where: and(...conditions),
+        orderBy: [desc(media.createdAt)],
+        limit: input.limit,
+        offset: input.offset,
     });
 
-export const getOneMedia = protectedProcedure.media.getOne.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    const [countResult] = await db
+        .select({ count: count() })
+        .from(media)
+        .where(and(...conditions));
 
-        const foundMedia = await db.query.media.findFirst({
-            where: and(
+    return {
+        items: items.map(transformMediaResponse),
+        total: countResult?.count ?? 0,
+    };
+});
+
+export const getOneMedia = protectedProcedure.media.getOne.handler(async ({ input, errors, context }) => {
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
+
+    const foundMedia = await db.query.media.findFirst({
+        where: and(
+            eq(media.id, input.id),
+            eq(media.projectId, ownedProject.id),
+        ),
+    });
+
+    if (!foundMedia) {
+        throw errors.NOT_FOUND();
+    }
+
+    return transformMediaResponse(foundMedia);
+});
+
+export const updateMedia = protectedProcedure.media.update.handler(async ({ input, errors, context }) => {
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
+
+    const [updatedMedia] = await db.update(media)
+        .set({
+            alt: input.alt ?? null,
+            updatedAt: new Date(),
+        })
+        .where(
+            and(
                 eq(media.id, input.id),
                 eq(media.projectId, ownedProject.id),
             ),
-        });
+        )
+        .returning();
 
-        if (!foundMedia) {
-            throw errors.NOT_FOUND();
-        }
+    if (!updatedMedia) {
+        throw errors.NOT_FOUND();
+    }
 
-        return transformMediaResponse(foundMedia);
+    return transformMediaResponse(updatedMedia);
+});
+
+export const deleteMedia = protectedProcedure.media.delete.handler(async ({ input, errors, context }) => {
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
+
+    const existingMedia = await db.query.media.findFirst({
+        where: and(
+            eq(media.id, input.id),
+            eq(media.projectId, ownedProject.id),
+        ),
     });
 
-export const updateMedia = protectedProcedure.media.update.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    if (!existingMedia) {
+        throw errors.NOT_FOUND();
+    }
 
-        const [updatedMedia] = await db.update(media)
+    try {
+        await deleteFile(existingMedia.s3Key);
+    } catch (error) {
+        console.error("Failed to delete file from S3:", error);
+    }
+
+    await db.delete(media).where(
+        and(
+            eq(media.id, input.id),
+            eq(media.projectId, ownedProject.id),
+        ),
+    );
+
+    return { success: true };
+});
+
+export const generateImage = protectedProcedure.media.generateImage.handler(async ({ input, errors, context }) => {
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
+
+    if (!env.OPENROUTER_API_KEY) {
+        throw errors.AI_NOT_CONFIGURED();
+    }
+
+    const prompt = input.prompt.trim();
+    let generatedImage: GeneratedImage;
+
+    try {
+        generatedImage = await generateImageWithOpenRouter({
+            prompt,
+            aspectRatio: input.aspectRatio,
+            imageSize: input.imageSize,
+        });
+    } catch (error) {
+        console.error("[media.generateImage]", error);
+        throw errors.GENERATION_FAILED();
+    }
+
+    const extension = getImageExtension(generatedImage.mimeType);
+    const originalFilename = buildGeneratedFilename(prompt, extension);
+    const s3Key = generateS3Key(ownedProject.id, originalFilename);
+    const dimensions = getPngDimensions(generatedImage.bytes);
+    let createdMedia: MediaRecord | undefined;
+
+    try {
+        const [pendingMedia] = await db.insert(media).values({
+            projectId: ownedProject.id,
+            filename: s3Key.split("/").pop()!,
+            originalFilename,
+            mimeType: generatedImage.mimeType,
+            size: generatedImage.bytes.byteLength,
+            s3Key,
+            s3Bucket: env.S3_BUCKET,
+            type: "image",
+            status: "pending",
+            alt: prompt.slice(0, 500),
+            width: dimensions?.width ?? null,
+            height: dimensions?.height ?? null,
+        }).returning();
+
+        if (!pendingMedia) {
+            throw new Error("Failed to create generated media record");
+        }
+
+        createdMedia = pendingMedia;
+
+        await uploadBufferToStorage({
+            s3Key,
+            mimeType: generatedImage.mimeType,
+            bytes: generatedImage.bytes,
+        });
+
+        const fileExists = await checkFileExists(s3Key);
+        if (!fileExists) {
+            throw new Error("Generated image was not found after upload");
+        }
+
+        const [uploadedMedia] = await db.update(media)
             .set({
-                alt: input.alt ?? null,
+                status: "uploaded",
                 updatedAt: new Date(),
             })
             .where(
                 and(
-                    eq(media.id, input.id),
+                    eq(media.id, createdMedia.id),
                     eq(media.projectId, ownedProject.id),
                 ),
             )
             .returning();
 
-        if (!updatedMedia) {
-            throw errors.NOT_FOUND();
+        if (!uploadedMedia) {
+            throw new Error("Failed to mark generated media as uploaded");
         }
 
-        return transformMediaResponse(updatedMedia);
-    });
+        return transformMediaResponse(uploadedMedia);
+    } catch (error) {
+        console.error("[media.generateImage.storage]", error);
 
-export const deleteMedia = protectedProcedure.media.delete.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+        if (createdMedia) {
+            try {
+                await db.update(media)
+                    .set({ status: "failed", updatedAt: new Date() })
+                    .where(
+                        and(
+                            eq(media.id, createdMedia.id),
+                            eq(media.projectId, ownedProject.id),
+                        ),
+                    );
+            } catch (updateError) {
+                console.error("[media.generateImage.storage.failedStatus]", updateError);
+            }
+        }
 
-        const existingMedia = await db.query.media.findFirst({
-            where: and(
-                eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
-            ),
+        await deleteFile(s3Key).catch((deleteError) => {
+            console.error("[media.generateImage.storage.cleanup]", deleteError);
         });
 
-        if (!existingMedia) {
-            throw errors.NOT_FOUND();
-        }
-
-        try {
-            await deleteFile(existingMedia.s3Key);
-        } catch (error) {
-            console.error("Failed to delete file from S3:", error);
-        }
-
-        await db.delete(media).where(
-            and(
-                eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
-            ),
-        );
-
-        return { success: true };
-    });
-
-export const generateImage = protectedProcedure.media.generateImage.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
-        if (!env.OPENROUTER_API_KEY) {
-            throw errors.AI_NOT_CONFIGURED();
-        }
-
-        const prompt = input.prompt.trim();
-        let generatedImage: GeneratedImage;
-
-        try {
-            generatedImage = await generateImageWithOpenRouter({
-                prompt,
-                aspectRatio: input.aspectRatio,
-                imageSize: input.imageSize,
-            });
-        } catch (error) {
-            console.error("[media.generateImage]", error);
-            throw errors.GENERATION_FAILED();
-        }
-
-        const extension = getImageExtension(generatedImage.mimeType);
-        const originalFilename = buildGeneratedFilename(prompt, extension);
-        const s3Key = generateS3Key(ownedProject.id, originalFilename);
-        const dimensions = getPngDimensions(generatedImage.bytes);
-        let createdMedia: MediaRecord | undefined;
-
-        try {
-            const [pendingMedia] = await db.insert(media).values({
-                projectId: ownedProject.id,
-                filename: s3Key.split("/").pop()!,
-                originalFilename,
-                mimeType: generatedImage.mimeType,
-                size: generatedImage.bytes.byteLength,
-                s3Key,
-                s3Bucket: env.S3_BUCKET,
-                type: "image",
-                status: "pending",
-                alt: prompt.slice(0, 500),
-                width: dimensions?.width ?? null,
-                height: dimensions?.height ?? null,
-            }).returning();
-
-            if (!pendingMedia) {
-                throw new Error("Failed to create generated media record");
-            }
-
-            createdMedia = pendingMedia;
-
-            await uploadBufferToStorage({
-                s3Key,
-                mimeType: generatedImage.mimeType,
-                bytes: generatedImage.bytes,
-            });
-
-            const fileExists = await checkFileExists(s3Key);
-            if (!fileExists) {
-                throw new Error("Generated image was not found after upload");
-            }
-
-            const [uploadedMedia] = await db.update(media)
-                .set({
-                    status: "uploaded",
-                    updatedAt: new Date(),
-                })
-                .where(
-                    and(
-                        eq(media.id, createdMedia.id),
-                        eq(media.projectId, ownedProject.id),
-                    ),
-                )
-                .returning();
-
-            if (!uploadedMedia) {
-                throw new Error("Failed to mark generated media as uploaded");
-            }
-
-            return transformMediaResponse(uploadedMedia);
-        } catch (error) {
-            console.error("[media.generateImage.storage]", error);
-
-            if (createdMedia) {
-                try {
-                    await db.update(media)
-                        .set({ status: "failed", updatedAt: new Date() })
-                        .where(
-                            and(
-                                eq(media.id, createdMedia.id),
-                                eq(media.projectId, ownedProject.id),
-                            ),
-                        );
-                } catch (updateError) {
-                    console.error("[media.generateImage.storage.failedStatus]", updateError);
-                }
-            }
-
-            await deleteFile(s3Key).catch((deleteError) => {
-                console.error("[media.generateImage.storage.cleanup]", deleteError);
-            });
-
-            throw errors.STORAGE_FAILED();
-        }
-    });
+        throw errors.STORAGE_FAILED();
+    }
+});
 
 export const searchPexelsImages = protectedProcedure.media.searchPexelsImages.handler(async ({ input, errors, context }) => {
-        await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
 
-        const pexelsApiKey = getPexelsApiKey();
-        if (!pexelsApiKey) {
-            throw errors.PEXELS_NOT_CONFIGURED();
-        }
+    const pexelsApiKey = getPexelsApiKey();
+    if (!pexelsApiKey) {
+        throw errors.PEXELS_NOT_CONFIGURED();
+    }
 
-        try {
-            return await searchPexels({
-                apiKey: pexelsApiKey,
-                query: input.query.trim(),
-                orientation: input.orientation,
-                page: input.page,
-                perPage: input.perPage,
-            });
-        } catch (error) {
-            console.error("[media.searchPexelsImages]", error);
-            throw errors.PEXELS_SEARCH_FAILED();
-        }
-    });
+    try {
+        return await searchPexels({
+            apiKey: pexelsApiKey,
+            query: input.query.trim(),
+            orientation: input.orientation,
+            page: input.page,
+            perPage: input.perPage,
+        });
+    } catch (error) {
+        console.error("[media.searchPexelsImages]", error);
+        throw errors.PEXELS_SEARCH_FAILED();
+    }
+});
 
 export const importPexelsImage = protectedProcedure.media.importPexelsImage.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
+    const ownedProject = await assertOwnedProject(
+        input.projectId,
+        context.session.user.id,
+        () => errors.FORBIDDEN(),
+    );
 
-        const pexelsApiKey = getPexelsApiKey();
-        if (!pexelsApiKey) {
-            throw errors.PEXELS_NOT_CONFIGURED();
+    const pexelsApiKey = getPexelsApiKey();
+    if (!pexelsApiKey) {
+        throw errors.PEXELS_NOT_CONFIGURED();
+    }
+
+    let photo: PexelsPhoto | null;
+
+    try {
+        photo = await getPexelsPhoto(input.photoId, pexelsApiKey);
+    } catch (error) {
+        console.error("[media.importPexelsImage]", error);
+        throw errors.PEXELS_IMPORT_FAILED();
+    }
+
+    if (!photo) {
+        throw errors.NOT_FOUND();
+    }
+
+    let downloadedImage: GeneratedImage;
+
+    try {
+        downloadedImage = await downloadPexelsImage(photo);
+    } catch (error) {
+        console.error("[media.importPexelsImage.download]", error);
+        throw errors.PEXELS_IMPORT_FAILED();
+    }
+
+    const extension = getImageExtension(downloadedImage.mimeType);
+    const originalFilename = buildPexelsFilename(photo, extension);
+    const s3Key = generateS3Key(ownedProject.id, originalFilename);
+    let createdMedia: MediaRecord | undefined;
+
+    try {
+        const [pendingMedia] = await db.insert(media).values({
+            projectId: ownedProject.id,
+            filename: s3Key.split("/").pop()!,
+            originalFilename,
+            mimeType: downloadedImage.mimeType,
+            size: downloadedImage.bytes.byteLength,
+            s3Key,
+            s3Bucket: env.S3_BUCKET,
+            type: "image",
+            status: "pending",
+            alt: buildPexelsAlt(photo),
+            width: photo.width,
+            height: photo.height,
+        }).returning();
+
+        if (!pendingMedia) {
+            throw new Error("Failed to create Pexels media record");
         }
 
-        let photo: PexelsPhoto | null;
+        createdMedia = pendingMedia;
 
-        try {
-            photo = await getPexelsPhoto(input.photoId, pexelsApiKey);
-        } catch (error) {
-            console.error("[media.importPexelsImage]", error);
-            throw errors.PEXELS_IMPORT_FAILED();
+        await uploadBufferToStorage({
+            s3Key,
+            mimeType: downloadedImage.mimeType,
+            bytes: downloadedImage.bytes,
+        });
+
+        const fileExists = await checkFileExists(s3Key);
+        if (!fileExists) {
+            throw new Error("Pexels image was not found after upload");
         }
 
-        if (!photo) {
-            throw errors.NOT_FOUND();
+        const [uploadedMedia] = await db.update(media)
+            .set({
+                status: "uploaded",
+                updatedAt: new Date(),
+            })
+            .where(
+                and(
+                    eq(media.id, createdMedia.id),
+                    eq(media.projectId, ownedProject.id),
+                ),
+            )
+            .returning();
+
+        if (!uploadedMedia) {
+            throw new Error("Failed to mark Pexels media as uploaded");
         }
 
-        let downloadedImage: GeneratedImage;
+        return transformMediaResponse(uploadedMedia);
+    } catch (error) {
+        console.error("[media.importPexelsImage.storage]", error);
 
-        try {
-            downloadedImage = await downloadPexelsImage(photo);
-        } catch (error) {
-            console.error("[media.importPexelsImage.download]", error);
-            throw errors.PEXELS_IMPORT_FAILED();
-        }
-
-        const extension = getImageExtension(downloadedImage.mimeType);
-        const originalFilename = buildPexelsFilename(photo, extension);
-        const s3Key = generateS3Key(ownedProject.id, originalFilename);
-        let createdMedia: MediaRecord | undefined;
-
-        try {
-            const [pendingMedia] = await db.insert(media).values({
-                projectId: ownedProject.id,
-                filename: s3Key.split("/").pop()!,
-                originalFilename,
-                mimeType: downloadedImage.mimeType,
-                size: downloadedImage.bytes.byteLength,
-                s3Key,
-                s3Bucket: env.S3_BUCKET,
-                type: "image",
-                status: "pending",
-                alt: buildPexelsAlt(photo),
-                width: photo.width,
-                height: photo.height,
-            }).returning();
-
-            if (!pendingMedia) {
-                throw new Error("Failed to create Pexels media record");
+        if (createdMedia) {
+            try {
+                await db.update(media)
+                    .set({ status: "failed", updatedAt: new Date() })
+                    .where(
+                        and(
+                            eq(media.id, createdMedia.id),
+                            eq(media.projectId, ownedProject.id),
+                        ),
+                    );
+            } catch (updateError) {
+                console.error("[media.importPexelsImage.storage.failedStatus]", updateError);
             }
-
-            createdMedia = pendingMedia;
-
-            await uploadBufferToStorage({
-                s3Key,
-                mimeType: downloadedImage.mimeType,
-                bytes: downloadedImage.bytes,
-            });
-
-            const fileExists = await checkFileExists(s3Key);
-            if (!fileExists) {
-                throw new Error("Pexels image was not found after upload");
-            }
-
-            const [uploadedMedia] = await db.update(media)
-                .set({
-                    status: "uploaded",
-                    updatedAt: new Date(),
-                })
-                .where(
-                    and(
-                        eq(media.id, createdMedia.id),
-                        eq(media.projectId, ownedProject.id),
-                    ),
-                )
-                .returning();
-
-            if (!uploadedMedia) {
-                throw new Error("Failed to mark Pexels media as uploaded");
-            }
-
-            return transformMediaResponse(uploadedMedia);
-        } catch (error) {
-            console.error("[media.importPexelsImage.storage]", error);
-
-            if (createdMedia) {
-                try {
-                    await db.update(media)
-                        .set({ status: "failed", updatedAt: new Date() })
-                        .where(
-                            and(
-                                eq(media.id, createdMedia.id),
-                                eq(media.projectId, ownedProject.id),
-                            ),
-                        );
-                } catch (updateError) {
-                    console.error("[media.importPexelsImage.storage.failedStatus]", updateError);
-                }
-            }
-
-            await deleteFile(s3Key).catch((deleteError) => {
-                console.error("[media.importPexelsImage.storage.cleanup]", deleteError);
-            });
-
-            throw errors.PEXELS_IMPORT_FAILED();
         }
-    });
+
+        await deleteFile(s3Key).catch((deleteError) => {
+            console.error("[media.importPexelsImage.storage.cleanup]", deleteError);
+        });
+
+        throw errors.PEXELS_IMPORT_FAILED();
+    }
+});
 
 export const mediaRouter = {
     requestMediaUrl,

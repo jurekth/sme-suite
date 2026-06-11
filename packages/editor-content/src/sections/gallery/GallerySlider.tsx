@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ImageAtom } from '../../atoms/ImageAtom';
+import { SectionImageArray, type SectionImageArrayItem } from '../../rendering/section-fields';
 import {
   SectionSurface,
   type SectionSpacingPreset,
@@ -13,12 +13,14 @@ export interface GallerySliderSectionProps {
 }
 
 export interface GallerySliderProps extends GallerySliderSectionProps {
+  content?: { images: SectionImageArrayItem[] };
   imagesSlot?: React.ReactNode;
 }
 
 export const GallerySlider: React.FC<GallerySliderProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
+  content,
   imagesSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
@@ -43,38 +45,16 @@ export const GallerySlider: React.FC<GallerySliderProps> = ({
           '[&_[data-atom=image]]:w-full',
         ].join(' ')}
       >
-        {imagesSlot ?? (
-          <>
-            <ImageAtom
-              alt="Gallery image 1"
-              aspectRatio="4/3"
-              objectFit="cover"
-              rounded="none"
-              width="full"
-            />
-            <ImageAtom
-              alt="Gallery image 2"
-              aspectRatio="4/3"
-              objectFit="cover"
-              rounded="none"
-              width="full"
-            />
-            <ImageAtom
-              alt="Gallery image 3"
-              aspectRatio="4/3"
-              objectFit="cover"
-              rounded="none"
-              width="full"
-            />
-            <ImageAtom
-              alt="Gallery image 4"
-              aspectRatio="4/3"
-              objectFit="cover"
-              rounded="none"
-              width="full"
-            />
-          </>
-        )}
+        {content ? (
+          <SectionImageArray
+            field="images"
+            items={content.images}
+            aspectRatio="4/3"
+            objectFit="cover"
+            rounded="none"
+            width="full"
+          />
+        ) : imagesSlot ?? null}
       </div>
     </SectionSurface>
   );

@@ -16,6 +16,7 @@ export {
 
 export {
   SectionImage,
+  SectionImageArray,
   SectionInstanceScope,
   SectionText,
   getSectionImageObjectPosition,
@@ -23,6 +24,9 @@ export {
   type SectionFieldAdapter,
   type SectionFieldAdapterContext,
   type SectionFieldPath,
+  type SectionImageArrayFieldRenderArgs,
+  type SectionImageArrayItem,
+  type SectionImageArrayProps,
   type SectionImageFit,
   type SectionImageFocalPoint,
   type SectionImageFieldRenderArgs,
@@ -56,3 +60,10 @@ export {
   type SectionWrapperProps,
   type SlotControlProps,
 } from './rendering/page-renderer';
+
+// Rich text (blog content)
+export * from './rich-text';
+export {
+  RichTextContent,
+  type RichTextContentProps,
+} from './rich-text/rich-text-content';

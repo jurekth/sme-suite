@@ -56,14 +56,11 @@ export function ProjectSwitcher() {
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
           >
-            <DropdownMenuLabel className="text-xs text-muted-foreground">
-              Projects
-            </DropdownMenuLabel>
             {projects.data?.map((project) => (
               <DropdownMenuItem
                 key={project.id}
                 onClick={() => navigate({ to: "/project/$projectId", params: { projectId: project.id } })}
-                className="px-2 py-2 font-medium"
+                className=""
               >
                 {project.name}
               </DropdownMenuItem>

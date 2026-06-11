@@ -12,6 +12,9 @@ import {
     ContactForm,
     TestimonialsGrid,
     resolveHeroSectionOwnedProps,
+    resolveGalleryGridOwnedProps,
+    resolveGallerySliderOwnedProps,
+    resolveMediaImageOwnedProps,
     type ContactFormSectionProps,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
@@ -245,171 +248,31 @@ export const sectionRegistry = {
         grid: defineSectionEntry<GalleryGridSectionProps, typeof GalleryGrid, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: GalleryGrid,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                ...resolveGalleryGridOwnedProps({}),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Image Grid",
-            slots: [
-                {
-                    name: "images",
-                    label: "Images",
-                    accepts: ["image"],
-                    maxItems: 6,
-                    defaultAtoms: [
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery image 1",
-                                aspectRatio: "square",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery image 2",
-                                aspectRatio: "square",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery image 3",
-                                aspectRatio: "square",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery image 4",
-                                aspectRatio: "square",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery image 5",
-                                aspectRatio: "square",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery image 6",
-                                aspectRatio: "square",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                    ],
-                },
-            ],
+            slots: [],
         }),
         slider: defineSectionEntry<GallerySliderSectionProps, typeof GallerySlider, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: GallerySlider,
             defaultProps: {
-                sectionSpacingTop: "small",
-                sectionSpacingBottom: "small",
+                ...resolveGallerySliderOwnedProps({}),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Sliding Gallery",
-            slots: [
-                {
-                    name: "images",
-                    label: "Images",
-                    accepts: ["image"],
-                    maxItems: 8,
-                    defaultAtoms: [
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery slide 1",
-                                aspectRatio: "4/3",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery slide 2",
-                                aspectRatio: "4/3",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery slide 3",
-                                aspectRatio: "4/3",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Gallery slide 4",
-                                aspectRatio: "4/3",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                    ],
-                },
-            ],
+            slots: [],
         }),
     },
     media: {
         image: defineSectionEntry<MediaImageSectionProps, typeof MediaImage, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: MediaImage,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                ...resolveMediaImageOwnedProps({}),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Image",
-            slots: [
-                {
-                    name: "media",
-                    label: "Image",
-                    accepts: ["image"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Placeholder media image",
-                                aspectRatio: "16/9",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                    ],
-                },
-            ],
+            slots: [],
         }),
     },
     navbar: {

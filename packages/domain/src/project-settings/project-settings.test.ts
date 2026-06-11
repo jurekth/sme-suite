@@ -15,6 +15,7 @@ describe("Project Settings domain model", () => {
     expect(normalizeProjectFeatures(undefined)).toEqual({
       forms: true,
       blog: true,
+      ai: true,
     });
   });
 
@@ -34,6 +35,7 @@ describe("Project Settings domain model", () => {
       features: {
         forms: false,
         blog: true,
+        ai: true,
       },
     });
   });
@@ -47,6 +49,7 @@ describe("Project Settings domain model", () => {
     expect(storage.features).toEqual({
       forms: true,
       blog: true,
+      ai: true,
     });
   });
 
@@ -56,6 +59,7 @@ describe("Project Settings domain model", () => {
         {
           forms: false,
           blog: true,
+          ai: true,
         },
         {
           blog: false,
@@ -65,6 +69,7 @@ describe("Project Settings domain model", () => {
       features: {
         forms: false,
         blog: false,
+        ai: true,
       },
     });
   });
@@ -78,5 +83,6 @@ describe("Project Settings domain model", () => {
   it("answers Project Feature visibility from a full storage object", () => {
     expect(isProjectFeatureEnabled({ features: { forms: false } }, "forms")).toBe(false);
     expect(isProjectFeatureEnabled({ features: { forms: false } }, "blog")).toBe(true);
+    expect(isProjectFeatureEnabled({ features: { forms: false } }, "ai")).toBe(true);
   });
 });

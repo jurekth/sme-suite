@@ -29,6 +29,7 @@ import {
   getSlotDefinition,
   isAtomNode,
   type SectionFieldPath,
+  type SectionImageArrayItem,
   type SectionVariantId,
 } from '@sme-suite/editor-content';
 import { DEFAULT_BRANDING, normalizeBranding } from '@sme-suite/domain/branding';
@@ -154,6 +155,8 @@ interface BuilderActions {
 
   updateSectionContent: (sectionId: string, path: SectionFieldPath, value: unknown) => void;
   updateSectionSettings: (sectionId: string, data: Record<string, unknown>) => void;
+  addSectionContentImage: (sectionId: string, field: string, index?: number) => void;
+  removeSectionContentImage: (sectionId: string, field: string, itemId: string) => void;
 
   // --- Section Variant Swapping ---
   /**
@@ -374,6 +377,57 @@ export const useBuilderStore = create<BuilderStore>()(
           }
 
           Object.assign(ensureNodeRecordProp(node, "settings"), data);
+        }),
+
+      addSectionContentImage: (sectionId, field, index) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[addSectionContentImage] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          const content = ensureNodeRecordProp(node, "content");
+
+          if (!Array.isArray(content[field])) {
+            content[field] = [];
+          }
+
+          const items = content[field] as SectionImageArrayItem[];
+          const newItem: SectionImageArrayItem = {
+            id: `img-${crypto.randomUUID()}`,
+            alt: "",
+          };
+
+          if (index !== undefined && index >= 0 && index <= items.length) {
+            items.splice(index, 0, newItem);
+          } else {
+            items.push(newItem);
+          }
+        }),
+
+      removeSectionContentImage: (sectionId, field, itemId) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[removeSectionContentImage] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          const content = ensureNodeRecordProp(node, "content");
+
+          if (!Array.isArray(content[field])) {
+            return;
+          }
+
+          const items = content[field] as SectionImageArrayItem[];
+          const itemIndex = items.findIndex((item) => item.id === itemId);
+
+          if (itemIndex !== -1) {
+            items.splice(itemIndex, 1);
+          }
         }),
 
       // =========================================================================

@@ -265,14 +265,17 @@ export function createMockAnalyticsData(from: string, to: string): AnalyticsDash
   const visitors = sum(traffic.map((point) => point.visitors))
   const pageviews = sum(traffic.map((point) => point.sessions))
   const recentPageviews = sum(traffic.slice(-4).map((point) => point.sessions))
+  const bounceRate = average(traffic.map((point) => point.bounceRate))
+  const avgDuration = average(traffic.map((point) => point.avgDuration))
 
   return {
     kpi: {
       visitors,
       pageviews,
-      bounceRate: average(traffic.map((point) => point.bounceRate)),
-      avgDuration: average(traffic.map((point) => point.avgDuration)),
+      bounceRate,
+      avgDuration,
       activeNow: Math.max(2, Math.round(recentPageviews * 0.018)),
+      experienceScore: getExperienceScore({ bounceRate, avgDuration }),
     },
     traffic,
     sources: allocateByWeight(pageviews, sourceMix),
@@ -281,4 +284,17 @@ export function createMockAnalyticsData(from: string, to: string): AnalyticsDash
     countries: allocateByWeight(visitors, countryMix),
     activity: getActivitySlots(pageviews),
   }
+}
+
+function getExperienceScore({
+  bounceRate,
+  avgDuration,
+}: {
+  bounceRate: number
+  avgDuration: number
+}) {
+  const bouncePenalty = clamp((bounceRate - 0.45) / 0.35, 0, 1) * 35
+  const durationPenalty = clamp((120 - avgDuration) / 120, 0, 1) * 34
+
+  return Math.round(clamp(100 - bouncePenalty - durationPenalty, 0, 100))
 }

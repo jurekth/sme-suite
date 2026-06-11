@@ -16,17 +16,6 @@ This repository is a monorepo managed with **Turbo** and **Bun**. It contains a 
 
 ## Agent skills
 
-### Issue tracker
-
-Issues and PRDs are tracked in GitHub Issues for `jurekth/sme-suite`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the canonical triage vocabulary mapped to this repo's GitHub labels, with `needs-review` as the evaluation inbox label. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-This repo uses a single-context domain-doc layout. See `docs/agents/domain.md`.
 
 ## Hard Safety Rule: Database Migrations
 - Agents must **never** run Drizzle/database migration commands on their own.

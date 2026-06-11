@@ -202,6 +202,29 @@ const ssrFieldAdapter = {
       objectPosition: getSectionImageObjectPosition(value?.focalPoint),
     });
   },
+  imageArray: ({ context, items, imageProps }) => {
+    return React.createElement(
+      React.Fragment,
+      null,
+      ...items.map((item) => {
+        const mediaId = item.mediaId;
+        const mediaUrl = mediaId && context.mediaUrls[mediaId]
+          ? context.mediaUrls[mediaId]
+          : item.mediaUrl;
+
+        return React.createElement(ImageAtom, {
+          key: item.id,
+          ...imageProps,
+          mediaId,
+          mediaUrl,
+          alt: item.alt ?? '',
+          caption: item.caption,
+          objectFit: item.fit ?? imageProps.objectFit,
+          objectPosition: getSectionImageObjectPosition(item.focalPoint),
+        });
+      }),
+    );
+  },
 } satisfies SectionFieldAdapter<SsrRenderContext>;
 
 const ssrPageAdapter = definePageRenderAdapter<SsrRenderContext>({

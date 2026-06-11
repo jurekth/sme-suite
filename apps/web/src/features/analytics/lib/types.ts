@@ -13,6 +13,7 @@ export interface AnalyticsDashboardData {
     bounceRate: number
     avgDuration: number
     activeNow: number
+    experienceScore: number
   }
   traffic: AnalyticsTrafficBucket[]
   sources: Array<{ name: string; value: number }>

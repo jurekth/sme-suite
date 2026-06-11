@@ -1,5 +1,6 @@
 import React from 'react';
-import { ImageAtom } from '../../atoms/ImageAtom';
+
+import { SectionImage, type SectionImageValue } from '../../rendering/section-fields';
 import {
   SectionSurface,
   type SectionSpacingPreset,
@@ -12,12 +13,14 @@ export interface MediaImageSectionProps {
 }
 
 export interface MediaImageProps extends MediaImageSectionProps {
+  content?: { media?: SectionImageValue | null };
   mediaSlot?: React.ReactNode;
 }
 
 export const MediaImage: React.FC<MediaImageProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
+  content,
   mediaSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
@@ -31,15 +34,16 @@ export const MediaImage: React.FC<MediaImageProps> = ({
       contentWidth="7xl"
       className="overflow-hidden"
     >
-      {mediaSlot ?? (
-        <ImageAtom
-          alt="Placeholder media image"
+      {content ? (
+        <SectionImage
+          field="media"
+          value={content.media}
           aspectRatio="16/9"
           objectFit="cover"
           rounded="none"
           width="full"
         />
-      )}
+      ) : mediaSlot ?? null}
     </SectionSurface>
   );
 };

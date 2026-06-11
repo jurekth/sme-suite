@@ -18,7 +18,8 @@ const textVariants = cva("text-foreground", {
       "body-xs": "text-xs leading-5",
       "subheading": "text-sm text-neutral-500 font-semibold leading-[20px]",
       "metric": "text-xl text-foreground font-semibold leading-tight tracking-tight",
-      "heading-sm": "text-sm text-neutral-800 font-semibold leading-[20px] tracking-tight"
+      "heading-sm": "text-sm text-neutral-800 font-semibold leading-[20px] tracking-tight",
+      "action": "text-sm text-neutral-800 font-medium leading-[20px] tracking-tight",
     },
     textColor: {
       gray: "",
@@ -44,6 +45,7 @@ const compMap = {
   "subheading": "p",
   "metric": "p",
   "heading-sm": "p",
+  "action": "p"
 }
 
 const Text = React.forwardRef<

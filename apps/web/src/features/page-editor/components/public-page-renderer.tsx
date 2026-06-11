@@ -23,6 +23,7 @@ import {
   type RepeatableItem,
   type RepeatableRenderField,
   type SectionFieldAdapter,
+  type SectionImageArrayFieldRenderArgs,
   type SectionRenderComponent,
   type TestimonialsAtomProps,
   type VideoAtomProps,
@@ -267,6 +268,23 @@ const publicFieldAdapter = {
       objectFit={value?.fit ?? imageProps.objectFit}
       objectPosition={getSectionImageObjectPosition(value?.focalPoint)}
     />
+  ),
+  imageArray: ({ context, items, imageProps }) => (
+    <>
+      {items.map((item) => (
+        <ImageWithPresignedUrl
+          key={item.id}
+          projectId={context.projectId}
+          {...imageProps}
+          mediaId={item.mediaId}
+          mediaUrl={item.mediaUrl}
+          alt={item.alt ?? ""}
+          caption={item.caption}
+          objectFit={item.fit ?? imageProps.objectFit}
+          objectPosition={getSectionImageObjectPosition(item.focalPoint)}
+        />
+      ))}
+    </>
   ),
 } satisfies SectionFieldAdapter<PublicRenderContext>;
 

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ImageAtom } from '../../atoms/ImageAtom';
+import { SectionImageArray, type SectionImageArrayItem } from '../../rendering/section-fields';
 import {
   SectionSurface,
   type SectionSpacingPreset,
@@ -13,12 +13,14 @@ export interface GalleryGridSectionProps {
 }
 
 export interface GalleryGridProps extends GalleryGridSectionProps {
+  content?: { images: SectionImageArrayItem[] };
   imagesSlot?: React.ReactNode;
 }
 
 export const GalleryGrid: React.FC<GalleryGridProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
+  content,
   imagesSlot,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
@@ -30,23 +32,19 @@ export const GalleryGrid: React.FC<GalleryGridProps> = ({
     <SectionSurface
       {...baseProps}
       contentWidth="6xl"
-      contentClassName={[
-        'grid grid-cols-3 gap-2 sm:gap-3',
-        '[&>[data-atom=image]]:min-w-0',
-        '[&>[data-node-type=atom]]:min-w-0',
-      ].join(' ')}
+      contentClassName="grid grid-cols-3 gap-2 sm:gap-3"
       className="overflow-hidden"
     >
-      {imagesSlot ?? (
-        <>
-          <ImageAtom alt="Gallery image 1" aspectRatio="square" objectFit="cover" rounded="none" />
-          <ImageAtom alt="Gallery image 2" aspectRatio="square" objectFit="cover" rounded="none" />
-          <ImageAtom alt="Gallery image 3" aspectRatio="square" objectFit="cover" rounded="none" />
-          <ImageAtom alt="Gallery image 4" aspectRatio="square" objectFit="cover" rounded="none" />
-          <ImageAtom alt="Gallery image 5" aspectRatio="square" objectFit="cover" rounded="none" />
-          <ImageAtom alt="Gallery image 6" aspectRatio="square" objectFit="cover" rounded="none" />
-        </>
-      )}
+      {content ? (
+        <SectionImageArray
+          field="images"
+          items={content.images}
+          aspectRatio="square"
+          objectFit="cover"
+          rounded="none"
+          width="full"
+        />
+      ) : imagesSlot ?? null}
     </SectionSurface>
   );
 };

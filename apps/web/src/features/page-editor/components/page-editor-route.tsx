@@ -81,7 +81,7 @@ export const PageEditorRoute = () => {
                     <div className='flex flex-1 h-full overflow-hidden'>
 
                         {/* Left Sidebar: Settings & Pages */}
-                        <PageEditorSidebar />
+                        {/*<PageEditorSidebar />*/}
 
                         {/* The Actual Canvas Scroller */}
                         <ScrollArea
@@ -89,17 +89,18 @@ export const PageEditorRoute = () => {
                             onClick={() => selectNode(null)}
                         >
                             <PageCanvas
+
                                 viewportMode={viewportMode}
                                 className={viewportMode === 'desktop'
                                     ? "relative min-h-[800px] transition-all"
                                     : "relative min-h-[800px] shadow-sm transition-all"
                                 }
                             >
-                                {viewportMode !== 'desktop' && (
+                                {/*{viewportMode !== 'desktop' && (
                                     <div className="pointer-events-none absolute top-2 left-1/2 z-10 -translate-x-1/2 text-[10px] text-muted-foreground bg-background/80 px-2 py-0.5 rounded-sm">
                                         {VIEWPORT_WIDTHS[viewportMode]}
                                     </div>
-                                )}
+                                )}*/}
 
                                 <ContextualSiteCanvas
                                     projectId={projectId}

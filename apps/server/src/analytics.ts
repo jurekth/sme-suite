@@ -3,6 +3,7 @@ import {
     getCountries,
     getDashboardStats as chGetStats,
     getDeviceStats,
+    getExperienceScore,
     getHourlyActivity,
     getRealtimeVisitors,
     getSources,
@@ -61,13 +62,17 @@ export const getDashboardStats = protectedProcedure.analytics.getDashboardStats.
             getRealtimeVisitors(projectId),
         ]);
 
+        const bounceRate = Number(kpiData?.bounce_rate || 0);
+        const avgDuration = Number(kpiData?.avg_duration || 0);
+
         return {
             kpi: {
                 visitors: Number(kpiData?.total_sessions || 0),
                 pageviews: Number(kpiData?.total_pageviews || 0),
-                bounceRate: Number(kpiData?.bounce_rate || 0),
-                avgDuration: Number(kpiData?.avg_duration || 0),
+                bounceRate,
+                avgDuration,
                 activeNow: Number(activeVisitors || 0),
+                experienceScore: getExperienceScore({ bounceRate, avgDuration }),
             },
             traffic: trafficData.map((entry) => ({
                 date: entry.date,

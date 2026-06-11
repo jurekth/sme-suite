@@ -102,6 +102,7 @@ function RouteComponent() {
     bounceRate: 0,
     avgDuration: 0,
     activeNow: 0,
+    experienceScore: 0,
   }
   const totalVisitors = stats.visitors || sum(trafficData.map((point) => point.visitors))
   const totalPageviews = stats.pageviews || sum(trafficData.map((point) => point.sessions))

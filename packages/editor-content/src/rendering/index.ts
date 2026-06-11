@@ -14,6 +14,7 @@ export {
 
 export {
   SectionImage,
+  SectionImageArray,
   SectionInstanceScope,
   SectionText,
   getSectionImageObjectPosition,
@@ -21,6 +22,9 @@ export {
   type SectionFieldAdapter,
   type SectionFieldAdapterContext,
   type SectionFieldPath,
+  type SectionImageArrayFieldRenderArgs,
+  type SectionImageArrayItem,
+  type SectionImageArrayProps,
   type SectionImageFit,
   type SectionImageFocalPoint,
   type SectionImageFieldRenderArgs,

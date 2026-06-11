@@ -4,6 +4,7 @@ import { motion } from "framer-motion"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Text } from "./text"
 
 type DropdownMenuHighlightRect = {
   top: number
@@ -108,7 +109,7 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           sideOffset={sideOffset}
           className={cn(
-            "relative z-50 min-w-[12rem] overflow-hidden rounded-3xl bg-white p-2 shadow-xl",
+            "relative z-50 overflow-hidden rounded-2xl bg-white p-1.5 shadow-xl",
             className
           )}
           onPointerLeave={(event) => {
@@ -119,7 +120,7 @@ function DropdownMenuContent({
         >
           {highlightRect && (
             <motion.div
-              className="pointer-events-none absolute z-0 rounded-xl bg-gray-100"
+              className="pointer-events-none absolute z-0 rounded-lg bg-gray-100"
               initial={false}
               animate={highlightRect}
               transition={{ type: "spring", stiffness: 700, damping: 45 }}
@@ -170,7 +171,7 @@ function DropdownMenuItem({
       data-variant={variant}
       disabled={disabled}
       className={cn(
-        "relative z-10 flex cursor-default items-center rounded-xl px-3 py-2.5 text-sm outline-hidden select-none data-[variant=destructive]:text-red-500 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:hidden",
+        "relative z-10 flex cursor-default cursor-pointer items-center rounded-lg px-2 py-1.5 text-sm outline-hidden select-none data-[variant=destructive]:text-red-500 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 [&_svg]:hidden",
         className
       )}
       onFocus={(event) => {
@@ -186,9 +187,7 @@ function DropdownMenuItem({
         onPointerMove?.(event)
       }}
     >
-      <span className="flex min-w-0 flex-1 items-center">
-        {children}
-      </span>
+      <Text variant="action">{children}</Text>
     </DropdownMenuPrimitive.Item>
   )
 }

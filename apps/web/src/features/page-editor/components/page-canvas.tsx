@@ -60,7 +60,7 @@ export const PageCanvas: React.FC<PageCanvasProps> = ({
         // Font styling via CSS variable
         'font-theme-body',
         // Transition for smooth theme changes
-        'transition-colors duration-200',
+        '',
         // Allow positioned children to overflow (for section toolbars)
         'overflow-visible',
         // Viewport sizing for responsive preview

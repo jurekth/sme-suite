@@ -13,6 +13,9 @@ import {
   type SlotDefinition,
 } from '../types/section';
 import { resolveHeroSectionOwnedPropsForRender } from '../sections/hero/hero-content';
+import { resolveGalleryGridOwnedPropsForRender } from '../sections/gallery/gallery-content';
+import { resolveGallerySliderOwnedPropsForRender } from '../sections/gallery/gallery-content';
+import { resolveMediaImageOwnedPropsForRender } from '../sections/media/media-content';
 import {
   isAtomNode,
   isSectionNode,
@@ -368,20 +371,36 @@ function getSectionOwnedRenderProps(
   node: SectionNode,
   nodes: Record<string, BuilderNode>,
 ): Record<string, unknown> {
-  if (!node.variantId.startsWith('hero-')) {
-    return {};
+  const legacyNodes = nodes as unknown as Record<string, {
+    type?: string;
+    atomType?: string;
+    props?: Record<string, unknown>;
+  }>;
+  const props = node.props as Record<string, unknown>;
+  const args = {
+    variantId: node.variantId,
+    props,
+    slots: node.slots,
+    nodes: legacyNodes,
+  };
+
+  if (node.variantId.startsWith('hero-')) {
+    return resolveHeroSectionOwnedPropsForRender(args) as unknown as Record<string, unknown>;
   }
 
-  return resolveHeroSectionOwnedPropsForRender({
-    variantId: node.variantId,
-    props: node.props as Record<string, unknown>,
-    slots: node.slots,
-    nodes: nodes as unknown as Record<string, {
-      type?: string;
-      atomType?: string;
-      props?: Record<string, unknown>;
-    }>,
-  }) as unknown as Record<string, unknown>;
+  if (node.variantId === 'gallery-grid') {
+    return resolveGalleryGridOwnedPropsForRender(args) as unknown as Record<string, unknown>;
+  }
+
+  if (node.variantId === 'gallery-slider') {
+    return resolveGallerySliderOwnedPropsForRender(args) as unknown as Record<string, unknown>;
+  }
+
+  if (node.variantId === 'media-image') {
+    return resolveMediaImageOwnedPropsForRender(args) as unknown as Record<string, unknown>;
+  }
+
+  return {};
 }
 
 function PageRenderSlot<TContext>({
