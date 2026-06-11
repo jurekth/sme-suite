@@ -1,16 +1,32 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
 import { useLexicalComposerContext } from "@lexical/react/LexicalComposerContext";
 import {
   $createParagraphNode,
   $getSelection,
   $isRangeSelection,
+  $isTextNode,
+  COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
   FORMAT_TEXT_COMMAND,
+  KEY_DOWN_COMMAND,
   SELECTION_CHANGE_COMMAND,
   type TextFormatType,
 } from "lexical";
 import { $setBlocksType } from "@lexical/selection";
-import { $createHeadingNode, $createQuoteNode, $isHeadingNode, $isQuoteNode } from "@lexical/rich-text";
+import {
+  $createHeadingNode,
+  $createQuoteNode,
+  $isHeadingNode,
+  $isQuoteNode,
+} from "@lexical/rich-text";
 import {
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
@@ -19,17 +35,22 @@ import {
 } from "@lexical/list";
 import { $isLinkNode, TOGGLE_LINK_COMMAND } from "@lexical/link";
 import { $findMatchingParent } from "@lexical/utils";
-import { INSERT_HORIZONTAL_RULE_COMMAND } from "@lexical/react/LexicalHorizontalRuleNode";
+import { $createHorizontalRuleNode } from "@lexical/react/LexicalHorizontalRuleNode";
 import {
   Bold,
   Code,
+  Heading2,
+  Heading3,
   Italic,
   Link as LinkIcon,
   List,
   ListOrdered,
   Minus,
+  Pilcrow,
+  Quote,
   Strikethrough,
   Underline,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -43,18 +64,34 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 type BlockType = "paragraph" | "h2" | "h3" | "quote" | "bullet" | "ordered";
+type TextBlockType = Exclude<BlockType, "bullet" | "ordered">;
 
-const BLOCK_TYPE_OPTIONS: Array<{ value: Exclude<BlockType, "bullet" | "ordered">; label: string }> = [
-  { value: "paragraph", label: "Paragraph" },
-  { value: "h2", label: "Heading" },
-  { value: "h3", label: "Subheading" },
+type FloatingPosition = {
+  left: number;
+  top: number;
+};
+
+type SlashMenuState = FloatingPosition & {
+  query: string;
+  selectedIndex: number;
+};
+
+type IconComponent = LucideIcon;
+
+const FLOATING_MENU_WIDTH = 260;
+
+const TEXT_BLOCK_OPTIONS: Array<{ value: TextBlockType; label: string }> = [
+  { value: "paragraph", label: "Text" },
+  { value: "h2", label: "Heading large" },
+  { value: "h3", label: "Heading small" },
   { value: "quote", label: "Quote" },
 ];
 
-const MARK_BUTTONS: Array<{ format: TextFormatType; label: string; icon: typeof Bold }> = [
+const MARK_BUTTONS: Array<{ format: TextFormatType; label: string; icon: IconComponent }> = [
   { format: "bold", label: "Bold", icon: Bold },
   { format: "italic", label: "Italic", icon: Italic },
   { format: "underline", label: "Underline", icon: Underline },
@@ -62,119 +99,325 @@ const MARK_BUTTONS: Array<{ format: TextFormatType; label: string; icon: typeof 
   { format: "code", label: "Inline code", icon: Code },
 ];
 
-function ToolbarToggle({
+const SLASH_COMMANDS: Array<{
+  value: BlockType | "divider";
+  label: string;
+  description: string;
+  icon: IconComponent;
+  keywords: string[];
+}> = [
+  {
+    value: "paragraph",
+    label: "Text",
+    description: "Just start typing with plain text.",
+    icon: Pilcrow,
+    keywords: ["plain", "paragraph", "text"],
+  },
+  {
+    value: "h2",
+    label: "Heading 2",
+    description: "Medium section heading.",
+    icon: Heading2,
+    keywords: ["heading", "large", "h2", "title"],
+  },
+  {
+    value: "h3",
+    label: "Heading 3",
+    description: "Small section heading.",
+    icon: Heading3,
+    keywords: ["heading", "small", "h3", "subtitle"],
+  },
+  {
+    value: "bullet",
+    label: "Bullet List",
+    description: "Create a simple bullet list.",
+    icon: List,
+    keywords: ["ul", "unordered", "list"],
+  },
+  {
+    value: "ordered",
+    label: "Numbered List",
+    description: "Create a list with numbering.",
+    icon: ListOrdered,
+    keywords: ["ol", "ordered", "number", "list"],
+  },
+  {
+    value: "quote",
+    label: "Quote",
+    description: "Capture a quote.",
+    icon: Quote,
+    keywords: ["blockquote", "quote", "cite"],
+  },
+  {
+    value: "divider",
+    label: "Divider",
+    description: "Visually separate sections.",
+    icon: Minus,
+    keywords: ["hr", "line", "separator", "divider"],
+  },
+];
+
+function canUseDocument() {
+  return typeof document !== "undefined";
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function getSelectionRect(rootElement: HTMLElement | null): DOMRect | null {
+  if (!canUseDocument() || !rootElement) return null;
+
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0 || !selection.anchorNode) return null;
+  if (!rootElement.contains(selection.anchorNode)) return null;
+
+  const range = selection.getRangeAt(0);
+  const rect = range.getClientRects()[0] ?? range.getBoundingClientRect();
+  if (!rect || (rect.width === 0 && rect.height === 0)) return null;
+
+  return rect;
+}
+
+function getBlockTypeFromSelection(): BlockType {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return "paragraph";
+
+  const anchorNode = selection.anchor.getNode();
+  const element =
+    anchorNode.getKey() === "root" ? anchorNode : anchorNode.getTopLevelElementOrThrow();
+
+  if ($isListNode(element)) {
+    return element.getListType() === "number" ? "ordered" : "bullet";
+  }
+
+  if ($isHeadingNode(element)) {
+    return element.getTag() === "h3" ? "h3" : "h2";
+  }
+
+  if ($isQuoteNode(element)) {
+    return "quote";
+  }
+
+  return "paragraph";
+}
+
+function getLinkStateFromSelection() {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return { isLink: false, url: "" };
+
+  const anchorNode = selection.anchor.getNode();
+  const linkParent = $findMatchingParent(anchorNode, $isLinkNode);
+
+  return {
+    isLink: linkParent !== null,
+    url: linkParent && $isLinkNode(linkParent) ? linkParent.getURL() : "",
+  };
+}
+
+function getSelectionMarks(): Set<TextFormatType> {
+  const selection = $getSelection();
+  const marks = new Set<TextFormatType>();
+
+  if (!$isRangeSelection(selection)) return marks;
+
+  for (const { format } of MARK_BUTTONS) {
+    if (selection.hasFormat(format)) marks.add(format);
+  }
+
+  return marks;
+}
+
+function setTextBlockType(value: TextBlockType) {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) return;
+
+  if (value === "h2" || value === "h3") {
+    $setBlocksType(selection, () => $createHeadingNode(value));
+    return;
+  }
+
+  if (value === "quote") {
+    $setBlocksType(selection, () => $createQuoteNode());
+    return;
+  }
+
+  $setBlocksType(selection, () => $createParagraphNode());
+}
+
+function slashQueryFromSelection(): string | null {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return null;
+
+  const anchor = selection.anchor;
+  const anchorNode = anchor.getNode();
+  if (!$isTextNode(anchorNode)) return null;
+
+  const textBeforeCaret = anchorNode.getTextContent().slice(0, anchor.offset);
+  const slashIndex = textBeforeCaret.lastIndexOf("/");
+  if (slashIndex === -1) return null;
+
+  const query = textBeforeCaret.slice(slashIndex + 1);
+  const textBeforeSlash = textBeforeCaret.slice(0, slashIndex);
+
+  if (textBeforeSlash.trim().length > 0) return null;
+  if (query.length > 30 || /\s/.test(query)) return null;
+
+  return query;
+}
+
+function removeSlashQueryFromSelection() {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return;
+
+  const anchor = selection.anchor;
+  const anchorNode = anchor.getNode();
+  if (!$isTextNode(anchorNode)) return;
+
+  const textBeforeCaret = anchorNode.getTextContent().slice(0, anchor.offset);
+  const slashIndex = textBeforeCaret.lastIndexOf("/");
+  if (slashIndex === -1) return;
+
+  anchorNode.spliceText(slashIndex, anchor.offset - slashIndex, "");
+}
+
+function filterSlashCommands(query: string) {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return SLASH_COMMANDS;
+
+  return SLASH_COMMANDS.filter((command) => {
+    const searchableText = [command.label, command.description, ...command.keywords]
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(normalizedQuery);
+  });
+}
+
+function ToolbarIconButton({
   label,
   icon: Icon,
   active,
   onClick,
 }: {
   label: string;
-  icon: typeof Bold;
+  icon: IconComponent;
   active?: boolean;
   onClick: () => void;
 }) {
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      aria-pressed={active}
-      className={cn("h-8 w-8", active && "bg-layer-3")}
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={onClick}
-    >
-      <Icon className="h-4 w-4" />
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={label}
+          aria-pressed={active}
+          className={cn("rounded-full", active && "bg-muted text-foreground")}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={onClick}
+        >
+          <Icon className="h-4 w-4" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent sideOffset={6}>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 
-export function RichTextEditorToolbar() {
+function PortalRoot({ children }: { children: ReactNode }) {
+  if (!canUseDocument()) return null;
+  return createPortal(children, document.body);
+}
+
+export function RichTextEditorFloatingToolbar() {
   const [editor] = useLexicalComposerContext();
+  const [position, setPosition] = useState<FloatingPosition | null>(null);
   const [blockType, setBlockType] = useState<BlockType>("paragraph");
   const [activeMarks, setActiveMarks] = useState<Set<TextFormatType>>(new Set());
   const [isLink, setIsLink] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [isLinkOpen, setIsLinkOpen] = useState(false);
 
-  const $updateToolbar = useCallback(() => {
-    const selection = $getSelection();
-    if (!$isRangeSelection(selection)) return;
+  const updateToolbar = useCallback(() => {
+    const editorState = editor.getEditorState();
+    const rootElement = editor.getRootElement();
+    let shouldShow = false;
 
-    const marks = new Set<TextFormatType>();
-    for (const { format } of MARK_BUTTONS) {
-      if (selection.hasFormat(format)) marks.add(format);
+    editorState.read(() => {
+      const selection = $getSelection();
+      shouldShow =
+        $isRangeSelection(selection) &&
+        !selection.isCollapsed() &&
+        selection.getTextContent().trim().length > 0;
+
+      if (!shouldShow) return;
+
+      setBlockType(getBlockTypeFromSelection());
+      setActiveMarks(getSelectionMarks());
+
+      const linkState = getLinkStateFromSelection();
+      setIsLink(linkState.isLink);
+      setLinkUrl(linkState.url);
+    });
+
+    if (!shouldShow) {
+      setPosition(null);
+      return;
     }
-    setActiveMarks(marks);
 
-    const anchorNode = selection.anchor.getNode();
-    const element =
-      anchorNode.getKey() === "root" ? anchorNode : anchorNode.getTopLevelElementOrThrow();
-
-    if ($isListNode(element)) {
-      setBlockType(element.getListType() === "number" ? "ordered" : "bullet");
-    } else if ($isHeadingNode(element)) {
-      setBlockType(element.getTag() === "h3" ? "h3" : "h2");
-    } else if ($isQuoteNode(element)) {
-      setBlockType("quote");
-    } else {
-      setBlockType("paragraph");
+    const selectionRect = getSelectionRect(rootElement);
+    if (!selectionRect) {
+      setPosition(null);
+      return;
     }
 
-    const linkParent = $findMatchingParent(anchorNode, $isLinkNode);
-    setIsLink(linkParent !== null);
-    setLinkUrl(linkParent && $isLinkNode(linkParent) ? linkParent.getURL() : "");
-  }, []);
+    setPosition({
+      left: selectionRect.left + selectionRect.width / 2,
+      top: Math.max(8, selectionRect.top - 8),
+    });
+  }, [editor]);
 
   useEffect(() => {
     const unregisterSelection = editor.registerCommand(
       SELECTION_CHANGE_COMMAND,
       () => {
-        $updateToolbar();
+        window.requestAnimationFrame(updateToolbar);
         return false;
       },
       COMMAND_PRIORITY_LOW,
     );
 
-    const unregisterUpdate = editor.registerUpdateListener(({ editorState }) => {
-      editorState.read($updateToolbar);
+    const unregisterUpdate = editor.registerUpdateListener(() => {
+      window.requestAnimationFrame(updateToolbar);
     });
+
+    const updateOnViewportChange = () => updateToolbar();
+    window.addEventListener("resize", updateOnViewportChange);
+    window.addEventListener("scroll", updateOnViewportChange, true);
 
     return () => {
       unregisterSelection();
       unregisterUpdate();
+      window.removeEventListener("resize", updateOnViewportChange);
+      window.removeEventListener("scroll", updateOnViewportChange, true);
     };
-  }, [editor, $updateToolbar]);
+  }, [editor, updateToolbar]);
 
-  const setBlock = (value: BlockType) => {
-    if (value === "bullet") {
-      editor.dispatchCommand(
-        blockType === "bullet" ? REMOVE_LIST_COMMAND : INSERT_UNORDERED_LIST_COMMAND,
-        undefined,
-      );
+  const applyBlockType = (value: TextBlockType) => {
+    editor.update(() => setTextBlockType(value));
+  };
+
+  const toggleList = (value: "bullet" | "ordered") => {
+    if (blockType === value) {
+      editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined);
       return;
     }
 
-    if (value === "ordered") {
-      editor.dispatchCommand(
-        blockType === "ordered" ? REMOVE_LIST_COMMAND : INSERT_ORDERED_LIST_COMMAND,
-        undefined,
-      );
-      return;
-    }
-
-    editor.update(() => {
-      const selection = $getSelection();
-      if (!$isRangeSelection(selection)) return;
-
-      if (value === "h2" || value === "h3") {
-        $setBlocksType(selection, () => $createHeadingNode(value));
-      } else if (value === "quote") {
-        $setBlocksType(selection, () => $createQuoteNode());
-      } else {
-        $setBlocksType(selection, () => $createParagraphNode());
-      }
-    });
+    const command =
+      value === "bullet" ? INSERT_UNORDERED_LIST_COMMAND : INSERT_ORDERED_LIST_COMMAND;
+    editor.dispatchCommand(command, undefined);
   };
 
   const handleLinkSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -189,94 +432,335 @@ export function RichTextEditorToolbar() {
     setIsLinkOpen(false);
   };
 
+  if (!position) return null;
+
   const selectValue = blockType === "bullet" || blockType === "ordered" ? "paragraph" : blockType;
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-xl border bg-background p-1">
-      <Select value={selectValue} onValueChange={(value) => setBlock(value as BlockType)}>
-        <SelectTrigger
-          aria-label="Text style"
-          className="h-8 w-[130px] border-0 bg-transparent text-sm font-medium shadow-none focus:ring-0"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {BLOCK_TYPE_OPTIONS.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
-      <Separator orientation="vertical" className="mx-1 h-5" />
-
-      {MARK_BUTTONS.map(({ format, label, icon }) => (
-        <ToolbarToggle
-          key={format}
-          label={label}
-          icon={icon}
-          active={activeMarks.has(format)}
-          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, format)}
-        />
-      ))}
-
-      <Separator orientation="vertical" className="mx-1 h-5" />
-
-      <ToolbarToggle
-        label="Bulleted list"
-        icon={List}
-        active={blockType === "bullet"}
-        onClick={() => setBlock("bullet")}
-      />
-      <ToolbarToggle
-        label="Numbered list"
-        icon={ListOrdered}
-        active={blockType === "ordered"}
-        onClick={() => setBlock("ordered")}
-      />
-
-      <Separator orientation="vertical" className="mx-1 h-5" />
-
-      <Popover open={isLinkOpen} onOpenChange={setIsLinkOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Link"
-            aria-pressed={isLink}
-            className={cn("h-8 w-8", isLink && "bg-layer-3")}
+    <PortalRoot>
+      <div
+        className="fixed z-1000 flex -translate-x-1/2 -translate-y-full items-center gap-1 rounded-full border bg-popover px-1.5 py-1 text-popover-foreground shadow-lg"
+        style={{ left: position.left, top: position.top }}
+      >
+        <Select value={selectValue} onValueChange={(value) => applyBlockType(value as TextBlockType)}>
+          <SelectTrigger
+            aria-label="Text style"
+            size="sm"
+            className="h-8 w-[158px] rounded-full border-0 bg-transparent px-3 text-sm font-medium shadow-none focus:ring-0"
           >
-            <LinkIcon className="h-4 w-4" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-80 p-3">
-          <form className="flex items-center gap-2" onSubmit={handleLinkSubmit}>
-            <Input
-              value={linkUrl}
-              onChange={(event) => setLinkUrl(event.target.value)}
-              placeholder="https://example.com"
-              className="h-8"
-              autoFocus
-            />
-            <Button type="submit" size="sm" className="h-8">
-              Apply
-            </Button>
-            {isLink && (
-              <Button type="button" size="sm" variant="ghost" className="h-8" onClick={removeLink}>
-                Remove
-              </Button>
-            )}
-          </form>
-        </PopoverContent>
-      </Popover>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="start">
+            {TEXT_BLOCK_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-      <ToolbarToggle
-        label="Divider"
-        icon={Minus}
-        onClick={() => editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined)}
-      />
-    </div>
+        <Separator orientation="vertical" className="mx-0.5 h-5" />
+
+        {MARK_BUTTONS.slice(0, 4).map(({ format, label, icon }) => (
+          <ToolbarIconButton
+            key={format}
+            label={label}
+            icon={icon}
+            active={activeMarks.has(format)}
+            onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, format)}
+          />
+        ))}
+
+        <Separator orientation="vertical" className="mx-0.5 h-5" />
+
+        <Popover open={isLinkOpen} onOpenChange={setIsLinkOpen}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Link"
+                  aria-pressed={isLink}
+                  className={cn("rounded-full", isLink && "bg-muted text-foreground")}
+                  onMouseDown={(event) => event.preventDefault()}
+                >
+                  <LinkIcon className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent sideOffset={6}>Link</TooltipContent>
+          </Tooltip>
+          <PopoverContent align="start" className="w-80 p-3">
+            <form className="flex items-center gap-2" onSubmit={handleLinkSubmit}>
+              <Input
+                value={linkUrl}
+                onChange={(event) => setLinkUrl(event.target.value)}
+                placeholder="https://example.com"
+                className="h-8"
+                autoFocus
+              />
+              <Button type="submit" size="sm" className="h-8">
+                Apply
+              </Button>
+              {isLink ? (
+                <Button type="button" size="sm" variant="ghost" className="h-8" onClick={removeLink}>
+                  Remove
+                </Button>
+              ) : null}
+            </form>
+          </PopoverContent>
+        </Popover>
+
+        <ToolbarIconButton
+          label="Inline code"
+          icon={Code}
+          active={activeMarks.has("code")}
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "code")}
+        />
+        <ToolbarIconButton
+          label="Bulleted list"
+          icon={List}
+          active={blockType === "bullet"}
+          onClick={() => toggleList("bullet")}
+        />
+        <ToolbarIconButton
+          label="Numbered list"
+          icon={ListOrdered}
+          active={blockType === "ordered"}
+          onClick={() => toggleList("ordered")}
+        />
+      </div>
+    </PortalRoot>
+  );
+}
+
+export function RichTextEditorSlashMenu() {
+  const [editor] = useLexicalComposerContext();
+  const [menuState, setMenuState] = useState<SlashMenuState | null>(null);
+
+  const visibleCommands = useMemo(
+    () => filterSlashCommands(menuState?.query ?? ""),
+    [menuState?.query],
+  );
+
+  const closeMenu = useCallback(() => setMenuState(null), []);
+
+  const updateMenu = useCallback(() => {
+    const editorState = editor.getEditorState();
+    const rootElement = editor.getRootElement();
+    let query: string | null = null;
+    let blockKey: string | null = null;
+
+    editorState.read(() => {
+      query = slashQueryFromSelection();
+
+      if (query === null) return;
+
+      const selection = $getSelection();
+      if (!$isRangeSelection(selection)) return;
+
+      const anchorNode = selection.anchor.getNode();
+      blockKey = anchorNode.getTopLevelElementOrThrow().getKey();
+    });
+
+    if (query === null) {
+      setMenuState(null);
+      return;
+    }
+
+    const activeQuery = query;
+    const selectionRect = getSelectionRect(rootElement);
+    const blockRect = blockKey ? editor.getElementByKey(blockKey)?.getBoundingClientRect() : null;
+    const rect = selectionRect ?? blockRect;
+
+    if (!rect) {
+      setMenuState(null);
+      return;
+    }
+
+    setMenuState((currentState) => {
+      const left = clamp(
+        rect.left,
+        8,
+        Math.max(8, window.innerWidth - FLOATING_MENU_WIDTH - 8),
+      );
+      const nextSelectedIndex =
+        currentState?.query === activeQuery
+          ? Math.min(currentState.selectedIndex, filterSlashCommands(activeQuery).length - 1)
+          : 0;
+
+      return {
+        query: activeQuery,
+        selectedIndex: Math.max(0, nextSelectedIndex),
+        left,
+        top: rect.bottom + 8,
+      };
+    });
+  }, [editor]);
+
+  const applyCommand = useCallback(
+    (value: BlockType | "divider") => {
+      if (value === "bullet" || value === "ordered") {
+        editor.update(() => removeSlashQueryFromSelection());
+        editor.dispatchCommand(
+          value === "bullet" ? INSERT_UNORDERED_LIST_COMMAND : INSERT_ORDERED_LIST_COMMAND,
+          undefined,
+        );
+        closeMenu();
+        return;
+      }
+
+      editor.update(() => {
+        removeSlashQueryFromSelection();
+
+        if (value === "divider") {
+          const selection = $getSelection();
+          if (!$isRangeSelection(selection)) return;
+
+          const anchorNode = selection.anchor.getNode();
+          const currentBlock = anchorNode.getTopLevelElementOrThrow();
+          const divider = $createHorizontalRuleNode();
+          const paragraph = $createParagraphNode();
+
+          currentBlock.replace(divider);
+          divider.insertAfter(paragraph);
+          paragraph.selectStart();
+          return;
+        }
+
+        setTextBlockType(value);
+      });
+
+      closeMenu();
+    },
+    [closeMenu, editor],
+  );
+
+  useEffect(() => {
+    const unregisterUpdate = editor.registerUpdateListener(() => {
+      window.requestAnimationFrame(updateMenu);
+    });
+
+    const unregisterSelection = editor.registerCommand(
+      SELECTION_CHANGE_COMMAND,
+      () => {
+        window.requestAnimationFrame(updateMenu);
+        return false;
+      },
+      COMMAND_PRIORITY_LOW,
+    );
+
+    const unregisterKeyDown = editor.registerCommand(
+      KEY_DOWN_COMMAND,
+      (event) => {
+        if (!menuState || visibleCommands.length === 0) return false;
+
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          setMenuState((currentState) =>
+            currentState
+              ? {
+                  ...currentState,
+                  selectedIndex: (currentState.selectedIndex + 1) % visibleCommands.length,
+                }
+              : currentState,
+          );
+          return true;
+        }
+
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          setMenuState((currentState) =>
+            currentState
+              ? {
+                  ...currentState,
+                  selectedIndex:
+                    (currentState.selectedIndex - 1 + visibleCommands.length) %
+                    visibleCommands.length,
+                }
+              : currentState,
+          );
+          return true;
+        }
+
+        if (event.key === "Enter" || event.key === "Tab") {
+          const command = visibleCommands[menuState.selectedIndex];
+          if (!command) return false;
+
+          event.preventDefault();
+          applyCommand(command.value);
+          return true;
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeMenu();
+          return true;
+        }
+
+        return false;
+      },
+      COMMAND_PRIORITY_HIGH,
+    );
+
+    const updateOnViewportChange = () => updateMenu();
+    window.addEventListener("resize", updateOnViewportChange);
+    window.addEventListener("scroll", updateOnViewportChange, true);
+
+    return () => {
+      unregisterUpdate();
+      unregisterSelection();
+      unregisterKeyDown();
+      window.removeEventListener("resize", updateOnViewportChange);
+      window.removeEventListener("scroll", updateOnViewportChange, true);
+    };
+  }, [applyCommand, closeMenu, editor, menuState, updateMenu, visibleCommands]);
+
+  if (!menuState || visibleCommands.length === 0) return null;
+
+  return (
+    <PortalRoot>
+      <div
+        className="fixed z-1000 w-[260px] overflow-hidden rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-xl"
+        style={{ left: menuState.left, top: menuState.top }}
+      >
+        {visibleCommands.map((command, index) => {
+          const Icon = command.icon;
+          const isSelected = index === menuState.selectedIndex;
+
+          return (
+            <button
+              key={command.value}
+              type="button"
+              className={cn(
+                "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left",
+                isSelected && "bg-muted",
+              )}
+              onMouseEnter={() =>
+                setMenuState((currentState) =>
+                  currentState ? { ...currentState, selectedIndex: index } : currentState,
+                )
+              }
+              onMouseDown={(event) => {
+                event.preventDefault();
+                applyCommand(command.value);
+              }}
+            >
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-background">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">{command.label}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {command.description}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </PortalRoot>
   );
 }

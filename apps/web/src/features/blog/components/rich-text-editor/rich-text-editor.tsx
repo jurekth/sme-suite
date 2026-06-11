@@ -22,7 +22,7 @@ import {
   $buildRichTextDocumentFromEditor,
   $populateEditorFromRichTextDocument,
 } from "./conversion";
-import { RichTextEditorToolbar } from "./toolbar";
+import { RichTextEditorFloatingToolbar, RichTextEditorSlashMenu } from "./toolbar";
 
 /**
  * Editing surface styling. This is product shell typography (neutral, not the
@@ -82,8 +82,7 @@ export function RichTextEditor({
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
-      <div className={cn("flex flex-col gap-3", className)}>
-        <RichTextEditorToolbar />
+      <div className={cn("relative", className)}>
         <div className="relative">
           <RichTextPlugin
             contentEditable={
@@ -103,6 +102,8 @@ export function RichTextEditor({
           <ListPlugin />
           <LinkPlugin validateUrl={(url) => sanitizeRichTextUrl(url) !== null} />
           <HorizontalRulePlugin />
+          <RichTextEditorSlashMenu />
+          <RichTextEditorFloatingToolbar />
           <OnChangePlugin
             ignoreSelectionChange
             onChange={(editorState) => {
