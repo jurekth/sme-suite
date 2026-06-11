@@ -57,6 +57,16 @@ An intuitive, all-in-one platform to create, manage, and grow a small business w
 - Email notifications on form submission.
 - Data export capabilities.
 
+### 7. Blog (In Progress)
+**Concept:** Simple publishing for business news, updates, and SEO content.
+**Functionality:**
+- Post management with draft and published states per Site / Project.
+- Rich text editor: headings, lists, quotes, links, dividers, and inline formatting.
+- Per-post slug for SEO-friendly URLs; first publish date is preserved across edits.
+- Content is stored as a portable, editor-independent rich text document
+  (owned by `@sme-suite/editor-content`), so rendering and editing can evolve separately.
+- Public blog pages on the published site (planned next; not yet rendered).
+
 ## Future Scope (Potential)
 - **E-commerce:** Simple product listings and checkout.
 - **Scheduling:** Appointment booking for service-based businesses.

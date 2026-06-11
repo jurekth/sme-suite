@@ -6,6 +6,7 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { BLOG_POST_TITLE_MAX_LENGTH } from "@sme-suite/domain/blog-post";
 import { toast } from "@/components/ui/toast";
 
 import Loader from "@/components/loader";
@@ -340,6 +341,7 @@ function CreateBlogPostDialog({
               id="blog-title"
               value={title}
               onChange={(event) => handleTitleChange(event.target.value)}
+              maxLength={BLOG_POST_TITLE_MAX_LENGTH}
               placeholder="e.g. Spring Menu Updates"
               required
             />

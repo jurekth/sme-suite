@@ -1,7 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowLeft, Save } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  BLOG_POST_EXCERPT_MAX_LENGTH,
+  BLOG_POST_TITLE_MAX_LENGTH,
+} from "@sme-suite/domain/blog-post";
+import {
+  normalizeRichTextContent,
+  parseRichTextContent,
+  richTextDocumentToPlainText,
+  serializeRichTextContent,
+  type RichTextDocument,
+} from "@sme-suite/editor-content/rich-text";
 import { toast } from "@/components/ui/toast";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,32 +33,56 @@ import { SiteWrapper } from "@/components/site-wrapper";
 import Loader from "@/components/loader";
 import { useBlogPost } from "@f/blog/hooks/use-blog";
 import { createExcerpt, slugifyBlogTitle } from "../lib/blog";
+import { RichTextEditor } from "./rich-text-editor";
 
 type BlogPostEditorProps = {
   projectId: string;
   postId: string;
 };
 
+type BlogPost = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  status: "draft" | "published";
+};
+
 export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
   const { data: post, isLoading, error } = useBlogPost({ projectId, postId });
 
-  const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [content, setContent] = useState("");
-  const [status, setStatus] = useState<"draft" | "published">("draft");
+  if (isLoading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Loader message="Loading blog post..." />
+      </div>
+    );
+  }
 
-  useEffect(() => {
-    if (!post) {
-      return;
-    }
+  if (error || !post) {
+    return (
+      <div className="flex h-full items-center justify-center p-6 text-destructive">
+        Error loading blog post.
+      </div>
+    );
+  }
 
-    setTitle(post.title);
-    setSlug(post.slug);
-    setExcerpt(post.excerpt);
-    setContent(post.content);
-    setStatus(post.status);
-  }, [post]);
+  return <BlogPostForm key={post.id} projectId={projectId} postId={postId} post={post} />;
+}
+
+function BlogPostForm({
+  projectId,
+  postId,
+  post,
+}: BlogPostEditorProps & { post: BlogPost }) {
+  const [title, setTitle] = useState(post.title);
+  const [slug, setSlug] = useState(post.slug);
+  const [excerpt, setExcerpt] = useState(post.excerpt);
+  const [status, setStatus] = useState<"draft" | "published">(post.status);
+  const [content, setContent] = useState<RichTextDocument>(() =>
+    parseRichTextContent(post.content),
+  );
 
   const updatePost = useMutation(
     orpc.blog.update.mutationOptions({
@@ -70,30 +105,22 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
     }),
   );
 
-  const derivedExcerpt = useMemo(() => createExcerpt(content, ""), [content]);
-  const isDirty = post
-    ? title !== post.title ||
-      slug !== post.slug ||
-      excerpt !== post.excerpt ||
-      content !== post.content ||
-      status !== post.status
-    : false;
+  const serializedContent = useMemo(() => serializeRichTextContent(content), [content]);
+  const savedSerializedContent = useMemo(
+    () => normalizeRichTextContent(post.content),
+    [post.content],
+  );
+  const derivedExcerpt = useMemo(
+    () => createExcerpt(richTextDocumentToPlainText(content), ""),
+    [content],
+  );
 
-  if (isLoading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader message="Loading blog post..." />
-      </div>
-    );
-  }
-
-  if (error || !post) {
-    return (
-      <div className="flex h-full items-center justify-center p-6 text-destructive">
-        Error loading blog post.
-      </div>
-    );
-  }
+  const isDirty =
+    title !== post.title ||
+    slug !== post.slug ||
+    excerpt !== post.excerpt ||
+    serializedContent !== savedSerializedContent ||
+    status !== post.status;
 
   const handleTitleChange = (value: string) => {
     const oldAutoSlug = slugifyBlogTitle(title);
@@ -113,7 +140,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
       title: title.trim(),
       slug: slug.trim(),
       excerpt: excerpt.trim(),
-      content,
+      content: serializedContent,
       status,
     });
   };
@@ -151,6 +178,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
               <Input
                 value={title}
                 onChange={(event) => handleTitleChange(event.target.value)}
+                maxLength={BLOG_POST_TITLE_MAX_LENGTH}
                 placeholder="Post title"
                 className="border-0 bg-transparent px-0 text-4xl font-bold tracking-tight shadow-none focus-visible:ring-0"
               />
@@ -190,6 +218,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
                   id="post-excerpt"
                   value={excerpt}
                   onChange={(event) => setExcerpt(event.target.value)}
+                  maxLength={BLOG_POST_EXCERPT_MAX_LENGTH}
                   placeholder="A brief summary of the post..."
                   className="resize-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 text-lg leading-relaxed text-muted-foreground"
                   rows={2}
@@ -201,16 +230,11 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
                 ) : null}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="post-content" className="sr-only">Body</Label>
-                <Textarea
-                  id="post-content"
-                  value={content}
-                  onChange={(event) => setContent(event.target.value)}
-                  placeholder="Start writing..."
-                  className="min-h-[60vh] resize-y border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 text-lg leading-relaxed"
-                />
-              </div>
+              <RichTextEditor
+                initialValue={content}
+                onChange={setContent}
+                placeholder="Start writing..."
+              />
             </div>
           </div>
         </div>

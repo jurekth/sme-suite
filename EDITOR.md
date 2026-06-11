@@ -42,6 +42,13 @@ This package is the content model and renderable component library. It defines:
 - Shared render utilities, especially theme variable generation and slot prop
   naming, in `src/rendering`.
 - Pure React atom and section components in `src/atoms` and `src/sections`.
+- The portable rich text document model for blog content in `src/rich-text`:
+  Zod schema, parse/serialize (with legacy plain-text fallback), plain-text and
+  reading-time helpers, and the pure `RichTextContent` renderer. The
+  `./rich-text` subpath export is deliberately React-free so non-React runtimes
+  (the Hono server) can normalize content; `RichTextContent` is exported from
+  the package root. The web app's Lexical editor converts to/from this model in
+  `apps/web/src/features/blog/components/rich-text-editor/conversion.ts`.
 
 The web app should consume these definitions rather than duplicating schemas.
 

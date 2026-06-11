@@ -1,0 +1,116 @@
+import { useRef } from "react";
+import { LexicalComposer, type InitialConfigType } from "@lexical/react/LexicalComposer";
+import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
+import { ContentEditable } from "@lexical/react/LexicalContentEditable";
+import { HistoryPlugin } from "@lexical/react/LexicalHistoryPlugin";
+import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin";
+import { ListPlugin } from "@lexical/react/LexicalListPlugin";
+import { LinkPlugin } from "@lexical/react/LexicalLinkPlugin";
+import { HorizontalRulePlugin } from "@lexical/react/LexicalHorizontalRulePlugin";
+import { LexicalErrorBoundary } from "@lexical/react/LexicalErrorBoundary";
+import { HeadingNode, QuoteNode } from "@lexical/rich-text";
+import { ListItemNode, ListNode } from "@lexical/list";
+import { LinkNode } from "@lexical/link";
+import { HorizontalRuleNode } from "@lexical/react/LexicalHorizontalRuleNode";
+import {
+  sanitizeRichTextUrl,
+  type RichTextDocument,
+} from "@sme-suite/editor-content/rich-text";
+
+import { cn } from "@/lib/utils";
+import {
+  $buildRichTextDocumentFromEditor,
+  $populateEditorFromRichTextDocument,
+} from "./conversion";
+import { RichTextEditorToolbar } from "./toolbar";
+
+/**
+ * Editing surface styling. This is product shell typography (neutral, not the
+ * project's Branding); the canonical themed output is rendered by
+ * `RichTextContent` from `@sme-suite/editor-content`.
+ */
+const editorTheme = {
+  paragraph: "leading-relaxed",
+  heading: {
+    h2: "mt-4 text-2xl font-semibold tracking-tight",
+    h3: "mt-3 text-xl font-semibold tracking-tight",
+  },
+  quote: "border-l-2 pl-4 italic text-muted-foreground",
+  list: {
+    ul: "list-disc pl-6",
+    ol: "list-decimal pl-6",
+    listitem: "leading-relaxed my-1",
+  },
+  link: "text-primary underline underline-offset-2",
+  hr: "my-4 border-border",
+  text: {
+    bold: "font-semibold",
+    italic: "italic",
+    underline: "underline",
+    strikethrough: "line-through",
+    underlineStrikethrough: "underline line-through",
+    code: "rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]",
+  },
+};
+
+export interface RichTextEditorProps {
+  /** Initial document. The editor owns its state after mount; remount (key) to reset. */
+  initialValue: RichTextDocument;
+  onChange: (document: RichTextDocument) => void;
+  placeholder?: string;
+  className?: string;
+}
+
+export function RichTextEditor({
+  initialValue,
+  onChange,
+  placeholder = "Start writing...",
+  className,
+}: RichTextEditorProps) {
+  // LexicalComposer reads initialConfig once; keep the first value stable.
+  const initialValueRef = useRef(initialValue);
+
+  const initialConfig: InitialConfigType = {
+    namespace: "blog-rich-text",
+    theme: editorTheme,
+    nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, HorizontalRuleNode],
+    editorState: () => $populateEditorFromRichTextDocument(initialValueRef.current),
+    onError: (error: Error) => {
+      throw error;
+    },
+  };
+
+  return (
+    <LexicalComposer initialConfig={initialConfig}>
+      <div className={cn("flex flex-col gap-3", className)}>
+        <RichTextEditorToolbar />
+        <div className="relative">
+          <RichTextPlugin
+            contentEditable={
+              <ContentEditable
+                className="min-h-[55vh] text-lg leading-relaxed outline-none"
+                aria-label="Post body"
+              />
+            }
+            placeholder={
+              <p className="pointer-events-none absolute left-0 top-0 text-lg text-muted-foreground">
+                {placeholder}
+              </p>
+            }
+            ErrorBoundary={LexicalErrorBoundary}
+          />
+          <HistoryPlugin />
+          <ListPlugin />
+          <LinkPlugin validateUrl={(url) => sanitizeRichTextUrl(url) !== null} />
+          <HorizontalRulePlugin />
+          <OnChangePlugin
+            ignoreSelectionChange
+            onChange={(editorState) => {
+              onChange(editorState.read($buildRichTextDocumentFromEditor));
+            }}
+          />
+        </div>
+      </div>
+    </LexicalComposer>
+  );
+}
