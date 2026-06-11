@@ -5,6 +5,7 @@ export {
   RichTextDocumentSchema,
   RichTextHeadingBlockSchema,
   RichTextHeadingLevelSchema,
+  RichTextImageBlockSchema,
   RichTextInlineNodeSchema,
   RichTextLinkNodeSchema,
   RichTextListBlockSchema,
@@ -12,7 +13,9 @@ export {
   RichTextMarkSchema,
   RichTextParagraphBlockSchema,
   RichTextQuoteBlockSchema,
+  RichTextTableBlockSchema,
   RichTextTextNodeSchema,
+  RichTextYoutubeBlockSchema,
   createEmptyRichTextDocument,
   createRichTextDocumentFromPlainText,
   estimateRichTextReadingMinutes,
@@ -23,6 +26,7 @@ export {
   type RichTextDocument,
   type RichTextHeadingBlock,
   type RichTextHeadingLevel,
+  type RichTextImageBlock,
   type RichTextInlineNode,
   type RichTextLinkNode,
   type RichTextListBlock,
@@ -30,7 +34,9 @@ export {
   type RichTextMark,
   type RichTextParagraphBlock,
   type RichTextQuoteBlock,
+  type RichTextTableBlock,
   type RichTextTextNode,
+  type RichTextYoutubeBlock,
 } from './model';
 
 export {
@@ -39,7 +45,12 @@ export {
   serializeRichTextContent,
 } from './serialization';
 
-export { sanitizeRichTextUrl } from './url';
+export {
+  getYouTubeEmbedUrl,
+  parseYouTubeVideoId,
+  sanitizeRichTextMediaUrl,
+  sanitizeRichTextUrl,
+} from './url';
 
 // Note: the React renderer (`RichTextContent`) is intentionally not exported
 // here. This subpath must stay importable from non-React runtimes (e.g. the

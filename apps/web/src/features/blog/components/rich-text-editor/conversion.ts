@@ -38,6 +38,14 @@ import {
   type RichTextMark,
   type RichTextTextNode,
 } from "@sme-suite/editor-content/rich-text";
+import {
+  $createBlogImageNode,
+  $createBlogTableNode,
+  $createBlogYoutubeNode,
+  $isBlogImageNode,
+  $isBlogTableNode,
+  $isBlogYoutubeNode,
+} from "./blog-block-nodes";
 
 /**
  * Two-way conversion between Lexical editor state and the portable rich text
@@ -113,6 +121,19 @@ function $blockToLexicalNode(block: RichTextBlock): LexicalNode {
     }
     case "divider":
       return $createHorizontalRuleNode();
+    case "image":
+      return $createBlogImageNode({
+        src: block.src,
+        alt: block.alt,
+        caption: block.caption,
+      });
+    case "youtube":
+      return $createBlogYoutubeNode({
+        videoId: block.videoId,
+        title: block.title,
+      });
+    case "table":
+      return $createBlogTableNode({ rows: block.rows });
   }
 }
 
@@ -239,6 +260,32 @@ export function $buildRichTextDocumentFromEditor(): RichTextDocument {
 
     if ($isHorizontalRuleNode(child)) {
       blocks.push({ type: "divider" });
+      continue;
+    }
+
+    if ($isBlogImageNode(child)) {
+      const data = child.getData();
+      blocks.push({
+        type: "image",
+        src: data.src,
+        alt: data.alt,
+        caption: data.caption,
+      });
+      continue;
+    }
+
+    if ($isBlogYoutubeNode(child)) {
+      const data = child.getData();
+      blocks.push({
+        type: "youtube",
+        videoId: data.videoId,
+        title: data.title,
+      });
+      continue;
+    }
+
+    if ($isBlogTableNode(child)) {
+      blocks.push({ type: "table", rows: child.getData().rows });
       continue;
     }
 

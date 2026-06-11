@@ -80,12 +80,36 @@ export const RichTextDividerBlockSchema = z.object({
 });
 export type RichTextDividerBlock = z.infer<typeof RichTextDividerBlockSchema>;
 
+export const RichTextImageBlockSchema = z.object({
+  type: z.literal('image'),
+  src: z.string(),
+  alt: z.string().optional(),
+  caption: z.string().optional(),
+});
+export type RichTextImageBlock = z.infer<typeof RichTextImageBlockSchema>;
+
+export const RichTextYoutubeBlockSchema = z.object({
+  type: z.literal('youtube'),
+  videoId: z.string(),
+  title: z.string().optional(),
+});
+export type RichTextYoutubeBlock = z.infer<typeof RichTextYoutubeBlockSchema>;
+
+export const RichTextTableBlockSchema = z.object({
+  type: z.literal('table'),
+  rows: z.array(z.array(z.string())),
+});
+export type RichTextTableBlock = z.infer<typeof RichTextTableBlockSchema>;
+
 export const RichTextBlockSchema = z.discriminatedUnion('type', [
   RichTextParagraphBlockSchema,
   RichTextHeadingBlockSchema,
   RichTextQuoteBlockSchema,
   RichTextListBlockSchema,
   RichTextDividerBlockSchema,
+  RichTextImageBlockSchema,
+  RichTextYoutubeBlockSchema,
+  RichTextTableBlockSchema,
 ]);
 export type RichTextBlock = z.infer<typeof RichTextBlockSchema>;
 
@@ -123,6 +147,27 @@ export function richTextDocumentToPlainText(document: RichTextDocument): string 
 
   for (const block of document.blocks) {
     if (block.type === 'divider') continue;
+
+    if (block.type === 'image') {
+      const text = [block.alt, block.caption].filter(Boolean).join('\n').trim();
+      if (text) lines.push(text);
+      continue;
+    }
+
+    if (block.type === 'youtube') {
+      if (block.title?.trim()) lines.push(block.title.trim());
+      continue;
+    }
+
+    if (block.type === 'table') {
+      const text = block.rows
+        .flat()
+        .map((cell) => cell.trim())
+        .filter(Boolean)
+        .join(' ');
+      if (text) lines.push(text);
+      continue;
+    }
 
     if (block.type === 'list') {
       for (const item of block.items) {

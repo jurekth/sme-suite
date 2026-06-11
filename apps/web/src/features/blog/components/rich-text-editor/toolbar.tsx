@@ -18,6 +18,8 @@ import {
   FORMAT_TEXT_COMMAND,
   KEY_DOWN_COMMAND,
   SELECTION_CHANGE_COMMAND,
+  type ElementNode,
+  type LexicalNode,
   type TextFormatType,
 } from "lexical";
 import { $setBlocksType } from "@lexical/selection";
@@ -28,6 +30,7 @@ import {
   $isQuoteNode,
 } from "@lexical/rich-text";
 import {
+  $insertList,
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
   REMOVE_LIST_COMMAND,
@@ -41,6 +44,7 @@ import {
   Code,
   Heading2,
   Heading3,
+  ImageIcon,
   Italic,
   Link as LinkIcon,
   List,
@@ -49,7 +53,9 @@ import {
   Pilcrow,
   Quote,
   Strikethrough,
+  Table2,
   Underline,
+  Youtube,
   type LucideIcon,
 } from "lucide-react";
 
@@ -66,9 +72,15 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import {
+  $createBlogImageNode,
+  $createBlogTableNode,
+  $createBlogYoutubeNode,
+} from "./blog-block-nodes";
 
 type BlockType = "paragraph" | "h2" | "h3" | "quote" | "bullet" | "ordered";
 type TextBlockType = Exclude<BlockType, "bullet" | "ordered">;
+type SlashCommandValue = BlockType | "divider" | "image" | "youtube" | "table";
 
 type FloatingPosition = {
   left: number;
@@ -100,7 +112,7 @@ const MARK_BUTTONS: Array<{ format: TextFormatType; label: string; icon: IconCom
 ];
 
 const SLASH_COMMANDS: Array<{
-  value: BlockType | "divider";
+  value: SlashCommandValue;
   label: string;
   description: string;
   icon: IconComponent;
@@ -147,6 +159,27 @@ const SLASH_COMMANDS: Array<{
     description: "Capture a quote.",
     icon: Quote,
     keywords: ["blockquote", "quote", "cite"],
+  },
+  {
+    value: "image",
+    label: "Image",
+    description: "Add an image from a URL.",
+    icon: ImageIcon,
+    keywords: ["photo", "picture", "media"],
+  },
+  {
+    value: "youtube",
+    label: "YouTube",
+    description: "Embed a YouTube video.",
+    icon: Youtube,
+    keywords: ["video", "embed"],
+  },
+  {
+    value: "table",
+    label: "Table",
+    description: "Create a simple table.",
+    icon: Table2,
+    keywords: ["grid", "cells"],
   },
   {
     value: "divider",
@@ -266,19 +299,23 @@ function slashQueryFromSelection(): string | null {
   return query;
 }
 
-function removeSlashQueryFromSelection() {
+function removeSlashQueryFromSelection(): ElementNode | null {
   const selection = $getSelection();
-  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return;
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) return null;
 
   const anchor = selection.anchor;
   const anchorNode = anchor.getNode();
-  if (!$isTextNode(anchorNode)) return;
+  if (!$isTextNode(anchorNode)) return null;
 
+  const currentBlock = anchorNode.getTopLevelElementOrThrow();
   const textBeforeCaret = anchorNode.getTextContent().slice(0, anchor.offset);
   const slashIndex = textBeforeCaret.lastIndexOf("/");
-  if (slashIndex === -1) return;
+  if (slashIndex === -1) return currentBlock;
 
-  anchorNode.spliceText(slashIndex, anchor.offset - slashIndex, "");
+  anchorNode.spliceText(slashIndex, anchor.offset - slashIndex, "", true);
+  currentBlock.selectStart();
+
+  return currentBlock;
 }
 
 function filterSlashCommands(query: string) {
@@ -292,6 +329,13 @@ function filterSlashCommands(query: string) {
 
     return searchableText.includes(normalizedQuery);
   });
+}
+
+function replaceBlockWithDecorator(currentBlock: ElementNode, node: LexicalNode) {
+  const paragraph = $createParagraphNode();
+  currentBlock.replace(node);
+  node.insertAfter(paragraph);
+  paragraph.selectStart();
 }
 
 function ToolbarIconButton({
@@ -601,32 +645,42 @@ export function RichTextEditorSlashMenu() {
   }, [editor]);
 
   const applyCommand = useCallback(
-    (value: BlockType | "divider") => {
+    (value: SlashCommandValue) => {
       if (value === "bullet" || value === "ordered") {
-        editor.update(() => removeSlashQueryFromSelection());
-        editor.dispatchCommand(
-          value === "bullet" ? INSERT_UNORDERED_LIST_COMMAND : INSERT_ORDERED_LIST_COMMAND,
-          undefined,
-        );
+        editor.update(() => {
+          removeSlashQueryFromSelection();
+          $insertList(value === "bullet" ? "bullet" : "number");
+        });
         closeMenu();
         return;
       }
 
       editor.update(() => {
-        removeSlashQueryFromSelection();
+        const currentBlock = removeSlashQueryFromSelection();
+
+        if (value === "image") {
+          if (!currentBlock) return;
+          replaceBlockWithDecorator(currentBlock, $createBlogImageNode());
+          return;
+        }
+
+        if (value === "youtube") {
+          if (!currentBlock) return;
+          replaceBlockWithDecorator(currentBlock, $createBlogYoutubeNode());
+          return;
+        }
+
+        if (value === "table") {
+          if (!currentBlock) return;
+          replaceBlockWithDecorator(currentBlock, $createBlogTableNode());
+          return;
+        }
 
         if (value === "divider") {
-          const selection = $getSelection();
-          if (!$isRangeSelection(selection)) return;
+          if (!currentBlock) return;
 
-          const anchorNode = selection.anchor.getNode();
-          const currentBlock = anchorNode.getTopLevelElementOrThrow();
           const divider = $createHorizontalRuleNode();
-          const paragraph = $createParagraphNode();
-
-          currentBlock.replace(divider);
-          divider.insertAfter(paragraph);
-          paragraph.selectStart();
+          replaceBlockWithDecorator(currentBlock, divider);
           return;
         }
 

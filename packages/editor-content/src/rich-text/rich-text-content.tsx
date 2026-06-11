@@ -7,7 +7,7 @@ import type {
   RichTextInlineNode,
   RichTextTextNode,
 } from './model';
-import { sanitizeRichTextUrl } from './url';
+import { getYouTubeEmbedUrl, sanitizeRichTextMediaUrl, sanitizeRichTextUrl } from './url';
 
 function TextNodeContent({ node }: { node: RichTextTextNode }) {
   const marks = node.marks ?? [];
@@ -104,6 +104,66 @@ function BlockContent({ block }: { block: RichTextBlock }) {
     }
     case 'divider':
       return <hr className="my-4 border-theme-border" />;
+    case 'image': {
+      const src = sanitizeRichTextMediaUrl(block.src);
+      if (!src) return null;
+
+      return (
+        <figure className="my-2 flex flex-col gap-2">
+          <img
+            src={src}
+            alt={block.alt ?? ''}
+            className="w-full rounded-theme-md border border-theme-border object-cover"
+            loading="lazy"
+          />
+          {block.caption?.trim() ? (
+            <figcaption className="text-sm text-theme-muted-foreground">
+              {block.caption}
+            </figcaption>
+          ) : null}
+        </figure>
+      );
+    }
+    case 'youtube': {
+      const src = getYouTubeEmbedUrl(block.videoId);
+      if (!src) return null;
+
+      return (
+        <div className="my-2 overflow-hidden rounded-theme-md border border-theme-border">
+          <iframe
+            src={src}
+            title={block.title?.trim() || 'YouTube video'}
+            className="aspect-video w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            loading="lazy"
+          />
+        </div>
+      );
+    }
+    case 'table':
+      if (block.rows.length === 0) return null;
+
+      return (
+        <div className="my-2 overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <tbody>
+              {block.rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td
+                      key={cellIndex}
+                      className="border border-theme-border px-3 py-2 align-top leading-relaxed"
+                    >
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
   }
 }
 

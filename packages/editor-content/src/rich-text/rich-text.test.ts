@@ -14,7 +14,12 @@ import {
   parseRichTextContent,
   serializeRichTextContent,
 } from "./serialization";
-import { sanitizeRichTextUrl } from "./url";
+import {
+  getYouTubeEmbedUrl,
+  parseYouTubeVideoId,
+  sanitizeRichTextMediaUrl,
+  sanitizeRichTextUrl,
+} from "./url";
 
 const sampleDocument: RichTextDocument = {
   version: RICH_TEXT_DOCUMENT_VERSION,
@@ -43,6 +48,24 @@ const sampleDocument: RichTextDocument = {
       ],
     },
     { type: "divider" },
+    {
+      type: "image",
+      src: "https://example.com/window.jpg",
+      alt: "Storefront window",
+      caption: "Fresh pastries every morning.",
+    },
+    {
+      type: "youtube",
+      videoId: "dQw4w9WgXcQ",
+      title: "Kitchen tour",
+    },
+    {
+      type: "table",
+      rows: [
+        ["Service", "Price"],
+        ["Consultation", "$100"],
+      ],
+    },
     { type: "quote", children: [{ type: "text", text: "Best bakery in town." }] },
   ],
 };
@@ -90,6 +113,9 @@ describe("rich text model helpers", () => {
     expect(text).toContain("Opening Hours");
     expect(text).toContain("We are open every day. See our site.");
     expect(text).toContain("Mon-Fri 9-17");
+    expect(text).toContain("Storefront window");
+    expect(text).toContain("Kitchen tour");
+    expect(text).toContain("Service Price Consultation $100");
     expect(text).toContain("Best bakery in town.");
   });
 
@@ -113,6 +139,34 @@ describe("rich text model helpers", () => {
   });
 });
 
+describe("YouTube URL helpers", () => {
+  it("extracts video ids from common YouTube URL shapes", () => {
+    expect(parseYouTubeVideoId("dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(parseYouTubeVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe(
+      "dQw4w9WgXcQ",
+    );
+    expect(parseYouTubeVideoId("https://youtu.be/dQw4w9WgXcQ?t=43")).toBe("dQw4w9WgXcQ");
+    expect(parseYouTubeVideoId("https://www.youtube.com/embed/dQw4w9WgXcQ")).toBe(
+      "dQw4w9WgXcQ",
+    );
+    expect(parseYouTubeVideoId("https://www.youtube.com/shorts/dQw4w9WgXcQ")).toBe(
+      "dQw4w9WgXcQ",
+    );
+  });
+
+  it("rejects non-YouTube or malformed values", () => {
+    expect(parseYouTubeVideoId("https://example.com/watch?v=dQw4w9WgXcQ")).toBeNull();
+    expect(parseYouTubeVideoId("not a video")).toBeNull();
+    expect(getYouTubeEmbedUrl("bad")).toBeNull();
+  });
+
+  it("creates privacy-enhanced embed URLs", () => {
+    expect(getYouTubeEmbedUrl("dQw4w9WgXcQ")).toBe(
+      "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+    );
+  });
+});
+
 describe("sanitizeRichTextUrl", () => {
   it("allows safe protocols and relative paths", () => {
     expect(sanitizeRichTextUrl("https://example.com")).toBe("https://example.com");
@@ -129,5 +183,20 @@ describe("sanitizeRichTextUrl", () => {
     expect(sanitizeRichTextUrl("data:text/html,<script>")).toBeNull();
     expect(sanitizeRichTextUrl("vbscript:msgbox")).toBeNull();
     expect(sanitizeRichTextUrl("example.com")).toBeNull();
+  });
+});
+
+describe("sanitizeRichTextMediaUrl", () => {
+  it("allows image/video embeddable URL shapes", () => {
+    expect(sanitizeRichTextMediaUrl("https://example.com/image.jpg")).toBe(
+      "https://example.com/image.jpg",
+    );
+    expect(sanitizeRichTextMediaUrl("/media/image.jpg")).toBe("/media/image.jpg");
+  });
+
+  it("rejects link-only protocols", () => {
+    expect(sanitizeRichTextMediaUrl("mailto:hi@example.com")).toBeNull();
+    expect(sanitizeRichTextMediaUrl("tel:+4112345678")).toBeNull();
+    expect(sanitizeRichTextMediaUrl("javascript:alert(1)")).toBeNull();
   });
 });

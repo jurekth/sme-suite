@@ -22,6 +22,7 @@ import {
   $buildRichTextDocumentFromEditor,
   $populateEditorFromRichTextDocument,
 } from "./conversion";
+import { BlogImageNode, BlogTableNode, BlogYoutubeNode } from "./blog-block-nodes";
 import { RichTextEditorFloatingToolbar, RichTextEditorSlashMenu } from "./toolbar";
 
 /**
@@ -73,7 +74,17 @@ export function RichTextEditor({
   const initialConfig: InitialConfigType = {
     namespace: "blog-rich-text",
     theme: editorTheme,
-    nodes: [HeadingNode, QuoteNode, ListNode, ListItemNode, LinkNode, HorizontalRuleNode],
+    nodes: [
+      HeadingNode,
+      QuoteNode,
+      ListNode,
+      ListItemNode,
+      LinkNode,
+      HorizontalRuleNode,
+      BlogImageNode,
+      BlogYoutubeNode,
+      BlogTableNode,
+    ],
     editorState: () => $populateEditorFromRichTextDocument(initialValueRef.current),
     onError: (error: Error) => {
       throw error;
