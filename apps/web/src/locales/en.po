@@ -1509,6 +1509,10 @@ msgstr "Everything you need to build your business."
 msgid "Everything you need to succeed online"
 msgstr "Everything you need to succeed online"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Excellent"
+msgstr "Excellent"
+
 #: src/features/blog/components/blog-post-editor.tsx
 msgid "Excerpt"
 msgstr "Excerpt"
@@ -1561,6 +1565,10 @@ msgstr "Failed to save form"
 #: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Failed to update profile"
 msgstr "Failed to update profile"
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Fair"
+msgstr "Fair"
 
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Fast Hosting"
@@ -1799,6 +1807,10 @@ msgstr "Go back home"
 msgid "Goals"
 msgstr "Goals"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Good"
+msgstr "Good"
+
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Good afternoon, Fred"
 msgstr "Good afternoon, Fred"
@@ -1806,6 +1818,10 @@ msgstr "Good afternoon, Fred"
 #: src/features/landing/components/sections/wall-of-love-section.tsx
 msgid "Great support team! Had a question about custom domains and they responded in minutes. The whole experience has been fantastic."
 msgstr "Great support team! Had a question about custom domains and they responded in minutes. The whole experience has been fantastic."
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Great work. Most of your visitors had an excellent experience."
+msgstr "Great work. Most of your visitors had an excellent experience."
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Green"
@@ -1879,6 +1895,7 @@ msgstr "Hit publish and your site is live! Track visitors, improve SEO, and watc
 msgid "Holdings"
 msgstr "Holdings"
 
+#: src/features/analytics/components/analytics-screen.tsx
 #: src/features/landing/components/sections/core-features-section.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/routes/_authenticated/project.$projectId/pages.tsx
@@ -2340,6 +2357,10 @@ msgstr "Manage your posts, drafts, and editorial cadence."
 msgid "Manage your subscription and billing details."
 msgstr "Manage your subscription and billing details."
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Many visitors may be struggling to stay engaged on your site."
+msgstr "Many visitors may be struggling to stay engaged on your site."
+
 #: src/features/landing/components/sections/wall-of-love-section.tsx
 msgid "Marcus Thompson"
 msgstr "Marcus Thompson"
@@ -2405,6 +2426,10 @@ msgstr "Mono"
 msgid "Monthly"
 msgstr "Monthly"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Most visitors are having a smooth experience on your site."
+msgstr "Most visitors are having a smooth experience on your site."
+
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Move down"
@@ -2458,6 +2483,10 @@ msgstr "Navigation"
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Need help?"
 msgstr "Need help?"
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Needs work"
+msgstr "Needs work"
 
 #: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
 msgid "New"
@@ -3699,6 +3728,10 @@ msgstr "Soft"
 msgid "Solid"
 msgstr "Solid"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Some visitors may be leaving before they find what they need."
+msgstr "Some visitors may be leaving before they find what they need."
+
 #: src/features/onboarding/components/onboarding-flow.tsx
 msgid "Something went wrong 😓"
 msgstr "Something went wrong 😓"
@@ -4101,6 +4134,10 @@ msgstr "Unique"
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Unique users"
 msgstr "Unique users"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Unknown"
+msgstr "Unknown"
 
 #: src/features/page-editor/components/section/section-preview-renderer.tsx
 msgid "Unknown section: {variantId}"

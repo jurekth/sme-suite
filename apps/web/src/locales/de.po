@@ -1509,6 +1509,10 @@ msgstr "Alles, was Sie zum Aufbau Ihres Unternehmens benötigen."
 msgid "Everything you need to succeed online"
 msgstr "Alles, was Sie für den online Erfolg benötigen"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Excellent"
+msgstr "Hervorragend"
+
 #: src/features/blog/components/blog-post-editor.tsx
 msgid "Excerpt"
 msgstr "Auszug"
@@ -1561,6 +1565,10 @@ msgstr "Formular konnte nicht gespeichert werden"
 #: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Failed to update profile"
 msgstr "Profil konnte nicht aktualisiert werden"
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Fair"
+msgstr "Ausreichend"
 
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Fast Hosting"
@@ -1799,6 +1807,10 @@ msgstr "Zurück zur Startseite"
 msgid "Goals"
 msgstr "Ziele"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Good"
+msgstr "Gut"
+
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Good afternoon, Fred"
 msgstr "Guten Nachmittag, Fred"
@@ -1806,6 +1818,10 @@ msgstr "Guten Nachmittag, Fred"
 #: src/features/landing/components/sections/wall-of-love-section.tsx
 msgid "Great support team! Had a question about custom domains and they responded in minutes. The whole experience has been fantastic."
 msgstr "Tolles Support-Team! Ich hatte eine Frage zu benutzerdefinierten Domains und sie haben in Minuten geantwortet. Die gesamte Erfahrung war fantastisch."
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Great work. Most of your visitors had an excellent experience."
+msgstr "Gute Arbeit. Die meisten Ihrer Besucher hatten ein hervorragendes Erlebnis."
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Green"
@@ -1879,6 +1895,7 @@ msgstr "Klicken Sie auf Veröffentlichen und Ihre Website ist live! Verfolgen Si
 msgid "Holdings"
 msgstr "Holdings"
 
+#: src/features/analytics/components/analytics-screen.tsx
 #: src/features/landing/components/sections/core-features-section.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/routes/_authenticated/project.$projectId/pages.tsx
@@ -2340,6 +2357,10 @@ msgstr "Verwalten Sie Ihre Beiträge, Entwürfe und redaktionelle Kadenz."
 msgid "Manage your subscription and billing details."
 msgstr "Verwalten Sie Ihr Abonnement und Ihre Abrechnungsdetails."
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Many visitors may be struggling to stay engaged on your site."
+msgstr "Viele Besucher haben möglicherweise Schwierigkeiten, auf Ihrer Website aktiv zu bleiben."
+
 #: src/features/landing/components/sections/wall-of-love-section.tsx
 msgid "Marcus Thompson"
 msgstr "Marcus Thompson"
@@ -2405,6 +2426,10 @@ msgstr "Mono"
 msgid "Monthly"
 msgstr "Monatlich"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Most visitors are having a smooth experience on your site."
+msgstr "Die meisten Besucher erleben Ihre Website reibungslos."
+
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Move down"
@@ -2458,6 +2483,10 @@ msgstr "Navigation"
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Need help?"
 msgstr "Brauchen Sie Hilfe?"
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Needs work"
+msgstr "Verbesserungsbedarf"
 
 #: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
 msgid "New"
@@ -3699,6 +3728,10 @@ msgstr "Weich"
 msgid "Solid"
 msgstr "Voll"
 
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Some visitors may be leaving before they find what they need."
+msgstr "Einige Besucher verlassen Ihre Website möglicherweise, bevor sie finden, wonach sie suchen."
+
 #: src/features/onboarding/components/onboarding-flow.tsx
 msgid "Something went wrong 😓"
 msgstr "Etwas ist schiefgelaufen 😓"
@@ -4101,6 +4134,10 @@ msgstr "Einzigartig"
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Unique users"
 msgstr "Eindeutige Nutzer"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Unknown"
+msgstr "Unbekannt"
 
 #: src/features/page-editor/components/section/section-preview-renderer.tsx
 msgid "Unknown section: {variantId}"

@@ -3,6 +3,8 @@ import { ChevronRight } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+import { msg } from "@lingui/core/macro"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 interface PerformanceScoreCardProps {
   className?: string
@@ -13,14 +15,17 @@ export function PerformanceScoreCard({
   className,
   score,
 }: PerformanceScoreCardProps) {
+  const { t } = useLingui()
   const normalizedScore = Math.max(0, Math.min(score, 100))
-  const { label, description } = getExperienceScoreCopy(normalizedScore)
+  const copy = getExperienceScoreCopy(normalizedScore)
+  const label = t(copy.label)
+  const description = t(copy.description)
   const radius = 27
   const circumference = 2 * Math.PI * radius
 
   return (
     <Card
-      aria-label={`Experience score ${normalizedScore}. ${label}. ${description}`}
+      aria-label={t`Experience score ${normalizedScore}. ${label}. ${description}`}
       className={cn(
         "min-h-0 w-full overflow-hidden",
         className,
@@ -36,7 +41,7 @@ export function PerformanceScoreCard({
           variant="body"
           className="mt-[2px] text-[16px] font-semibold leading-[20px] tracking-[0] text-[#030712]"
         >
-          Performance Score
+          <Trans>Performance Score</Trans>
         </Text>
 
         <div className="flex h-[23px] w-[101px] items-center justify-center gap-[4px] rounded-full bg-[#f5f5f5] text-[12px] font-medium leading-none text-[#d5d6d8]">
@@ -44,7 +49,7 @@ export function PerformanceScoreCard({
             variant="body-xs"
             className="text-[12px] font-medium leading-none tracking-[0] text-[#d5d6d8]"
           >
-            Performance
+            <Trans>Performance</Trans>
           </Text>
           <ChevronRight className="h-[12px] w-[12px]" strokeWidth={2.1} />
         </div>
@@ -98,27 +103,27 @@ export function PerformanceScoreCard({
 function getExperienceScoreCopy(score: number) {
   if (score >= 90) {
     return {
-      label: "Excellent",
-      description: "Great work. Most of your visitors had an excellent experience.",
+      label: msg`Excellent`,
+      description: msg`Great work. Most of your visitors had an excellent experience.`,
     }
   }
 
   if (score >= 75) {
     return {
-      label: "Good",
-      description: "Most visitors are having a smooth experience on your site.",
+      label: msg`Good`,
+      description: msg`Most visitors are having a smooth experience on your site.`,
     }
   }
 
   if (score >= 50) {
     return {
-      label: "Fair",
-      description: "Some visitors may be leaving before they find what they need.",
+      label: msg`Fair`,
+      description: msg`Some visitors may be leaving before they find what they need.`,
     }
   }
 
   return {
-    label: "Needs work",
-    description: "Many visitors may be struggling to stay engaged on your site.",
+    label: msg`Needs work`,
+    description: msg`Many visitors may be struggling to stay engaged on your site.`,
   }
 }

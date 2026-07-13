@@ -2,6 +2,7 @@ import Loader from "@/components/loader"
 import { Surface } from "@/components/ui/surface"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Text } from "@/components/ui/text"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { useProject } from "@/hooks/use-project"
 import { orpc } from "@/utils/orpc"
 import {
@@ -49,6 +50,7 @@ import { ActivityByHourCard } from "./realtime-visitors-card"
 import { TrafficBreakdown } from "./traffic-breakdown"
 
 export function AnalyticsScreen() {
+  const { t } = useLingui()
   const { projectId } = useProject()
   const [timeRange, setTimeRange] = useState<RangeValue>("30d")
   const [pendingTimeRange, setPendingTimeRange] = useState<RangeValue | null>(null)
@@ -198,7 +200,7 @@ export function AnalyticsScreen() {
   if (!analyticsData && isLoading && !USE_MOCK_ANALYTICS_DATA) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
-        <Loader message="Loading analytics..." />
+        <Loader message={t`Loading analytics...`} />
       </div>
     )
   }
@@ -234,10 +236,10 @@ export function AnalyticsScreen() {
   const locationBreakdownGroups = [
     {
       id: "countries",
-      label: "Countries",
+      label: t`Countries`,
       items:
         analyticsData?.countries.map((country) => ({
-          name: formatCountryName(country.name),
+          name: formatCountryName(country.name, t`Unknown`),
           value: country.value,
           countryCode: getCountryCode(country.name),
         })) || [],
@@ -246,10 +248,10 @@ export function AnalyticsScreen() {
   const pageBreakdownGroups = [
     {
       id: "pages",
-      label: "Pages",
+      label: t`Pages`,
       items:
         analyticsData?.pages.map((page) => ({
-          name: formatPageName(page.name),
+          name: formatPageName(page.name, t`Home`),
           value: page.value,
         })) || [],
     },
@@ -257,7 +259,7 @@ export function AnalyticsScreen() {
   const sourceBreakdownGroups = [
     {
       id: "sources",
-      label: "Sources",
+      label: t`Sources`,
       items: channels.map((channel) => ({
         name: channel.name,
         value: channel.value,
@@ -278,7 +280,7 @@ export function AnalyticsScreen() {
       <div className="mx-auto w-full max-w-[1200px]">
         <div className="mb-[17px] flex items-center justify-between gap-4">
           <Text variant={"h5"} className="text-neutral-600 font-semibold">
-            Explore how your product is performing.
+            <Trans>Explore how your product is performing.</Trans>
           </Text>
           <Tabs
             value={pendingTimeRange ?? timeRange}
@@ -307,7 +309,7 @@ export function AnalyticsScreen() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <KpiCard
-              label="Sessions"
+              label={t`Sessions`}
               value={totalSessions.toLocaleString()}
               delta={sessionTrend}
               color="#1288ff"
@@ -315,7 +317,7 @@ export function AnalyticsScreen() {
               dataKey="sessions"
             />
             <KpiCard
-              label="Unique users"
+              label={t`Unique users`}
               value={totalVisitors.toLocaleString()}
               delta={visitorTrend}
               color="#27d779"
@@ -323,7 +325,7 @@ export function AnalyticsScreen() {
               dataKey="visitors"
             />
             <KpiCard
-              label="Bounce rate"
+              label={t`Bounce rate`}
               value={`${(stats.bounceRate * 100).toFixed(1)}%`}
               delta={bounceTrend}
               color="#848994"
@@ -331,7 +333,7 @@ export function AnalyticsScreen() {
               dataKey="bounceRate"
             />
             <KpiCard
-              label="Session duration"
+              label={t`Session duration`}
               value={formatDuration(stats.avgDuration)}
               delta={durationTrend}
               color="#ff981a"
@@ -344,7 +346,7 @@ export function AnalyticsScreen() {
             <Surface className="flex min-w-0 flex-col p-card">
               <div className="flex items-start justify-between">
                 <div>
-                  <Text variant="subheading">Sessions over time</Text>
+                  <Text variant="subheading"><Trans>Sessions over time</Trans></Text>
                   <div className="mt-2 flex items-center gap-2">
                     <Text variant="metric" className="text-foreground">
                       {totalSessions.toLocaleString()}
@@ -356,11 +358,11 @@ export function AnalyticsScreen() {
                 <div className="mt-[2px] flex items-center gap-[18px] text-[10px] leading-none text-[#737b86]">
                   <span className="flex items-center gap-[5px]">
                     <span className="h-[10px] w-[10px] rounded-full bg-[#096fe8]" />
-                    Sessions
+                    <Trans>Sessions</Trans>
                   </span>
                   <span className="flex items-center gap-[5px]">
                     <span className="h-[10px] w-[10px] rounded-full bg-[#3ba1ff]" />
-                    Users
+                    <Trans>Users</Trans>
                   </span>
                 </div>
               </div>
@@ -383,24 +385,24 @@ export function AnalyticsScreen() {
 
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
             <TrafficBreakdown
-              heading="Locations"
+              heading={t`Locations`}
               groups={locationBreakdownGroups}
               defaultGroupId="countries"
-              emptyLabel="No location data yet"
+              emptyLabel={t`No location data yet`}
               className="h-[360px] w-full"
             />
             <TrafficBreakdown
-              heading="Top pages"
+              heading={t`Top pages`}
               groups={pageBreakdownGroups}
               defaultGroupId="pages"
-              emptyLabel="No page views yet"
+              emptyLabel={t`No page views yet`}
               className="h-[360px] w-full"
             />
             <TrafficBreakdown
-              heading="Source / channels"
+              heading={t`Source / channels`}
               groups={sourceBreakdownGroups}
               defaultGroupId="sources"
-              emptyLabel="No source data yet"
+              emptyLabel={t`No source data yet`}
               className="h-[360px] w-full"
             />
 
@@ -419,21 +421,21 @@ function getCountryCode(value: string) {
   return /^[a-z]{2}$/.test(code) ? code : undefined
 }
 
-function formatCountryName(value: string) {
+function formatCountryName(value: string, unknownLabel: string) {
   const code = getCountryCode(value)
 
   if (!code) {
-    return value || "Unknown"
+    return value || unknownLabel
   }
 
   return countryDisplayNames.of(code.toUpperCase()) ?? code.toUpperCase()
 }
 
-function formatPageName(value: string) {
+function formatPageName(value: string, homeLabel: string) {
   const path = value || "/"
 
   if (path === "/") {
-    return "Home"
+    return homeLabel
   }
 
   try {
