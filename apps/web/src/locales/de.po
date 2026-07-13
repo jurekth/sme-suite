@@ -1,0 +1,4439 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-07-13 14:08+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Plural-Forms: \n"
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "...and so much more!"
+msgstr "...und noch viel mehr!"
+
+#. placeholder {0}: source.label
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "{0} copy"
+msgstr "{0} Kopie"
+
+#. placeholder {0}: draft.schema.fields.length
+#. placeholder {0}: form.schema.fields.length
+#. placeholder {1}: formatRelativeDate(draft.updatedAt, t)
+#. placeholder {1}: formatRelativeDate(form.updatedAt, t)
+#: src/features/forms/components/forms-management.tsx
+msgid "{0} fields · Updated {1}"
+msgstr "{0} Felder · Aktualisiert {1}"
+
+#. placeholder {0}: estimateReadingMinutes(post.content)
+#: src/features/blog/components/blog-overview.tsx
+msgid "{0} min"
+msgstr "{0} Min."
+
+#. placeholder {0}: images.length
+#: src/features/page-editor/components/section/gallery-content-editor.tsx
+msgid "{0} of {maxItems} images"
+msgstr "{0} von {maxItems} Bildern"
+
+#. placeholder {0}: item.width
+#. placeholder {1}: item.height
+#: src/features/media/components/image-picker-popover.tsx
+#: src/features/media/components/image-quick-select.tsx
+msgid "{0} x {1}"
+msgstr "{0} × {1}"
+
+#. placeholder {0}: item.name
+#. placeholder {1}: formatCompact(Number(item.value ?? 0))
+#: src/features/analytics/components/screenshot-tooltip.tsx
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+#. placeholder {0}: formatHourRange(hour)
+#. placeholder {1}: sessions.toLocaleString()
+#: src/features/analytics/components/realtime-visitors-card.tsx
+msgid "{0}: {1} sessions"
+msgstr "{0}: {1} Sitzungen"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "{changeCount, plural, one {# change to publish} other {# changes to publish}}"
+msgstr "{changeCount, plural, one {# Änderung zu veröffentlichen} other {# Änderungen zu veröffentlichen}}"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "{changeCount, plural, one {This reverts the editor to the currently published version. Your # unpublished change will be lost. This cannot be undone.} other {This reverts the editor to the currently published version. Your # unpublished changes will be lost. This cannot be undone.}}"
+msgstr "{changeCount, plural, one {Dadurch wird der Editor auf die aktuell veröffentlichte Version zurückgesetzt. Ihre # unveröffentlichte Änderung geht verloren. Dies kann nicht rückgängig gemacht werden.} other {Dadurch wird der Editor auf die aktuell veröffentlichte Version zurückgesetzt. Ihre # unveröffentlichten Änderungen gehen verloren. Dies kann nicht rückgängig gemacht werden.}}"
+
+#: src/features/page-editor/components/contextual-site-canvas.tsx
+msgid "{label} preview disabled while editing shared layout"
+msgstr "{label}-Vorschau beim Bearbeiten des geteilten Layouts deaktiviert"
+
+#: src/features/analytics/components/delta-badge.tsx
+#: src/features/analytics/components/device-panel.tsx
+msgid "%"
+msgstr "%"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "+ Add page"
+msgstr "+ Seite hinzufügen"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "🌍 I operate globally / remote"
+msgstr "🌍 Ich arbeite weltweit / remote"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+msgid "10,000+ websites built"
+msgstr "Über 10.000 Websites erstellt"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "10:21 AM"
+msgstr "10:21 Uhr"
+
+#: src/features/settings/components/tabs/contact-tab.tsx
+msgid "123 Main St..."
+msgstr "Musterstraße 123..."
+
+#: src/features/analytics/components/realtime-visitors-card.tsx
+msgid "24h"
+msgstr "24 Std."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "3 suggestions available"
+msgstr "3 Vorschläge verfügbar"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "4 pages"
+msgstr "4 Seiten"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "4.8 Stars on Trustpilot"
+msgstr "4,8 Sterne auf Trustpilot"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+msgid "4.9/5 rating"
+msgstr "4,9/5 Bewertung"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "5 min setup"
+msgstr "5 Min. Einrichtung"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "5 pages"
+msgstr "5 Seiten"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "5 public pages indexed"
+msgstr "5 öffentliche Seiten indexiert"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+msgid "50+ countries"
+msgstr "50+ Länder"
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "50+ templates"
+msgstr "50+ Vorlagen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "6 pages"
+msgstr "6 Seiten"
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "A brief summary of the post..."
+msgstr "Eine kurze Zusammenfassung des Beitrags..."
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "A higher score increases your chances of being recommended by AI."
+msgstr "Ein höherer Wert erhöht Ihre Chancen, von KI empfohlen zu werden."
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "A warm, modern bakery storefront with fresh pastries in the window"
+msgstr "Eine warme, moderne Bäckerei-Fassade mit frischem Gebäck im Schaufenster"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "About"
+msgstr "Über uns"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Accent"
+msgstr "Akzent"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Acme"
+msgstr "Acme"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Acme Labs"
+msgstr "Acme Labs"
+
+#: src/features/blog/components/blog-overview.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Actions"
+msgstr "Aktionen"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Active"
+msgstr "Aktiv"
+
+#: src/features/page-editor/components/section/gallery-content-editor.tsx
+#: src/features/settings/components/tabs/members-tab.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Add {label}"
+msgstr "{label} hinzufügen"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Add a card to start editing the list."
+msgstr "Fügen Sie eine Karte hinzu, um mit der Bearbeitung der Liste zu beginnen."
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Add a member by email"
+msgstr "Mitglied per E-Mail hinzufügen"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Add a more specific brief"
+msgstr "Spezifischeres Briefing hinzufügen"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Add a new page to your website structure."
+msgstr "Fügen Sie eine neue Seite zu Ihrer Website-Struktur hinzu."
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Add a testimonial to start editing the list."
+msgstr "Fügen Sie ein Testimonial hinzu, um mit der Bearbeitung der Liste zu beginnen."
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Add atom"
+msgstr "Atom hinzufügen"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Add card"
+msgstr "Karte hinzufügen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Add column"
+msgstr "Spalte hinzufügen"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Add custom HTML, CSS, or JavaScript when needed"
+msgstr "Bei Bedarf eigenes HTML, CSS oder JavaScript hinzufügen"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Add field"
+msgstr "Feld hinzufügen"
+
+#: src/features/page-editor/components/section/gallery-content-editor.tsx
+msgid "Add image"
+msgstr "Bild hinzufügen"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Add option"
+msgstr "Option hinzufügen"
+
+#: src/features/projects/components/project-switcher.tsx
+msgid "Add project"
+msgstr "Projekt hinzufügen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Add row"
+msgstr "Zeile hinzufügen"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Add section"
+msgstr "Abschnitt hinzufügen"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Add Section"
+msgstr "Abschnitt hinzufügen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Add service copy"
+msgstr "Leistungstext hinzufügen"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Add testimonial"
+msgstr "Testimonial hinzufügen"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Add workspace"
+msgstr "Workspace hinzufügen"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Add your content"
+msgstr "Fügen Sie Ihren Inhalt hinzu"
+
+#: src/features/page-editor/components/sections-panel.tsx
+msgid "Add your first section to get started"
+msgstr "Fügen Sie Ihren ersten Abschnitt hinzu, um zu beginnen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Add YouTube video"
+msgstr "YouTube-Video hinzufügen"
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Adding..."
+msgstr "Wird hinzugefügt..."
+
+#: src/features/settings/components/tabs/contact-tab.tsx
+msgid "Address"
+msgstr "Adresse"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Adjust constrained Hero design settings without changing the section structure."
+msgstr "Passen Sie die eingeschränkten Hero-Designeinstellungen an, ohne die Abschnittsstruktur zu ändern."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Affordable, easy to use, and actually looks professional. What more could a small business owner ask for?"
+msgstr "Erschwinglich, einfach zu bedienen und sieht wirklich professionell aus. Was kann sich ein Kleinunternehmer mehr wünschen?"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "AI generates the perfect keywords based on your business type and location. No guesswork needed."
+msgstr "Die KI generiert die perfekten Keywords basierend auf Ihrer Branche und Ihrem Standort. Kein Rätselraten nötig."
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "AI models have a training cutoff. Updates made today may take 2-4 weeks to reflect in search results."
+msgstr "KI-Modelle haben einen Trainings-Stichtag. Heute vorgenommene Aktualisierungen können 2–4 Wochen benötigen, bis sie in den Suchergebnissen erscheinen."
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "AI Platforms"
+msgstr "KI-Plattformen"
+
+#: src/features/landing/components/features-dropdown.tsx
+#: src/features/landing/components/sections/hero-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "AI SEO"
+msgstr "KI-SEO"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "AI SEO score"
+msgstr "KI-SEO-Wert"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "AI-Powered SEO"
+msgstr "KI-gestütztes SEO"
+
+#: src/features/page-editor/components/atom/atom-editors/text-atom-editor.tsx
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Align"
+msgstr "Ausrichtung"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "All changes are saved"
+msgstr "Alle Änderungen wurden gespeichert"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "All Files"
+msgstr "Alle Dateien"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "All-in-one platform for small businesses to create, manage, and grow their online presence. Built-in analytics, branding, AI-powered SEO, and visual editing — no technical expertise required."
+msgstr "All-in-One-Plattform für kleine Unternehmen, um ihre Online-Präsenz zu erstellen, zu verwalten und auszubauen. Integrierte Analytics, Branding, KI-gestütztes SEO und visuelle Bearbeitung – kein technisches Know-how erforderlich."
+
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Already have an account? Sign In"
+msgstr "Bereits ein Konto? Anmelden"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Alt text"
+msgstr "Alt-Text"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Amanda Foster"
+msgstr "Amanda Foster"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/landing/components/sections/hero-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/routes/_authenticated/project.$projectId/analytics.tsx
+msgid "Analytics"
+msgstr "Analytics"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Any orientation"
+msgstr "Beliebige Ausrichtung"
+
+#: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/icon-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/logo-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/text-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Applied across every page"
+msgstr "Auf jeder Seite angewendet"
+
+#: src/features/blog/components/rich-text-editor/toolbar.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/section/section-design-editor.tsx
+msgid "Apply"
+msgstr "Anwenden"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Archived"
+msgstr "Archiviert"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Are you absolutely sure?"
+msgstr "Sind Sie absolut sicher?"
+
+#. placeholder {0}: item.originalFilename
+#. placeholder {0}: page.name
+#: src/routes/_authenticated/project.$projectId/media.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Are you sure you want to delete \"{0}\"? This action cannot be undone."
+msgstr "Möchten Sie \"{0}\" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+
+#. placeholder {0}: post.title
+#: src/features/blog/components/blog-overview.tsx
+msgid "Are you sure you want to delete <0>{0}</0>? This action cannot be undone."
+msgstr "Möchten Sie <0>{0}</0> wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "As a plumber, I don't have time to learn complicated software. Seya let me create a professional site in 2 hours. Highly recommend for any tradesperson!"
+msgstr "Als Klempner habe ich keine Zeit, komplizierte Software zu lernen. Mit Seya konnte ich in 2 Stunden eine professionelle Website erstellen. Sehr zu empfehlen für alle Handwerker!"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Aspect ratio"
+msgstr "Seitenverhältnis"
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Aspect Ratio"
+msgstr "Seitenverhältnis"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "At {liveSiteHost}"
+msgstr "Unter {liveSiteHost}"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Audience"
+msgstr "Zielgruppe"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Author"
+msgstr "Autor"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Author Size"
+msgstr "Autor-Größe"
+
+#: src/features/media/components/image-field.tsx
+msgid "auto"
+msgstr "auto"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Auto"
+msgstr "Auto"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Auto calc values"
+msgstr "Auto-berechnete Werte"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Auto Meta Tags"
+msgstr "Auto-Meta-Tags"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "auto repair austin"
+msgstr "Autoreparatur Austin"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Auto Shop"
+msgstr "Autowerkstatt"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Auto Shops"
+msgstr "Autowerkstätten"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Automatically generate optimized titles and descriptions for every page. Sitemaps included."
+msgstr "Automatisch optimierte Titel und Beschreibungen für jede Seite generieren. Sitemaps inklusive."
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Autoplay"
+msgstr "Automatische Wiedergabe"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Avatar Aspect"
+msgstr "Avatar-Seitenverhältnis"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Avatar Corners"
+msgstr "Avatar-Ecken"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Avatar Fit"
+msgstr "Avatar-Anpassung"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Avg. Session"
+msgstr "Ø Sitzung"
+
+#: src/components/flow-dialog.tsx
+#: src/features/blog/components/blog-post-editor.tsx
+#: src/features/onboarding/components/onboarding-flow.tsx
+#: src/features/page-editor/components/page-editor-route.tsx
+#: src/features/page-editor/components/page-editor-sidebar.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Back"
+msgstr "Zurück"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Back to cards"
+msgstr "Zurück zu den Karten"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Back to Forms"
+msgstr "Zurück zu den Formularen"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Back to testimonials"
+msgstr "Zurück zu den Testimonials"
+
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Background"
+msgstr "Hintergrund"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Background image"
+msgstr "Hintergrundbild"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Bakery, salon, repair shop..."
+msgstr "Bäckerei, Salon, Werkstatt..."
+
+#: src/features/page-editor/components/atom/atom-editors/text-atom-editor.tsx
+msgid "Balance wrapping"
+msgstr "Ausgewogener Umbruch"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Banner 4:1"
+msgstr "Banner 4:1"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Basic Analytics"
+msgstr "Basis-Analytics"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Basic details about your project."
+msgstr "Grundlegende Details zu Ihrem Projekt."
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Beta"
+msgstr "Beta"
+
+#: src/features/settings/components/project-settings.tsx
+msgid "Billing"
+msgstr "Abrechnung"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Billing & Plans"
+msgstr "Abrechnung & Pläne"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Blocks"
+msgstr "Blöcke"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/blog/components/blog-overview.tsx
+#: src/features/landing/components/features-dropdown.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Blog"
+msgstr "Blog"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Blog Overview"
+msgstr "Blog-Übersicht"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Blog post created"
+msgstr "Blogbeitrag erstellt"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Blog post deleted"
+msgstr "Blogbeitrag gelöscht"
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "Blog post published"
+msgstr "Blogbeitrag veröffentlicht"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Blue"
+msgstr "Blau"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Bob Johnson"
+msgstr "Bob Johnson"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Bob's Auto"
+msgstr "Bob's Auto"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Bob's Auto Repair"
+msgstr "Bob's Auto Repair"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Bob's Auto Repair | Austin"
+msgstr "Bob's Auto Repair | Austin"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Bob's Auto Repair in Austin"
+msgstr "Bob's Auto Repair in Austin"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/branding-panel.tsx
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Body"
+msgstr "Fließtext"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Body Size"
+msgstr "Fließtext-Größe"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Book now"
+msgstr "Jetzt buchen"
+
+#: src/features/media/components/image-field.tsx
+msgid "Border"
+msgstr "Rahmen"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Bottom spacing"
+msgstr "Abstand unten"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Bounce"
+msgstr "Absprung"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Bounce rate"
+msgstr "Absprungrate"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Brake repair"
+msgstr "Bremsenreparatur"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Brake repair, oil changes, and diagnostics..."
+msgstr "Bremsenreparatur, Ölwechsel und Diagnose..."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "brake service"
+msgstr "Bremsenservice"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Brand kit"
+msgstr "Brand-Kit"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/landing/components/features-dropdown.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/atom/atom-editors/logo-atom-editor.tsx
+#: src/features/page-editor/components/page-editor-route.tsx
+#: src/features/page-editor/components/page-editor-sidebar.tsx
+#: src/routes/_authenticated/project.$projectId/branding.tsx
+msgid "Branding"
+msgstr "Branding"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Build a homepage for a family-owned dental clinic in Berlin. Emphasize same-week appointments, gentle care, Invisalign, and strong patient reviews. Tone should feel calm, modern, and trustworthy."
+msgstr "Erstellen Sie eine Homepage für eine familiengeführte Zahnklinik in Berlin. Betonen Sie Termine in derselben Woche, sanfte Behandlung, Invisalign und starke Patientenbewertungen. Der Ton soll ruhig, modern und vertrauensvoll wirken."
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Build faster with our Pro Skills and MCPs. Give taste to your agents and build beautiful interfaces by default."
+msgstr "Bauen Sie schneller mit unseren Pro-Skills und MCPs. Verleihen Sie Ihren Agents Geschmack und erstellen Sie standardmäßig schöne Oberflächen."
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Build pages with our intuitive drag-and-drop editor"
+msgstr "Erstellen Sie Seiten mit unserem intuitiven Drag-and-Drop-Editor"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Build your website in 3 simple steps"
+msgstr "Erstellen Sie Ihre Website in 3 einfachen Schritten"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Built for busy owners.<0/><1>Every site detail, handled.</1>"
+msgstr "Für vielbeschäftigte Inhaber gemacht.<0/><1>Jedes Website-Detail erledigt.</1>"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Built-in meta tags, sitemaps & search visibility"
+msgstr "Eingebaute Meta-Tags, Sitemaps & Such-Sichtbarkeit"
+
+#: src/features/blog/components/rich-text-editor/toolbar.tsx
+msgid "Bulleted list"
+msgstr "Aufzählungsliste"
+
+#: src/features/settings/components/project-settings.tsx
+msgid "Business"
+msgstr "Unternehmen"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Business Brief"
+msgstr "Unternehmens-Briefing"
+
+#: src/features/auth/components/login-form.tsx
+msgid "By clicking continue, you agree to our <0>Terms of Service</0> and <1>Privacy Policy</1>."
+msgstr "Mit dem Klick auf „Weiter\" stimmen Sie unseren <0>Nutzungsbedingungen</0> und der <1>Datenschutzerklärung</1> zu."
+
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Call to Action"
+msgstr "Call-to-Action"
+
+#: src/components/flow-dialog.tsx
+#: src/features/blog/components/blog-overview.tsx
+#: src/features/page-editor/components/publish-button.tsx
+#: src/features/page-editor/components/toolbar.tsx
+#: src/features/projects/components/add-project-dialog.tsx
+#: src/features/settings/components/tabs/general-tab.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Caption"
+msgstr "Beschriftung"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Card"
+msgstr "Karte"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Card Style"
+msgstr "Karten-Stil"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Card title"
+msgstr "Kartentitel"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Cards"
+msgstr "Karten"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Category"
+msgstr "Kategorie"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Center"
+msgstr "Zentriert"
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Change"
+msgstr "Ändern"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Change image"
+msgstr "Bild ändern"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Change password"
+msgstr "Passwort ändern"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Change Password"
+msgstr "Passwort ändern"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Changes are stored locally and will be saved shortly"
+msgstr "Änderungen werden lokal gespeichert und in Kürze übernommen"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Changes published"
+msgstr "Änderungen veröffentlicht"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Changing..."
+msgstr "Wird geändert..."
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Check DNS"
+msgstr "DNS prüfen"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Checkbox"
+msgstr "Kontrollkästchen"
+
+#. placeholder {0}: new Date(latestCheck.checkedAt).toLocaleString()
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Checked {0}"
+msgstr "Geprüft {0}"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Choose a card to edit its individual content."
+msgstr "Wählen Sie eine Karte aus, um deren individuellen Inhalt zu bearbeiten."
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Choose a testimonial to edit its individual content."
+msgstr "Wählen Sie ein Testimonial aus, um dessen individuellen Inhalt zu bearbeiten."
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens."
+msgstr "Wählen Sie eine eindeutige Subdomain für Ihre Website. Verwenden Sie nur Kleinbuchstaben, Zahlen und Bindestriche."
+
+#: src/features/media/components/video-quick-select.tsx
+msgid "Choose a video from your media library or upload a new one."
+msgstr "Wählen Sie ein Video aus Ihrer Medienbibliothek oder laden Sie ein neues hoch."
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Choose an image from the media library."
+msgstr "Wählen Sie ein Bild aus der Medienbibliothek."
+
+#: src/features/media/components/image-picker-popover.tsx
+msgid "Choose an image from your media library or upload a new one."
+msgstr "Wählen Sie ein Bild aus Ihrer Medienbibliothek oder laden Sie ein neues hoch."
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Choose image"
+msgstr "Bild auswählen"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Choose the language for the interface. This is stored on this device only."
+msgstr "Wählen Sie die Sprache der Oberfläche. Diese wird nur auf diesem Gerät gespeichert."
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Choose which published posts this section shows. Manage posts from the Blog page."
+msgstr "Wählen Sie, welche veröffentlichten Beiträge dieser Abschnitt anzeigt. Verwalten Sie Beiträge auf der Blog-Seite."
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Choose your template"
+msgstr "Wählen Sie Ihre Vorlage"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "City, region, or online"
+msgstr "Stadt, Region oder online"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Click to retry saving"
+msgstr "Zum erneuten Speichern klicken"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Click to upload or drag and drop"
+msgstr "Zum Hochladen klicken oder per Drag-and-Drop ablegen"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Cloudflare proxy"
+msgstr "Cloudflare-Proxy"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "CNAME target"
+msgstr "CNAME-Ziel"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Collect inquiries and leads from your website."
+msgstr "Sammeln Sie Anfragen und Leads von Ihrer Website."
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Collect leads with customizable forms"
+msgstr "Sammeln Sie Leads mit anpassbaren Formularen"
+
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/icon-atom-editor.tsx
+msgid "Color"
+msgstr "Farbe"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Colors"
+msgstr "Farben"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Column"
+msgstr "Spalte"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Columns"
+msgstr "Spalten"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Coming Soon"
+msgstr "Bald verfügbar"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Complete Brand Control"
+msgstr "Volle Markenkontrolle"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Complete Setup"
+msgstr "Einrichtung abschließen"
+
+#: src/features/page-editor/components/editor-panels.tsx
+msgid "Component"
+msgstr "Komponente"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Configure SEO Settings"
+msgstr "SEO-Einstellungen konfigurieren"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Configure your site's web address."
+msgstr "Konfigurieren Sie die Webadresse Ihrer Website."
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Confirm New Password"
+msgstr "Neues Passwort bestätigen"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Confirm your new password"
+msgstr "Bestätigen Sie Ihr neues Passwort"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Connect Custom Domain"
+msgstr "Eigene Domain verbinden"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Connect Google Business"
+msgstr "Google Business verbinden"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Connect Google Business Profile"
+msgstr "Google Business Profile verbinden"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Connect more directories to boost this score."
+msgstr "Verbinden Sie weitere Verzeichnisse, um diesen Wert zu verbessern."
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Connect Now"
+msgstr "Jetzt verbinden"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Connect one `www` domain such as www.example.com through Cloudflare."
+msgstr "Verbinden Sie eine `www`-Domain wie www.example.com über Cloudflare."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Connect your own domain name"
+msgstr "Eigene Domain verbinden"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Connect your own domain with free SSL"
+msgstr "Eigene Domain mit kostenlosem SSL verbinden"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+#: src/features/settings/components/project-settings.tsx
+#: src/features/settings/components/tabs/contact-tab.tsx
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Contact"
+msgstr "Kontakt"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Contact form connected"
+msgstr "Kontaktformular verbunden"
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "Contact forms"
+msgstr "Kontaktformulare"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Contact Forms"
+msgstr "Kontaktformulare"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Contact support"
+msgstr "Support kontaktieren"
+
+#: src/features/media/components/image-field.tsx
+msgid "Contain"
+msgstr "Einpassen"
+
+#: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Content"
+msgstr "Inhalt"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Content Suggestions"
+msgstr "Inhaltsvorschläge"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Continue"
+msgstr "Weiter"
+
+#: src/features/landing/components/pro-components-bento.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Copy Link"
+msgstr "Link kopieren"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Core Features"
+msgstr "Kernfunktionen"
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Corners"
+msgstr "Ecken"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Countries"
+msgstr "Länder"
+
+#: src/features/media/components/image-field.tsx
+msgid "Cover"
+msgstr "Abdecken"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Create →"
+msgstr "Erstellen →"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Create a contact form to start collecting customer inquiries from your website."
+msgstr "Erstellen Sie ein Kontaktformular, um Kundenanfragen von Ihrer Website zu sammeln."
+
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Create Account"
+msgstr "Konto erstellen"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Create an image with Gemini 3.1 Flash Image and save it to this media library."
+msgstr "Erstellen Sie ein Bild mit Gemini 3.1 Flash Image und speichern Sie es in dieser Medienbibliothek."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Create and manage unlimited business sites"
+msgstr "Unbegrenzt viele Unternehmens-Websites erstellen und verwalten"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Create blog post"
+msgstr "Blogbeitrag erstellen"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Create Contact Form"
+msgstr "Kontaktformular erstellen"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Create default form"
+msgstr "Standardformular erstellen"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Create Issue"
+msgstr "Issue erstellen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Create New Page"
+msgstr "Neue Seite erstellen"
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Create new project"
+msgstr "Neues Projekt erstellen"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Create Page"
+msgstr "Seite erstellen"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Create post"
+msgstr "Beitrag erstellen"
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Create project"
+msgstr "Projekt erstellen"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Create your first blog post to start building your audience and improving your SEO."
+msgstr "Erstellen Sie Ihren ersten Blogbeitrag, um Ihre Zielgruppe aufzubauen und Ihr SEO zu verbessern."
+
+#: src/features/blog/components/blog-overview.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Creating..."
+msgstr "Wird erstellt..."
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "CTA Style"
+msgstr "CTA-Stil"
+
+#: src/features/page-editor/components/section/section-design-editor.tsx
+msgid "Current"
+msgstr "Aktuell"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Current domain"
+msgstr "Aktuelle Domain"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Current Password"
+msgstr "Aktuelles Passwort"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Custom Code"
+msgstr "Eigener Code"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Custom Domain"
+msgstr "Eigene Domain"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Custom domain is active"
+msgstr "Custom Domain ist aktiv"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Custom domain removed"
+msgstr "Benutzerdefinierte Domain entfernt"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Custom domain saved"
+msgstr "Benutzerdefinierte Domain gespeichert"
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "Custom domains"
+msgstr "Benutzerdefinierte Domains"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Custom Domains"
+msgstr "Benutzerdefinierte Domains"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Custom www domain"
+msgstr "Benutzerdefinierte www-Domain"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Customer CRM"
+msgstr "Kunden-CRM"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Customer name"
+msgstr "Kundenname"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Customer quote"
+msgstr "Kundenzitat"
+
+#: src/routes/_authenticated/project.$projectId/branding.tsx
+msgid "Customize your brand's colors, typography, and button styles."
+msgstr "Passen Sie die Farben, Typografie und Schaltflächenstile Ihrer Marke an."
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Customize your branding"
+msgstr "Ihr Branding anpassen"
+
+#: src/features/analytics/components/realtime-visitors-card.tsx
+msgid "Daily activity by hour for {rangeLabel}"
+msgstr "Tägliche Aktivität nach Stunde für {rangeLabel}"
+
+#: src/features/landing/components/pro-components-bento.tsx
+#: src/features/landing/components/sections/landing-header.tsx
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: src/features/media/components/image-field.tsx
+msgid "Dashed"
+msgstr "Gestrichelt"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "David Lee"
+msgstr "David Lee"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "David Miller"
+msgstr "David Miller"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Dec 14"
+msgstr "14. Dez."
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Deep customization"
+msgstr "Tiefe Anpassung"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Default contact form created"
+msgstr "Standard-Kontaktformular erstellt"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "DeFi"
+msgstr "DeFi"
+
+#: src/features/blog/components/blog-overview.tsx
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Delete"
+msgstr "Löschen"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Delete blog post"
+msgstr "Blogbeitrag löschen"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Delete File"
+msgstr "Datei löschen"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Delete Page"
+msgstr "Seite löschen"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Delete Project"
+msgstr "Projekt löschen"
+
+#: src/features/blog/components/blog-overview.tsx
+#: src/features/settings/components/tabs/general-tab.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Deleting..."
+msgstr "Wird gelöscht..."
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Describe the business, offer, audience, and tone. This replaces the current page layout with AI-generated sections."
+msgstr "Beschreiben Sie das Unternehmen, das Angebot, die Zielgruppe und den Tonfall. Dies ersetzt das aktuelle Seitenlayout durch KI-generierte Abschnitte."
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Describe the image"
+msgstr "Bild beschreiben"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Describe the offer or feature"
+msgstr "Beschreiben Sie das Angebot oder die Funktion"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Description"
+msgstr "Beschreibung"
+
+#: src/features/page-editor/components/section/section-design-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Design"
+msgstr "Design"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Design to Code"
+msgstr "Design zu Code"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Desktop"
+msgstr "Desktop"
+
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+msgid "Destination"
+msgstr "Ziel"
+
+#: src/features/media/components/image-field.tsx
+msgid "Dimensions"
+msgstr "Abmessungen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Direct"
+msgstr "Direkt"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Directories"
+msgstr "Verzeichnisse"
+
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Discard changes"
+msgstr "Änderungen verwerfen"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Discard draft changes"
+msgstr "Entwurfsänderungen verwerfen"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Discard draft changes?"
+msgstr "Entwurfsänderungen verwerfen?"
+
+#. placeholder {0}: error.message
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Discard failed: {0}"
+msgstr "Verwerfen fehlgeschlagen: {0}"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Discoverability"
+msgstr "Auffindbarkeit"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Discoverability Score"
+msgstr "Auffindbarkeits-Score"
+
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Display"
+msgstr "Anzeige"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "DNS check complete"
+msgstr "DNS-Überprüfung abgeschlossen"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Documents"
+msgstr "Dokumente"
+
+#: src/features/settings/components/project-settings.tsx
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Domain"
+msgstr "Domain"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Don't have an account? <0>Sign up</0>"
+msgstr "Noch kein Konto? <0>Registrieren</0>"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+#: src/features/page-editor/components/contextual-site-canvas.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Done"
+msgstr "Fertig"
+
+#: src/features/media/components/image-field.tsx
+msgid "Dotted"
+msgstr "Gepunktet"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Download"
+msgstr "Herunterladen"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Downtown Salon"
+msgstr "Downtown Salon"
+
+#: src/features/blog/components/blog-post-editor.tsx
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Draft"
+msgstr "Entwurf"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Draft changes discarded"
+msgstr "Entwurfsänderungen verworfen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Draft mode — only you can see it."
+msgstr "Entwurfsmodus — nur Sie können es sehen."
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Draft posts cannot be picked; they never appear on the live site."
+msgstr "Entwurfsbeiträge können nicht ausgewählt werden; sie erscheinen nie auf der Live-Website."
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "Draft saved"
+msgstr "Entwurf gespeichert"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Drag and drop files here or click to browse."
+msgstr "Dateien hierher ziehen und ablegen oder klicken, um zu durchsuchen."
+
+#: src/features/blog/components/rich-text-editor/draggable-blocks.tsx
+msgid "Drag block"
+msgstr "Block ziehen"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Drag-and-drop editor that makes building pages as easy as creating a presentation. Pre-built templates for common business needs."
+msgstr "Drag-and-Drop-Editor, der das Erstellen von Seiten so einfach macht wie das Erstellen einer Präsentation. Vorgefertigte Vorlagen für gängige Unternehmensbedürfnisse."
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Drop in your text, images, and business info. Our visual editor makes it as easy as editing a document."
+msgstr "Fügen Sie Ihre Texte, Bilder und Unternehmensinformationen ein. Unser visueller Editor macht es so einfach wie das Bearbeiten eines Dokuments."
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "E-commerce"
+msgstr "E-Commerce"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "e.g. Acme Innovations 🏷️"
+msgstr "z. B. Acme Innovations 🏷️"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "e.g. Design Agency 🎨"
+msgstr "z. B. Design-Agentur 🎨"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "e.g. Legal Notice"
+msgstr "z. B. Impressum"
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "e.g. My New Business"
+msgstr "z. B. Mein neues Unternehmen"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "e.g. New York, USA 🗽"
+msgstr "z. B. New York, USA 🗽"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "e.g. Spring Menu Updates"
+msgstr "z. B. Frühjahrs-Menü-Updates"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "e.g. spring-menu-updates"
+msgstr "z. B. fruehjahrs-menue-updates"
+
+#: src/features/blog/components/blog-overview.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-renderer.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#. placeholder {0}: sharedScopeLabels[scope]
+#: src/features/page-editor/components/contextual-site-canvas.tsx
+msgid "Edit {0}"
+msgstr "{0} bearbeiten"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Edit Design"
+msgstr "Design bearbeiten"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Edit options"
+msgstr "Optionen bearbeiten"
+
+#: src/features/page-editor/components/contextual-site-canvas.tsx
+msgid "Edit shared {scope}"
+msgstr "Geteiltes {scope} bearbeiten"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Edit this card's values. Structure and styling remain synced."
+msgstr "Bearbeiten Sie die Werte dieser Karte. Struktur und Stil bleiben synchronisiert."
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Edit this testimonial's values. Structure and styling remain synced."
+msgstr "Bearbeiten Sie die Werte dieses Testimonials. Struktur und Stil bleiben synchronisiert."
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Edit Website"
+msgstr "Website bearbeiten"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Edit YouTube video"
+msgstr "YouTube-Video bearbeiten"
+
+#. placeholder {0}: sharedScopeLabels[activeScope]
+#: src/features/page-editor/components/contextual-site-canvas.tsx
+msgid "Editing {0}"
+msgstr "{0} wird bearbeitet"
+
+#: src/features/auth/components/login-form.tsx
+#: src/features/auth/components/sign-up-form.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Email"
+msgstr "E-Mail"
+
+#: src/features/settings/components/tabs/contact-tab.tsx
+msgid "Email Address"
+msgstr "E-Mail-Adresse"
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Enter a name for your new project. You can add more details later."
+msgstr "Geben Sie einen Namen für Ihr neues Projekt ein. Sie können später weitere Details hinzufügen."
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Enter your current password"
+msgstr "Geben Sie Ihr aktuelles Passwort ein"
+
+#: src/features/landing/components/sections/landing-header.tsx
+msgid "Enterprise"
+msgstr "Enterprise"
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "Error loading blog post."
+msgstr "Fehler beim Laden des Blogbeitrags."
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Error loading blog posts."
+msgstr "Fehler beim Laden der Blogbeiträge."
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Error loading forms."
+msgstr "Fehler beim Laden der Formulare."
+
+#. placeholder {0}: error.message
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Error loading media: {0}"
+msgstr "Fehler beim Laden der Medien: {0}"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Error loading pages"
+msgstr "Fehler beim Laden der Seiten"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Error loading project"
+msgstr "Fehler beim Laden des Projekts"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Even more power<0/>for your business<1/><2>coming soon.</2>"
+msgstr "Noch mehr Leistung<0/>für Ihr Unternehmen<1/><2>bald verfügbar.</2>"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Everything you need to build your business."
+msgstr "Alles, was Sie zum Aufbau Ihres Unternehmens benötigen."
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Everything you need to succeed online"
+msgstr "Alles, was Sie für den online Erfolg benötigen"
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "Excerpt"
+msgstr "Auszug"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Exclusive files and a plugin to keep your Figma designs in perfect sync with code."
+msgstr "Exklusive Dateien und ein Plugin, um Ihre Figma-Designs perfekt mit dem Code synchron zu halten."
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Experience score {normalizedScore}. {label}. {description}"
+msgstr "Erfahrungs-Score {normalizedScore}. {label}. {description}"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Explore how your product is performing."
+msgstr "Erkunden Sie, wie Ihr Produkt performt."
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Export"
+msgstr "Exportieren"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Eyebrow"
+msgstr "Eyebrow"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Eyebrow Size"
+msgstr "Eyebrow-Größe"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Failed to change password"
+msgstr "Passwort konnte nicht geändert werden"
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Failed to create project"
+msgstr "Projekt konnte nicht erstellt werden"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Failed to get download link"
+msgstr "Download-Link konnte nicht abgerufen werden"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Failed to get link"
+msgstr "Link konnte nicht abgerufen werden"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Failed to save form"
+msgstr "Formular konnte nicht gespeichert werden"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Failed to update profile"
+msgstr "Profil konnte nicht aktualisiert werden"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Fast Hosting"
+msgstr "Schnelles Hosting"
+
+#: src/features/landing/components/features-dropdown.tsx
+#: src/features/page-editor/components/sections-panel.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Features"
+msgstr "Funktionen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Field"
+msgstr "Feld"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Field actions"
+msgstr "Feldaktionen"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Field label"
+msgstr "Feldbeschriftung"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Fields"
+msgstr "Felder"
+
+#. placeholder {0}: draft.schema.fields.length
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Fields ({0})"
+msgstr "Felder ({0})"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "File deleted"
+msgstr "Datei gelöscht"
+
+#: src/features/media/components/image-field.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Fill"
+msgstr "Füllen"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Finally, a website builder that doesn't require a computer science degree. My auto shop looks professional now."
+msgstr "Endlich ein Website-Baukasten, der keinen Informatikabschluss erfordert. Meine Autowerkstatt sieht jetzt professionell aus."
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Finally, what is the name of your business? ✨"
+msgstr "Zum Schluss: Wie heißt Ihr Unternehmen? ✨"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Find Media"
+msgstr "Medien suchen"
+
+#: src/components/flow-dialog.tsx
+msgid "Finish"
+msgstr "Abschließen"
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Fit"
+msgstr "Anpassen"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Focal point"
+msgstr "Brennpunkt"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Focus"
+msgstr "Fokus"
+
+#: src/features/page-editor/components/sections-panel.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Footer"
+msgstr "Fußzeile"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Forgot your password?"
+msgstr "Passwort vergessen?"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Form"
+msgstr "Formular"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Form Builder"
+msgstr "Formular-Builder"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Form name"
+msgstr "Formularname"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Form not found"
+msgstr "Formular nicht gefunden"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Form not found."
+msgstr "Formular nicht gefunden."
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Form submissions coming soon. Share your site to get started!"
+msgstr "Formularübermittlungen folgen bald. Teilen Sie Ihre Website, um loszulegen!"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/forms/components/forms-management.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Forms"
+msgstr "Formulare"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Free Plan"
+msgstr "Kostenloser Plan"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "Free SSL"
+msgstr "Kostenloses SSL"
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "Free SSL included"
+msgstr "Kostenloses SSL inklusive"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "from 2,000+ businesses"
+msgstr "von über 2.000 Unternehmen"
+
+#: src/components/metric-card.tsx
+msgid "from last month"
+msgstr "im Vergleich zum letzten Monat"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Full height"
+msgstr "Volle Höhe"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Full-page templates for email, finance, and AI chat. Start from real structure, not a blank file."
+msgstr "Ganzseitige Vorlagen für E-Mail, Finanzen und KI-Chat. Starten Sie mit einer echten Struktur, nicht mit einer leeren Datei."
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+msgid "full, auto, or 420px"
+msgstr "voll, auto oder 420px"
+
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Gallery"
+msgstr "Galerie"
+
+#: src/features/settings/components/project-settings.tsx
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "General"
+msgstr "Allgemein"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "General inquiry"
+msgstr "Allgemeine Anfrage"
+
+#: src/features/page-editor/components/toolbar.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Generate"
+msgstr "Generieren"
+
+#: src/features/projects/components/slug-input.tsx
+msgid "Generate from project name"
+msgstr "Aus Projektnamen generieren"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Generate Image"
+msgstr "Bild generieren"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Generate Page"
+msgstr "Seite generieren"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Generate this page with AI"
+msgstr "Diese Seite mit KI generieren"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Generate your first site"
+msgstr "Ihre erste Website generieren"
+
+#: src/features/page-editor/components/toolbar.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Generating"
+msgstr "Wird generiert"
+
+#. placeholder {0}: error.message
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Generation failed: {0}"
+msgstr "Generierung fehlgeschlagen: {0}"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Get early access"
+msgstr "Frühen Zugang erhalten"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Get found by customers with<0/><1>AI-powered discoverability</1>"
+msgstr "Werden Sie von Kunden gefunden mit<0/><1>KI-gestützter Auffindbarkeit</1>"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Get high-priority support and exclusive badge in our community."
+msgstr "Erhalten Sie bevorzugten Support und ein exklusives Abzeichen in unserer Community."
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Get notified when visitors contact you"
+msgstr "Werden Sie benachrichtigt, wenn Besucher Sie kontaktieren"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Get smart recommendations to improve your content and rank higher in search results."
+msgstr "Erhalten Sie intelligente Empfehlungen, um Ihre Inhalte zu verbessern und in den Suchergebnissen höher zu ranken."
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+msgid "Get started"
+msgstr "Loslegen"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+msgid "Get started for free"
+msgstr "Kostenlos loslegen"
+
+#: src/features/landing/components/sections/landing-header.tsx
+msgid "Get started free"
+msgstr "Kostenlos loslegen"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Get your first review"
+msgstr "Erste Bewertung erhalten"
+
+#: src/components/not-found.tsx
+msgid "Go back home"
+msgstr "Zurück zur Startseite"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Goals"
+msgstr "Ziele"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Good afternoon, Fred"
+msgstr "Guten Nachmittag, Fred"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Great support team! Had a question about custom domains and they responded in minutes. The whole experience has been fantastic."
+msgstr "Tolles Support-Team! Ich hatte eine Frage zu benutzerdefinierten Domains und sie haben in Minuten geantwortet. Die gesamte Erfahrung war fantastisch."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Green"
+msgstr "Grün"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Grid Gap"
+msgstr "Rasterabstand"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Grow your business with an upgraded plan"
+msgstr "Wachsen Sie Ihr Unternehmen mit einem erweiterten Plan"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Growing"
+msgstr "Wachsend"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Hand-picked posts"
+msgstr "Handverlesene Beiträge"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Header"
+msgstr "Kopfzeile"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Heading"
+msgstr "Überschrift"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Heading size"
+msgstr "Überschriftsgröße"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Healthcare"
+msgstr "Gesundheitswesen"
+
+#: src/routes/_authenticated/project.$projectId/website.tsx
+msgid "Hello \"/_authenticated/project/$projectId/website\"!"
+msgstr "Hello \"/_authenticated/project/$projectId/website\"!"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Help Docs"
+msgstr "Hilfe-Dokumentation"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Help text"
+msgstr "Hilfetext"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/sections-panel.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Hero"
+msgstr "Hero"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Hero 21:9"
+msgstr "Hero 21:9"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Hero design"
+msgstr "Hero-Design"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Hit publish and your site is live! Track visitors, improve SEO, and watch your business grow online."
+msgstr "Klicken Sie auf Veröffentlichen und Ihre Website ist live! Verfolgen Sie Besucher, verbessern Sie SEO und sehen Sie zu, wie Ihr Unternehmen online wächst."
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Holdings"
+msgstr "Holdings"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Home"
+msgstr "Startseite"
+
+#: src/features/settings/components/tabs/contact-tab.tsx
+msgid "How customers can reach you."
+msgstr "Wie Kunden Sie erreichen können."
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "How it works"
+msgstr "So funktioniert es"
+
+#: src/features/analytics/components/device-panel.tsx
+msgid "How visitors are reaching your site."
+msgstr "Wie Besucher Ihre Website erreichen."
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "I built my bakery's website in one afternoon. Now I'm getting new customers every week from Google!"
+msgstr "Ich habe die Website meiner Bäckerei an einem Nachmittag erstellt. Jetzt bekomme ich jede Woche neue Kunden über Google!"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "I love that I can manage my restaurant's website and my catering business site from one dashboard. Game changer for multi-business owners."
+msgstr "Ich liebe es, dass ich die Website meines Restaurants und die meines Catering-Unternehmens über ein Dashboard verwalten kann. Ein Gamechanger für Mehrunternehmen-Inhaber."
+
+#: src/features/page-editor/components/atom/atom-editors/icon-atom-editor.tsx
+msgid "Icon"
+msgstr "Symbol"
+
+#: src/features/page-editor/components/prop-editor/icon-search-input.tsx
+msgid "Icon search is unavailable right now."
+msgstr "Symbolsuche ist derzeit nicht verfügbar."
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/media/components/image-field.tsx
+msgid "Image"
+msgstr "Bild"
+
+#. placeholder {0}: index + 1
+#: src/features/page-editor/components/section/gallery-content-editor.tsx
+msgid "Image {0}"
+msgstr "Bild {0}"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Image added to media library"
+msgstr "Bild zur Mediathek hinzugefügt"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Image alt text"
+msgstr "Bild-Alt-Text"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Image Aspect"
+msgstr "Bildseitenverhältnis"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Image caption"
+msgstr "Bildunterschrift"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Image Corners"
+msgstr "Bildecken"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Image details"
+msgstr "Bilddetails"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Image Fit"
+msgstr "Bildanpassung"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Image generated"
+msgstr "Bild generiert"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Image size"
+msgstr "Bildgröße"
+
+#: src/features/page-editor/components/section/gallery-content-editor.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Images"
+msgstr "Bilder"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Images, videos, or PDFs (max. 100MB)"
+msgstr "Bilder, Videos oder PDFs (max. 100MB)"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Ink"
+msgstr "Tinte"
+
+#: src/features/blog/components/rich-text-editor/toolbar.tsx
+msgid "Inline code"
+msgstr "Inline-Code"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Inspection"
+msgstr "Inspektion"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Intuitive visual editor. No coding. No design skills needed."
+msgstr "Intuitiver visueller Editor. Kein Programmieren. Keine Designkenntnisse erforderlich."
+
+#: src/features/page-editor/components/atom/atom-renderer.tsx
+msgid "Invalid component: {nodeId}"
+msgstr "Ungültige Komponente: {nodeId}"
+
+#: src/features/auth/components/login-form.tsx
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Invalid email address"
+msgstr "Ungültige E-Mail-Adresse"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Invalid node: {nodeId}"
+msgstr "Ungültiger Knoten: {nodeId}"
+
+#: src/components/sidebar/app-sidebar.tsx
+msgid "invalid session"
+msgstr "ungültige Sitzung"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Invite team members to collaborate"
+msgstr "Teammitglieder zur Zusammenarbeit einladen"
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Inviting members is a Pro feature"
+msgstr "Das Einladen von Mitgliedern ist eine Pro-Funktion"
+
+#: src/features/analytics/components/realtime-visitors-card.tsx
+msgid "is busiest"
+msgstr "am stärksten"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "James Wilson"
+msgstr "James Wilson"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Jennifer Wright"
+msgstr "Jennifer Wright"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+msgid "Join thousands of small business owners who've built their professional website with Seya."
+msgstr "Schließen Sie sich tausenden Kleinunternehmern an, die ihre professionelle Website mit Seya erstellt haben."
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Kanban Board"
+msgstr "Kanban-Board"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Keep your visual identity consistent across every page. Set your colors, fonts, and logo once—apply everywhere automatically."
+msgstr "Halten Sie Ihre visuelle Identität auf jeder Seite konsistent. Legen Sie Farben, Schriftarten und Logo einmal fest — überall automatisch angewendet."
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Keyword Strategy"
+msgstr "Keyword-Strategie"
+
+#: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+msgid "Label"
+msgstr "Beschriftung"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Landscape"
+msgstr "Querformat"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Landscape 3:2"
+msgstr "Querformat 3:2"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Landscape 4:3"
+msgstr "Querformat 4:3"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Landscape 5:4"
+msgstr "Querformat 5:4"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Language"
+msgstr "Sprache"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Language preference updated"
+msgstr "Spracheinstellung aktualisiert"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Last 30 days"
+msgstr "Letzte 30 Tage"
+
+#. placeholder {0}: new Date(customDomain.lastCheckedAt).toLocaleString()
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Last checked {0}"
+msgstr "Zuletzt geprüft {0}"
+
+#. placeholder {0}: formatRelativeTime(publishedAt)
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Last published {0}"
+msgstr "Zuletzt veröffentlicht {0}"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Last Updated"
+msgstr "Zuletzt aktualisiert"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Latest creations"
+msgstr "Neueste Kreationen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Latest interactions from your site visitors."
+msgstr "Neueste Interaktionen Ihrer Website-Besucher."
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Latest posts"
+msgstr "Neueste Beiträge"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Launch checklist"
+msgstr "Veröffentlichungs-Checkliste"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Law Firms"
+msgstr "Kanzleien"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Lawyer"
+msgstr "Anwalt"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Layout"
+msgstr "Layout"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Leads"
+msgstr "Leads"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+msgid "Learn more"
+msgstr "Mehr erfahren"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Learn more with our comprehensive guides"
+msgstr "Erfahren Sie mehr mit unseren umfassenden Leitfäden"
+
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+msgid "Length"
+msgstr "Länge"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Let customers book appointments online."
+msgstr "Lassen Sie Kunden online Termine buchen."
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "Lightning fast"
+msgstr "Blitzschnell"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Lightning-fast hosting included for free"
+msgstr "Blitzschnelles Hosting kostenlos inklusive"
+
+#: src/features/blog/components/rich-text-editor/toolbar.tsx
+msgid "Link"
+msgstr "Link"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Link copied to clipboard"
+msgstr "Link in die Zwischenablage kopiert"
+
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/components/prop-editor/link-type-switcher-input.tsx
+msgid "Link Type"
+msgstr "Link-Typ"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Lisa Park"
+msgstr "Lisa Park"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "List on 2+ directories"
+msgstr "In 2+ Verzeichnissen eintragen"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "List View"
+msgstr "Listenansicht"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Live"
+msgstr "Live"
+
+#: src/components/metric-card.tsx
+msgid "Live user count"
+msgstr "Aktuelle Nutzeranzahl"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Live!"
+msgstr "Live!"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Loading analytics..."
+msgstr "Analytics werden geladen..."
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "Loading blog post..."
+msgstr "Blogbeitrag wird geladen..."
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Loading blog posts..."
+msgstr "Blogbeiträge werden geladen..."
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Loading domain status..."
+msgstr "Domain-Status wird geladen..."
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Loading form..."
+msgstr "Formular wird geladen..."
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Loading forms..."
+msgstr "Formulare werden geladen..."
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Loading media..."
+msgstr "Medien werden geladen..."
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Loading members..."
+msgstr "Mitglieder werden geladen..."
+
+#: src/features/page-editor/components/page-editor-route.tsx
+#: src/features/page-editor/components/server-page-preview.tsx
+msgid "Loading page..."
+msgstr "Seite wird geladen..."
+
+#: src/features/page-editor/components/prop-editor/page-select-input.tsx
+msgid "Loading pages..."
+msgstr "Seiten werden geladen..."
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Loading posts..."
+msgstr "Beiträge werden geladen..."
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Loading submissions..."
+msgstr "Übermittlungen werden geladen..."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+#: src/features/settings/components/project-settings.tsx
+#: src/features/settings/components/tabs/profile-tab.tsx
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+#: src/routes/_authenticated/project.$projectId/index.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Loading..."
+msgstr "Wird geladen..."
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Local service, nonprofit, creator"
+msgstr "Lokaler Service, gemeinnützige Organisation, Creator"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Location"
+msgstr "Standort"
+
+#: src/features/analytics/components/analytics-screen.tsx
+#: src/features/analytics/components/traffic-breakdown.tsx
+msgid "Locations"
+msgstr "Standorte"
+
+#: src/components/sidebar/user-menu.tsx
+msgid "Log out"
+msgstr "Abmelden"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Login"
+msgstr "Anmelden"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Login with Apple"
+msgstr "Mit Apple anmelden"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Login with Google"
+msgstr "Mit Google anmelden"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Login with your Apple or Google account"
+msgstr "Mit Ihrem Apple- oder Google-Konto anmelden"
+
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Logos"
+msgstr "Logos"
+
+#: src/features/settings/components/project-settings.tsx
+msgid "Logout"
+msgstr "Abmelden"
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Loop"
+msgstr "Wiederholung"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Loved by small businesses everywhere"
+msgstr "Geliebt von kleinen Unternehmen überall"
+
+#: src/features/auth/components/login-form.tsx
+msgid "m@example.com"
+msgstr "m@example.com"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Main"
+msgstr "Haupt"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Main St. Bakery"
+msgstr "Main St. Bakery"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Main Street Bakery"
+msgstr "Main Street Bakery"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Manage Billing"
+msgstr "Abrechnung verwalten"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Manage contacts and send newsletters to stay connected with your customers."
+msgstr "Verwalten Sie Kontakte und senden Sie Newsletter, um mit Ihren Kunden in Kontakt zu bleiben."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Manage every business site"
+msgstr "Jede Unternehmens-Website verwalten"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Manage multiple business websites from a single dashboard. Each site gets its own settings, pages, and analytics."
+msgstr "Verwalten Sie mehrere Unternehmens-Websites über ein einziges Dashboard. Jede Website hat ihre eigenen Einstellungen, Seiten und Analysen."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Manage Subscription"
+msgstr "Abonnement verwalten"
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Manage who can access and edit this project."
+msgstr "Verwalten Sie, wer auf dieses Projekt zugreifen und es bearbeiten kann."
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Manage your posts, drafts, and editorial cadence."
+msgstr "Verwalten Sie Ihre Beiträge, Entwürfe und redaktionelle Kadenz."
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Manage your subscription and billing details."
+msgstr "Verwalten Sie Ihr Abonnement und Ihre Abrechnungsdetails."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Marcus Thompson"
+msgstr "Marcus Thompson"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Maria Santos"
+msgstr "Maria Santos"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/sections-panel.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Media"
+msgstr "Medien"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Media Library"
+msgstr "Medienbibliothek"
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Member added"
+msgstr "Mitglied hinzugefügt"
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Member removed"
+msgstr "Mitglied entfernt"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Message"
+msgstr "Nachricht"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Meta title generated"
+msgstr "Meta-Titel generiert"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Michael Curry"
+msgstr "Michael Curry"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Mike R."
+msgstr "Mike R."
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Mobile"
+msgstr "Mobil"
+
+#: src/features/landing/components/sections/hero-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Mobile ready"
+msgstr "Mobilfähig"
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "Mobile responsive"
+msgstr "Mobil optimiert"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Mono"
+msgstr "Mono"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Monthly"
+msgstr "Monatlich"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Move down"
+msgstr "Nach unten verschieben"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Move to Private"
+msgstr "Auf Privat setzen"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Move to Public"
+msgstr "Auf Öffentlich setzen"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Move up"
+msgstr "Nach oben verschieben"
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Muted"
+msgstr "Stummgeschaltet"
+
+#: src/features/projects/components/slug-input.tsx
+msgid "my-business"
+msgstr "mein-unternehmen"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "mysite"
+msgstr "meineseite"
+
+#: src/features/auth/components/sign-up-form.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/settings/components/tabs/domain-tab.tsx
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Name is required"
+msgstr "Name ist erforderlich"
+
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Name must be at least 2 characters"
+msgstr "Name muss mindestens 2 Zeichen lang sein"
+
+#: src/features/page-editor/components/sections-panel.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Navigation"
+msgstr "Navigation"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Need help?"
+msgstr "Brauchen Sie Hilfe?"
+
+#: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
+msgid "New"
+msgstr "Neu"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "New customer inquiries will appear here."
+msgstr "Neue Kundenanfragen werden hier angezeigt."
+
+#: src/features/forms/components/forms-management.tsx
+msgid "New Form"
+msgstr "Neues Formular"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "new leads"
+msgstr "neue Leads"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "New option"
+msgstr "Neue Option"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "New Password"
+msgstr "Neues Passwort"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "New Post"
+msgstr "Neuer Beitrag"
+
+#: src/components/flow-dialog.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Next"
+msgstr "Weiter"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Nicole Brown"
+msgstr "Nicole Brown"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Nina P."
+msgstr "Nina P."
+
+#: src/features/analytics/components/realtime-visitors-card.tsx
+msgid "No activity"
+msgstr "Keine Aktivität"
+
+#. placeholder {0}: formatSectionTypeLabel(type).toLowerCase()
+#: src/features/page-editor/components/section/section-design-editor.tsx
+msgid "No alternate layouts are available for this {0} section yet."
+msgstr "Für diesen {0}-Abschnitt sind noch keine alternativen Layouts verfügbar."
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "No cards yet"
+msgstr "Noch keine Karten"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "No credit card required • Free forever for 1 site"
+msgstr "Keine Kreditkarte erforderlich • Für 1 Website für immer kostenlos"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "No fields yet — add one"
+msgstr "Noch keine Felder — fügen Sie eines hinzu"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "No files found."
+msgstr "Keine Dateien gefunden."
+
+#: src/features/forms/components/forms-management.tsx
+msgid "No forms yet"
+msgstr "Noch keine Formulare"
+
+#: src/features/page-editor/components/prop-editor/icon-search-input.tsx
+msgid "No icons found for \"{effectiveQuery}\"."
+msgstr "Keine Symbole für \"{effectiveQuery}\" gefunden."
+
+#: src/features/media/components/image-field.tsx
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "No image selected"
+msgstr "Kein Bild ausgewählt"
+
+#: src/features/media/components/image-picker-popover.tsx
+#: src/features/media/components/image-quick-select.tsx
+msgid "No images found."
+msgstr "Keine Bilder gefunden."
+
+#: src/features/page-editor/components/section/gallery-content-editor.tsx
+msgid "No images yet"
+msgstr "Noch keine Bilder"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "No location data yet"
+msgstr "Noch keine Standortdaten"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "No page views yet"
+msgstr "Noch keine Seitenaufrufe"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "No posts yet"
+msgstr "Noch keine Beiträge"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "No posts yet. Create one from the Blog page."
+msgstr "Noch keine Beiträge. Erstellen Sie einen auf der Blog-Seite."
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "No problems detected."
+msgstr "Keine Probleme erkannt."
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "No saved content"
+msgstr "Kein gespeicherter Inhalt"
+
+#: src/features/page-editor/components/server-page-preview.tsx
+msgid "No saved page content yet."
+msgstr "Noch kein gespeicherter Seiteninhalt."
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "No secondary label yet"
+msgstr "Noch kein sekundäres Label"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+#: src/features/page-editor/components/sections-panel.tsx
+msgid "No sections yet"
+msgstr "Noch keine Abschnitte"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "No source data yet"
+msgstr "Noch keine Quelldaten"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "No submissions yet"
+msgstr "Noch keine Übermittlungen"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "No testimonials yet"
+msgstr "Noch keine Testimonials"
+
+#: src/features/analytics/components/traffic-breakdown.tsx
+msgid "No traffic data"
+msgstr "Keine Verkehrsdaten"
+
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "No variants available."
+msgstr "Keine Varianten verfügbar."
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "No video selected"
+msgstr "Kein Video ausgewählt"
+
+#: src/features/media/components/video-quick-select.tsx
+msgid "No videos found."
+msgstr "Keine Videos gefunden."
+
+#: src/features/media/components/video-quick-select.tsx
+msgid "No videos yet"
+msgstr "Noch keine Videos"
+
+#: src/features/media/components/image-field.tsx
+msgid "None"
+msgstr "Keine"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Not published yet"
+msgstr "Noch nicht veröffentlicht"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Notification email"
+msgstr "Benachrichtigungs-E-Mail"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Notifications"
+msgstr "Benachrichtigungen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Notify"
+msgstr "Benachrichtigen"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "Now with AI-powered SEO"
+msgstr "Jetzt mit KI-gestütztem SEO"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Number of posts"
+msgstr "Anzahl der Beiträge"
+
+#: src/features/blog/components/rich-text-editor/toolbar.tsx
+msgid "Numbered list"
+msgstr "Nummerierte Liste"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Offerings"
+msgstr "Angebote"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "oil change"
+msgstr "Ölwechsel"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Oil change"
+msgstr "Ölwechsel"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Only `www` domains are supported. Enable the Cloudflare proxy on the CNAME record."
+msgstr "Es werden nur `www`-Domains unterstützt. Aktivieren Sie den Cloudflare-Proxy im CNAME-Eintrag."
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Open Forms page"
+msgstr "Formular-Seite öffnen"
+
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+msgid "Open in new tab"
+msgstr "In neuem Tab öffnen"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Open Live"
+msgstr "Live öffnen"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Optimize for search engines automatically"
+msgstr "Automatisch für Suchmaschinen optimieren"
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Optional caption"
+msgstr "Optionale Beschriftung"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Optional eyebrow"
+msgstr "Optionale Dachzeile"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Options"
+msgstr "Optionen"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Or continue with"
+msgstr "Oder fortfahren mit"
+
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+msgid "Orientation"
+msgstr "Ausrichtung"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Our AI analyzes your business and automatically optimizes your site for search engines. Get more customers without becoming an SEO expert."
+msgstr "Unsere KI analysiert Ihr Unternehmen und optimiert Ihre Website automatisch für Suchmaschinen. Gewinnen Sie mehr Kunden, ohne ein SEO-Experte zu werden."
+
+#: src/features/landing/components/sections/landing-footer.tsx
+msgid "Our mission is to help every small business thrive online with beautiful, professional websites they can build themselves."
+msgstr "Unsere Mission ist es, jedem kleinen Unternehmen online zu helfen, mit schönen, professionellen Websites, die sie selbst erstellen können."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Over 3m businesses built on Durable"
+msgstr "Über 3 Mio. Unternehmen auf Durable erstellt"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "overview"
+msgstr "Übersicht"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/landing/components/pro-components-bento.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Overview"
+msgstr "Übersicht"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Owner, Bob's Auto Repair"
+msgstr "Inhaber, Bob's Auto Repair"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Owner, Company"
+msgstr "Inhaber, Unternehmen"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Owner, Main Street Bakery"
+msgstr "Inhaber, Main Street Bakery"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Owner, Urban Yoga Studio"
+msgstr "Inhaber, Urban Yoga Studio"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+#: src/features/page-editor/components/contextual-site-canvas.tsx
+#: src/features/page-editor/components/prop-editor/link-type-switcher-input.tsx
+msgid "Page"
+msgstr "Seite"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Page {page} of {totalPages}"
+msgstr "Seite {page} von {totalPages}"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Page Builder"
+msgstr "Seiten-Builder"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Page created successfully"
+msgstr "Seite erfolgreich erstellt"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Page deleted"
+msgstr "Seite gelöscht"
+
+#: src/features/page-editor/components/page-editor-route.tsx
+msgid "Page Editor"
+msgstr "Seiten-Editor"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Page generated with AI"
+msgstr "Seite mit KI generiert"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Page moved to Private"
+msgstr "Seite auf Privat gesetzt"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Page moved to Public"
+msgstr "Seite auf Öffentlich gesetzt"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Page Name"
+msgstr "Seitenname"
+
+#: src/components/not-found.tsx
+#: src/features/page-editor/components/server-page-preview.tsx
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Page views"
+msgstr "Seitenaufrufe"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Page Views"
+msgstr "Seitenaufrufe"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "pages"
+msgstr "Seiten"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/analytics/components/analytics-screen.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/page-editor-sidebar.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Pages"
+msgstr "Seiten"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Pages, branding, SEO, forms, and analytics work together. We handle<0/>the website tools so you can focus on your business."
+msgstr "Seiten, Branding, SEO, Formulare und Analysen arbeiten zusammen. Wir übernehmen<0/>die Website-Tools, damit Sie sich auf Ihr Unternehmen konzentrieren können."
+
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Pairings"
+msgstr "Paarungen"
+
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Palettes"
+msgstr "Paletten"
+
+#: src/components/sidebar-dialog.tsx
+msgid "Panel"
+msgstr "Panel"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Panorama 8:1"
+msgstr "Panorama 8:1"
+
+#: src/features/auth/components/login-form.tsx
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Password"
+msgstr "Passwort"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Password cannot be empty"
+msgstr "Passwort darf nicht leer sein"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Password changed"
+msgstr "Passwort geändert"
+
+#: src/features/auth/components/sign-up-form.tsx
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Password must be at least 8 characters"
+msgstr "Passwort muss mindestens 8 Zeichen lang sein"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Passwords do not match"
+msgstr "Passwörter stimmen nicht überein"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Paste a YouTube URL from the floating toolbar."
+msgstr "Fügen Sie eine YouTube-URL aus der schwebenden Symbolleiste ein."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+#: src/routes/_authenticated/project.$projectId/success.tsx
+#: src/routes/success.tsx
+msgid "Payment Successful!"
+msgstr "Zahlung erfolgreich!"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Perfect for:"
+msgstr "Perfekt für:"
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Performance"
+msgstr "Leistung"
+
+#: src/features/analytics/components/performance-score-card.tsx
+msgid "Performance Score"
+msgstr "Leistungsbewertung"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Pexels photo"
+msgstr "Pexels-Foto"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Phone"
+msgstr "Telefon"
+
+#: src/features/settings/components/tabs/contact-tab.tsx
+msgid "Phone Number"
+msgstr "Telefonnummer"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Photos provided by Pexels"
+msgstr "Fotos bereitgestellt von Pexels"
+
+#: src/features/analytics/components/date-range-picker.tsx
+msgid "Pick a date"
+msgstr "Datum auswählen"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Pick from dozens of professionally designed templates made for your industry. Customize colors, fonts, and layout to match your brand."
+msgstr "Wählen Sie aus Dutzenden professionell gestalteter Vorlagen für Ihre Branche. Passen Sie Farben, Schriftarten und Layout an Ihre Marke an."
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Placeholder"
+msgstr "Platzhalter"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Placeholder text"
+msgstr "Platzhaltertext"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Platform subdomain"
+msgstr "Plattform-Subdomain"
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Playback"
+msgstr "Wiedergabe"
+
+#. placeholder {0}: formData.name
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Populating data for {0}"
+msgstr "Daten für {0} werden ausgefüllt"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Portfolio"
+msgstr "Portfolio"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Portrait"
+msgstr "Hochformat"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Portrait 2:3"
+msgstr "Hochformat 2:3"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Portrait 3:4"
+msgstr "Hochformat 3:4"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Portrait 4:5"
+msgstr "Hochformat 4:5"
+
+#: src/features/blog/components/rich-text-editor/rich-text-editor.tsx
+msgid "Post body"
+msgstr "Beitragsinhalt"
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "Post title"
+msgstr "Beitragstitel"
+
+#: src/features/blog/components/blog-post-editor.tsx
+msgid "post-slug"
+msgstr "beitrag-slug"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Posts"
+msgstr "Beiträge"
+
+#. placeholder {0}: source.postIds.length
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Posts ({0} of {BLOG_SECTION_MAX_POSTS})"
+msgstr "Beiträge ({0} von {BLOG_SECTION_MAX_POSTS})"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Pre-built components crafted with care for React and React Native applications."
+msgstr "Vorgefertigte Komponenten, sorgfältig für React- und React Native-Anwendungen entwickelt."
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Predefined"
+msgstr "Vordefiniert"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Premium design systems"
+msgstr "Premium-Designsysteme"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Presence in Large Language Models"
+msgstr "Präsenz in großen Sprachmodellen"
+
+#: src/features/page-editor/components/atom/atom-editors/text-atom-editor.tsx
+msgid "Pretty wrapping"
+msgstr "Dekorative Umrandung"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Previous"
+msgstr "Zurück"
+
+#: src/features/landing/components/sections/landing-header.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Pricing"
+msgstr "Preise"
+
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Primary"
+msgstr "Primär"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Privacy-Friendly Analytics"
+msgstr "Datenschutzfreundliche Analysen"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Privacy-friendly visitor insights"
+msgstr "Datenschutzfreundliche Besucher-Einblicke"
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Private"
+msgstr "Privat"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Pro"
+msgstr "Pro"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Pro components"
+msgstr "Pro-Komponenten"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Pro Plan"
+msgstr "Pro-Tarif"
+
+#: src/features/landing/components/pro-components-bento.tsx
+#: src/features/settings/components/project-settings.tsx
+msgid "Profile"
+msgstr "Profil"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Profile updated"
+msgstr "Profil aktualisiert"
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Project created successfully"
+msgstr "Projekt erfolgreich erstellt"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Project deleted successfully"
+msgstr "Projekt erfolgreich gelöscht"
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Project name"
+msgstr "Projektname"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Project Name"
+msgstr "Projektname"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Projects"
+msgstr "Projekte"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Prompt"
+msgstr "Eingabeaufforderung"
+
+#: src/features/page-editor/components/editor-panels.tsx
+msgid "Properties"
+msgstr "Eigenschaften"
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Provider"
+msgstr "Anbieter"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "Public"
+msgstr "Öffentlich"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Publish & grow"
+msgstr "Veröffentlichen & wachsen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Publish →"
+msgstr "Veröffentlichen →"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Publish changes"
+msgstr "Änderungen veröffentlichen"
+
+#. placeholder {0}: error.message
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Publish failed: {0}"
+msgstr "Veröffentlichung fehlgeschlagen: {0}"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Publish options"
+msgstr "Veröffentlichungsoptionen"
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Publish Site"
+msgstr "Website veröffentlichen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Publish your site"
+msgstr "Veröffentlichen Sie Ihre Website"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Publish your website"
+msgstr "Website veröffentlichen"
+
+#: src/features/blog/components/blog-post-editor.tsx
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/publish-button.tsx
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Published"
+msgstr "Veröffentlicht"
+
+#. placeholder {0}: new Date(project.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", })
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Published on {0}"
+msgstr "Veröffentlicht am {0}"
+
+#: src/features/settings/components/project-settings.tsx
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Publishing"
+msgstr "Veröffentlichung"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Publishing…"
+msgstr "Wird veröffentlicht…"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Quality service since 1995"
+msgstr "Qualitätsservice seit 1995"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Quick Actions"
+msgstr "Schnellaktionen"
+
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Quick-apply a complete theme"
+msgstr "Ein vollständiges Design schnell anwenden"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Quote"
+msgstr "Zitat"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Quote request"
+msgstr "Angebotsanfrage"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Quote Size"
+msgstr "Zitatgröße"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Read more stories"
+msgstr "Weitere Geschichten lesen"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Read Time"
+msgstr "Lesezeit"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Ready for local search"
+msgstr "Bereit für lokale Suche"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+msgid "Ready to grow your business online?"
+msgstr "Bereit, Ihr Unternehmen online auszubauen?"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Real stories from real businesses that have transformed their online presence."
+msgstr "Echte Geschichten von echten Unternehmen, die ihre Online-Präsenz transformiert haben."
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "Real-time analytics"
+msgstr "Echtzeit-Analysen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Recent Leads"
+msgstr "Aktuelle Leads"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Reconnect default"
+msgstr "Standard wiederherstellen"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Redirecting..."
+msgstr "Weiterleitung..."
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Redo"
+msgstr "Wiederholen"
+
+#: src/routes/refund-policy.tsx
+msgid "Refund Policy"
+msgstr "Rückerstattungsrichtlinie"
+
+#: src/features/blog/components/rich-text-editor/toolbar.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Remove"
+msgstr "Entfernen"
+
+#. placeholder {0}: member.email
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Remove {0}"
+msgstr "{0} entfernen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Remove column"
+msgstr "Spalte entfernen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
+msgid "Remove image"
+msgstr "Bild entfernen"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Remove option"
+msgstr "Option entfernen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Remove row"
+msgstr "Zeile entfernen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Remove table"
+msgstr "Tabelle entfernen"
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Remove video"
+msgstr "Video entfernen"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Remove YouTube video"
+msgstr "YouTube-Video entfernen"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Renews — cancels at period end"
+msgstr "Verlängert sich — wird am Ende der Laufzeit gekündigt"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Renews automatically"
+msgstr "Verlängert sich automatisch"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Replace domain"
+msgstr "Domain ersetzen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Request a quote"
+msgstr "Angebot anfordern"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Required"
+msgstr "Erforderlich"
+
+#: src/features/landing/components/sections/landing-header.tsx
+msgid "Resources"
+msgstr "Ressourcen"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Restaurant"
+msgstr "Restaurant"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Restaurants"
+msgstr "Restaurants"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Retail Stores"
+msgstr "Einzelhandelsgeschäfte"
+
+#: src/routes/_authenticated/project.$projectId/success.tsx
+#: src/routes/success.tsx
+msgid "Return to Dashboard"
+msgstr "Zum Dashboard zurückkehren"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Reusable form"
+msgstr "Wiederverwendbares Formular"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Reviews"
+msgstr "Bewertungen"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Robert Kim"
+msgstr "Robert Kim"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Role"
+msgstr "Rolle"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Role Size"
+msgstr "Rollengröße"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Row"
+msgstr "Zeile"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Running a yoga studio means I need to focus on my students, not my website. Seya handles everything so I can do what I love."
+msgstr "Ein Yoga-Studio zu leiten bedeutet, dass ich mich auf meine Schüler konzentrieren muss, nicht auf meine Website. Seya übernimmt alles, damit ich tun kann, was ich liebe."
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "Salon"
+msgstr "Salon"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Salons"
+msgstr "Salons"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Sans-serif"
+msgstr "Serifenlos"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "Sarah Chen"
+msgstr "Sarah Chen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Sarah K."
+msgstr "Sarah K."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Save 15%"
+msgstr "15 % sparen"
+
+#: src/features/blog/components/blog-post-editor.tsx
+#: src/features/settings/components/shared.tsx
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Save changes"
+msgstr "Änderungen speichern"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Save domain"
+msgstr "Domain speichern"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Save failed"
+msgstr "Speichern fehlgeschlagen"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Saved"
+msgstr "Gespeichert"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Saving"
+msgstr "Wird gespeichert"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Saving changes"
+msgstr "Änderungen werden gespeichert"
+
+#: src/features/blog/components/blog-post-editor.tsx
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/features/settings/components/shared.tsx
+msgid "Saving..."
+msgstr "Wird gespeichert..."
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Scheduling"
+msgstr "Terminbuchung"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Search"
+msgstr "Suchen"
+
+#: src/features/page-editor/components/prop-editor/icon-search-input.tsx
+msgid "Search {collectionName}"
+msgstr "{collectionName} durchsuchen"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Search files..."
+msgstr "Dateien suchen..."
+
+#: src/features/page-editor/components/prop-editor/icon-search-input.tsx
+msgid "Search icons..."
+msgstr "Symbole suchen..."
+
+#: src/features/media/components/image-picker-popover.tsx
+msgid "Search images..."
+msgstr "Bilder suchen..."
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Search Pexels to find photos."
+msgstr "Pexels durchsuchen, um Fotos zu finden."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Search preview"
+msgstr "Suchvorschau"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Search..."
+msgstr "Suchen..."
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Searching Pexels..."
+msgstr "Pexels wird durchsucht..."
+
+#: src/features/page-editor/components/editor-panels.tsx
+msgid "Section"
+msgstr "Abschnitt"
+
+#: src/features/page-editor/components/page-editor-sidebar.tsx
+msgid "Sections"
+msgstr "Abschnitte"
+
+#: src/features/landing/components/sections/how-it-works-section.tsx
+msgid "See examples"
+msgstr "Beispiele ansehen"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "See what other business owners are saying about Seya."
+msgstr "Lesen Sie, was andere Unternehmer über Seya sagen."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "See why business owners love Seya"
+msgstr "Erfahren Sie, warum Unternehmer Seya lieben"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/media/components/image-field.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Select"
+msgstr "Auswählen"
+
+#. placeholder {0}: label.toLowerCase()
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Select {0} color"
+msgstr "{0}-Farbe auswählen"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Select a form"
+msgstr "Ein Formular auswählen"
+
+#: src/features/page-editor/components/prop-editor/page-select-input.tsx
+msgid "Select a page..."
+msgstr "Eine Seite auswählen..."
+
+#: src/features/page-editor/components/editor-panels.tsx
+msgid "Select an element to edit properties"
+msgstr "Wählen Sie ein Element aus, um Eigenschaften zu bearbeiten"
+
+#: src/features/media/components/image-picker-popover.tsx
+#: src/features/media/components/image-quick-select.tsx
+msgid "Select Image"
+msgstr "Bild auswählen"
+
+#: src/features/projects/components/project-switcher.tsx
+msgid "Select Project"
+msgstr "Projekt auswählen"
+
+#: src/features/media/components/video-quick-select.tsx
+msgid "Select Video"
+msgstr "Video auswählen"
+
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Select which project form this section embeds. Edit the form fields inline below."
+msgstr "Wählen Sie aus, welches Projektformular dieser Abschnitt einbettet. Bearbeiten Sie die Formularfelder unten inline."
+
+#: src/features/page-editor/components/prop-editor/icon-search-input.tsx
+msgid "Selected icon id: <0>{normalizedValue}</0>"
+msgstr "Ausgewählte Symbol-ID: <0>{normalizedValue}</0>"
+
+#: src/features/media/components/image-field.tsx
+msgid "Selected image"
+msgstr "Ausgewähltes Bild"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Send request"
+msgstr "Anfrage senden"
+
+#: src/features/landing/components/sections/more-features-section.tsx
+msgid "SEO optimized"
+msgstr "SEO-optimiert"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "SEO Tools"
+msgstr "SEO-Tools"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Serif"
+msgstr "Serifen"
+
+#: src/features/landing/components/sections/industries-section.tsx
+msgid "Service Businesses"
+msgstr "Dienstleistungsunternehmen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Service needed"
+msgstr "Benötigte Dienstleistung"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Services"
+msgstr "Dienstleistungen"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Session duration"
+msgstr "Sitzungsdauer"
+
+#: src/features/analytics/components/analytics-screen.tsx
+#: src/features/analytics/components/channels-panel.tsx
+#: src/features/analytics/components/traffic-chart.tsx
+msgid "Sessions"
+msgstr "Sitzungen"
+
+#: src/features/analytics/components/channels-panel.tsx
+msgid "Sessions by acquisition channel."
+msgstr "Sitzungen nach Akquisitionskanal."
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Sessions over time"
+msgstr "Sitzungen im Zeitverlauf"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Set colors, fonts, and logos globally"
+msgstr "Farben, Schriftarten und Logos global festlegen"
+
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "Set focal point"
+msgstr "Fokuspunkt festlegen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Set up →"
+msgstr "Einrichten →"
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Set up a platform subdomain or active custom domain before publishing your site."
+msgstr "Richten Sie eine Plattform-Subdomain oder aktive benutzerdefinierte Domain ein, bevor Sie Ihre Website veröffentlichen."
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Setting up workspace... 🛠️"
+msgstr "Arbeitsbereich wird eingerichtet... 🛠️"
+
+#: src/components/sidebar/nav-footer.tsx
+#: src/features/forms/components/forms-management.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/page-editor-sidebar.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/features/settings/components/project-settings.tsx
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Setup Progress"
+msgstr "Einrichtungsfortschritt"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Share"
+msgstr "Teilen"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Share Report"
+msgstr "Bericht teilen"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Share updates and news with your customers"
+msgstr "Aktualisierungen und Neuigkeiten mit Ihren Kunden teilen"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Show"
+msgstr "Anzeigen"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Show avatar field"
+msgstr "Avatar-Feld anzeigen"
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Show controls"
+msgstr "Steuerelemente anzeigen"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Show image field"
+msgstr "Bild-Feld anzeigen"
+
+#: src/features/page-editor/components/atom/atom-editors/logo-atom-editor.tsx
+msgid "Show mark"
+msgstr "Zeichen anzeigen"
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
+#: src/features/page-editor/components/atom/atom-editors/logo-atom-editor.tsx
+msgid "Show the circular initial before the logo text."
+msgstr "Das kreisförmige Initial vor dem Logo-Text anzeigen."
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Shown under the field"
+msgstr "Wird unter dem Feld angezeigt"
+
+#: src/features/landing/components/sections/landing-header.tsx
+msgid "Sign in"
+msgstr "Anmelden"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Sign in successful"
+msgstr "Anmeldung erfolgreich"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Sign in to manage your profile."
+msgstr "Melden Sie sich an, um Ihr Profil zu verwalten."
+
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Sign Up"
+msgstr "Registrieren"
+
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Sign up successful"
+msgstr "Registrierung erfolgreich"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Simple product listings and checkout for your store."
+msgstr "Einfache Produktlisten und Checkout für Ihren Shop."
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Site published successfully!"
+msgstr "Website erfolgreich veröffentlicht!"
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Site Status"
+msgstr "Website-Status"
+
+#: src/features/page-editor/components/publish-button.tsx
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Site unpublished"
+msgstr "Website unveröffentlicht"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Sitemap ready"
+msgstr "Sitemap bereit"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "sites"
+msgstr "Websites"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Sites & Projects"
+msgstr "Websites & Projekte"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Sites, pages, analytics, branding, AI SEO, and forms — all in one place."
+msgstr "Websites, Seiten, Analysen, Branding, AI-SEO und Formulare — alles an einem Ort."
+
+#: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/icon-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/logo-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/text-atom-editor.tsx
+msgid "Size"
+msgstr "Größe"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Skyscraper 1:8"
+msgstr "Skyscraper 1:8"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Slug"
+msgstr "Slug"
+
+#: src/routes/__root.tsx
+msgid "sme-suite is a web application"
+msgstr "Seya ist eine Webanwendung"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Social"
+msgstr "Soziales"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Soft"
+msgstr "Weich"
+
+#: src/features/media/components/image-field.tsx
+msgid "Solid"
+msgstr "Voll"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Something went wrong 😓"
+msgstr "Etwas ist schiefgelaufen 😓"
+
+#: src/components/not-found.tsx
+msgid "Sorry, we couldn't find the page you're looking for."
+msgstr "Leider konnten wir die gesuchte Seite nicht finden."
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Source"
+msgstr "Quelle"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Source / channels"
+msgstr "Quelle / Kanäle"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Sources"
+msgstr "Quellen"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+msgid "Spacing"
+msgstr "Abstand"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Spending"
+msgstr "Ausgaben"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Square"
+msgstr "Quadrat"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Square 1:1"
+msgstr "Quadrat 1:1"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Stack"
+msgstr "Stapeln"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Start building"
+msgstr "Mit dem Erstellen beginnen"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "Start Building for Free"
+msgstr "Kostenlos mit dem Erstellen beginnen"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Start with 50+ professionally designed templates"
+msgstr "Starten Sie mit über 50 professionell gestalteten Vorlagen"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "Start with the essentials. You can shape the content in the editor."
+msgstr "Beginnen Sie mit dem Wesentlichen. Sie können den Inhalt im Editor gestalten."
+
+#: src/features/blog/components/blog-post-editor.tsx
+#: src/features/blog/components/rich-text-editor/rich-text-editor.tsx
+msgid "Start writing..."
+msgstr "Mit dem Schreiben beginnen..."
+
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Stats"
+msgstr "Statistiken"
+
+#: src/features/blog/components/blog-overview.tsx
+#: src/features/forms/components/forms-management.tsx
+msgid "Status"
+msgstr "Status"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Status has 48 Hours Driving"
+msgstr "Status hat 48 Stunden Fahrt"
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+msgid "Store the media id and let the renderer resolve the signed delivery URL."
+msgstr "Speichern Sie die Medien-ID und lassen Sie den Renderer die signierte Auslieferungs-URL auflösen."
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Story 9:16"
+msgstr "Story 9:16"
+
+#: src/features/page-editor/components/atom/atom-editors/icon-atom-editor.tsx
+msgid "Stroke Width"
+msgstr "Strichbreite"
+
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+msgid "Structure"
+msgstr "Struktur"
+
+#: src/features/page-editor/components/atom/atom-editors/logo-atom-editor.tsx
+msgid "Studio North"
+msgstr "Studio North"
+
+#: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+msgid "Style"
+msgstr "Stil"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Submission"
+msgstr "Übermittlung"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Submissions"
+msgstr "Übermittlungen"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Submit button"
+msgstr "Absenden-Schaltfläche"
+
+#: src/features/forms/components/forms-management.tsx
+msgid "Submitted"
+msgstr "Übermittelt"
+
+#: src/features/auth/components/sign-up-form.tsx
+msgid "Submitting..."
+msgstr "Wird übermittelt..."
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Success message"
+msgstr "Erfolgsmeldung"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Supercharge your AI workflow"
+msgstr "Optimieren Sie Ihren AI-Workflow"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Swap"
+msgstr "Wechseln"
+
+#. placeholder {0}: formatSectionTypeLabel(type)
+#: src/features/page-editor/components/section/section-design-editor.tsx
+msgid "Swap {0} Layout"
+msgstr "{0}-Layout wechseln"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Switch aesthetics in a click. Includes Glass, Brutalist, and more."
+msgstr "Wechseln Sie die Ästhetik mit einem Klick. Inklusive Glass, Brutalist und mehr."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Switched from Wix to Seya and couldn't be happier. It's so much simpler and my site loads 3x faster now. Plus the analytics actually make sense!"
+msgstr "Ich bin von Wix zu Seya gewechselt und bin glücklicher denn je. Es ist viel einfacher und meine Website lädt jetzt dreimal schneller. Außerdem ergeben die Analysen endlich Sinn!"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Synced Fields"
+msgstr "Synchronisierte Felder"
+
+#. placeholder {0}: rowIndex + 1
+#. placeholder {1}: columnIndex + 1
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Table cell {0}, {1}"
+msgstr "Tabellenzelle {0}, {1}"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Tablet"
+msgstr "Tablet"
+
+#: src/features/landing/components/sections/final-cta-section.tsx
+msgid "Talk to us"
+msgstr "Sprechen Sie mit uns"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Tall 1:4"
+msgstr "Hoch 1:4"
+
+#: src/features/settings/components/project-settings.tsx
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Team"
+msgstr "Team"
+
+#: src/features/landing/components/features-dropdown.tsx
+msgid "Team Access"
+msgstr "Team-Zugriff"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Team Settings"
+msgstr "Team-Einstellungen"
+
+#: src/features/landing/components/features-dropdown.tsx
+#: src/features/landing/components/sections/landing-header.tsx
+msgid "Templates"
+msgstr "Vorlagen"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Templates and blocks"
+msgstr "Vorlagen und Blöcke"
+
+#: src/routes/terms-of-service.tsx
+msgid "Terms of Service"
+msgstr "Nutzungsbedingungen"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Testimonial"
+msgstr "Testimonial"
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+#: src/features/page-editor/components/sections-panel.tsx
+#: src/features/page-editor/lib/section-catalog.tsx
+msgid "Testimonials"
+msgstr "Testimonials"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/atom/atom-editors/logo-atom-editor.tsx
+#: src/features/page-editor/components/branding-panel.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Text"
+msgstr "Text"
+
+#: src/features/page-editor/components/atom/atom-editors/atom-editor-window.tsx
+msgid "Text role"
+msgstr "Text-Rolle"
+
+#: src/features/blog/components/rich-text-editor/toolbar.tsx
+msgid "Text style"
+msgstr "Textstil"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Textarea"
+msgstr "Textbereich"
+
+#: src/routes/_authenticated/project.$projectId/success.tsx
+#: src/routes/success.tsx
+msgid "Thank you for subscribing. Your account has been upgraded and your premium features are now unlocked."
+msgstr "Vielen Dank für Ihr Abonnement. Ihr Konto wurde aktualisiert und Ihre Premium-Funktionen sind nun freigeschaltet."
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Thank you for subscribing. Your project has been upgraded to Pro and your premium features are now unlocked."
+msgstr "Vielen Dank für Ihr Abonnement. Ihr Projekt wurde auf Pro aktualisiert und Ihre Premium-Funktionen sind nun freigeschaltet."
+
+#: src/features/landing/components/sections/testimonials-section.tsx
+msgid "The AI SEO feature is incredible. I went from page 5 to page 1 on Google in just a month."
+msgstr "Die AI-SEO-Funktion ist unglaublich. Ich bin in nur einem Monat von Seite 5 auf Seite 1 bei Google gerutscht."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "The AI SEO suggestions helped me understand what keywords to target. Now my flower shop shows up first when people search for florists in our area!"
+msgstr "Die AI-SEO-Vorschläge haben mir geholfen zu verstehen, welche Keywords ich anzielen sollte. Jetzt erscheint mein Blumenladen ganz oben, wenn Personen nach Floristen in unserer Region suchen!"
+
+#: src/features/page-editor/components/contextual-site-canvas.tsx
+msgid "The page remains visible as a read-only preview."
+msgstr "Die Seite bleibt als schreibgeschützte Vorschau sichtbar."
+
+#: src/features/landing/components/sections/landing-footer.tsx
+msgid "The simpler way for small businesses to build and grow their online presence."
+msgstr "Der einfachere Weg für kleine Unternehmen, ihre Online-Präsenz aufzubauen und auszubauen."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "The templates for healthcare businesses are perfect. Our dental practice website looks amazing and patients can easily find our contact info and services."
+msgstr "Die Vorlagen für Unternehmen im Gesundheitswesen sind perfekt. Die Website unserer Zahnarztpraxis sieht toll aus und Patienten können unsere Kontaktdaten und Leistungen leicht finden."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Theme"
+msgstr "Design"
+
+#: src/features/page-editor/components/branding-panel.tsx
+msgid "Theme Presets"
+msgstr "Design-Voreinstellungen"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "These field settings apply to all cards. Item content remains editable per card."
+msgstr "Diese Feldeinstellungen gelten für alle Karten. Der Elementinhalt bleibt pro Karte bearbeitbar."
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "These field settings apply to all testimonials. Item content remains editable per testimonial."
+msgstr "Diese Feldeinstellungen gelten für alle Testimonials. Der Elementinhalt bleibt pro Testimonial bearbeitbar."
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "These settings are shared by every card in the grid."
+msgstr "Diese Einstellungen werden von jeder Karte im Raster geteilt."
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "These settings are shared by every testimonial."
+msgstr "Diese Einstellungen werden von jedem Testimonial geteilt."
+
+#: src/features/page-editor/components/atom/atom-editors/divider-atom-editor.tsx
+msgid "Thickness"
+msgstr "Dicke"
+
+#: src/routes/_authenticated/project.$projectId.tsx
+msgid "This feature is currently under development."
+msgstr "Diese Funktion befindet sich derzeit in der Entwicklung."
+
+#: src/features/forms/components/forms-management.tsx
+msgid "This form may have been deleted or moved."
+msgstr "Dieses Formular wurde möglicherweise gelöscht oder verschoben."
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "This layout does not expose shared section props."
+msgstr "Dieses Layout legt keine gemeinsamen Abschnittseigenschaften offen."
+
+#: src/features/projects/components/slug-input.tsx
+msgid "This subdomain is available!"
+msgstr "Diese Subdomain ist verfügbar!"
+
+#. placeholder {0}: project.name
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "This will permanently delete {0} and all associated data. This action cannot be undone."
+msgstr "Dadurch werden {0} und alle zugehörigen Daten dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "This will permanently delete your project and all its pages, media, and data. This action cannot be undone."
+msgstr "Dadurch werden Ihr Projekt und alle zugehörigen Seiten, Medien und Daten dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Time"
+msgstr "Zeit"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Timeline"
+msgstr "Zeitleiste"
+
+#: src/features/blog/components/blog-overview.tsx
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Title"
+msgstr "Titel"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Title Size"
+msgstr "Titelgröße"
+
+#: src/features/analytics/components/channels-panel.tsx
+msgid "Top channels"
+msgstr "Top-Kanäle"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Top pages"
+msgstr "Top-Seiten"
+
+#: src/features/page-editor/components/section/section-props-editor.tsx
+msgid "Top spacing"
+msgstr "Abstand oben"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Total control over your design system. Tweak variables, fine-tune animations, and every detail to fit your exact brand."
+msgstr "Volle Kontrolle über Ihr Design-System. Optimieren Sie Variablen, feinjustieren Sie Animationen und jedes Detail, damit es genau zu Ihrer Marke passt."
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Total Visitors"
+msgstr "Besucher gesamt"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Track how your business is perceived by AI models and local directories."
+msgstr "Verfolgen Sie, wie AI-Modelle und lokale Verzeichnisse Ihr Unternehmen wahrnehmen."
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Traditional Search & Maps"
+msgstr "Traditionelle Suche & Maps"
+
+#: src/features/analytics/components/device-panel.tsx
+msgid "Traffic by device"
+msgstr "Datenverkehr nach Gerät"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Transactions"
+msgstr "Transaktionen"
+
+#: src/features/landing/components/sections/trusted-by-section.tsx
+msgid "Trusted by thousands of<0/>small businesses worldwide"
+msgstr "Vertraut von<0/>tausenden kleinen Unternehmen weltweit"
+
+#: src/features/landing/components/sections/ai-seo-section.tsx
+msgid "Try AI SEO"
+msgstr "AI-SEO ausprobieren"
+
+#. placeholder {0}: project.name
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Type \"{0}\" to confirm."
+msgstr "Geben Sie \"{0}\" ein, um zu bestätigen."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Typography"
+msgstr "Typografie"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Unable to load project data."
+msgstr "Projektdaten können nicht geladen werden."
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Understand your visitors without compromising their privacy. See what's working and get actionable insights to improve engagement."
+msgstr "Verstehen Sie Ihre Besucher, ohne deren Privatsphäre zu beeinträchtigen. Sehen Sie, was funktioniert, und erhalten Sie nutzbare Erkenntnisse zur Verbesserung der Interaktion."
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Undo"
+msgstr "Rückgängig"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Unique"
+msgstr "Einzigartig"
+
+#: src/features/analytics/components/analytics-screen.tsx
+msgid "Unique users"
+msgstr "Eindeutige Nutzer"
+
+#: src/features/page-editor/components/section/section-preview-renderer.tsx
+msgid "Unknown section: {variantId}"
+msgstr "Unbekannter Abschnitt: {variantId}"
+
+#. placeholder {0}: section.variantId
+#: src/features/page-editor/components/section/section-renderer.tsx
+msgid "unknown variant {0}"
+msgstr "unbekannte Variante {0}"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Unlimited Websites"
+msgstr "Unbegrenzte Websites"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Unpublish"
+msgstr "Veröffentlichung aufheben"
+
+#. placeholder {0}: error.message
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Unpublish failed: {0}"
+msgstr "Aufheben der Veröffentlichung fehlgeschlagen: {0}"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Unpublish site"
+msgstr "Website-Veröffentlichung aufheben"
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Unpublish Site"
+msgstr "Website-Veröffentlichung aufheben"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Unpublish site?"
+msgstr "Website-Veröffentlichung aufheben?"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Unpublished"
+msgstr "Unveröffentlicht"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Unsaved"
+msgstr "Ungespeichert"
+
+#: src/features/page-editor/components/section/cards-content-editor.tsx
+msgid "Untitled card"
+msgstr "Unbenannte Karte"
+
+#: src/features/forms/components/forms-management.tsx
+#: src/features/page-editor/components/section/contact-form-content-editor.tsx
+msgid "Untitled form"
+msgstr "Unbenanntes Formular"
+
+#: src/features/page-editor/components/section/testimonials-content-editor.tsx
+msgid "Untitled testimonial"
+msgstr "Unbenanntes Testimonial"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Up to date"
+msgstr "Aktuell"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Upgrade"
+msgstr "Upgrade"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Upgrade plan"
+msgstr "Upgrade-Plan"
+
+#: src/features/settings/components/tabs/members-tab.tsx
+msgid "Upgrade this project to Pro from the Billing tab to collaborate with teammates. Members you add inherit the project's Pro plan."
+msgstr "Aktualisieren Sie dieses Projekt über den Abrechnungs-Tab auf Pro, um mit Teammitgliedern zusammenzuarbeiten. Mitglieder, die Sie hinzufügen, erben den Pro-Plan des Projekts."
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Upgrade to Pro"
+msgstr "Auf Pro aktualisieren"
+
+#: src/features/billing/components/billing-screen.tsx
+msgid "Upgrade to unlock premium features"
+msgstr "Aktualisieren Sie, um Premium-Funktionen freizuschalten"
+
+#: src/features/media/components/image-picker-popover.tsx
+#: src/features/media/components/video-quick-select.tsx
+msgid "Upload"
+msgstr "Hochladen"
+
+#: src/features/media/components/video-quick-select.tsx
+msgid "Upload a video to get started"
+msgstr "Laden Sie ein Video hoch, um zu beginnen"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Upload File"
+msgstr "Datei hochladen"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Upload Media"
+msgstr "Medien hochladen"
+
+#: src/features/media/components/image-picker-popover.tsx
+#: src/features/media/components/image-quick-select.tsx
+msgid "Upload your first image"
+msgstr "Laden Sie Ihr erstes Bild hoch"
+
+#: src/features/media/components/video-quick-select.tsx
+msgid "Upload your first video"
+msgstr "Laden Sie Ihr erstes Video hoch"
+
+#: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
+#: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
+#: src/features/page-editor/components/prop-editor/link-type-switcher-input.tsx
+msgid "URL"
+msgstr "URL"
+
+#: src/routes/_authenticated/project.$projectId/pages.tsx
+msgid "URL Slug"
+msgstr "URL-Slug"
+
+#: src/features/settings/components/tabs/profile-tab.tsx
+msgid "Use a strong password that you don't reuse elsewhere."
+msgstr "Verwenden Sie ein starkes Passwort, das Sie nirgendwo anders verwenden."
+
+#: src/features/analytics/components/analytics-screen.tsx
+#: src/features/analytics/components/traffic-chart.tsx
+msgid "Users"
+msgstr "Nutzer"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Value"
+msgstr "Wert"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Verifying your physical existence is the #1 way to improve AI visibility."
+msgstr "Die Bestätigung Ihrer physischen Existenz ist die wichtigste Methode, um die AI-Sichtbarkeit zu verbessern."
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "Video title"
+msgstr "Video-Titel"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Videos"
+msgstr "Videos"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "View All"
+msgstr "Alle ansehen"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "View all features"
+msgstr "Alle Funktionen ansehen"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "View Details"
+msgstr "Details ansehen"
+
+#: src/features/blog/components/blog-overview.tsx
+msgid "View Live"
+msgstr "Live ansehen"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "View live site"
+msgstr "Live-Website ansehen"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "View Live Site"
+msgstr "Live-Website ansehen"
+
+#: src/features/page-editor/components/toolbar.tsx
+msgid "Viewport preview mode"
+msgstr "Ansichts-Vorschaumodus"
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "Vimeo URL or ID"
+msgstr "Vimeo-URL oder ID"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "VIP member"
+msgstr "VIP-Mitglied"
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Visibility Overview"
+msgstr "Sichtbarkeitsübersicht"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Visitors"
+msgstr "Besucher"
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Visitors & page views"
+msgstr "Besucher & Seitenaufrufe"
+
+#: src/features/landing/components/sections/core-features-section.tsx
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Visits"
+msgstr "Besuche"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "Visual form builder for lead capture and customer inquiries."
+msgstr "Visueller Formular-Builder für Lead-Erfassung und Kundenanfragen."
+
+#: src/features/landing/components/sections/core-features-section.tsx
+msgid "Visual Page Builder"
+msgstr "Visueller Seiten-Builder"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Waiting for DNS check."
+msgstr "Warten auf DNS-Überprüfung."
+
+#: src/features/landing/components/sections/wall-of-love-section.tsx
+msgid "Wall of love"
+msgstr "Wall of Love"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "Watch demo"
+msgstr "Demo ansehen"
+
+#: src/features/landing/components/sections/coming-soon-section.tsx
+msgid "We're building the tools small businesses need most. From selling products to booking appointments, everything in one place."
+msgstr "Wir entwickeln die Tools, die kleine Unternehmen am dringendsten brauchen. Vom Produktverkauf bis zur Terminbuchung – alles an einem Ort."
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Web ready"
+msgstr "Web-bereit"
+
+#: src/features/landing/components/sections/pro-components-section.tsx
+msgid "Website builder"
+msgstr "Website-Builder"
+
+#: src/features/auth/components/login-form.tsx
+msgid "Welcome back"
+msgstr "Willkommen zurück"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "What is your monthly revenue? 💸"
+msgstr "Wie hoch ist Ihr monatlicher Umsatz? 💸"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "What type of business are you building? 🏗️"
+msgstr "Welche Art von Unternehmen gründen Sie? 🏗️"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Where is your business located? 📍"
+msgstr "Wo befindet sich Ihr Unternehmen? 📍"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Wide 16:9"
+msgstr "Breit 16:9"
+
+#: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
+msgid "Width"
+msgstr "Breite"
+
+#: src/routes/_authenticated/project.$projectId.tsx
+msgid "Work in Progress"
+msgstr "In Arbeit"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Workspace ready 🚀"
+msgstr "Arbeitsbereich bereit 🚀"
+
+#: src/features/landing/components/pro-components-bento.tsx
+msgid "Workspaces"
+msgstr "Arbeitsbereiche"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "www domain"
+msgstr "www-Domain"
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "www.example.com"
+msgstr "www.beispiel.de"
+
+#: src/features/billing/components/upgrade-dialog.tsx
+msgid "Yearly"
+msgstr "Jährlich"
+
+#: src/features/analytics/components/realtime-visitors-card.tsx
+msgid "yet"
+msgstr "bisher"
+
+#: src/features/landing/components/sections/hero-section.tsx
+msgid "Your business deserves<0/>a website that works."
+msgstr "Ihr Unternehmen hat<0/>eine funktionierende Website verdient."
+
+#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+msgid "Your combined presence score across LLMs and directories."
+msgstr "Ihr kombinierter Präsenzwert über LLMs und Verzeichnisse."
+
+#: src/routes/refund-policy.tsx
+msgid "Your Refund Policy content goes here."
+msgstr "Ihr Inhalt zur Erstattungsrichtlinie gehört hier hin."
+
+#: src/routes/_authenticated/project.$projectId/index.tsx
+msgid "Your site"
+msgstr "Ihre Website"
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Your site is live and accessible to the public."
+msgstr "Ihre Website ist live und öffentlich zugänglich."
+
+#: src/features/settings/components/tabs/publishing-tab.tsx
+msgid "Your site is private. Only you can see it."
+msgstr "Ihre Website ist privat. Nur Sie können sie sehen."
+
+#: src/features/settings/components/tabs/domain-tab.tsx
+msgid "Your site will be available at:"
+msgstr "Ihre Website wird unter folgender Adresse verfügbar sein:"
+
+#: src/features/page-editor/components/publish-button.tsx
+msgid "Your site will no longer be reachable at its public address until you publish again. Draft changes are kept."
+msgstr "Ihre Website ist unter ihrer öffentlichen Adresse nicht mehr erreichbar, bis Sie erneut veröffentlichen. Entwurfsänderungen bleiben erhalten."
+
+#: src/routes/_authenticated/project.$projectId/success.tsx
+#: src/routes/success.tsx
+msgid "Your subscription is now active."
+msgstr "Ihr Abonnement ist nun aktiv."
+
+#: src/routes/terms-of-service.tsx
+msgid "Your Terms of Service content goes here."
+msgstr "Ihr Inhalt zu den Nutzungsbedingungen gehört hier hin."
+
+#: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
+msgid "YouTube URL or ID"
+msgstr "YouTube-URL oder ID"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "YouTube URL or video ID"
+msgstr "YouTube-URL oder Video-ID"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "YouTube video"
+msgstr "YouTube-Video"
+
+#: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+msgid "YouTube video title"
+msgstr "YouTube-Video-Titel"

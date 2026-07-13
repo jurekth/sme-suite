@@ -2,7 +2,6 @@
   "extends": "@sme-suite/config/tsconfig.web.json",
   "compilerOptions": {
     "rootDirs": ["."],
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
       "@f/*": ["./src/features/*"],
