@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { LogOut } from "lucide-react";
 
 import Loader from "@/components/loader";
@@ -9,21 +10,19 @@ import { BillingScreen } from "@/features/billing/components/billing-screen";
 import { useProject } from "@/hooks/use-project";
 
 import { useSettingsStore } from "../lib/store";
-import { SETTINGS_TAB_CONFIG } from "../lib/settings-config";
 import type { SettingsTabId, SettingsTabProps } from "../lib/types";
 import { ContactTabForm } from "./tabs/contact-tab";
 import { DomainTabForm } from "./tabs/domain-tab";
-import { FeaturesTabForm } from "./tabs/features-tab";
 import { GeneralTabForm } from "./tabs/general-tab";
+import { MembersTabForm } from "./tabs/members-tab";
+import { ProfileTabForm } from "./tabs/profile-tab";
 import { PublishingTab } from "./tabs/publishing-tab";
 
 function BillingTab() {
-  const config = SETTINGS_TAB_CONFIG.billing;
-
   return (
     <div className="max-w-[628px]">
       <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">
-        {config.title}
+        <Trans>Billing</Trans>
       </h1>
       <BillingScreen hideHeader />
     </div>
@@ -37,7 +36,7 @@ function SettingsFooter() {
       className="flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
     >
       <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
-      <span>Logout</span>
+      <span><Trans>Logout</Trans></span>
     </button>
   );
 }
@@ -45,44 +44,50 @@ function SettingsFooter() {
 function buildSettingsItems(tabProps: SettingsTabProps | null): SidebarDialogItem[] {
   return [
     {
+      id: "profile",
+      label: <Trans>Profile</Trans>,
+      content: <ProfileTabForm />,
+    },
+    {
       id: "general",
-      label: SETTINGS_TAB_CONFIG.general.title,
+      label: <Trans>General</Trans>,
       content: tabProps ? <GeneralTabForm {...tabProps} /> : null,
     },
     {
       id: "domain",
-      label: SETTINGS_TAB_CONFIG.domain.title,
+      label: <Trans>Domain</Trans>,
       content: tabProps ? <DomainTabForm {...tabProps} /> : null,
     },
     {
       id: "contact",
-      label: SETTINGS_TAB_CONFIG.contact.title,
+      label: <Trans>Contact</Trans>,
       content: tabProps ? <ContactTabForm {...tabProps} /> : null,
     },
     {
-      id: "features",
-      label: SETTINGS_TAB_CONFIG.features.title,
-      content: tabProps ? <FeaturesTabForm {...tabProps} /> : null,
+      id: "members",
+      label: <Trans>Team</Trans>,
+      content: tabProps ? <MembersTabForm {...tabProps} /> : null,
     },
     {
       id: "billing",
-      label: SETTINGS_TAB_CONFIG.billing.title,
+      label: <Trans>Billing</Trans>,
       content: <BillingTab />,
     },
     {
       id: "publishing",
-      label: SETTINGS_TAB_CONFIG.publishing.title,
+      label: <Trans>Publishing</Trans>,
       content: tabProps ? <PublishingTab {...tabProps} /> : null,
     },
   ];
 }
 
 export function ProjectSettings() {
+  const { t } = useLingui();
   const params = useParams({ strict: false });
   const projectId = useSettingsStore((state) => state.projectId) ?? params.projectId;
   const isOpen = useSettingsStore((state) => state.isOpen);
   const closeSettings = useSettingsStore((state) => state.closeSettings);
-  const [activeTab, setActiveTab] = useState<SettingsTabId>("general");
+  const [activeTab, setActiveTab] = useState<SettingsTabId>("profile");
 
   const { data: project, refetch: refetchProject, isLoading: isProjectLoading } = useProject(projectId);
 
@@ -104,15 +109,15 @@ export function ProjectSettings() {
           ...item,
           content: (
             <div className="flex h-full items-center justify-center">
-              <Loader message="Loading..." />
+              <Loader message={t`Loading...`} />
             </div>
           ),
         }))}
-        title={project?.name || "Business"}
+        title={project?.name || t`Business`}
         activeItemId={activeTab}
         onActiveItemChange={(id) => setActiveTab(id as SettingsTabId)}
         footer={footer}
-        dialogTitle="Settings"
+        dialogTitle={t`Settings`}
       />
     );
   }
@@ -122,11 +127,11 @@ export function ProjectSettings() {
       open={isOpen}
       onOpenChange={(open) => !open && closeSettings()}
       items={items}
-      title={project?.name || "Business"}
+      title={project?.name || t`Business`}
       activeItemId={activeTab}
       onActiveItemChange={(id) => setActiveTab(id as SettingsTabId)}
       footer={footer}
-      dialogTitle="Settings"
+      dialogTitle={t`Settings`}
     />
   );
 }

@@ -62,6 +62,21 @@ export const Route = createFileRoute('/_authenticated/project/$projectId/media')
 
 type MediaFilterType = 'all' | 'image' | 'video' | 'document'
 
+const MEDIA_FILTER_TYPES = ['all', 'image', 'video', 'document'] as const satisfies readonly MediaFilterType[]
+
+function MediaFilterLabel({ value }: { value: MediaFilterType }) {
+    switch (value) {
+        case 'all':
+            return <Trans>All Files</Trans>
+        case 'image':
+            return <Trans>Images</Trans>
+        case 'video':
+            return <Trans>Videos</Trans>
+        case 'document':
+            return <Trans>Documents</Trans>
+    }
+}
+
 function RouteComponent() {
     const { projectId } = Route.useParams()
     const [searchQuery, setSearchQuery] = useState('')
@@ -74,12 +89,6 @@ function RouteComponent() {
     const [isFindMediaOpen, setIsFindMediaOpen] = useState(false)
     const selectedFilterType = pendingFilterType ?? filterType
     const { t } = useLingui()
-    const mediaFilterTabs = [
-        { value: 'all', label: t`All Files` },
-        { value: 'image', label: t`Images` },
-        { value: 'video', label: t`Videos` },
-        { value: 'document', label: t`Documents` },
-    ] satisfies Array<{ value: MediaFilterType; label: string }>
 
     // Fetch media from API
     const { data, isLoading, isFetching, error } = useProjectMedia({
@@ -172,13 +181,13 @@ function RouteComponent() {
 
                             <Tabs value={selectedFilterType} onValueChange={handleFilterTypeChange}>
                                 <TabsList>
-                                    {mediaFilterTabs.map((tab) => (
-                                        <TabsTrigger key={tab.value} value={tab.value}>
+                                    {MEDIA_FILTER_TYPES.map((tab) => (
+                                        <TabsTrigger key={tab} value={tab}>
                                             <span className="inline-flex items-center gap-1.5">
-                                                {pendingFilterType === tab.value && showPendingFilterSpinner ? (
+                                                {pendingFilterType === tab && showPendingFilterSpinner ? (
                                                     <Loader2 className="size-3 animate-spin" />
                                                 ) : null}
-                                                {tab.label}
+                                                <MediaFilterLabel value={tab} />
                                             </span>
                                         </TabsTrigger>
                                     ))}

@@ -2,10 +2,11 @@ import * as React from "react";
 import { type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 export interface SidebarDialogItem {
   id: string;
-  label: string;
+  label: React.ReactNode;
   content: React.ReactNode;
   icon?: LucideIcon;
 }
@@ -40,6 +41,7 @@ export function SidebarDialog({
   const [internalActive, setInternalActive] = React.useState(
     defaultItemId ?? items[0]?.id,
   );
+  const { t } = useLingui();
 
   const activeId = controlledActiveId ?? internalActive;
 
@@ -64,7 +66,7 @@ export function SidebarDialog({
         )}
       >
         <DialogTitle className="sr-only">
-          {dialogTitle ?? (typeof title === "string" ? title : "Panel")}
+          {dialogTitle ?? (typeof title === "string" ? title : t`Panel`)}
         </DialogTitle>
         <div className="grid max-h-full overflow-hidden items-stretch grid-cols-[220px_minmax(0,1fr)] bg-white">
           <aside className="flex min-h-0 flex-col bg-white border-r border-sidebar-border px-[14px] pb-[18px] pt-[26px]">
