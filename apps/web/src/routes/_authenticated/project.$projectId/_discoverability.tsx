@@ -34,7 +34,6 @@ import {
   AlertCircle,
   ExternalLink
 } from 'lucide-react'
-import { t } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 
 // --- Constants & Config ---
@@ -51,13 +50,6 @@ const DIRECTORIES = [
   { name: 'Google Business', status: 'Not Listed', icon: Globe, theme: 'blue' },
   { name: 'Yelp', status: 'Not Listed', icon: Store, theme: 'red' },
   { name: 'Facebook', status: 'Not Listed', icon: Facebook, theme: 'indigo' },
-]
-
-const CHECKLIST_ITEMS = [
-  { id: 1, label: t`Publish your website`, completed: true },
-  { id: 2, label: t`Connect Google Business Profile`, completed: false },
-  { id: 3, label: t`Get your first review`, completed: false },
-  { id: 4, label: t`List on 2+ directories`, completed: false },
 ]
 
 // --- Icons ---
@@ -86,10 +78,16 @@ function RouteComponent() {
   Route.useParams()
   const { data: project, isLoading, error } = useProject()
   const { t } = useLingui()
+  const checklistItems = [
+    { id: 1, label: t`Publish your website`, completed: true },
+    { id: 2, label: t`Connect Google Business Profile`, completed: false },
+    { id: 3, label: t`Get your first review`, completed: false },
+    { id: 4, label: t`List on 2+ directories`, completed: false },
+  ]
 
   // Derived State
-  const completedCount = CHECKLIST_ITEMS.filter(i => i.completed).length
-  const progressPercentage = (completedCount / CHECKLIST_ITEMS.length) * 100
+  const completedCount = checklistItems.filter(i => i.completed).length
+  const progressPercentage = (completedCount / checklistItems.length) * 100
   const currentScore = 15 // Example generic score derived from data
 
   if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader message={t`Loading...`} /></div>
@@ -156,7 +154,7 @@ function RouteComponent() {
                 <Progress value={progressPercentage} className="h-2" />
               </CardHeader>
               <CardContent className="pt-4 space-y-1">
-                {CHECKLIST_ITEMS.map((item) => (
+                {checklistItems.map((item) => (
                   <ChecklistItem key={item.id} item={item} />
                 ))}
               </CardContent>

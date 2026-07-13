@@ -54,7 +54,6 @@ import { SiteWrapper } from '@/components/site-wrapper'
 import Loader from '@/components/loader'
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { t } from '@lingui/core/macro'
 import { Trans, useLingui } from '@lingui/react/macro'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/media')({
@@ -62,13 +61,6 @@ export const Route = createFileRoute('/_authenticated/project/$projectId/media')
 })
 
 type MediaFilterType = 'all' | 'image' | 'video' | 'document'
-
-const MEDIA_FILTER_TABS = [
-    { value: 'all', label: t`All Files` },
-    { value: 'image', label: t`Images` },
-    { value: 'video', label: t`Videos` },
-    { value: 'document', label: t`Documents` },
-] satisfies Array<{ value: MediaFilterType; label: string }>
 
 function RouteComponent() {
     const { projectId } = Route.useParams()
@@ -82,6 +74,12 @@ function RouteComponent() {
     const [isFindMediaOpen, setIsFindMediaOpen] = useState(false)
     const selectedFilterType = pendingFilterType ?? filterType
     const { t } = useLingui()
+    const mediaFilterTabs = [
+        { value: 'all', label: t`All Files` },
+        { value: 'image', label: t`Images` },
+        { value: 'video', label: t`Videos` },
+        { value: 'document', label: t`Documents` },
+    ] satisfies Array<{ value: MediaFilterType; label: string }>
 
     // Fetch media from API
     const { data, isLoading, isFetching, error } = useProjectMedia({
@@ -174,7 +172,7 @@ function RouteComponent() {
 
                             <Tabs value={selectedFilterType} onValueChange={handleFilterTypeChange}>
                                 <TabsList>
-                                    {MEDIA_FILTER_TABS.map((tab) => (
+                                    {mediaFilterTabs.map((tab) => (
                                         <TabsTrigger key={tab.value} value={tab.value}>
                                             <span className="inline-flex items-center gap-1.5">
                                                 {pendingFilterType === tab.value && showPendingFilterSpinner ? (
@@ -507,23 +505,6 @@ type GeneratedImageAspectRatio =
 
 type GeneratedImageSize = '0.5K' | '1K' | '2K' | '4K'
 
-const ASPECT_RATIO_OPTIONS: Array<{ value: GeneratedImageAspectRatio; label: string }> = [
-    { value: '1:1', label: t`Square 1:1` },
-    { value: '4:3', label: t`Landscape 4:3` },
-    { value: '16:9', label: t`Wide 16:9` },
-    { value: '3:4', label: t`Portrait 3:4` },
-    { value: '9:16', label: t`Story 9:16` },
-    { value: '21:9', label: t`Hero 21:9` },
-    { value: '4:1', label: t`Banner 4:1` },
-    { value: '8:1', label: t`Panorama 8:1` },
-    { value: '1:4', label: t`Tall 1:4` },
-    { value: '1:8', label: t`Skyscraper 1:8` },
-    { value: '2:3', label: t`Portrait 2:3` },
-    { value: '3:2', label: t`Landscape 3:2` },
-    { value: '4:5', label: t`Portrait 4:5` },
-    { value: '5:4', label: t`Landscape 5:4` },
-]
-
 const IMAGE_SIZE_OPTIONS: Array<{ value: GeneratedImageSize; label: string }> = [
     { value: '0.5K', label: '0.5K' },
     { value: '1K', label: '1K' },
@@ -532,13 +513,6 @@ const IMAGE_SIZE_OPTIONS: Array<{ value: GeneratedImageSize; label: string }> = 
 ]
 
 const PEXELS_PER_PAGE = 18
-
-const PEXELS_ORIENTATION_OPTIONS: Array<{ value: PexelsOrientation; label: string }> = [
-    { value: 'any', label: t`Any orientation` },
-    { value: 'landscape', label: t`Landscape` },
-    { value: 'portrait', label: t`Portrait` },
-    { value: 'square', label: t`Square` },
-]
 
 function generateUUID() {
     return crypto.randomUUID();
@@ -549,6 +523,12 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
     const [orientation, setOrientation] = useState<PexelsOrientation>('any')
     const [page, setPage] = useState(1)
     const { t } = useLingui()
+    const pexelsOrientationOptions: Array<{ value: PexelsOrientation; label: string }> = [
+        { value: 'any', label: t`Any orientation` },
+        { value: 'landscape', label: t`Landscape` },
+        { value: 'portrait', label: t`Portrait` },
+        { value: 'square', label: t`Square` },
+    ]
 
     const trimmedQuery = pexelsQuery.trim()
 
@@ -659,7 +639,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            {PEXELS_ORIENTATION_OPTIONS.map((option) => (
+                            {pexelsOrientationOptions.map((option) => (
                                 <SelectItem key={option.value} value={option.value}>
                                     {option.label}
                                 </SelectItem>
@@ -778,6 +758,22 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
     const [aspectRatio, setAspectRatio] = useState<GeneratedImageAspectRatio>('1:1')
     const [imageSize, setImageSize] = useState<GeneratedImageSize>('1K')
     const { t } = useLingui()
+    const aspectRatioOptions: Array<{ value: GeneratedImageAspectRatio; label: string }> = [
+        { value: '1:1', label: t`Square 1:1` },
+        { value: '4:3', label: t`Landscape 4:3` },
+        { value: '16:9', label: t`Wide 16:9` },
+        { value: '3:4', label: t`Portrait 3:4` },
+        { value: '9:16', label: t`Story 9:16` },
+        { value: '21:9', label: t`Hero 21:9` },
+        { value: '4:1', label: t`Banner 4:1` },
+        { value: '8:1', label: t`Panorama 8:1` },
+        { value: '1:4', label: t`Tall 1:4` },
+        { value: '1:8', label: t`Skyscraper 1:8` },
+        { value: '2:3', label: t`Portrait 2:3` },
+        { value: '3:2', label: t`Landscape 3:2` },
+        { value: '4:5', label: t`Portrait 4:5` },
+        { value: '5:4', label: t`Landscape 5:4` },
+    ]
 
     const trimmedPrompt = prompt.trim()
 
@@ -862,7 +858,7 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {ASPECT_RATIO_OPTIONS.map((option) => (
+                                    {aspectRatioOptions.map((option) => (
                                         <SelectItem key={option.value} value={option.value}>
                                             {option.label}
                                         </SelectItem>
