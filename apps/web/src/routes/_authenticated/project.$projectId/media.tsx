@@ -54,6 +54,8 @@ import { SiteWrapper } from '@/components/site-wrapper'
 import Loader from '@/components/loader'
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
+import { t } from '@lingui/core/macro'
+import { Trans, useLingui } from '@lingui/react/macro'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/media')({
     component: RouteComponent,
@@ -62,10 +64,10 @@ export const Route = createFileRoute('/_authenticated/project/$projectId/media')
 type MediaFilterType = 'all' | 'image' | 'video' | 'document'
 
 const MEDIA_FILTER_TABS = [
-    { value: 'all', label: 'All Files' },
-    { value: 'image', label: 'Images' },
-    { value: 'video', label: 'Videos' },
-    { value: 'document', label: 'Documents' },
+    { value: 'all', label: t`All Files` },
+    { value: 'image', label: t`Images` },
+    { value: 'video', label: t`Videos` },
+    { value: 'document', label: t`Documents` },
 ] satisfies Array<{ value: MediaFilterType; label: string }>
 
 function RouteComponent() {
@@ -79,6 +81,7 @@ function RouteComponent() {
     const [isGenerateOpen, setIsGenerateOpen] = useState(false)
     const [isFindMediaOpen, setIsFindMediaOpen] = useState(false)
     const selectedFilterType = pendingFilterType ?? filterType
+    const { t } = useLingui()
 
     // Fetch media from API
     const { data, isLoading, isFetching, error } = useProjectMedia({
@@ -150,16 +153,16 @@ function RouteComponent() {
 
     if (error && displayMediaItems === null) {
         return (
-            <SiteWrapper title="Media Library">
+            <SiteWrapper title={t`Media Library`}>
                 <div className="p-8 text-center text-destructive">
-                    Error loading media: {error.message}
+                    <Trans>Error loading media: {error.message}</Trans>
                 </div>
             </SiteWrapper>
         )
     }
 
     return (
-        <SiteWrapper title="Media Library">
+        <SiteWrapper title={t`Media Library`}>
             <div className="min-h-screen p-8 w-full">
                 <div className="max-w-[1800px] mx-auto space-y-8">
 
@@ -190,7 +193,7 @@ function RouteComponent() {
                             <div className="relative mr-0 flex w-full items-center gap-1 sm:mr-2 sm:w-auto">
                                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
-                                    placeholder="Search files..."
+                                    placeholder={t`Search files...`}
                                     className="h-9 w-full border-none bg-secondary pl-8 text-sm sm:w-[200px]"
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -198,13 +201,13 @@ function RouteComponent() {
                             </div>
 
                             <Button onClick={() => setIsFindMediaOpen(true)} variant="secondary" className="h-9 flex-1 sm:flex-none">
-                                <ImagePlus className="mr-2 h-4 w-4" /> Find Media
+                                <ImagePlus className="mr-2 h-4 w-4" /> <Trans>Find Media</Trans>
                             </Button>
                             <Button onClick={() => setIsGenerateOpen(true)} variant="secondary" className="h-9 flex-1 sm:flex-none">
-                                <Sparkles className="mr-2 h-4 w-4" /> Generate Image
+                                <Sparkles className="mr-2 h-4 w-4" /> <Trans>Generate Image</Trans>
                             </Button>
                             <Button onClick={() => setIsUploadOpen(true)} className="h-9 flex-1 sm:flex-none">
-                                <Upload className="mr-2 h-4 w-4" /> Upload File
+                                <Upload className="mr-2 h-4 w-4" /> <Trans>Upload File</Trans>
                             </Button>
                         </div>
                     </div>
@@ -213,14 +216,14 @@ function RouteComponent() {
                     {/* Loading State */}
                     {isInitialLoading && (
                         <div className="py-20 flex justify-center">
-                            <Loader message="Loading media..." />
+                            <Loader message={t`Loading media...`} />
                         </div>
                     )}
 
                     {/* --- The Masonry Board --- */}
                     {!isInitialLoading && (
                         <div className="space-y-4">
-                            <h2 className="text-lg font-semibold tracking-tight">Latest creations</h2>
+                            <h2 className="text-lg font-semibold tracking-tight"><Trans>Latest creations</Trans></h2>
 
                             <div className="[column-gap:1rem] [column-width:11rem] sm:[column-gap:1.25rem] sm:[column-width:14rem] lg:[column-gap:1.5rem] lg:[column-width:16rem] 2xl:[column-width:18rem]">
                                 {/* Media Items */}
@@ -234,7 +237,7 @@ function RouteComponent() {
                     {/* Empty State */}
                     {!isInitialLoading && filteredMedia.length === 0 && (
                         <div className="py-20 text-center text-muted-foreground">
-                            <p>No files found.</p>
+                            <p><Trans>No files found.</Trans></p>
                         </div>
                     )}
 
@@ -281,6 +284,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
     const placeholderStyle = hasImageDimensions
         ? { aspectRatio: `${item.width} / ${item.height}` }
         : undefined
+    const { t } = useLingui()
 
     // Fetch signed URL for viewing (using preview preset for grid)
     const { data: viewUrlData } = useMediaUrl({
@@ -298,9 +302,9 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                 options: { width: 1920 }
             })
             navigator.clipboard.writeText(result.url)
-            toast.success("Link copied to clipboard")
+            toast.success(t`Link copied to clipboard`)
         } catch {
-            toast.error("Failed to get link")
+            toast.error(t`Failed to get link`)
         }
     }
 
@@ -314,14 +318,14 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
             })
             window.open(result.url, '_blank')
         } catch {
-            toast.error("Failed to get download link")
+            toast.error(t`Failed to get download link`)
         }
     }
 
     const deleteMutation = useMutation(orpc.media.delete.mutationOptions({
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: orpc.media.getAll.key({ input: { projectId } }) })
-            toast.success("File deleted")
+            toast.success(t`File deleted`)
             setDeleteOpen(false)
         },
         onError: (err) => {
@@ -403,16 +407,16 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
                             <DropdownMenuItem onClick={handleCopyLink}>
-                                Copy Link
+                                <Trans>Copy Link</Trans>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={handleDownload}>
-                                Download
+                                <Trans>Download</Trans>
                             </DropdownMenuItem>
                             <DropdownMenuItem
                                 className="text-destructive focus:text-destructive"
                                 onClick={() => setDeleteOpen(true)}
                             >
-                                Delete
+                                <Trans>Delete</Trans>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -423,15 +427,14 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete File</DialogTitle>
+                        <DialogTitle><Trans>Delete File</Trans></DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to delete <span className="font-medium text-foreground">"{item.originalFilename}"</span>?
-                            This action cannot be undone.
+                            <Trans>Are you sure you want to delete "{item.originalFilename}"? This action cannot be undone.</Trans>
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <DialogClose asChild>
-                            <Button variant="secondary">Cancel</Button>
+                            <Button variant="secondary"><Trans>Cancel</Trans></Button>
                         </DialogClose>
                         <Button
                             onClick={() => {
@@ -440,7 +443,7 @@ function MediaCard({ item, projectId }: { item: MediaItem, projectId: ProjectId 
                             disabled={deleteMutation.isPending}
                             variant="destructive"
                         >
-                            {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                            {deleteMutation.isPending ? <Trans>Deleting...</Trans> : <Trans>Delete</Trans>}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -505,20 +508,20 @@ type GeneratedImageAspectRatio =
 type GeneratedImageSize = '0.5K' | '1K' | '2K' | '4K'
 
 const ASPECT_RATIO_OPTIONS: Array<{ value: GeneratedImageAspectRatio; label: string }> = [
-    { value: '1:1', label: 'Square 1:1' },
-    { value: '4:3', label: 'Landscape 4:3' },
-    { value: '16:9', label: 'Wide 16:9' },
-    { value: '3:4', label: 'Portrait 3:4' },
-    { value: '9:16', label: 'Story 9:16' },
-    { value: '21:9', label: 'Hero 21:9' },
-    { value: '4:1', label: 'Banner 4:1' },
-    { value: '8:1', label: 'Panorama 8:1' },
-    { value: '1:4', label: 'Tall 1:4' },
-    { value: '1:8', label: 'Skyscraper 1:8' },
-    { value: '2:3', label: 'Portrait 2:3' },
-    { value: '3:2', label: 'Landscape 3:2' },
-    { value: '4:5', label: 'Portrait 4:5' },
-    { value: '5:4', label: 'Landscape 5:4' },
+    { value: '1:1', label: t`Square 1:1` },
+    { value: '4:3', label: t`Landscape 4:3` },
+    { value: '16:9', label: t`Wide 16:9` },
+    { value: '3:4', label: t`Portrait 3:4` },
+    { value: '9:16', label: t`Story 9:16` },
+    { value: '21:9', label: t`Hero 21:9` },
+    { value: '4:1', label: t`Banner 4:1` },
+    { value: '8:1', label: t`Panorama 8:1` },
+    { value: '1:4', label: t`Tall 1:4` },
+    { value: '1:8', label: t`Skyscraper 1:8` },
+    { value: '2:3', label: t`Portrait 2:3` },
+    { value: '3:2', label: t`Landscape 3:2` },
+    { value: '4:5', label: t`Portrait 4:5` },
+    { value: '5:4', label: t`Landscape 5:4` },
 ]
 
 const IMAGE_SIZE_OPTIONS: Array<{ value: GeneratedImageSize; label: string }> = [
@@ -531,10 +534,10 @@ const IMAGE_SIZE_OPTIONS: Array<{ value: GeneratedImageSize; label: string }> = 
 const PEXELS_PER_PAGE = 18
 
 const PEXELS_ORIENTATION_OPTIONS: Array<{ value: PexelsOrientation; label: string }> = [
-    { value: 'any', label: 'Any orientation' },
-    { value: 'landscape', label: 'Landscape' },
-    { value: 'portrait', label: 'Portrait' },
-    { value: 'square', label: 'Square' },
+    { value: 'any', label: t`Any orientation` },
+    { value: 'landscape', label: t`Landscape` },
+    { value: 'portrait', label: t`Portrait` },
+    { value: 'square', label: t`Square` },
 ]
 
 function generateUUID() {
@@ -545,6 +548,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
     const [pexelsQuery, setPexelsQuery] = useState('')
     const [orientation, setOrientation] = useState<PexelsOrientation>('any')
     const [page, setPage] = useState(1)
+    const { t } = useLingui()
 
     const trimmedQuery = pexelsQuery.trim()
 
@@ -577,7 +581,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                     queryKey: orpc.media.getAll.key({ input: { projectId, type: 'image' } }),
                 }),
             ])
-            toast.success("Image added to media library")
+            toast.success(t`Image added to media library`)
         },
         onError: (error) => {
             toast.error(error.message)
@@ -611,7 +615,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-[900px]">
                 <DialogHeader>
-                    <DialogTitle>Find Media</DialogTitle>
+                    <DialogTitle><Trans>Find Media</Trans></DialogTitle>
                     <DialogDescription>
                         <a
                             href="https://www.pexels.com"
@@ -619,7 +623,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 text-primary hover:underline"
                         >
-                            Photos provided by Pexels
+                            <Trans>Photos provided by Pexels</Trans>
                             <ExternalLink className="h-3 w-3" />
                         </a>
                     </DialogDescription>
@@ -637,7 +641,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                         <Input
                             value={pexelsQuery}
                             onChange={(event) => setPexelsQuery(event.target.value)}
-                            placeholder="Bakery, salon, repair shop..."
+                            placeholder={t`Bakery, salon, repair shop...`}
                             className="h-9 border-none bg-secondary pl-8 text-sm"
                             disabled={searchMutation.isPending}
                         />
@@ -669,14 +673,14 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                         ) : (
                             <Search className="h-4 w-4" />
                         )}
-                        Search
+                        <Trans>Search</Trans>
                     </Button>
                 </form>
 
                 <div className="min-h-0 flex-1 overflow-y-auto pr-1">
                     {searchMutation.isPending && photos.length === 0 ? (
                         <div className="flex min-h-72 items-center justify-center">
-                            <Loader message="Searching Pexels..." />
+                            <Loader message={t`Searching Pexels...`} />
                         </div>
                     ) : photos.length > 0 ? (
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -692,7 +696,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                                     <div className="space-y-3 p-3">
                                         <div className="min-w-0 space-y-1">
                                             <p className="truncate text-sm font-medium">
-                                                {photo.alt || "Pexels photo"}
+                                                {photo.alt || <Trans>Pexels photo</Trans>}
                                             </p>
                                             <a
                                                 href={photo.photographerUrl}
@@ -716,7 +720,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                                                 ) : (
                                                     <ImagePlus className="h-4 w-4" />
                                                 )}
-                                                Add
+                                                <Trans>Add</Trans>
                                             </Button>
                                             <Button variant="secondary" size="icon-sm" asChild>
                                                 <a href={photo.url} target="_blank" rel="noreferrer" aria-label="Open on Pexels">
@@ -730,7 +734,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                         </div>
                     ) : (
                         <div className="flex min-h-72 items-center justify-center text-center text-sm text-muted-foreground">
-                            Search Pexels to find photos.
+                            <Trans>Search Pexels to find photos.</Trans>
                         </div>
                     )}
                 </div>
@@ -738,7 +742,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                 {searchMutation.data && (
                     <div className="flex items-center justify-between gap-3 border-t pt-3">
                         <p className="text-xs text-muted-foreground">
-                            Page {page} of {totalPages}
+                            <Trans>Page {page} of {totalPages}</Trans>
                         </p>
                         <div className="flex items-center gap-2">
                             <Button
@@ -749,7 +753,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                                 disabled={page <= 1 || searchMutation.isPending}
                             >
                                 <ChevronLeft className="h-4 w-4" />
-                                Previous
+                                <Trans>Previous</Trans>
                             </Button>
                             <Button
                                 type="button"
@@ -758,7 +762,7 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                                 onClick={() => runSearch(page + 1)}
                                 disabled={!searchMutation.data.nextPage || searchMutation.isPending}
                             >
-                                Next
+                                <Trans>Next</Trans>
                                 <ChevronRight className="h-4 w-4" />
                             </Button>
                         </div>
@@ -773,6 +777,7 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
     const [prompt, setPrompt] = useState('')
     const [aspectRatio, setAspectRatio] = useState<GeneratedImageAspectRatio>('1:1')
     const [imageSize, setImageSize] = useState<GeneratedImageSize>('1K')
+    const { t } = useLingui()
 
     const trimmedPrompt = prompt.trim()
 
@@ -793,7 +798,7 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
                     queryKey: orpc.media.getAll.key({ input: { projectId, type: 'image' } }),
                 }),
             ])
-            toast.success("Image generated")
+            toast.success(t`Image generated`)
             setPrompt('')
             setAspectRatio('1:1')
             setImageSize('1K')
@@ -827,19 +832,19 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
                     }}
                 >
                     <DialogHeader>
-                        <DialogTitle>Generate Image</DialogTitle>
+                        <DialogTitle><Trans>Generate Image</Trans></DialogTitle>
                         <DialogDescription>
-                            Create an image with Gemini 3.1 Flash Image and save it to this media library.
+                            <Trans>Create an image with Gemini 3.1 Flash Image and save it to this media library.</Trans>
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-2">
-                        <Label htmlFor="ai-image-prompt">Prompt</Label>
+                        <Label htmlFor="ai-image-prompt"><Trans>Prompt</Trans></Label>
                         <Textarea
                             id="ai-image-prompt"
                             value={prompt}
                             onChange={(event) => setPrompt(event.target.value)}
-                            placeholder="A warm, modern bakery storefront with fresh pastries in the window"
+                            placeholder={t`A warm, modern bakery storefront with fresh pastries in the window`}
                             className="min-h-32 rounded-xl bg-secondary"
                             disabled={generateMutation.isPending}
                         />
@@ -847,7 +852,7 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
-                            <Label>Aspect ratio</Label>
+                            <Label><Trans>Aspect ratio</Trans></Label>
                             <Select
                                 value={aspectRatio}
                                 onValueChange={(value) => setAspectRatio(value as GeneratedImageAspectRatio)}
@@ -867,7 +872,7 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
                         </div>
 
                         <div className="space-y-2">
-                            <Label>Image size</Label>
+                            <Label><Trans>Image size</Trans></Label>
                             <Select
                                 value={imageSize}
                                 onValueChange={(value) => setImageSize(value as GeneratedImageSize)}
@@ -890,19 +895,19 @@ function GenerateImageDialog({ open, onOpenChange, projectId }: UploadDialogProp
                     <DialogFooter>
                         <DialogClose asChild>
                             <Button type="button" variant="secondary" disabled={generateMutation.isPending}>
-                                Cancel
+                                <Trans>Cancel</Trans>
                             </Button>
                         </DialogClose>
                         <Button type="submit" disabled={trimmedPrompt.length < 10 || generateMutation.isPending}>
                             {generateMutation.isPending ? (
                                 <>
                                     <Loader2 className="h-4 w-4 animate-spin" />
-                                    Generating
+                                    <Trans>Generating</Trans>
                                 </>
                             ) : (
                                 <>
                                     <Sparkles className="h-4 w-4" />
-                                    Generate
+                                    <Trans>Generate</Trans>
                                 </>
                             )}
                         </Button>
@@ -999,8 +1004,8 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle>Upload Media</DialogTitle>
-                    <DialogDescription>Drag and drop files here or click to browse.</DialogDescription>
+                    <DialogTitle><Trans>Upload Media</Trans></DialogTitle>
+                    <DialogDescription><Trans>Drag and drop files here or click to browse.</Trans></DialogDescription>
                 </DialogHeader>
 
                 {/* Hidden file input */}
@@ -1028,8 +1033,8 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                         <Upload className="h-6 w-6 text-muted-foreground" />
                     </div>
                     <div className="space-y-1">
-                        <p className="text-sm font-medium">Click to upload or drag and drop</p>
-                        <p className="text-xs text-muted-foreground">Images, videos, or PDFs (max. 100MB)</p>
+                        <p className="text-sm font-medium"><Trans>Click to upload or drag and drop</Trans></p>
+                        <p className="text-xs text-muted-foreground"><Trans>Images, videos, or PDFs (max. 100MB)</Trans></p>
                     </div>
                 </div>
 
@@ -1084,7 +1089,7 @@ function UploadDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                 {/* Done button when all complete */}
                 {allComplete && (
                     <div className="mt-4 flex justify-end">
-                        <Button onClick={handleClose}>Done</Button>
+                        <Button onClick={handleClose}><Trans>Done</Trans></Button>
                     </div>
                 )}
             </DialogContent>
