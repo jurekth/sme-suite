@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, Image as ImageIcon, Loader, Plus, Settings2, Trash2 } from 'lucide-react';
+import { ChevronLeft, FileText, Image as ImageIcon, Loader, Plus, Settings2, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
@@ -23,7 +23,6 @@ import { SidebarDialog, type SidebarDialogItem } from '@/components/sidebar-dial
 import { cn } from '@/lib/utils';
 import { orpc, queryClient } from '@/utils/orpc';
 import type { FormId, ProjectId } from '@sme-suite/domain';
-import { isProjectFeatureEnabled } from '@sme-suite/domain/project-settings';
 import { ImagePickerPopover, type MediaImage } from '@f/media/components/image-picker-popover';
 import { useMediaUrl } from '@f/media/hooks/use-media';
 import {
@@ -37,14 +36,16 @@ import {
   getAtomEntry,
   getSectionImageObjectPosition,
   getSlotDefinition,
+  getSectionMainContentEditor,
   normalizeBlogSectionSource,
+  normalizeCardsAtomProps,
+  normalizeTestimonialsAtomProps,
   resolveBlogSectionPosts,
   sectionRegistry,
   type AtomType,
   type BuilderNode,
   type SectionFieldAdapter,
   type SectionImageArrayFieldRenderArgs,
-  type SectionImageArrayItem,
   type SectionImageFit,
   type SectionImageFieldRenderArgs,
   type SectionImageValue,
@@ -56,6 +57,7 @@ import {
   type SlotControlProps,
 } from '@sme-suite/editor-content';
 import { useBuilderStore } from '@f/page-editor/lib/store';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 import {
   EditorAtomWrapper,
@@ -66,6 +68,8 @@ import { createSectionCatalogItems } from '../../lib/section-catalog';
 import { ButtonBarIconTextButton } from './button-bar';
 import { SectionDesignEditor } from './section-design-editor';
 import { SectionPropsEditor } from './section-props-editor';
+import { SectionMainContentEditor } from './section-main-content-editor';
+import { createSectionContentRepeatableFieldRenderer } from './section-inline-renderer';
 import { InlineTextEditable } from '../inline-editing/inline-text-editable';
 
 const COMPACT_EMPTY_SLOT_NAMES = new Set([
@@ -94,6 +98,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
   mode,
   context,
 }) => {
+  const { t } = useLingui();
   const addNode = useBuilderStore((state) => state.addNode);
   const [open, setOpen] = useState(false);
   const definition = getSlotDefinition(section.variantId, slotName);
@@ -124,7 +129,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
     <button
       type="button"
       className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-dashed border-page-editor-accent/50 bg-white/90 text-page-editor-accent shadow-sm transition-colors hover:bg-page-editor-accent hover:text-white"
-      aria-label={`Add ${label}`}
+      aria-label={t`Add ${label}`}
       onClick={(event) => event.stopPropagation()}
     >
       <Plus className="h-4 w-4" />
@@ -133,7 +138,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
     <button
       type="button"
       className="flex min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-page-editor-accent/45 bg-page-editor-accent/5 text-page-editor-accent transition-colors hover:border-page-editor-accent hover:bg-page-editor-accent/10"
-      aria-label={`Add ${label}`}
+      aria-label={t`Add ${label}`}
       onClick={(event) => event.stopPropagation()}
     >
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-page-editor-accent/20">
@@ -162,7 +167,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
         >
           <div className="flex flex-col gap-1">
             <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-              Add atom
+              <Trans>Add atom</Trans>
             </div>
             {allowedAtomTypes.map((atomType) => {
               const entry = getAtomEntry(atomType);
@@ -249,6 +254,64 @@ const EditorContactFormSectionRenderer: SectionRenderComponent<'contact-form', E
   );
 };
 
+const EditorTestimonialsGridSectionRenderer: SectionRenderComponent<'testimonials-grid', EditorPageRenderContext> = ({
+  node,
+  context,
+  renderDefault,
+}) => {
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeTestimonialsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeTestimonialsAtomProps>[0],
+  );
+  const renderField = createSectionContentRepeatableFieldRenderer({
+    sectionId: node.id,
+    projectId: context.projectId,
+    fields: content.fields,
+    items: content.items,
+    textFallbackAlign: content.align,
+    selectNode: context.selectNode,
+    updateProps: context.updateProps,
+  });
+
+  return (
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
+  );
+};
+
+const EditorFeaturesCardsSectionRenderer: SectionRenderComponent<'features-cards', EditorPageRenderContext> = ({
+  node,
+  context,
+  renderDefault,
+}) => {
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeCardsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeCardsAtomProps>[0],
+  );
+  const renderField = createSectionContentRepeatableFieldRenderer({
+    sectionId: node.id,
+    projectId: context.projectId,
+    fields: content.fields,
+    items: content.items,
+    textFallbackAlign: content.align,
+    selectNode: context.selectNode,
+    updateProps: context.updateProps,
+  });
+
+  return (
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
+  );
+};
+
 const EditorBlogPostsSectionRenderer: SectionRenderComponent<'blog-posts', EditorPageRenderContext> = ({
   node,
   context,
@@ -302,6 +365,7 @@ const EditorSectionImageField = ({
 }: {
   args: SectionImageFieldRenderArgs<EditorPageRenderContext>;
 }) => {
+  const { t } = useLingui();
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const projectId = args.context.projectId as ProjectId | undefined;
@@ -403,7 +467,7 @@ const EditorSectionImageField = ({
           <button
             type="button"
             className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50"
-            aria-label="Choose image"
+            aria-label={t`Choose image`}
             onClick={(event) => {
               event.stopPropagation();
               if (projectId) {
@@ -424,7 +488,7 @@ const EditorSectionImageField = ({
             ) : (
               <div className="flex flex-col items-center gap-2 text-neutral-500">
                 <ImageIcon className="h-6 w-6" />
-                <span className="text-xs">No image selected</span>
+                <span className="text-xs"><Trans>No image selected</Trans></span>
               </div>
             )}
             <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
@@ -432,7 +496,7 @@ const EditorSectionImageField = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Fit</Label>
+              <Label className="text-xs font-medium text-muted-foreground">{t`Fit`}</Label>
               <Select
                 value={fit}
                 onValueChange={(value) => commitImagePatch({ fit: value as SectionImageFit })}
@@ -441,13 +505,13 @@ const EditorSectionImageField = ({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cover" className="text-xs">Fill</SelectItem>
-                  <SelectItem value="contain" className="text-xs">Fit</SelectItem>
+                  <SelectItem value="cover" className="text-xs"><Trans>Fill</Trans></SelectItem>
+                  <SelectItem value="contain" className="text-xs"><Trans>Fit</Trans></SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Focus</Label>
+              <Label className="text-xs font-medium text-muted-foreground">{t`Focus`}</Label>
               <Button
                 type="button"
                 variant="outline"
@@ -456,20 +520,20 @@ const EditorSectionImageField = ({
                 disabled={fit !== 'cover'}
                 onClick={() => commitImagePatch({ focalPoint: { x: 0.5, y: 0.5 } })}
               >
-                Center
+                <Trans>Center</Trans>
               </Button>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-muted-foreground">Focal point</Label>
+            <Label className="text-xs font-medium text-muted-foreground">{t`Focal point`}</Label>
             <button
               type="button"
               className={cn(
                 'relative aspect-[4/3] w-full cursor-crosshair overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100',
                 fit !== 'cover' && 'cursor-not-allowed opacity-60',
               )}
-              aria-label="Set focal point"
+              aria-label={t`Set focal point`}
               disabled={fit !== 'cover'}
               onPointerDown={handleFocalPointPointerDown}
               onPointerMove={handleFocalPointPointerMove}
@@ -497,21 +561,21 @@ const EditorSectionImageField = ({
 
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Alt text</Label>
+              <Label className="text-xs font-medium text-muted-foreground">{t`Alt text`}</Label>
               <Input
                 className="h-8 text-xs"
                 value={imageValue.alt}
                 onChange={(event) => commitImagePatch({ alt: event.target.value })}
-                placeholder="Describe the image"
+                placeholder={t`Describe the image`}
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">Caption</Label>
+              <Label className="text-xs font-medium text-muted-foreground">{t`Caption`}</Label>
               <Input
                 className="h-8 text-xs"
                 value={imageValue.caption ?? ''}
                 onChange={(event) => commitImagePatch({ caption: event.target.value || undefined })}
-                placeholder="Optional caption"
+                placeholder={t`Optional caption`}
               />
             </div>
           </div>
@@ -557,7 +621,7 @@ const EditorSectionImageArrayField = ({
             className="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white opacity-0 transition-opacity hover:bg-black/80 group-hover/image-item:opacity-100"
             onClick={(e) => {
               e.stopPropagation();
-              removeSectionContentImage(args.sectionId, typeof args.field === 'string' ? args.field : args.field[0], item.id);
+              removeSectionContentImage(args.sectionId, typeof args.field === 'string' ? args.field : args.field[0] ?? '', item.id);
             }}
           >
             <Trash2 className="h-3 w-3" />
@@ -581,12 +645,13 @@ function EditorSectionWrapper<TVariantId extends SectionVariantId>({
   rootIndex,
 }: SectionWrapperProps<TVariantId, EditorPageRenderContext>) {
   const removeNode = useBuilderStore((state) => state.removeNode);
-  const [sectionMenuState, setSectionMenuState] = useState<'design' | 'content' | false>(false);
+  const [sectionMenuState, setSectionMenuState] = useState<'design' | 'content' | 'main-content' | false>(false);
   const [isHovered, setIsHovered] = useState(false);
   const isSelected = context.selectedNodeId === node.id;
   const showSectionToolbar = isSelected || (!context.selectedNodeId && isHovered);
   const isRootSection = rootIndex !== undefined;
   const isFirst = rootIndex === 0;
+  const mainContentEditor = getSectionMainContentEditor(node.variantId);
 
   useEffect(() => {
     if (!isSelected) {
@@ -652,14 +717,22 @@ function EditorSectionWrapper<TVariantId extends SectionVariantId>({
                     icon={Loader}
                     onClick={() => setSectionMenuState('design')}
                   >
-                    Design
+                    <Trans>Design</Trans>
                   </ButtonBarIconTextButton>
                   <ButtonBarIconTextButton
                     icon={Settings2}
                     onClick={() => setSectionMenuState('content')}
                   >
-                    Edit
+                    <Trans>Edit</Trans>
                   </ButtonBarIconTextButton>
+                  {mainContentEditor ? (
+                    <ButtonBarIconTextButton
+                      icon={FileText}
+                      onClick={() => setSectionMenuState('main-content')}
+                    >
+                      {mainContentEditor.label.replace(/^Edit\s/, '')}
+                    </ButtonBarIconTextButton>
+                  ) : null}
                 </motion.div>
               ) : (
                 <motion.div
@@ -667,7 +740,8 @@ function EditorSectionWrapper<TVariantId extends SectionVariantId>({
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.2, delay: 0.1 }}
-                  className="relative z-10 flex w-96 min-h-72 flex-col items-start gap-2 p-2 text-neutral-600"
+                  className="relative z-10 flex w-96 min-h-72 flex-col items-start gap-2 p-2 text-neutral-600 pointer-events-auto"
+                  onMouseDown={(event) => event.stopPropagation()}
                 >
                   <div className="flex gap-2 justify-between w-full">
                     <button
@@ -678,9 +752,9 @@ function EditorSectionWrapper<TVariantId extends SectionVariantId>({
                       }}
                     >
                       <ChevronLeft className="h-4 w-4" />
-                      Back
+                      <Trans>Back</Trans>
                     </button>
-                    {sectionMenuState === 'content' ? (
+                    {sectionMenuState === 'content' || sectionMenuState === 'main-content' ? (
                       <button
                         className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-neutral-100"
                         onClick={(event) => {
@@ -689,13 +763,17 @@ function EditorSectionWrapper<TVariantId extends SectionVariantId>({
                         }}
                       >
                         <Trash2 className="h-4 w-4" />
-                        Delete
+                        <Trans>Delete</Trans>
                       </button>
                     ) : null}
                   </div>
-                  <div className="px-4 w-full">
+                  <div
+                    className="px-4 w-full max-h-[70vh] overflow-y-auto"
+                    onMouseDown={(event) => event.stopPropagation()}
+                  >
                     {sectionMenuState === 'design' ? <SectionDesignEditor /> : null}
                     {sectionMenuState === 'content' ? <SectionPropsEditor /> : null}
+                    {sectionMenuState === 'main-content' ? <SectionMainContentEditor /> : null}
                   </div>
                 </motion.div>
               )}
@@ -720,6 +798,8 @@ export const editorPageAdapter = definePageRenderAdapter<EditorPageRenderContext
   sectionRenderers: {
     'blog-posts': EditorBlogPostsSectionRenderer,
     'contact-form': EditorContactFormSectionRenderer,
+    'testimonials-grid': EditorTestimonialsGridSectionRenderer,
+    'features-cards': EditorFeaturesCardsSectionRenderer,
   },
   fieldAdapter: editorFieldAdapter,
   AtomWrapper: EditorAtomWrapper,
@@ -728,26 +808,19 @@ export const editorPageAdapter = definePageRenderAdapter<EditorPageRenderContext
   AppendSlot: EditorAppendSlot,
   renderMissingNode: (nodeId) => (
     <div className="p-4 border border-red-300 bg-red-50 rounded-lg">
-      <p className="text-red-600 text-sm">Invalid node: {nodeId}</p>
+      <p className="text-red-600 text-sm"><Trans>Invalid node: {nodeId}</Trans></p>
     </div>
   ),
   renderUnknownSection: (section) => (
-    <p>unknown variant {section.variantId}</p>
+    <p><Trans>unknown variant {section.variantId}</Trans></p>
   ),
 });
 
 const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
+  const { t } = useLingui();
   const [open, setOpen] = React.useState(false);
   const addSectionToPage = useBuilderStore((state) => state.addSectionToPage);
   const { projectId } = useParams({ strict: false });
-
-  const projectQuery = useQuery({
-    ...orpc.project.getOne.queryOptions({
-      input: { id: (projectId ?? '00000000-0000-0000-0000-000000000000') as ProjectId },
-    }),
-    enabled: Boolean(projectId),
-  });
-  const blogEnabled = isProjectFeatureEnabled(projectQuery.data?.settings, 'blog');
 
   const items: SidebarDialogItem[] = createSectionCatalogItems(sectionRegistry, async (variantId) => {
     setOpen(false);
@@ -772,7 +845,7 @@ const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
     if (createdSection) {
       addSectionToPage(createdSection, insertIndex);
     }
-  }, { excludeTypes: blogEnabled ? [] : ['blog'] });
+  });
 
   return (
     <>
@@ -786,9 +859,9 @@ const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
           'transition-colors',
         )}
       >
-        <Plus className="w-4 h-4" /> Add section
+        <Plus className="w-4 h-4" /> <Trans>Add section</Trans>
       </button>
-      <SidebarDialog open={open} onOpenChange={setOpen} items={items} title="Add Section" />
+      <SidebarDialog open={open} onOpenChange={setOpen} items={items} title={t`Add Section`} />
     </>
   );
 };
@@ -848,7 +921,7 @@ export const PageRenderer: React.FC = () => {
   if (rootOrder.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <p className="text-muted-foreground text-sm">No sections yet</p>
+        <p className="text-muted-foreground text-sm"><Trans>No sections yet</Trans></p>
         <AddSectionButton insertIndex={0} />
       </div>
     );

@@ -2,7 +2,6 @@
   "extends": "@sme-suite/config/tsconfig.server.json",
   "compilerOptions": {
     "noEmit": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
       "@sme-suite/editor-content/definitions": ["../../packages/editor-content/src/definitions/index.ts"]

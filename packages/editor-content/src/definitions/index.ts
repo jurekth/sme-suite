@@ -2,8 +2,6 @@ export type DefinitionAtomType =
   | 'badge'
   | 'text'
   | 'button'
-  | 'cards'
-  | 'testimonials'
   | 'divider'
   | 'link'
   | 'image'
@@ -69,8 +67,6 @@ export const definitionAtomTypes = [
   'badge',
   'text',
   'button',
-  'cards',
-  'testimonials',
   'divider',
   'link',
   'image',
@@ -90,20 +86,6 @@ const atomDefaultProps = {
     linkType: 'url',
     href: '',
     openInNewTab: false,
-  },
-  cards: {
-    columns: '3',
-    gap: 'md',
-    align: 'left',
-    variant: 'elevated',
-    items: [],
-  },
-  testimonials: {
-    columns: '3',
-    gap: 'md',
-    align: 'left',
-    variant: 'card',
-    items: [],
   },
   divider: {
     orientation: 'horizontal',
@@ -197,7 +179,6 @@ export const sectionDefinitions = {
     baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
     slots: [
       { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
-      { name: 'cards', label: 'Cards', accepts: ['cards'], maxItems: 1 },
     ],
   },
   'gallery-grid': {
@@ -251,7 +232,6 @@ export const sectionDefinitions = {
     baseProps: ['sectionSpacingTop', 'sectionSpacingBottom'],
     slots: [
       { name: 'content', label: 'Content', accepts: ['text'], maxItems: 4 },
-      { name: 'testimonials', label: 'Testimonials', accepts: ['testimonials'], maxItems: 1 },
     ],
   },
   'footer-simple': {

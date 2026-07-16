@@ -41,6 +41,13 @@ export function formatTrafficBucketKey(date: Date) {
 }
 
 export function formatTrafficBucketLabel(date: Date, timeRange: RangeValue) {
+  if (timeRange === "24h") {
+    return date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      hour12: true,
+    })
+  }
+
   if (timeRange === "7d") {
     return date.toLocaleDateString("en-US", { weekday: "short" })
   }

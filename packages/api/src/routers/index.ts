@@ -1,4 +1,5 @@
 import { projectContract } from "./project";
+import { projectMemberContract } from "./project-member";
 import { pageContract } from "./page";
 import { authorizedContractBase } from "./base";
 import { analyticsContract } from "./analytics";
@@ -9,6 +10,7 @@ import { formContract } from "./form";
 
 export const appContract = {
   project: projectContract,
+  projectMember: projectMemberContract,
   page: pageContract,
   siteLayout: siteLayoutContract,
   analytics: analyticsContract,

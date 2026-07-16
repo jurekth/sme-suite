@@ -14,7 +14,7 @@ from:
 - **Slots**: named regions inside a section, such as `content`, `actions`,
   `media`, `links`, or `brand`.
 - **Atoms**: leaf content elements that render inside slots, such as `text`,
-  `button`, `link`, `image`, `video`, `cards`, or `testimonials`.
+  `button`, `link`, `image`, or `video`.
 
 The editable page is stored as a normalized document:
 
@@ -158,6 +158,39 @@ type SlotDefinition = {
 `createSection(variantId, props?)` creates a section plus all default atoms for
 its slots. It returns `{ section, atoms }`.
 
+### Main Content Sections
+
+Some sections own structured "main content" that lives in `section.props.content`
+(not in slots/atoms). The editor exposes it via an **"Edit \<Content\>"** button in
+the section toolbar (alongside Design/Edit), which opens a dedicated main-content
+screen via `SectionMainContentEditor`. `getSectionMainContentEditor(variantId)`
+returns the editor kind/label, or null when a section has no main content.
+
+- `testimonials-grid` — `content: TestimonialsGridContent` (items, fields, columns,
+  gap, align, variant). Resolved by `resolveTestimonialsGridOwnedPropsForRender`.
+  Rendered by `TestimonialsList`; inline editing on canvas writes back to
+  `section.props.content.items`.
+- `features-cards` — `content: FeaturesCardsContent` (items, fields, columns, gap,
+  align, variant). Resolved by `resolveFeaturesCardsOwnedPropsForRender`. Rendered
+  by `CardsList`; inline editing writes back to `section.props.content.items`.
+- `gallery-grid` / `gallery-slider` — `content: { images: SectionImageArrayItem[] }`.
+  Resolved by `resolveGalleryGridOwnedPropsForRender` /
+  `resolveGallerySliderOwnedPropsForRender` (these also read legacy `images` slot
+  atoms for back-compat).
+- `contact-form` — `content` is the form reference (`formId` in props; the form
+  schema/settings are injected at render time — see Data-Bound Sections below).
+
+The editor registers per-variant `sectionRenderers` in `editorPageAdapter`
+(`section-renderer.tsx`) that resolve `content`, build a `renderField` for inline
+editing (presigning image URLs on the canvas), and call
+`renderDefault({ content, renderField })`. Public SSR mirrors this in
+`apps/renderer` (`render.tsx`); the public web renderer mirrors it in
+`public-page-renderer.tsx`. Pure section components render fallbacks when
+`content` is absent.
+
+The `testimonials` and `cards` **atoms** were removed when their content moved into
+the section props. Do not re-introduce them.
+
 ### Data-Bound Sections
 
 Some sections render live project data. They store a reference or query
@@ -193,8 +226,6 @@ Current atom types include:
 - `badge`
 - `text`
 - `button`
-- `cards`
-- `testimonials`
 - `divider`
 - `link`
 - `image`
@@ -338,7 +369,8 @@ It:
 - Reads the atom node by ID.
 - Selects the node on click.
 - Adds builder-only hover and selection styling.
-- Uses inline editing for `text`, `cards`, and `testimonials`.
+- Uses inline editing for `text` and for repeatable fields in main-content
+  sections (testimonials, cards) via section renderers.
 - Fetches presigned media URLs for `image`, `video`, and repeatable image
   fields.
 - Falls back to `ATOM_REGISTRY[node.atomType]` for simple atoms.

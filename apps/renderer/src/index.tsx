@@ -293,6 +293,8 @@ app.get('/', async (c) => {
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
       formsApiBaseUrl,
+      projectId: row.project.id,
+      analyticsApiBaseUrl: formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -324,6 +326,8 @@ app.get('/:pageSlug', async (c) => {
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
       formsApiBaseUrl,
+      projectId: row.project.id,
+      analyticsApiBaseUrl: formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -349,6 +353,8 @@ app.get('/_legacy/:projectId/:pageSlug', async (c) => {
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
       formsApiBaseUrl,
+      projectId: row.project.id,
+      analyticsApiBaseUrl: formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {

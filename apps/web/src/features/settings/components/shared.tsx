@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ export function SaveButton({ isPending }: { isPending: boolean }) {
     <div className="mt-8 flex justify-end">
       <Button type="submit" disabled={isPending} className="h-9 rounded-full px-5">
         {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-        {isPending ? "Saving..." : "Save changes"}
+        {isPending ? <Trans>Saving...</Trans> : <Trans>Save changes</Trans>}
       </Button>
     </div>
   );

@@ -1,11 +1,11 @@
 import { useState } from "react"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { ChevronsUpDown } from "lucide-react"
 
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -21,6 +21,7 @@ import { useNavigate, useParams } from "@tanstack/react-router"
 import { AddProjectDialog } from "./add-project-dialog"
 
 export function ProjectSwitcher() {
+  const { t } = useLingui()
   const { isMobile } = useSidebar()
   const navigate = useNavigate()
   const params = useParams({ strict: false })
@@ -43,7 +44,7 @@ export function ProjectSwitcher() {
               <div className="flex gap-1 w-full justify-between">
                 <div className="flex gap-2 items-center pl-1 text-left text-sm leading-tight">
                   <p className="break-keep font-bold truncate">
-                    {activeProject?.name || "Select Project"}
+                    {activeProject?.name || t`Select Project`}
                   </p>
                 </div>
                 <ChevronsUpDown className="size-5" />
@@ -51,7 +52,7 @@ export function ProjectSwitcher() {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg p-1"
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-xl p-1"
             align="start"
             side={isMobile ? "bottom" : "right"}
             sideOffset={4}
@@ -70,7 +71,7 @@ export function ProjectSwitcher() {
               className="px-2 py-2 font-medium text-muted-foreground"
               onSelect={() => setAddDialogOpen(true)}
             >
-              Add project
+              <Trans>Add project</Trans>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

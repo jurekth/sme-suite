@@ -1,5 +1,6 @@
 import * as React from "react"
 import { useState, useEffect, useCallback } from "react"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { Loader2, Check, X, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
@@ -56,9 +57,10 @@ export function SlugInput({
   projectName,
   excludeProjectId,
   disabled = false,
-  placeholder = "my-business",
+  placeholder,
   className,
 }: SlugInputProps) {
+  const { t } = useLingui()
   const [status, setStatus] = useState<AvailabilityStatus>("idle")
   const [_errorMessage, setErrorMessage] = useState<string | undefined>()
 
@@ -99,7 +101,7 @@ export function SlugInput({
             value={value}
             onChange={handleChange}
             disabled={disabled}
-            placeholder={placeholder}
+            placeholder={placeholder ?? t`my-business`}
             className={cn(
               "pr-24",
               status === "available" && "border-green-500 focus-visible:ring-green-500/50",
@@ -140,7 +142,7 @@ export function SlugInput({
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>Generate from project name</p>
+              <p><Trans>Generate from project name</Trans></p>
             </TooltipContent>
           </Tooltip>
         )}
@@ -151,7 +153,7 @@ export function SlugInput({
         <p className="text-sm text-destructive">{_errorMessage}</p>
       )}
       {status === "available" && (
-        <p className="text-sm text-green-600">This subdomain is available!</p>
+        <p className="text-sm text-green-600"><Trans>This subdomain is available!</Trans></p>
       )}
     </div>
   )

@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { useBuilderStore } from '../lib/store';
 import { isSectionNode, type SectionNode } from '../lib/types';
 import { fromVariantId, getRegistryEntry } from '@sme-suite/editor-content';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
   hero: Sparkles,
@@ -33,14 +34,17 @@ const SECTION_TYPE_ICON_MAP: Record<string, LucideIcon> = {
   blog: Newspaper,
 };
 
-const SECTION_TYPE_LABEL_MAP: Record<string, string> = {
-  hero: "Hero",
-  navbar: "Navigation",
-  features: "Features",
-  media: "Media",
-  testimonials: "Testimonials",
-  footer: "Footer",
-};
+function useSectionTypeLabels(): Record<string, string> {
+  const { t } = useLingui();
+  return {
+    hero: t`Hero`,
+    navbar: t`Navigation`,
+    features: t`Features`,
+    media: t`Media`,
+    testimonials: t`Testimonials`,
+    footer: t`Footer`,
+  };
+}
 
 function SortableSectionItem({
   section,
@@ -53,6 +57,7 @@ function SortableSectionItem({
   onSelect: () => void;
   onDelete: (e: React.MouseEvent) => void;
 }) {
+  const sectionTypeLabels = useSectionTypeLabels();
   const {
     attributes,
     listeners,
@@ -73,7 +78,7 @@ function SortableSectionItem({
   const { type: sectionType } = fromVariantId(section.variantId);
   const entry = getRegistryEntry(section.variantId);
   const SectionIcon = SECTION_TYPE_ICON_MAP[sectionType] ?? LayoutTemplate;
-  const label = entry?.label ?? SECTION_TYPE_LABEL_MAP[sectionType] ?? sectionType;
+  const label = entry?.label ?? sectionTypeLabels[sectionType] ?? sectionType;
 
   return (
     <div
@@ -168,8 +173,8 @@ export function SectionsPanel() {
           <div className="space-y-1">
             {sections.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
-                <p className="text-sm">No sections yet</p>
-                <p className="text-xs mt-1">Add your first section to get started</p>
+                <p className="text-sm"><Trans>No sections yet</Trans></p>
+                <p className="text-xs mt-1"><Trans>Add your first section to get started</Trans></p>
               </div>
             ) : (
               sections.map((section) => (

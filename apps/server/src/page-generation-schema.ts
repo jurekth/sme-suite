@@ -1,9 +1,7 @@
 import {
   canAcceptDefinitionAtomInSlot,
   createDefinitionAtom,
-  createDefinitionCardsItem,
   createDefinitionSection,
-  createDefinitionTestimonialsItem,
   definitionAtomTypes,
   getDefinitionSectionEntry,
   getDefinitionSlotDefinitions,
@@ -82,11 +80,6 @@ const LOGO_SIZES = ["SM", "Base", "LG"] as const;
 const IMAGE_ASPECT_RATIOS = ["auto", "square", "16/9", "4/3", "3/2", "21/9"] as const;
 const IMAGE_OBJECT_FITS = ["cover", "contain", "fill", "none"] as const;
 const IMAGE_ROUNDED = ["none", "sm", "md", "lg", "full"] as const;
-const GRID_COLUMNS = ["1", "2", "3", "4"] as const;
-const GRID_GAPS = ["sm", "md", "lg"] as const;
-const GRID_ALIGNS = ["left", "center"] as const;
-const CARDS_VARIANTS = ["outline", "soft", "elevated"] as const;
-const TESTIMONIALS_VARIANTS = ["card", "soft", "minimal"] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -337,72 +330,6 @@ function sanitizeImageProps(raw: Record<string, unknown>) {
   };
 }
 
-function sanitizeCardsProps(raw: Record<string, unknown>) {
-  const rawItems = Array.isArray(raw.items) ? raw.items : [];
-  const items = rawItems
-    .filter(isRecord)
-    .map((item, index) => {
-      const title = stringField(item.title);
-      const body = stringField(item.body);
-      if (!title || !body) {
-        return null;
-      }
-
-      return createDefinitionCardsItem(
-        {
-          eyebrow: { content: stringField(item.eyebrow) ?? `Service ${index + 1}` },
-          title: { content: title },
-          body: { content: body },
-          cta: {
-            label: stringField(item.ctaLabel) ?? "Learn more",
-            href: stringField(item.ctaHref) ?? "#",
-          },
-        },
-        `card-${index + 1}`,
-      );
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null);
-
-  return {
-    columns: enumField(raw.columns, GRID_COLUMNS) ?? "3",
-    gap: enumField(raw.gap, GRID_GAPS) ?? "md",
-    align: enumField(raw.align, GRID_ALIGNS) ?? "left",
-    variant: enumField(raw.variant, CARDS_VARIANTS) ?? "elevated",
-    items,
-  };
-}
-
-function sanitizeTestimonialsProps(raw: Record<string, unknown>) {
-  const rawItems = Array.isArray(raw.items) ? raw.items : [];
-  const items = rawItems
-    .filter(isRecord)
-    .map((item, index) => {
-      const quote = stringField(item.quote);
-      const author = stringField(item.author);
-      if (!quote || !author) {
-        return null;
-      }
-
-      return createDefinitionTestimonialsItem(
-        {
-          quote: { content: quote },
-          author: { content: author },
-          role: { content: stringField(item.role) ?? "Customer" },
-        },
-        `testimonial-${index + 1}`,
-      );
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null);
-
-  return {
-    columns: enumField(raw.columns, GRID_COLUMNS) ?? "3",
-    gap: enumField(raw.gap, GRID_GAPS) ?? "md",
-    align: enumField(raw.align, GRID_ALIGNS) ?? "left",
-    variant: enumField(raw.variant, TESTIMONIALS_VARIANTS) ?? "card",
-    items,
-  };
-}
-
 function sanitizeAtomProps(atomType: DefinitionAtomType, rawProps: unknown): Record<string, unknown> | null {
   const props = isRecord(rawProps) ? rawProps : {};
 
@@ -417,10 +344,6 @@ function sanitizeAtomProps(atomType: DefinitionAtomType, rawProps: unknown): Rec
       return sanitizeLogoProps(props);
     case "image":
       return sanitizeImageProps(props);
-    case "cards":
-      return sanitizeCardsProps(props);
-    case "testimonials":
-      return sanitizeTestimonialsProps(props);
     case "badge":
       return {
         label: stringField(props.label) ?? "New",

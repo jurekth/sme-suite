@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
@@ -38,11 +39,11 @@ import {
 } from "@sme-suite/domain/project-settings";
 
 import { TabHeader, SaveButton } from "../shared";
-import { SETTINGS_TAB_CONFIG } from "../../lib/settings-config";
 import { useProjectUpdateMutation } from "../../lib/project-settings-mutations";
 import type { SettingsTabProps } from "../../lib/types";
 
 export function GeneralTabForm({ projectId, project, refetchProject }: SettingsTabProps) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const closeSettings = useSettingsStore((state) => state.closeSettings);
   const [deleteConfirmName, setDeleteConfirmName] = useState("");
@@ -51,7 +52,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
   const deleteProjectMutation = useMutation(
     orpc.project.delete.mutationOptions({
       onSuccess: () => {
-        toast.success("Project deleted successfully");
+        toast.success(t`Project deleted successfully`);
         closeSettings();
         navigate({ to: "/" });
         queryClient.invalidateQueries({ queryKey: ["project"] });
@@ -103,19 +104,17 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
     });
   }
 
-  const config = SETTINGS_TAB_CONFIG.general;
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-        <TabHeader title={config.title} description={config.description} />
+        <TabHeader title={t`General`} description={t`Basic details about your project.`} />
         <div className="space-y-[22px]">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Project Name</FormLabel>
+                <FormLabel><Trans>Project Name</Trans></FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value ?? ""} />
                 </FormControl>
@@ -128,7 +127,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
             name="description"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Description</FormLabel>
+                <FormLabel><Trans>Description</Trans></FormLabel>
                 <FormControl>
                   <Textarea {...field} value={field.value ?? ""} />
                 </FormControl>
@@ -142,9 +141,9 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
               name="profile.category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
+                  <FormLabel><Trans>Category</Trans></FormLabel>
                   <FormControl>
-                    <Input {...field} value={field.value ?? ""} placeholder="Local service, nonprofit, creator" />
+                    <Input {...field} value={field.value ?? ""} placeholder={t`Local service, nonprofit, creator`} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -155,9 +154,9 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
               name="profile.location"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Location</FormLabel>
+                  <FormLabel><Trans>Location</Trans></FormLabel>
                   <FormControl>
-                    <Input {...field} value={field.value ?? ""} placeholder="City, region, or online" />
+                    <Input {...field} value={field.value ?? ""} placeholder={t`City, region, or online`} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -169,7 +168,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
             name="profile.audience"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Audience</FormLabel>
+                <FormLabel><Trans>Audience</Trans></FormLabel>
                 <FormControl>
                   <Textarea {...field} value={field.value ?? ""} />
                 </FormControl>
@@ -183,7 +182,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
               name="profile.offerings"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Offerings</FormLabel>
+                  <FormLabel><Trans>Offerings</Trans></FormLabel>
                   <FormControl>
                     <Textarea {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -196,7 +195,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
               name="profile.goals"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Goals</FormLabel>
+                  <FormLabel><Trans>Goals</Trans></FormLabel>
                   <FormControl>
                     <Textarea {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -212,14 +211,14 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
       <div className="mt-12 max-w-[628px]">
         <Card className="border-destructive/50">
           <CardHeader>
-            <CardTitle className="text-destructive">Delete Project</CardTitle>
+            <CardTitle className="text-destructive"><Trans>Delete Project</Trans></CardTitle>
             <CardDescription>
-              This will permanently delete your project and all its pages, media, and data. This action cannot be undone.
+              <Trans>This will permanently delete your project and all its pages, media, and data. This action cannot be undone.</Trans>
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              Type <span className="font-semibold text-foreground">"{project.name}"</span> to confirm.
+              <Trans>Type "{project.name}" to confirm.</Trans>
             </p>
             <Input
               variant="secondary"
@@ -237,19 +236,19 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
                   disabled={deleteConfirmName !== project.name}
                 >
                   <Trash2 className="mr-2 h-4 w-4" />
-                  Delete Project
+                  <Trans>Delete Project</Trans>
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Are you absolutely sure?</DialogTitle>
+                  <DialogTitle><Trans>Are you absolutely sure?</Trans></DialogTitle>
                   <DialogDescription>
-                    This will permanently delete <span className="font-semibold">{project.name}</span> and all associated data. This action cannot be undone.
+                    <Trans>This will permanently delete {project.name} and all associated data. This action cannot be undone.</Trans>
                   </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                   <DialogClose asChild>
-                    <Button variant="secondary">Cancel</Button>
+                    <Button variant="secondary"><Trans>Cancel</Trans></Button>
                   </DialogClose>
                   <Button
                     variant="destructive"
@@ -258,7 +257,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
                       deleteProjectMutation.mutate({ id: projectId });
                     }}
                   >
-                    {deleteProjectMutation.isPending ? "Deleting..." : "Delete Project"}
+                    {deleteProjectMutation.isPending ? t`Deleting...` : t`Delete Project`}
                   </Button>
                 </DialogFooter>
               </DialogContent>

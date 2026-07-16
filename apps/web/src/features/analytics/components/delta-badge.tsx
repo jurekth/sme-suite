@@ -1,4 +1,5 @@
 import { ArrowUp, ArrowDown } from "lucide-react"
+import { Trans } from "@lingui/react/macro"
 import type { DeltaTone } from "../lib/constants"
 
 export function DeltaBadge({
@@ -24,7 +25,7 @@ export function DeltaBadge({
       <span className="flex items-center gap-0.5">
         {icon}
         {children}
-        %
+        <Trans>%</Trans>
       </span>
     </span>
   )

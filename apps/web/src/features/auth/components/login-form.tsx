@@ -22,11 +22,13 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import Loader from "@/components/loader"
 import z from "zod"
 import { Logo } from "@/components/logo"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 export default function LoginForm({
     className,
     ...props
 }: React.ComponentProps<"div">) {
+    const { t } = useLingui();
     const { isPending } = authClient.useSession();
 
     const navigate = useNavigate({
@@ -49,7 +51,7 @@ export default function LoginForm({
                         navigate({
                             to: "/projects",
                         });
-                        toast.success("Sign in successful");
+                        toast.success(t`Sign in successful`);
                     },
                     onError: (error) => {
                         toast.error(error.error.message || error.error.statusText);
@@ -59,8 +61,8 @@ export default function LoginForm({
         },
         validators: {
             onSubmit: z.object({
-                email: z.email("Invalid email address"),
-                password: z.string().min(1, "Password cannot be empty"),
+                email: z.email(t`Invalid email address`),
+                password: z.string().min(1, t`Password cannot be empty`),
             }),
         },
     });
@@ -74,9 +76,9 @@ export default function LoginForm({
             <Card variant="border">
                 <CardHeader className="flex flex-col items-center">
                     <Logo className="mb-3 mt-3" />
-                    <CardTitle className="text-xl">Welcome back</CardTitle>
+                    <CardTitle className="text-xl"><Trans>Welcome back</Trans></CardTitle>
                     <CardDescription>
-                        Login with your Apple or Google account
+                        <Trans>Login with your Apple or Google account</Trans>
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -89,7 +91,7 @@ export default function LoginForm({
                                         fill="currentColor"
                                     />
                                 </svg>
-                                Login with Apple
+                                <Trans>Login with Apple</Trans>
                             </Button>
                             <Button variant="secondary" type="button">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -98,11 +100,11 @@ export default function LoginForm({
                                         fill="currentColor"
                                     />
                                 </svg>
-                                Login with Google
+                                <Trans>Login with Google</Trans>
                             </Button>
                         </Field>
                         <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                            Or continue with
+                            <Trans>Or continue with</Trans>
                         </FieldSeparator>
                         <form
                             onSubmit={(e) => {
@@ -116,14 +118,14 @@ export default function LoginForm({
                                 {(field) => (
                                     <div className="space-y-2">
 
-                                        <FieldLabel htmlFor="email">Email</FieldLabel>
+                                        <FieldLabel htmlFor="email"><Trans>Email</Trans></FieldLabel>
                                         <Input
                                             id={field.name}
                                             name={field.name}
                                             variant="secondary"
                                             className="w-full"
                                             type="email"
-                                            placeholder="m@example.com"
+                                            placeholder={t`m@example.com`}
                                             value={field.state.value}
                                             onBlur={field.handleBlur}
                                             onChange={(e) => field.handleChange(e.target.value)}
@@ -141,12 +143,12 @@ export default function LoginForm({
                                 {(field) => (
                                     <div className="space-y-2">
                                         <div className="flex items-center">
-                                            <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                                            <FieldLabel htmlFor={field.name}><Trans>Password</Trans></FieldLabel>
                                             <a
                                                 href="#"
                                                 className="ml-auto text-sm underline-offset-4 hover:underline"
                                             >
-                                                Forgot your password?
+                                                <Trans>Forgot your password?</Trans>
                                             </a>
                                         </div>
                                         <Input
@@ -178,10 +180,10 @@ export default function LoginForm({
                                             className="w-full"
                                             disabled={!state.canSubmit || state.isSubmitting}
                                         >
-                                            {state.isSubmitting ? <Loader className="text-white"></Loader> : "Login"}
+                                            {state.isSubmitting ? <Loader className="text-white"></Loader> : <Trans>Login</Trans>}
                                         </Button>
                                         <FieldDescription className="text-center">
-                                            Don&apos;t have an account? <Link to="/signup" className="underline hover:text-primary">Sign up</Link>
+                                            <Trans>Don&apos;t have an account? <Link to="/signup" className="underline hover:text-primary">Sign up</Link></Trans>
                                         </FieldDescription>
                                     </Field>
                                 )}
@@ -191,8 +193,7 @@ export default function LoginForm({
                 </CardContent >
             </Card >
             <FieldDescription className="px-6 text-center">
-                By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-                and <a href="#">Privacy Policy</a>.
+                <Trans>By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}and <a href="#">Privacy Policy</a>.</Trans>
             </FieldDescription>
         </div >
     )

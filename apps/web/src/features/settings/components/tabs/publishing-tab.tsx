@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { ExternalLink, Globe, Loader2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ import { getCustomerSiteUrl } from "../../lib/project-domain";
 import type { SettingsTabProps } from "../../lib/types";
 
 export function PublishingTab({ projectId, project, refetchProject }: SettingsTabProps) {
+  const { t } = useLingui();
   const publicDomain = env.VITE_PUBLIC_DOMAIN;
   const isPublished = project.isPublished;
   const { data: customDomainData } = useQuery(
@@ -29,7 +31,7 @@ export function PublishingTab({ projectId, project, refetchProject }: SettingsTa
   const publishProject = useMutation(
     orpc.project.publish.mutationOptions({
       onSuccess: (data) => {
-        toast.success(data.isPublished ? "Site published successfully!" : "Site unpublished");
+        toast.success(data.isPublished ? t`Site published successfully!` : t`Site unpublished`);
         refetchProject();
         queryClient.invalidateQueries({ queryKey: ["project"] });
       },
@@ -47,19 +49,19 @@ export function PublishingTab({ projectId, project, refetchProject }: SettingsTa
 
   return (
     <div className="max-w-[628px]">
-      <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]">Publishing</h1>
+      <h1 className="mb-[28px] text-[26px] font-bold leading-none text-[#111]"><Trans>Publishing</Trans></h1>
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            Site Status
+            <Trans>Site Status</Trans>
             <Badge variant={isPublished ? "default" : "secondary"}>
-              {isPublished ? "Published" : "Private"}
+              {isPublished ? <Trans>Published</Trans> : <Trans>Private</Trans>}
             </Badge>
           </CardTitle>
           <CardDescription>
             {isPublished
-              ? "Your site is live and accessible to the public."
-              : "Your site is private. Only you can see it."}
+              ? <Trans>Your site is live and accessible to the public.</Trans>
+              : <Trans>Your site is private. Only you can see it.</Trans>}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -80,20 +82,21 @@ export function PublishingTab({ projectId, project, refetchProject }: SettingsTa
           {!siteUrl && (
             <div className="rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3">
               <p className="text-sm text-yellow-600 dark:text-yellow-500">
-                Set up a platform subdomain or active custom domain before publishing your site.
+                <Trans>Set up a platform subdomain or active custom domain before publishing your site.</Trans>
               </p>
             </div>
           )}
           {project.publishedAt && isPublished && (
             <p className="text-sm text-muted-foreground">
-              Published on{" "}
-              {new Date(project.publishedAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              <Trans>Published on{" "}
+                {new Date(project.publishedAt).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </Trans>
             </p>
           )}
         </CardContent>
@@ -101,12 +104,12 @@ export function PublishingTab({ projectId, project, refetchProject }: SettingsTa
           {isPublished ? (
             <Button type="button" variant="destructive" onClick={handleUnpublish} disabled={publishProject.isPending}>
               {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Unpublish Site
+              <Trans>Unpublish Site</Trans>
             </Button>
           ) : (
             <Button type="button" onClick={handlePublish} disabled={publishProject.isPending || !siteUrl}>
               {publishProject.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Publish Site
+              <Trans>Publish Site</Trans>
             </Button>
           )}
         </CardFooter>

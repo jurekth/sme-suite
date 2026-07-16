@@ -1,22 +1,24 @@
+import { Trans } from "@lingui/react/macro";
+
 function IndustriesSection() {
   return (
     <section className="bg-layer-1 py-8">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-500">
-          <span className="font-medium text-gray-700">Perfect for:</span>
-          <span>Restaurants</span>
+          <span className="font-medium text-gray-700"><Trans>Perfect for:</Trans></span>
+          <span><Trans>Restaurants</Trans></span>
           <span>•</span>
-          <span>Auto Shops</span>
+          <span><Trans>Auto Shops</Trans></span>
           <span>•</span>
-          <span>Salons</span>
+          <span><Trans>Salons</Trans></span>
           <span>•</span>
-          <span>Law Firms</span>
+          <span><Trans>Law Firms</Trans></span>
           <span>•</span>
-          <span>Healthcare</span>
+          <span><Trans>Healthcare</Trans></span>
           <span>•</span>
-          <span>Retail Stores</span>
+          <span><Trans>Retail Stores</Trans></span>
           <span>•</span>
-          <span>Service Businesses</span>
+          <span><Trans>Service Businesses</Trans></span>
         </div>
       </div>
     </section>

@@ -16,6 +16,7 @@ import {
   sanitizeRichTextUrl,
   type RichTextDocument,
 } from "@sme-suite/editor-content/rich-text";
+import { useLingui } from "@lingui/react/macro";
 
 import { cn } from "@/lib/utils";
 import {
@@ -73,9 +74,11 @@ export function RichTextEditor({
   initialValue,
   onChange,
   projectId,
-  placeholder = "Start writing...",
+  placeholder,
   className,
 }: RichTextEditorProps) {
+  const { t } = useLingui();
+  const resolvedPlaceholder = placeholder ?? t`Start writing...`;
   // LexicalComposer reads initialConfig once; keep the first value stable.
   const initialValueRef = useRef(initialValue);
   const [dragAnchorElem, setDragAnchorElem] = useState<HTMLElement | null>(null);
@@ -116,12 +119,12 @@ export function RichTextEditor({
               contentEditable={
                 <ContentEditable
                   className="ContentEditable__root min-h-[55vh] text-lg leading-relaxed outline-none"
-                  aria-label="Post body"
+                  aria-label={t`Post body`}
                 />
               }
               placeholder={
                 <p className="pointer-events-none absolute left-0 top-0 text-lg text-muted-foreground">
-                  {placeholder}
+                  {resolvedPlaceholder}
                 </p>
               }
               ErrorBoundary={LexicalErrorBoundary}

@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useParams } from "@tanstack/react-router"
-import { Loader2 } from "lucide-react"
+import { CheckCircle2, Loader2 } from "lucide-react"
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js"
 import { loadStripe } from "@stripe/stripe-js"
+import { Trans, useLingui } from "@lingui/react/macro"
 
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -13,10 +15,9 @@ import {
 } from "@/components/ui/dialog"
 import { authClient } from "@/lib/auth-client"
 import { env } from "@sme-suite/env/web"
-import {
-  createBillingPortalSession,
-  fetchCurrentSubscription,
-} from "@/features/billing/lib/subscription-state"
+import { orpc } from "@/utils/orpc"
+import { createBillingPortalSession } from "@/features/billing/lib/subscription-state"
+import type { ProjectId } from "@sme-suite/domain"
 
 const stripePromise = loadStripe(env.VITE_STRIPE_PUBLISHABLE_KEY!)
 
@@ -41,7 +42,7 @@ interface UpgradeDialogProps {
   children: (state: UpgradeDialogTriggerState) => ReactNode
 }
 
-function formatPrice(price: PriceInfo): string {
+function formatPrice(price: PriceInfo, t: ReturnType<typeof useLingui>["t"]): string {
   if (price.unitAmount == null) return "—"
   const amount = price.unitAmount / 100
   const currencySymbol = (() => {
@@ -52,7 +53,7 @@ function formatPrice(price: PriceInfo): string {
       default: return `${price.currency.toUpperCase()} `
     }
   })()
-  const suffix = price.interval === "year" ? "/yr" : price.interval === "month" ? "/mo" : price.interval ? `/${price.interval}` : ""
+  const suffix = price.interval === "year" ? t`/yr` : price.interval === "month" ? t`/mo` : price.interval ? `/${price.interval}` : ""
   return `${currencySymbol}${amount}${suffix}`
 }
 
@@ -61,11 +62,13 @@ export function UpgradeDialog({
   onSubscribedClick,
   children,
 }: UpgradeDialogProps) {
+  const { t } = useLingui()
   const [isOpen, setIsOpen] = useState(false)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [checkoutSessionId, setCheckoutSessionId] = useState<string | null>(null)
   const [fetchingSession, setFetchingSession] = useState(false)
   const [billingInterval, setBillingInterval] = useState<"month" | "year">("year")
+  const [showSuccess, setShowSuccess] = useState(false)
 
   const { projectId } = useParams({ strict: false })
   const queryClient = useQueryClient()
@@ -74,10 +77,13 @@ export function UpgradeDialog({
     ? `${window.location.origin}/project/${projectId}/success`
     : `${window.location.origin}/success`
 
-  const { data: currentSubscription, isLoading: isSubLoading } = useQuery({
-    queryKey: ["stripe", "subscription"],
-    queryFn: fetchCurrentSubscription,
+  const planQuery = useQuery({
+    ...orpc.project.getPlan.queryOptions({
+      input: { projectId: (projectId ?? "") as ProjectId },
+    }),
+    enabled: Boolean(projectId),
   })
+  const isSubLoading = planQuery.isLoading
 
   const { data: monthlyPrice } = useQuery<PriceInfo>({
     queryKey: ["stripe", "price", "month"],
@@ -97,7 +103,7 @@ export function UpgradeDialog({
     staleTime: 5 * 60 * 1000,
   })
 
-  const isSubscribed = !!currentSubscription
+  const isSubscribed = planQuery.data?.planId === "pro"
 
   if (hideWhenSubscribed && isSubscribed) {
     return null
@@ -108,6 +114,7 @@ export function UpgradeDialog({
     setClientSecret(null)
     setCheckoutSessionId(null)
     setBillingInterval("year")
+    setShowSuccess(false)
   }
 
   async function syncSubscription(sessionId: string) {
@@ -134,19 +141,18 @@ export function UpgradeDialog({
       return
     }
 
+    if (!projectId) {
+      console.error("Cannot upgrade without a project context")
+      return
+    }
+
     setFetchingSession(true)
     try {
-      const latestSubscription = await fetchCurrentSubscription()
-      if (latestSubscription) {
-        const portal = await createBillingPortalSession(window.location.origin)
-        if (portal.url) {
-          window.location.href = portal.url
-        }
-        return
-      }
-
+      // Scope the subscription to this project; only the owner is authorized
+      // (enforced server-side via the Stripe plugin's authorizeReference).
       const res = await authClient.subscription.upgrade({
         plan: billingInterval === "year" ? "pro_yearly" : "pro",
+        referenceId: projectId,
         successUrl,
         cancelUrl: window.location.origin,
         disableRedirect: true,
@@ -196,14 +202,20 @@ export function UpgradeDialog({
     } finally {
       await queryClient.invalidateQueries({ queryKey: ["stripe", "subscription"] })
       await queryClient.invalidateQueries({ queryKey: ["subscription", "list"] })
-      handleClose()
-      window.location.href = successUrl
+      if (projectId) {
+        await queryClient.invalidateQueries({
+          queryKey: orpc.project.getPlan.queryKey({
+            input: { projectId: projectId as ProjectId },
+          }),
+        })
+      }
+      setShowSuccess(true)
     }
   }
 
   const priceInfo = billingInterval === "year" ? yearlyPrice : monthlyPrice
-  const displayPrice = priceInfo ? formatPrice(priceInfo) : "—"
-  const displayName = priceInfo?.productName || "Pro"
+  const displayPrice = priceInfo ? formatPrice(priceInfo, t) : "—"
+  const displayName = priceInfo?.productName || t`Pro`
 
   return (
     <>
@@ -217,14 +229,38 @@ export function UpgradeDialog({
       <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
         <DialogContent
           showCloseButton={false}
-          className="max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] overflow-hidden rounded-3xl border-0 bg-white p-0 text-black/80 shadow-lg sm:max-w-[840px] md:max-h-[85dvh]"
+          overlayClassName="z-850"
+          className="z-900 max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] overflow-hidden rounded-3xl border-0 bg-white p-0 text-black/80 shadow-lg sm:max-w-[840px] md:max-h-[85dvh]"
         >
           <div className="sr-only">
-            <DialogTitle>Upgrade plan</DialogTitle>
-            <DialogDescription>Grow your business with an upgraded plan</DialogDescription>
+            <DialogTitle><Trans>Upgrade plan</Trans></DialogTitle>
+            <DialogDescription><Trans>Grow your business with an upgraded plan</Trans></DialogDescription>
           </div>
 
-          {clientSecret ? (
+          {showSuccess ? (
+            <div className="flex min-h-[500px] w-full items-center justify-center p-8">
+              <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
+                  <CheckCircle2 className="h-12 w-12 text-green-600" />
+                </div>
+                <div className="flex flex-col gap-3">
+                   <h2 className="text-3xl font-bold tracking-tight text-black/80">
+                     <Trans>Payment Successful!</Trans>
+                   </h2>
+                   <p className="text-base font-medium text-black/55">
+                     <Trans>Thank you for subscribing. Your project has been upgraded to Pro and your premium features are now unlocked.</Trans>
+                   </p>
+                 </div>
+                 <Button
+                   size="lg"
+                   onClick={handleClose}
+                   className="h-12 w-full text-lg"
+                 >
+                   <Trans>Done</Trans>
+                 </Button>
+              </div>
+            </div>
+          ) : clientSecret ? (
             <div className="min-h-[500px] w-full overflow-auto p-4 pt-10">
               <EmbeddedCheckoutProvider
                 stripe={stripePromise}
@@ -251,7 +287,7 @@ export function UpgradeDialog({
                   </svg>
 
                   <p className="text-2xl/8 font-semibold text-black/80">
-                    Everything you need to build your business.
+                    <Trans>Everything you need to build your business.</Trans>
                   </p>
                 </div>
 
@@ -264,11 +300,11 @@ export function UpgradeDialog({
                       <span>★</span>
                       <span>★</span>
                     </div>
-                    <span className="text-xs font-medium text-black/55">4.8 Stars on Trustpilot</span>
-                  </div>
-                  <span className="text-xs font-medium text-black/55">
-                    Over 3m businesses built on Durable
-                  </span>
+                    <span className="text-xs font-medium text-black/55"><Trans>4.8 Stars on Trustpilot</Trans></span>
+                   </div>
+                   <span className="text-xs font-medium text-black/55">
+                     <Trans>Over 3m businesses built on Durable</Trans>
+                   </span>
                 </div>
               </section>
 
@@ -285,56 +321,56 @@ export function UpgradeDialog({
                     <div className="flex items-center gap-3">
                       <div className="flex h-[26px] w-[148px] items-center rounded-full bg-black/5 p-[2px] text-[13px] font-semibold text-black/50">
                         <button
-                          type="button"
-                          onClick={() => setBillingInterval("year")}
-                          className={`h-[22px] w-[68px] rounded-full text-center leading-[22px] transition-all ${billingInterval === "year" ? "bg-white text-black/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" : ""}`}
-                        >
-                          Yearly
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setBillingInterval("month")}
-                          className={`h-[22px] w-[74px] rounded-full text-center leading-[22px] transition-all ${billingInterval === "month" ? "bg-white text-black/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" : ""}`}
-                        >
-                          Monthly
-                        </button>
-                      </div>
-                      {billingInterval === "year" && (
-                        <span className="text-[13px] font-semibold text-[#00b67a]">Save 15%</span>
-                      )}
+                           type="button"
+                           onClick={() => setBillingInterval("year")}
+                           className={`h-[22px] w-[68px] rounded-full text-center leading-[22px] transition-all ${billingInterval === "year" ? "bg-white text-black/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" : ""}`}
+                         >
+                           <Trans>Yearly</Trans>
+                         </button>
+                         <button
+                           type="button"
+                           onClick={() => setBillingInterval("month")}
+                           className={`h-[22px] w-[74px] rounded-full text-center leading-[22px] transition-all ${billingInterval === "month" ? "bg-white text-black/80 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" : ""}`}
+                         >
+                           <Trans>Monthly</Trans>
+                         </button>
+                       </div>
+                       {billingInterval === "year" && (
+                         <span className="text-[13px] font-semibold text-[#00b67a]"><Trans>Save 15%</Trans></span>
+                       )}
                     </div>
 
                     <div className="my-6 h-px bg-black/8" />
 
                     <div className="flex flex-col gap-3">
                       <div className="flex gap-3">
-                        <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium text-black/80">Unlimited Websites</span>
-                          <span className="text-sm text-black/55">Create and manage unlimited business sites</span>
-                        </div>
-                      </div>
-                      <div className="flex gap-3">
-                        <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium text-black/80">Custom Domains</span>
-                          <span className="text-sm text-black/55">Connect your own domain name</span>
-                        </div>
-                      </div>
-                      <div className="flex gap-3">
-                        <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium text-black/80">Basic Analytics</span>
-                          <span className="text-sm text-black/55">Privacy-friendly visitor insights</span>
-                        </div>
-                      </div>
-                      <div className="flex gap-3">
-                        <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
-                        <div className="flex flex-col">
-                          <span className="text-sm font-medium text-black/80">SEO Tools</span>
-                          <span className="text-sm text-black/55">Built-in meta tags, sitemaps & search visibility</span>
-                        </div>
-                      </div>
+                         <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
+                         <div className="flex flex-col">
+                           <span className="text-sm font-medium text-black/80"><Trans>Unlimited Websites</Trans></span>
+                           <span className="text-sm text-black/55"><Trans>Create and manage unlimited business sites</Trans></span>
+                         </div>
+                       </div>
+                       <div className="flex gap-3">
+                         <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
+                         <div className="flex flex-col">
+                           <span className="text-sm font-medium text-black/80"><Trans>Custom Domains</Trans></span>
+                           <span className="text-sm text-black/55"><Trans>Connect your own domain name</Trans></span>
+                         </div>
+                       </div>
+                       <div className="flex gap-3">
+                         <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
+                         <div className="flex flex-col">
+                           <span className="text-sm font-medium text-black/80"><Trans>Basic Analytics</Trans></span>
+                           <span className="text-sm text-black/55"><Trans>Privacy-friendly visitor insights</Trans></span>
+                         </div>
+                       </div>
+                       <div className="flex gap-3">
+                         <span className="mt-0.5 size-5 shrink-0 text-black/80">✓</span>
+                         <div className="flex flex-col">
+                           <span className="text-sm font-medium text-black/80"><Trans>SEO Tools</Trans></span>
+                           <span className="text-sm text-black/55"><Trans>Built-in meta tags, sitemaps & search visibility</Trans></span>
+                         </div>
+                       </div>
                     </div>
 
                     <button
@@ -344,7 +380,7 @@ export function UpgradeDialog({
                       className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6857D4] px-4 py-3 font-medium text-white shadow-[0px_4px_4px_0px_rgba(0,0,0,0.05)] transition-[background,color,box-shadow] hover:bg-[#503fc2] hover:text-white disabled:pointer-events-none disabled:opacity-50"
                     >
                       {fetchingSession && <Loader2 className="h-4 w-4 animate-spin" />}
-                      {fetchingSession ? "Loading..." : isSubscribed ? "Manage Subscription" : "Upgrade"}
+                      {fetchingSession ? <Trans>Loading...</Trans> : isSubscribed ? <Trans>Manage Subscription</Trans> : <Trans>Upgrade</Trans>}
                     </button>
                   </div>
                 </div>

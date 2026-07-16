@@ -14,6 +14,7 @@ import {
   type RichTextDocument,
 } from "@sme-suite/editor-content/rich-text";
 import { toast } from "@/components/ui/toast";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,12 +51,13 @@ type BlogPost = {
 };
 
 export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
+  const { t } = useLingui();
   const { data: post, isLoading, error } = useBlogPost({ projectId, postId });
 
   if (isLoading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loader message="Loading blog post..." />
+        <Loader message={t`Loading blog post...`} />
       </div>
     );
   }
@@ -63,7 +65,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
   if (error || !post) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-destructive">
-        Error loading blog post.
+        <Trans>Error loading blog post.</Trans>
       </div>
     );
   }
@@ -76,6 +78,7 @@ function BlogPostForm({
   postId,
   post,
 }: BlogPostEditorProps & { post: BlogPost }) {
+  const { t } = useLingui();
   const [title, setTitle] = useState(post.title);
   const [slug, setSlug] = useState(post.slug);
   const [excerpt, setExcerpt] = useState(post.excerpt);
@@ -95,8 +98,8 @@ function BlogPostForm({
         });
         toast.success(
           updatedPost.status === "published"
-            ? "Blog post published"
-            : "Draft saved",
+            ? t`Blog post published`
+            : t`Draft saved`,
         );
       },
       onError: (mutationError) => {
@@ -153,12 +156,12 @@ function BlogPostForm({
             <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
               <Link to="/project/$projectId/blog" params={{ projectId }}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back
+                <Trans>Back</Trans>
               </Link>
             </Button>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="font-normal text-muted-foreground">
-                {status === "published" ? "Published" : "Draft"}
+                {status === "published" ? <Trans>Published</Trans> : <Trans>Draft</Trans>}
               </Badge>
               <Button
                 size="sm"
@@ -168,7 +171,7 @@ function BlogPostForm({
                 }
               >
                 <Save className="mr-2 h-4 w-4" />
-                {updatePost.isPending ? "Saving..." : "Save changes"}
+                {updatePost.isPending ? <Trans>Saving...</Trans> : <Trans>Save changes</Trans>}
               </Button>
             </div>
           </div>
@@ -179,7 +182,7 @@ function BlogPostForm({
                 value={title}
                 onChange={(event) => handleTitleChange(event.target.value)}
                 maxLength={BLOG_POST_TITLE_MAX_LENGTH}
-                placeholder="Post title"
+                placeholder={t`Post title`}
                 className="border-0 bg-transparent px-0 text-4xl font-bold tracking-tight shadow-none focus-visible:ring-0"
               />
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -188,7 +191,7 @@ function BlogPostForm({
                   <Input
                     value={slug}
                     onChange={(event) => setSlug(slugifyBlogTitle(event.target.value))}
-                    placeholder="post-slug"
+                    placeholder={t`post-slug`}
                     className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
                   />
                 </div>
@@ -200,8 +203,8 @@ function BlogPostForm({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="draft"><Trans>Draft</Trans></SelectItem>
+                    <SelectItem value="published"><Trans>Published</Trans></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -212,29 +215,24 @@ function BlogPostForm({
             <div className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="post-excerpt" className="text-xs font-medium uppercase text-muted-foreground tracking-wider">
-                  Excerpt
+                  <Trans>Excerpt</Trans>
                 </Label>
                 <Textarea
                   id="post-excerpt"
                   value={excerpt}
                   onChange={(event) => setExcerpt(event.target.value)}
                   maxLength={BLOG_POST_EXCERPT_MAX_LENGTH}
-                  placeholder="A brief summary of the post..."
+                  placeholder={t`A brief summary of the post...`}
                   className="resize-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 text-lg leading-relaxed text-muted-foreground"
                   rows={2}
                 />
-                {!excerpt.trim() && derivedExcerpt ? (
-                  <p className="text-xs text-muted-foreground">
-                    Suggested from body text: {derivedExcerpt}
-                  </p>
-                ) : null}
               </div>
 
               <RichTextEditor
                 initialValue={content}
                 onChange={setContent}
                 projectId={projectId}
-                placeholder="Start writing..."
+                placeholder={t`Start writing...`}
               />
             </div>
           </div>

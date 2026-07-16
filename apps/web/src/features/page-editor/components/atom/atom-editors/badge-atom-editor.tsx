@@ -1,38 +1,40 @@
 import { BADGE_SIZE_OPTIONS, BADGE_VARIANT_OPTIONS } from "@sme-suite/editor-content";
+import { useLingui } from "@lingui/react/macro";
 
 import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function BadgeAtomEditor(props: AtomEditorProps<"badge">) {
+    const { t } = useLingui();
     return (
         <>
-            <AtomEditorSection title="Content">
+            <AtomEditorSection title={t`Content`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "label",
-                            label: "Label",
+                            label: t`Label`,
                             type: "text",
-                            placeholder: "New",
+                            placeholder: t`New`,
                         },
                     ]}
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Appearance">
+            <AtomEditorSection title={t`Appearance`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "variant",
-                            label: "Style",
+                            label: t`Style`,
                             type: "select",
                             options: BADGE_VARIANT_OPTIONS,
                         },
                         {
                             key: "size",
-                            label: "Size",
+                            label: t`Size`,
                             type: "select",
                             options: BADGE_SIZE_OPTIONS,
                         },

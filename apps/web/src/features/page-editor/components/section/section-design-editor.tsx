@@ -4,6 +4,7 @@ import {
     getSectionVariantsForType,
     isSectionNode,
 } from "@sme-suite/editor-content";
+import { useLingui } from "@lingui/react/macro";
 import { useBuilderStore, useSelectedNode } from "../../lib/store";
 import { SectionPreviewRenderer } from "./section-preview-renderer";
 
@@ -12,6 +13,7 @@ function formatSectionTypeLabel(type: string) {
 }
 
 export const SectionDesignEditor = () => {
+    const { t } = useLingui();
     const node = useSelectedNode();
     const swapSectionVariant = useBuilderStore((state) => state.swapSectionVariant);
 
@@ -25,9 +27,9 @@ export const SectionDesignEditor = () => {
     if (variants.length <= 1) {
         return (
             <div className="space-y-1.5">
-                <p className="text-sm font-semibold text-neutral-950">Design</p>
+                <p className="text-sm font-semibold text-neutral-950">{t`Design`}</p>
                 <p className="text-xs leading-relaxed text-neutral-500">
-                    No alternate layouts are available for this {formatSectionTypeLabel(type).toLowerCase()} section yet.
+                    {t`No alternate layouts are available for this ${formatSectionTypeLabel(type).toLowerCase()} section yet.`}
                 </p>
             </div>
         );
@@ -37,7 +39,7 @@ export const SectionDesignEditor = () => {
         <div className="space-y-4">
             <div className="space-y-1">
                 <p className="text-sm font-semibold text-neutral-950">
-                    Swap {formatSectionTypeLabel(type)} Layout
+                    {t`Swap ${formatSectionTypeLabel(type)} Layout`}
                 </p>
             </div>
 
@@ -84,7 +86,7 @@ export const SectionDesignEditor = () => {
                                             : "bg-neutral-100 text-neutral-600",
                                     )}
                                 >
-                                    {isActive ? "Current" : "Apply"}
+                                    {isActive ? t`Current` : t`Apply`}
                                 </span>
                             </div>
                         </button>

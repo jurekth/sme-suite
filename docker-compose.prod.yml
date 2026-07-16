@@ -55,6 +55,8 @@ services:
         condition: service_healthy
       imgproxy:
         condition: service_started
+      redis:
+        condition: service_healthy
     expose:
       - "3000"
     healthcheck:
@@ -67,6 +69,18 @@ services:
       timeout: 10s
       retries: 3
       start_period: 20s
+
+  worker:
+    image: ${SERVER_IMAGE:?SERVER_IMAGE is required}:${IMAGE_TAG:?IMAGE_TAG is required}
+    restart: unless-stopped
+    command: ["bun", "run", "dist/worker.js"]
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+    depends_on:
+      redis:
+        condition: service_healthy
 
   renderer:
     image: ${RENDERER_IMAGE:?RENDERER_IMAGE is required}:${IMAGE_TAG:?IMAGE_TAG is required}
@@ -141,7 +155,20 @@ services:
     expose:
       - "8080"
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   caddy_data:
   caddy_config:
   clickhouse_data:
+  redis_data:

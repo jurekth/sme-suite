@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { AlertCircle, CheckCircle2, Copy, Loader2, RefreshCw, Trash2, XCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -33,9 +34,10 @@ import {
   type DnsInstruction,
   type DomainCheckState,
 } from "../../lib/project-domain";
-import { SETTINGS_TAB_CONFIG } from "../../lib/settings-config";
 import { useProjectUpdateMutation } from "../../lib/project-settings-mutations";
 import type { SettingsTabProps } from "../../lib/types";
+
+type LinguiT = ReturnType<typeof useLingui>["t"];
 
 const customDomainSchema = z.object({
   hostname: z.string()
@@ -45,33 +47,34 @@ const customDomainSchema = z.object({
 
 type CustomDomainFormValues = z.infer<typeof customDomainSchema>;
 
-function copyText(value: string) {
+function copyText(value: string, t: LinguiT) {
   navigator.clipboard.writeText(value)
-    .then(() => toast.success("Copied"))
-    .catch(() => toast.error("Could not copy"));
+    .then(() => toast.success(t`Copied`))
+    .catch(() => toast.error(t`Could not copy`));
 }
 
 function DnsRecordRow({ record }: { record: DnsInstruction }) {
+  const { t } = useLingui();
   return (
     <div className="grid gap-3 rounded-xl border border-[#e5e5e5] bg-white p-3 sm:grid-cols-[72px_minmax(0,1fr)_minmax(0,1fr)]">
       <Badge variant="outline" className="h-6 justify-center">{record.type}</Badge>
       <div className="min-w-0">
-        <div className="mb-1 text-[11px] font-semibold uppercase text-[#999]">Name</div>
+        <div className="mb-1 text-[11px] font-semibold uppercase text-[#999]"><Trans>Name</Trans></div>
         <button
           type="button"
           className="flex max-w-full items-start gap-2 text-left font-mono text-[12px] font-semibold text-[#333]"
-          onClick={() => copyText(record.name)}
+          onClick={() => copyText(record.name, t)}
         >
           <span className="break-all">{record.name}</span>
           <Copy className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#999]" />
         </button>
       </div>
       <div className="min-w-0">
-        <div className="mb-1 text-[11px] font-semibold uppercase text-[#999]">Value</div>
+        <div className="mb-1 text-[11px] font-semibold uppercase text-[#999]"><Trans>Value</Trans></div>
         <button
           type="button"
           className="flex max-w-full items-start gap-2 text-left font-mono text-[12px] font-semibold text-[#333]"
-          onClick={() => copyText(record.value)}
+          onClick={() => copyText(record.value, t)}
         >
           <span className="break-all">{record.value}</span>
           <Copy className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#999]" />
@@ -88,6 +91,7 @@ function DomainCheckRow({
   label: string;
   check: DomainCheckState["checks"][number] | null;
 }) {
+  const { t } = useLingui();
   const status = check?.status ?? "missing";
   const Icon = status === "valid" ? CheckCircle2 : status === "error" ? XCircle : AlertCircle;
   const colorClass = status === "valid"
@@ -101,13 +105,14 @@ function DomainCheckRow({
       <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${colorClass}`} />
       <div>
         <div className="font-semibold text-[#333]">{label}</div>
-        <div className="text-[#666]">{check?.message ?? "Waiting for DNS check."}</div>
+        <div className="text-[#666]">{check?.message ?? t`Waiting for DNS check.`}</div>
       </div>
     </div>
   );
 }
 
 export function DomainTabForm({ projectId, project, refetchProject }: SettingsTabProps) {
+  const { t } = useLingui();
   const publicDomain = env.VITE_PUBLIC_DOMAIN;
   const [latestCheck, setLatestCheck] = useState<DomainCheckState | null>(null);
 
@@ -155,7 +160,7 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
   const upsertDomain = useMutation(
     orpc.project.upsertDomain.mutationOptions({
       onSuccess: () => {
-        toast.success("Custom domain saved");
+        toast.success(t`Custom domain saved`);
         setLatestCheck(null);
         customDomainQuery.refetch();
       },
@@ -168,7 +173,7 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
       onSuccess: (data) => {
         setLatestCheck({ checks: data.checks, checkedAt: data.checkedAt });
         customDomainQuery.refetch();
-        toast.success(data.domain?.status === "active" ? "Custom domain is active" : "DNS check complete");
+        toast.success(data.domain?.status === "active" ? t`Custom domain is active` : t`DNS check complete`);
       },
       onError: (error) => toast.error(error.message),
     }),
@@ -177,7 +182,7 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
   const deleteDomain = useMutation(
     orpc.project.deleteDomain.mutationOptions({
       onSuccess: () => {
-        toast.success("Custom domain removed");
+        toast.success(t`Custom domain removed`);
         setLatestCheck(null);
         customDomainForm.reset({ hostname: "" });
         customDomainQuery.refetch();
@@ -193,24 +198,22 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
     });
   }
 
-  const config = SETTINGS_TAB_CONFIG.domain;
-
   return (
     <div className="max-w-[628px] space-y-8">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <TabHeader title={config.title} description={config.description} />
+          <TabHeader title={t`Domain`} description={t`Configure your site's web address.`} />
           <div className="space-y-[22px]">
             <FormField
               control={form.control}
               name="subdomain"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Platform subdomain</FormLabel>
+                  <FormLabel><Trans>Platform subdomain</Trans></FormLabel>
                   <FormControl>
                     <div className="flex">
                       <Input
-                        placeholder="mysite"
+                        placeholder={t`mysite`}
                         variant="secondary"
                         className="h-[38px] rounded-r-none border-r-0 border-[#e0e0e0] bg-white px-4 text-[14px] font-semibold text-[#666] shadow-none focus-visible:border-[#cfcfcf] focus-visible:ring-0"
                         {...field}
@@ -226,13 +229,13 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
                     </div>
                   </FormControl>
                   <FormDescription>
-                    Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens.
+                    <Trans>Choose a unique subdomain for your site. Use only lowercase letters, numbers, and hyphens.</Trans>
                   </FormDescription>
                   <FormMessage />
                   {form.watch("subdomain") && (
                     <div className="rounded-lg bg-muted p-3">
                       <p className="text-sm">
-                        Your site will be available at:{" "}
+                        <Trans>Your site will be available at:</Trans>{" "}
                         <span className="font-medium text-primary">
                           https://{form.watch("subdomain")}.{publicDomain}
                         </span>
@@ -251,9 +254,9 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <CardTitle>Custom www domain</CardTitle>
+              <CardTitle><Trans>Custom www domain</Trans></CardTitle>
               <CardDescription className="mt-2">
-                Connect one `www` domain such as www.example.com through Cloudflare.
+                <Trans>Connect one `www` domain such as www.example.com through Cloudflare.</Trans>
               </CardDescription>
             </div>
             <Badge variant={domainStatus.variant}>{domainStatus.label}</Badge>
@@ -267,18 +270,18 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
                 name="hostname"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>www domain</FormLabel>
+                    <FormLabel><Trans>www domain</Trans></FormLabel>
                     <FormControl>
                       <Input
                         variant="secondary"
-                        placeholder="www.example.com"
+                        placeholder={t`www.example.com`}
                         {...field}
                         value={field.value ?? ""}
                         onChange={(event) => field.onChange(event.target.value.toLowerCase())}
                       />
                     </FormControl>
                     <FormDescription>
-                      Only `www` domains are supported. Enable the Cloudflare proxy on the CNAME record.
+                      <Trans>Only `www` domains are supported. Enable the Cloudflare proxy on the CNAME record.</Trans>
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -287,7 +290,7 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={upsertDomain.isPending}>
                   {upsertDomain.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {customDomain ? "Replace domain" : "Save domain"}
+                  {customDomain ? t`Replace domain` : t`Save domain`}
                 </Button>
                 <Button
                   type="button"
@@ -296,7 +299,7 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
                   onClick={() => checkDomain.mutate({ projectId })}
                 >
                   {checkDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                  Check DNS
+                  <Trans>Check DNS</Trans>
                 </Button>
                 <Button
                   type="button"
@@ -305,26 +308,26 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
                   onClick={() => deleteDomain.mutate({ projectId })}
                 >
                   {deleteDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                  Remove
+                  <Trans>Remove</Trans>
                 </Button>
               </div>
             </form>
           </Form>
 
           {customDomainQuery.isLoading && (
-            <div className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Loading domain status...</div>
+            <div className="rounded-lg bg-muted p-3 text-sm text-muted-foreground"><Trans>Loading domain status...</Trans></div>
           )}
 
           {customDomain && (
             <div className="space-y-4 rounded-2xl bg-[#f7f7f7] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-[13px] font-semibold text-[#666]">Current domain</div>
+                  <div className="text-[13px] font-semibold text-[#666]"><Trans>Current domain</Trans></div>
                   <div className="font-mono text-[15px] font-semibold text-[#111]">{customDomain.hostname}</div>
                 </div>
                 {customDomain.lastCheckedAt && (
                   <div className="text-right text-xs font-semibold text-[#777]">
-                    Last checked {new Date(customDomain.lastCheckedAt).toLocaleString()}
+                    {t`Last checked ${new Date(customDomain.lastCheckedAt).toLocaleString()}`}
                   </div>
                 )}
               </div>
@@ -336,11 +339,11 @@ export function DomainTabForm({ projectId, project, refetchProject }: SettingsTa
               </div>
 
               <div className="space-y-3 rounded-xl border border-[#e5e5e5] bg-white p-3">
-                <DomainCheckRow label="CNAME target" check={targetCheck} />
-                <DomainCheckRow label="Cloudflare proxy" check={getDomainCheck(latestCheck, "edge")} />
+                <DomainCheckRow label={t`CNAME target`} check={targetCheck} />
+                <DomainCheckRow label={t`Cloudflare proxy`} check={getDomainCheck(latestCheck, "edge")} />
                 {latestCheck?.checkedAt && (
                   <div className="text-xs font-semibold text-[#777]">
-                    Checked {new Date(latestCheck.checkedAt).toLocaleString()}
+                    {t`Checked ${new Date(latestCheck.checkedAt).toLocaleString()}`}
                   </div>
                 )}
               </div>

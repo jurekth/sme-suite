@@ -2,6 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { useParams } from "@tanstack/react-router";
+import { useLingui } from "@lingui/react/macro";
 import { useProjectPages } from "@f/page-editor/hooks/use-page";
 
 interface PageSelectInputProps {
@@ -11,6 +12,7 @@ interface PageSelectInputProps {
 }
 
 export const PageSelectInput: React.FC<PageSelectInputProps> = ({ value, onChange, label }) => {
+    const { t } = useLingui();
     const { projectId } = useParams({ strict: false });
     const { data: pages = [], isLoading } = useProjectPages(projectId);
     const [selectedPageId, setSelectedPageId] = useState(value || '');
@@ -32,7 +34,7 @@ export const PageSelectInput: React.FC<PageSelectInputProps> = ({ value, onChang
             <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
             <Select value={selectedPageId} onValueChange={handleChange}>
                 <SelectTrigger className="h-8 text-xs bg-background">
-                    <SelectValue placeholder={isLoading ? 'Loading pages...' : 'Select a page...'} />
+                    <SelectValue placeholder={isLoading ? t`Loading pages...` : t`Select a page...`} />
                 </SelectTrigger>
                 <SelectContent>
                     {pages.map((page) => (

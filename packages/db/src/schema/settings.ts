@@ -97,25 +97,6 @@ export const SETTINGS_CONFIG = {
     description: "Configure which content languages are available in the editor and on published pages.",
     fields: {},
   },
-  features: {
-    title: "Features",
-    icon: "rocket",
-    description: "Turn features on or off for your project.",
-    fields: {
-      forms: {
-        label: "Forms",
-        type: "text",
-        description: "Enable the Forms feature to collect leads and inquiries.",
-        schema: z.boolean().optional(),
-      },
-      blog: {
-        label: "Blog",
-        type: "text",
-        description: "Enable the Blog feature to publish articles.",
-        schema: z.boolean().optional(),
-      },
-    },
-  },
   publishing: {
     title: "Publishing",
     icon: "rocket",

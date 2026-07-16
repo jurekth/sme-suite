@@ -13,6 +13,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Loader2, Search } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 interface IconSearchInputProps {
     value: string;
@@ -44,6 +45,7 @@ export const IconSearchInput: React.FC<IconSearchInputProps> = ({
     onChange,
     label,
 }) => {
+    const { t } = useLingui();
     const normalizedValue = useMemo(
         () => normalizeIconName(value || DEFAULT_ICON_NAME),
         [value]
@@ -118,13 +120,13 @@ export const IconSearchInput: React.FC<IconSearchInputProps> = ({
                     <div className="space-y-3">
                         <div className="space-y-1">
                             <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                                Search {collectionName}
+                                <Trans>Search {collectionName}</Trans>
                             </Label>
                             <Input
                                 autoFocus
                                 className="h-9 text-xs"
                                 onChange={(event) => setQuery(event.target.value)}
-                                placeholder="Search icons..."
+                                placeholder={t`Search icons...`}
                                 value={query}
                             />
                         </div>
@@ -168,13 +170,13 @@ export const IconSearchInput: React.FC<IconSearchInputProps> = ({
 
                                     {!isLoading && !isFetching && !isError && icons.length === 0 ? (
                                         <div className="col-span-4 px-2 py-6 text-center text-xs text-muted-foreground">
-                                            No icons found for &quot;{effectiveQuery}&quot;.
+                                            <Trans>No icons found for "{effectiveQuery}".</Trans>
                                         </div>
                                     ) : null}
 
                                     {isError ? (
                                         <div className="col-span-4 px-2 py-6 text-center text-xs text-muted-foreground">
-                                            Icon search is unavailable right now.
+                                            <Trans>Icon search is unavailable right now.</Trans>
                                         </div>
                                     ) : null}
                                 </div>
@@ -182,7 +184,7 @@ export const IconSearchInput: React.FC<IconSearchInputProps> = ({
                         </div>
 
                         <div className="rounded-xl border bg-muted/10 px-3 py-2 text-[11px] text-muted-foreground">
-                            Selected icon id: <span className="font-medium text-foreground">{normalizedValue}</span>
+                            <Trans>Selected icon id: <span className="font-medium text-foreground">{normalizedValue}</span></Trans>
                         </div>
                     </div>
                 </PopoverContent>

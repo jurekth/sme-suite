@@ -1,6 +1,6 @@
 import { db } from "@sme-suite/db";
 import { siteLayout, type SiteLayoutSlot } from "@sme-suite/db/schema/project";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { assertOwnedProject, protectedProcedure } from "./auth";
 
@@ -61,18 +61,22 @@ export const upsertSiteLayout = protectedProcedure.siteLayout.upsert.handler(asy
         () => errors.FORBIDDEN(),
     );
 
+    // Editor edits land in `draftContent`, not the published `content`. New
+    // layout rows keep the empty default for `content` until first publish; on
+    // an existing row, null the draft when it equals the published version.
+    const serialized = JSON.stringify(input.content ?? null);
     const [row] = await db
         .insert(siteLayout)
         .values({
             projectId: ownedProject.id,
             slot: input.slot as SiteLayoutSlot,
-            content: input.content,
+            draftContent: input.content,
             updatedAt: new Date(),
         })
         .onConflictDoUpdate({
             target: [siteLayout.projectId, siteLayout.slot],
             set: {
-                content: input.content,
+                draftContent: sql`CASE WHEN ${siteLayout.content} IS NOT DISTINCT FROM ${serialized}::jsonb THEN NULL ELSE ${serialized}::jsonb END`,
                 updatedAt: new Date(),
             },
         })

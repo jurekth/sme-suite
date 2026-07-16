@@ -1,43 +1,45 @@
 import { LOGO_SIZE_OPTIONS } from "@sme-suite/editor-content";
+import { useLingui } from "@lingui/react/macro";
 
 import { BooleanInput } from "../../prop-editor/boolean-input";
 import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function LogoAtomEditor(props: AtomEditorProps<"logo">) {
+    const { t } = useLingui();
     return (
         <>
-            <AtomEditorSection title="Branding">
+            <AtomEditorSection title={t`Branding`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "text",
-                            label: "Text",
+                            label: t`Text`,
                             type: "text",
-                            placeholder: "Studio North",
+                            placeholder: t`Studio North`,
                         },
                     ]}
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Appearance">
+            <AtomEditorSection title={t`Appearance`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "size",
-                            label: "Size",
+                            label: t`Size`,
                             type: "select",
                             options: LOGO_SIZE_OPTIONS,
                         },
                     ]}
                 />
                 <BooleanInput
-                    label="Show mark"
+                    label={t`Show mark`}
                     value={props.node.props.showMark ?? true}
                     onChange={(value) => props.updateProp("showMark", value)}
-                    description="Show the circular initial before the logo text."
+                    description={t`Show the circular initial before the logo text.`}
                 />
             </AtomEditorSection>
         </>

@@ -25,6 +25,7 @@ import { LoaderLink } from "@/components/loader-link"
 import { BrandingPanel } from "./branding-panel"
 import { SectionsPanel } from "./sections-panel"
 import { useSidebarNav } from "@f/page-editor/lib/sidebar-nav-context"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 // =============================================================================
 // TYPES
@@ -71,6 +72,7 @@ function PagesPanel() {
 }
 
 export function PageEditorSidebar() {
+  const { t } = useLingui();
   // Get navigation from context (provided by SidebarNavProvider in page-editor-route)
   const { push, pop, stack } = useSidebarNav()
 
@@ -85,25 +87,25 @@ export function PageEditorSidebar() {
     switch (id) {
       case "sections":
         component = <SectionsPanel />
-        title = "Sections"
+        title = t`Sections`
         break
       case "pages":
         component = <PagesPanel />
-        title = "Pages"
+        title = t`Pages`
         break
       case "branding":
         component = <BrandingPanel />
-        title = "Branding"
+        title = t`Branding`
         break
     }
 
     if (component) {
       push({ id, title, component })
     }
-  }, [push])
+  }, [push, t])
 
   // Get the header title
-  const headerTitle = isRoot ? "Settings" : currentItem?.title ?? ""
+  const headerTitle = isRoot ? t`Settings` : currentItem?.title ?? ""
 
   // Can go back if not at root
   const canGoBack = !isRoot
@@ -124,7 +126,7 @@ export function PageEditorSidebar() {
               >
                 <ArrowLeft className="size-4" />
                 <span className="font-medium text-sm text-sidebar-foreground">
-                  Back
+                  <Trans>Back</Trans>
                 </span>
               </Button>
             ) : (
@@ -145,17 +147,23 @@ export function PageEditorSidebar() {
                   <SidebarMenu className="px-2">
                     {menu.map((item, index) => {
                       const uniqueKey = item.id || index
+                      const itemTitleMap: Record<string, string> = {
+                        sections: t`Sections`,
+                        pages: t`Pages`,
+                        branding: t`Branding`,
+                      }
+                      const itemTitle = itemTitleMap[item.id] ?? item.title
                       return (
                         <SidebarMenuItem key={uniqueKey}>
                           <SidebarMenuButton
-                            tooltip={item.title}
+                            tooltip={itemTitle}
                             onClick={() => handleRootNavigate(item.id)}
                             className="group/menu-btn justify-between flex items-center gap-2"
                           >
                             <div className="flex items-center gap-2">
                               {item.icon && <item.icon className="w-[20px]" />}
                               <span className="transition-transform duration-200 group-hover/menu-btn:translate-x-1">
-                                {item.title}
+                                {itemTitle}
                               </span>
                             </div>
                           </SidebarMenuButton>

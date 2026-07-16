@@ -1,4 +1,3 @@
-import { Label } from "@/components/ui/label"
 import { Text } from "@/components/ui/text"
 import { DeltaBadge } from "./delta-badge"
 import {

@@ -1,45 +1,47 @@
 import { LINK_SIZE_OPTIONS, LINK_VARIANT_OPTIONS } from "@sme-suite/editor-content";
+import { useLingui } from "@lingui/react/macro";
 
 import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function LinkAtomEditor(props: AtomEditorProps<"link">) {
+    const { t } = useLingui();
     const linkType = props.node.props.linkType === "page" ? "page" : "url";
 
     return (
         <>
-            <AtomEditorSection title="Content">
+            <AtomEditorSection title={t`Content`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "label",
-                            label: "Label",
+                            label: t`Label`,
                             type: "text",
-                            placeholder: "Learn more",
+                            placeholder: t`Learn more`,
                         },
                     ]}
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Destination">
+            <AtomEditorSection title={t`Destination`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "linkType",
-                            label: "Link Type",
+                            label: t`Link Type`,
                             type: "link-type",
                         },
                         linkType === "page"
                             ? {
                                 key: "pageId",
-                                label: "Page",
+                                label: t`Page`,
                                 type: "page-select",
                             }
                             : {
                                 key: "href",
-                                label: "URL",
+                                label: t`URL`,
                                 type: "text",
                                 placeholder: "https://example.com",
                             },
@@ -47,7 +49,7 @@ export function LinkAtomEditor(props: AtomEditorProps<"link">) {
                             ? [
                                 {
                                     key: "openInNewTab",
-                                    label: "Open in new tab",
+                                    label: t`Open in new tab`,
                                     type: "boolean",
                                 } as const,
                             ]
@@ -56,19 +58,19 @@ export function LinkAtomEditor(props: AtomEditorProps<"link">) {
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Appearance">
+            <AtomEditorSection title={t`Appearance`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "variant",
-                            label: "Style",
+                            label: t`Style`,
                             type: "select",
                             options: LINK_VARIANT_OPTIONS,
                         },
                         {
                             key: "size",
-                            label: "Size",
+                            label: t`Size`,
                             type: "select",
                             options: LINK_SIZE_OPTIONS,
                         },

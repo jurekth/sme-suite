@@ -1,7 +1,5 @@
-import { normalizeProjectFeatures } from "./normalize";
 import type {
   ProjectContactSettings,
-  ProjectFeatures,
   ProjectProfileSettings,
   ProjectSettings,
   ProjectSettingsStorage,
@@ -64,18 +62,6 @@ export function buildContactProjectSettingsPatch(
       email: contact.email,
       phone: contact.phone,
       address: contact.address,
-    },
-  };
-}
-
-export function buildProjectFeaturesPatch(
-  currentFeatures: unknown,
-  patch: Partial<ProjectFeatures>,
-): ProjectSettingsPatch {
-  return {
-    features: {
-      ...normalizeProjectFeatures(currentFeatures),
-      ...patch,
     },
   };
 }

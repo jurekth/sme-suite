@@ -1,10 +1,11 @@
 import type { ProjectSettingsStorage } from "@sme-suite/domain/project-settings";
 
 export type SettingsTabId =
+  | "profile"
   | "general"
   | "domain"
   | "contact"
-  | "features"
+  | "members"
   | "billing"
   | "publishing";
 

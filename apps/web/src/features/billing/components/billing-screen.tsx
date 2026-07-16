@@ -4,10 +4,12 @@ import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { Check, CreditCard, ExternalLink, Sparkles } from "lucide-react"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { UpgradeDialog } from "@/features/billing/components/upgrade-dialog"
 import { createBillingPortalSession, fetchCurrentSubscription } from "@/features/billing/lib/subscription-state"
 
 export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) {
+    const { t } = useLingui()
     const { data: activeSubscription, isLoading } = useQuery({
         queryKey: ["stripe", "subscription"],
         queryFn: fetchCurrentSubscription,
@@ -30,9 +32,9 @@ export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) 
         <div className={hideHeader ? "w-full space-y-4" : "max-w-5xl mx-auto space-y-8"}>
             {!hideHeader && (
                 <div className="space-y-1">
-                    <h2 className="text-2xl font-bold tracking-tight">Billing & Plans</h2>
+                    <h2 className="text-2xl font-bold tracking-tight"><Trans>Billing & Plans</Trans></h2>
                     <p className="text-sm text-muted-foreground">
-                        Manage your subscription and billing details.
+                        <Trans>Manage your subscription and billing details.</Trans>
                     </p>
                 </div>
             )}
@@ -50,13 +52,15 @@ export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) 
                         <div className="flex-1">
                             <CardTitle className="text-sm">
                                 {hasActiveSubscription
-                                    ? activeSubscription!.productName || "Pro Plan"
-                                    : "Free Plan"}
+                                    ? activeSubscription!.productName || t`Pro Plan`
+                                    : t`Free Plan`}
                             </CardTitle>
                             <CardDescription className="text-xs">
                                 {hasActiveSubscription
-                                    ? `Renews ${activeSubscription!.cancelAtPeriodEnd ? "— cancels at period end" : "automatically"}`
-                                    : "Upgrade to unlock premium features"}
+                                    ? (activeSubscription!.cancelAtPeriodEnd
+                                        ? <Trans>Renews — cancels at period end</Trans>
+                                        : <Trans>Renews automatically</Trans>)
+                                    : <Trans>Upgrade to unlock premium features</Trans>}
                             </CardDescription>
                         </div>
                         {hasActiveSubscription && (
@@ -75,7 +79,7 @@ export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) 
                             disabled={portal.isPending}
                         >
                             <ExternalLink className="mr-2 h-3.5 w-3.5" />
-                            {portal.isPending ? "Redirecting..." : "Manage Billing"}
+                            {portal.isPending ? <Trans>Redirecting...</Trans> : <Trans>Manage Billing</Trans>}
                         </Button>
                     </CardContent>
                 ) : (
@@ -84,7 +88,7 @@ export function BillingScreen({ hideHeader = false }: { hideHeader?: boolean }) 
                             {({ onClick, disabled }) => (
                                 <Button size="sm" onClick={onClick} disabled={disabled}>
                                     <Check className="mr-2 h-3.5 w-3.5" />
-                                    Upgrade to Pro
+                                    <Trans>Upgrade to Pro</Trans>
                                 </Button>
                             )}
                         </UpgradeDialog>

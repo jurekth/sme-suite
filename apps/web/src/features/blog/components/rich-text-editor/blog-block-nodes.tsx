@@ -1,5 +1,6 @@
 import { ImageIcon, Pencil, Plus, Trash2, Youtube } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode, type SyntheticEvent } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
   $createParagraphNode,
   $getNodeByKey,
@@ -167,6 +168,7 @@ function BlogImageEditor({
   nodeKey: NodeKey;
   data: BlogImageData;
 }) {
+  const { t } = useLingui();
   const { projectId } = useContext(BlogMediaContext);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const { data: mediaUrlData } = useMediaUrl({
@@ -199,8 +201,8 @@ function BlogImageEditor({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={hasImage ? "Change image" : "Choose image"}
-          title={hasImage ? "Change image" : "Choose image"}
+          aria-label={hasImage ? t`Change image` : t`Choose image`}
+          title={hasImage ? t`Change image` : t`Choose image`}
           className="rounded-full"
           onClick={() => setIsPickerOpen(true)}
           disabled={!projectId}
@@ -214,8 +216,8 @@ function BlogImageEditor({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Image details"
-              title="Image details"
+              aria-label={t`Image details`}
+              title={t`Image details`}
               className="rounded-full"
             >
               <Pencil className="h-4 w-4" />
@@ -226,8 +228,8 @@ function BlogImageEditor({
               value={data.alt ?? ""}
               onChange={(event) => updateImageNode(editor, nodeKey, { alt: event.target.value })}
               onKeyDown={stopEditorEvent}
-              placeholder="Alt text"
-              aria-label="Image alt text"
+              placeholder={t`Alt text`}
+              aria-label={t`Image alt text`}
             />
             <Input
               value={data.caption ?? ""}
@@ -235,8 +237,8 @@ function BlogImageEditor({
                 updateImageNode(editor, nodeKey, { caption: event.target.value })
               }
               onKeyDown={stopEditorEvent}
-              placeholder="Caption"
-              aria-label="Image caption"
+              placeholder={t`Caption`}
+              aria-label={t`Image caption`}
             />
           </PopoverContent>
         </Popover>
@@ -246,8 +248,8 @@ function BlogImageEditor({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Remove image"
-            title="Remove image"
+            aria-label={t`Remove image`}
+            title={t`Remove image`}
             className="rounded-full text-destructive hover:text-destructive"
             onClick={() =>
               updateImageNode(editor, nodeKey, {
@@ -275,7 +277,7 @@ function BlogImageEditor({
           onClick={() => setIsPickerOpen(true)}
           disabled={!projectId}
         >
-          Choose an image from the media library.
+          <Trans>Choose an image from the media library.</Trans>
         </button>
       )}
 
@@ -305,6 +307,7 @@ function BlogYoutubeEditor({
   nodeKey: NodeKey;
   data: BlogYoutubeData;
 }) {
+  const { t } = useLingui();
   const embedUrl = getYouTubeEmbedUrl(data.videoId);
   const hasVideo = Boolean(embedUrl);
 
@@ -326,8 +329,8 @@ function BlogYoutubeEditor({
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label={hasVideo ? "Edit YouTube video" : "Add YouTube video"}
-              title={hasVideo ? "Edit YouTube video" : "Add YouTube video"}
+              aria-label={hasVideo ? t`Edit YouTube video` : t`Add YouTube video`}
+              title={hasVideo ? t`Edit YouTube video` : t`Add YouTube video`}
               className="rounded-full"
             >
               <Youtube className="h-4 w-4" />
@@ -338,8 +341,8 @@ function BlogYoutubeEditor({
               value={data.videoId}
               onChange={(event) => handleVideoChange(event.target.value)}
               onKeyDown={stopEditorEvent}
-              placeholder="YouTube URL or video ID"
-              aria-label="YouTube URL or video ID"
+              placeholder={t`YouTube URL or video ID`}
+              aria-label={t`YouTube URL or video ID`}
             />
             <Input
               value={data.title ?? ""}
@@ -347,8 +350,8 @@ function BlogYoutubeEditor({
                 updateYoutubeNode(editor, nodeKey, { title: event.target.value })
               }
               onKeyDown={stopEditorEvent}
-              placeholder="Video title"
-              aria-label="YouTube video title"
+              placeholder={t`Video title`}
+              aria-label={t`YouTube video title`}
             />
           </PopoverContent>
         </Popover>
@@ -356,8 +359,8 @@ function BlogYoutubeEditor({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Remove YouTube video"
-          title="Remove YouTube video"
+          aria-label={t`Remove YouTube video`}
+          title={t`Remove YouTube video`}
           className="rounded-full text-destructive hover:text-destructive"
           onClick={() => removeNode(editor, nodeKey)}
         >
@@ -369,7 +372,7 @@ function BlogYoutubeEditor({
         <div className="overflow-hidden rounded-theme-md border border-theme-border">
           <iframe
             src={embedUrl}
-            title={data.title?.trim() || "YouTube video"}
+            title={data.title?.trim() || t`YouTube video`}
             className="aspect-video w-full"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
@@ -377,7 +380,7 @@ function BlogYoutubeEditor({
         </div>
       ) : (
         <div className="flex aspect-video items-center justify-center rounded-theme-md border border-dashed bg-muted text-sm text-muted-foreground">
-          Paste a YouTube URL from the floating toolbar.
+          <Trans>Paste a YouTube URL from the floating toolbar.</Trans>
         </div>
       )}
     </div>
@@ -393,6 +396,7 @@ function BlogTableEditor({
   nodeKey: NodeKey;
   data: BlogTableData;
 }) {
+  const { t } = useLingui();
   const rows = normalizeRows(data.rows);
   const columnCount = rows[0]?.length ?? 1;
 
@@ -439,56 +443,56 @@ function BlogTableEditor({
           type="button"
           variant="ghost"
           size="sm"
-          aria-label="Add row"
-          title="Add row"
+          aria-label={t`Add row`}
+          title={t`Add row`}
           className="h-8 rounded-full px-2"
           onClick={addRow}
         >
           <Plus className="h-4 w-4" />
-          Row
+          <Trans>Row</Trans>
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          aria-label="Add column"
-          title="Add column"
+          aria-label={t`Add column`}
+          title={t`Add column`}
           className="h-8 rounded-full px-2"
           onClick={addColumn}
         >
           <Plus className="h-4 w-4" />
-          Column
+          <Trans>Column</Trans>
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          aria-label="Remove row"
-          title="Remove row"
+          aria-label={t`Remove row`}
+          title={t`Remove row`}
           className="h-8 rounded-full px-2"
           onClick={removeRow}
         >
-          Row
+          <Trans>Row</Trans>
           <Trash2 className="h-4 w-4" />
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          aria-label="Remove column"
-          title="Remove column"
+          aria-label={t`Remove column`}
+          title={t`Remove column`}
           className="h-8 rounded-full px-2"
           onClick={removeColumn}
         >
-          Column
+          <Trans>Column</Trans>
           <Trash2 className="h-4 w-4" />
         </Button>
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label="Remove table"
-          title="Remove table"
+          aria-label={t`Remove table`}
+          title={t`Remove table`}
           className="rounded-full text-destructive hover:text-destructive"
           onClick={() => removeNode(editor, nodeKey)}
         >
@@ -511,7 +515,7 @@ function BlogTableEditor({
                       onChange={(event) => updateCell(rowIndex, columnIndex, event.target.value)}
                       onKeyDown={stopEditorEvent}
                       className="h-10 w-full min-w-32 bg-transparent px-3 py-2 outline-none focus:bg-muted"
-                      aria-label={`Table cell ${rowIndex + 1}, ${columnIndex + 1}`}
+                      aria-label={t`Table cell ${rowIndex + 1}, ${columnIndex + 1}`}
                     />
                   </td>
                 ))}

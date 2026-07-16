@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "react-hook-form";
 
 import {
@@ -21,11 +22,11 @@ import {
 } from "@sme-suite/domain/project-settings";
 
 import { SaveButton, TabHeader } from "../shared";
-import { SETTINGS_TAB_CONFIG } from "../../lib/settings-config";
 import { useProjectUpdateMutation } from "../../lib/project-settings-mutations";
 import type { SettingsTabProps } from "../../lib/types";
 
 export function ContactTabForm({ projectId, project, refetchProject }: SettingsTabProps) {
+  const { t } = useLingui();
   const updateProject = useProjectUpdateMutation(refetchProject);
   const contactSettings = normalizeProjectSettings(project.settings).contact ?? {};
 
@@ -56,12 +57,10 @@ export function ContactTabForm({ projectId, project, refetchProject }: SettingsT
     });
   }
 
-  const config = SETTINGS_TAB_CONFIG.contact;
-
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-[628px]">
-        <TabHeader title={config.title} description={config.description} />
+        <TabHeader title={t`Contact`} description={t`How customers can reach you.`} />
         <div className="space-y-[22px]">
           <div className="grid grid-cols-2 gap-[16px]">
             <FormField
@@ -69,7 +68,7 @@ export function ContactTabForm({ projectId, project, refetchProject }: SettingsT
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel><Trans>Email Address</Trans></FormLabel>
                   <FormControl>
                     <Input variant="secondary" type="email" placeholder="contact@example.com" {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -82,7 +81,7 @@ export function ContactTabForm({ projectId, project, refetchProject }: SettingsT
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel><Trans>Phone Number</Trans></FormLabel>
                   <FormControl>
                     <Input variant="secondary" type="tel" placeholder="+1 (555) 000-0000" {...field} value={field.value ?? ""} />
                   </FormControl>
@@ -96,10 +95,10 @@ export function ContactTabForm({ projectId, project, refetchProject }: SettingsT
             name="address"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Address</FormLabel>
+                <FormLabel><Trans>Address</Trans></FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="123 Main St..."
+                    placeholder={t`123 Main St...`}
                     {...field}
                     value={field.value ?? ""}
                   />

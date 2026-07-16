@@ -11,6 +11,7 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 const colorSwatches = [
   "#242424",
@@ -22,37 +23,38 @@ const colorSwatches = [
 ];
 
 function ProComponentsBento() {
+  const { t } = useLingui();
   return (
     <section className="w-full overflow-x-auto bg-[#f6f6f6] py-[7px] text-[#1b1b1d]">
       <div className="mx-auto grid h-[806px] w-[768px] grid-cols-6 grid-rows-[319px_224px_231px] gap-[12px]">
         <BentoCard className="col-span-3">
           <CardHeading
-            title="Supercharge your AI workflow"
-            description="Build faster with our Pro Skills and MCPs. Give taste to your agents and build beautiful interfaces by default."
+            title={t`Supercharge your AI workflow`}
+            description={t`Build faster with our Pro Skills and MCPs. Give taste to your agents and build beautiful interfaces by default.`}
           />
           <AiWorkflowVisual />
         </BentoCard>
 
         <BentoCard className="col-span-3">
           <CardHeading
-            title="Deep customization"
-            description="Total control over your design system. Tweak variables, fine-tune animations, and every detail to fit your exact brand."
+            title={t`Deep customization`}
+            description={t`Total control over your design system. Tweak variables, fine-tune animations, and every detail to fit your exact brand.`}
           />
           <CustomizationVisual />
         </BentoCard>
 
         <BentoCard className="col-span-2">
           <CompactHeading
-            title="Pro components"
-            description="Pre-built components crafted with care for React and React Native applications."
+            title={t`Pro components`}
+            description={t`Pre-built components crafted with care for React and React Native applications.`}
           />
           <ProComponentsVisual />
         </BentoCard>
 
         <BentoCard className="col-span-4">
           <CompactHeading
-            title="Templates and blocks"
-            description="Full-page templates for email, finance, and AI chat. Start from real structure, not a blank file."
+            title={t`Templates and blocks`}
+            description={t`Full-page templates for email, finance, and AI chat. Start from real structure, not a blank file.`}
           />
           <TemplatesVisual />
         </BentoCard>
@@ -67,8 +69,8 @@ function ProComponentsBento() {
           </IconBadge>
           <CompactHeading
             className="top-[57px] text-center"
-            title="Design to Code"
-            description="Exclusive files and a plugin to keep your Figma designs in perfect sync with code."
+            title={t`Design to Code`}
+            description={t`Exclusive files and a plugin to keep your Figma designs in perfect sync with code.`}
           />
           <DesignToCodeVisual />
         </BentoCard>
@@ -79,8 +81,8 @@ function ProComponentsBento() {
           </IconBadge>
           <CompactHeading
             className="top-[57px] text-center"
-            title="VIP member"
-            description="Get high-priority support and exclusive badge in our community."
+            title={t`VIP member`}
+            description={t`Get high-priority support and exclusive badge in our community.`}
           />
           <VipVisual />
         </BentoCard>
@@ -213,10 +215,11 @@ function AiWorkflowVisual() {
 }
 
 function CustomizationVisual() {
+  const { t } = useLingui();
   return (
     <div className="absolute inset-x-0 bottom-0 top-[78px]">
       <div className="absolute left-[34px] top-[28px] flex h-[30px] w-[65px] items-center justify-center rounded-full bg-white text-[8px] font-semibold shadow-[0_7px_20px_rgba(22,26,34,0.12)]">
-        Export
+        <Trans>Export</Trans>
         <Code2 className="ml-[5px] h-[10px] w-[10px]" />
       </div>
       <div className="absolute left-[33px] top-[74px] h-[151px] w-[94px] rounded-[14px] bg-[#f2f1ee]" />
@@ -229,14 +232,14 @@ function CustomizationVisual() {
             <Avatar color="#8fc45b" />
           </div>
           <button className="rounded-full bg-[#edf5ff] px-[10px] py-[5px] text-[8px] font-semibold text-[#2276d7]">
-            Share
+            <Trans>Share</Trans>
           </button>
         </div>
         <div className="px-[11px] py-[12px]">
           <div className="flex items-center justify-between text-[8px] font-semibold">
             <span className="inline-flex items-center gap-[6px]">
               <Copy className="h-[9px] w-[9px]" />
-              Predefined
+              <Trans>Predefined</Trans>
             </span>
             <ChevronDown className="h-[10px] w-[10px] text-[#737780]" />
           </div>
@@ -252,15 +255,15 @@ function CustomizationVisual() {
           <div className="mt-[13px] flex items-center justify-between text-[8px]">
             <span className="inline-flex items-center gap-[6px] font-medium">
               <PanelsTopLeft className="h-[9px] w-[9px]" />
-              Auto calc values
+              <Trans>Auto calc values</Trans>
             </span>
             <span className="h-[9px] w-[20px] rounded-full bg-[#1683ff] p-[2px]">
               <span className="block h-[5px] w-[5px] translate-x-[11px] rounded-full bg-white" />
             </span>
           </div>
-          <div className="mt-[18px] text-[8px] font-semibold">Accent</div>
+          <div className="mt-[18px] text-[8px] font-semibold"><Trans>Accent</Trans></div>
           <div className="mt-[12px] flex items-center justify-between text-[8px] text-[#878b94]">
-            <span>Main</span>
+            <span><Trans>Main</Trans></span>
             <span className="inline-flex items-center gap-[5px] rounded-[8px] bg-[#f0f0f1] px-[9px] py-[6px] font-semibold text-[#737780]">
               <span className="h-[9px] w-[9px] rounded-full bg-[#42a3ff]" />
               0A0A0A
@@ -280,16 +283,17 @@ function Avatar({ color }: { color: string }) {
 }
 
 function ProComponentsVisual() {
+  const { t } = useLingui();
   return (
     <div className="absolute inset-x-0 bottom-0 top-[76px]">
       <div className="absolute left-[61px] top-[9px] w-[132px] rounded-[14px] bg-white py-[6px] text-[8px] shadow-[0_14px_34px_rgba(22,25,31,0.16)]">
-        <MenuRow label="Create Issue" muted icon={<Plus className="h-[8px] w-[8px]" />} />
-        <MenuRow label="Kanban Board" icon={<ChevronDown className="h-[8px] w-[8px]" />} />
-        <MenuRow label="List View" icon={<PanelsTopLeft className="h-[8px] w-[8px]" />} />
-        <MenuRow label="Timeline" icon={<Code2 className="h-[8px] w-[8px]" />} />
+        <MenuRow label={t`Create Issue`} muted icon={<Plus className="h-[8px] w-[8px]" />} />
+        <MenuRow label={t`Kanban Board`} icon={<ChevronDown className="h-[8px] w-[8px]" />} />
+        <MenuRow label={t`List View`} icon={<PanelsTopLeft className="h-[8px] w-[8px]" />} />
+        <MenuRow label={t`Timeline`} icon={<Code2 className="h-[8px] w-[8px]" />} />
         <div className="my-[4px] h-px bg-[#ececef]" />
-        <MenuRow label="Copy Link" muted icon={<Copy className="h-[8px] w-[8px]" />} />
-        <MenuRow label="Team Settings" muted icon={<Share2 className="h-[8px] w-[8px]" />} />
+        <MenuRow label={t`Copy Link`} muted icon={<Copy className="h-[8px] w-[8px]" />} />
+        <MenuRow label={t`Team Settings`} muted icon={<Share2 className="h-[8px] w-[8px]" />} />
       </div>
     </div>
   );
@@ -313,6 +317,9 @@ function MenuRow({
 }
 
 function TemplatesVisual() {
+  const { t } = useLingui();
+  const sidebarItems = [t`Portfolio`, t`Spending`, t`Transactions`];
+  const tabs = [t`Overview`, t`Holdings`, t`DeFi`];
   return (
     <div className="absolute inset-x-0 bottom-0 top-[83px]">
       <div className="absolute left-[38px] top-[5px] h-[130px] w-[123px] rounded-[18px] border border-[#ebecee] bg-white shadow-[0_8px_22px_rgba(20,24,32,0.06)]">
@@ -326,10 +333,10 @@ function TemplatesVisual() {
           <ChevronDown className="ml-auto h-[10px] w-[10px] rounded-full bg-[#f0f1f3] p-[2px]" />
         </div>
         <div className="mx-[10px] mt-[12px] flex h-[19px] items-center rounded-[7px] bg-[#f3f4f5] px-[7px] text-[6px] text-[#8a8f98]">
-          Search...
+          <Trans>Search...</Trans>
         </div>
-        <EmailRow color="#7b72ff" title="Michael Curry" time="10:21 AM" />
-        <EmailRow color="#ea52bb" title="David Lee" time="Dec 14" />
+        <EmailRow color="#7b72ff" title={t`Michael Curry`} time={t`10:21 AM`} />
+        <EmailRow color="#ea52bb" title={t`David Lee`} time={t`Dec 14`} />
       </div>
 
       <div className="absolute left-[176px] top-[4px] h-[138px] w-[336px] rounded-[18px] border border-[#e7e9ed] bg-white shadow-[0_8px_24px_rgba(20,24,32,0.06)]">
@@ -339,9 +346,9 @@ function TemplatesVisual() {
               <Sparkles className="h-[13px] w-[13px] p-[2px]" />
             </span>
             <div className="mb-[10px] h-[16px] rounded-[7px] bg-[#f2f3f5] px-[8px] pt-[5px] text-[6px] font-semibold">
-              Dashboard
+              <Trans>Dashboard</Trans>
             </div>
-            {["Portfolio", "Spending", "Transactions"].map((item) => (
+            {sidebarItems.map((item) => (
               <div key={item} className="mb-[9px] text-[6px] font-medium text-[#6b7079]">
                 {item}
               </div>
@@ -349,18 +356,18 @@ function TemplatesVisual() {
           </div>
           <div className="px-[12px] py-[11px]">
             <div className="flex items-center justify-between">
-              <p className="text-[9px] font-semibold">Good afternoon, Fred</p>
-              <span className="rounded-full bg-[#f4f5f6] px-[8px] py-[4px] text-[6px]">Swap</span>
+              <p className="text-[9px] font-semibold"><Trans>Good afternoon, Fred</Trans></p>
+              <span className="rounded-full bg-[#f4f5f6] px-[8px] py-[4px] text-[6px]"><Trans>Swap</Trans></span>
             </div>
             <div className="mt-[13px] flex gap-[5px]">
-              {["Overview", "Holdings", "DeFi"].map((item, index) => (
+              {tabs.map((item, index) => (
                 <span key={item} className={`rounded-full px-[9px] py-[5px] text-[6px] ${index === 0 ? "bg-white shadow-sm" : "bg-[#f4f5f6] text-[#80848c]"}`}>
                   {item}
                 </span>
               ))}
             </div>
             <div className="mt-[13px] rounded-[11px] border border-[#eef0f2] p-[9px]">
-              <p className="text-[7px] font-semibold">Portfolio</p>
+              <p className="text-[7px] font-semibold"><Trans>Portfolio</Trans></p>
               <p className="mt-[5px] text-[15px] font-semibold leading-none">$24,801.32</p>
               <p className="mt-[3px] text-[6px] text-[#11ad59]">$124.77 (5.23%)</p>
               <svg className="mt-[2px] h-[25px] w-full" viewBox="0 0 160 25" fill="none" aria-hidden>
@@ -382,7 +389,7 @@ function EmailRow({ color, title, time }: { color: string; title: string; time: 
       <div className="min-w-0 flex-1">
         <p className="truncate text-[6px] font-semibold leading-none">{title}</p>
         <p className="mt-[3px] truncate text-[5px] leading-none text-[#a3a7ae]">
-          Status has 48 Hours Driving
+          <Trans>Status has 48 Hours Driving</Trans>
         </p>
       </div>
       <span className="text-[5px] text-[#637083]">{time}</span>
@@ -391,6 +398,7 @@ function EmailRow({ color, title, time }: { color: string; title: string; time: 
 }
 
 function PremiumVisual() {
+  const { t } = useLingui();
   return (
     <div className="absolute inset-0 bg-[radial-gradient(circle_at_54%_88%,#2168ff_0,#1e5feb_19%,transparent_42%),linear-gradient(152deg,#081727_0%,#0a1627_45%,#07101d_100%)]">
       <div className="absolute left-[128px] top-[34px] h-[3px] w-[3px] rounded-full bg-[#24466f]" />
@@ -398,24 +406,24 @@ function PremiumVisual() {
         <PanelsTopLeft className="h-[12px] w-[12px]" />
       </IconBadge>
       <div className="absolute inset-x-[18px] top-[57px] text-center">
-        <h3 className="text-[11px] font-semibold leading-[14px]">Premium design systems</h3>
+        <h3 className="text-[11px] font-semibold leading-[14px]"><Trans>Premium design systems</Trans></h3>
         <p className="mt-[3px] text-[9px] font-medium leading-[13px] text-[#a9b6c9]">
-          Switch aesthetics in a click. Includes Glass, Brutalist, and more.
+          <Trans>Switch aesthetics in a click. Includes Glass, Brutalist, and more.</Trans>
         </p>
       </div>
       <div className="absolute left-[58px] top-[121px] h-[132px] w-[139px] rounded-[13px] border border-white/10 bg-[#151f42]/90 shadow-[0_20px_40px_rgba(0,0,0,0.36)] backdrop-blur">
-        <p className="px-[13px] pt-[10px] text-[7px] font-medium text-[#aeb8ca]">Workspaces</p>
-        <WorkspaceRow color="#6ff7d0" label="Acme" />
-        <WorkspaceRow color="#8bc9ff" label="Acme Labs" />
+        <p className="px-[13px] pt-[10px] text-[7px] font-medium text-[#aeb8ca]"><Trans>Workspaces</Trans></p>
+        <WorkspaceRow color="#6ff7d0" label={t`Acme`} />
+        <WorkspaceRow color="#8bc9ff" label={t`Acme Labs`} />
         <div className="mx-[11px] my-[7px] h-px bg-white/10" />
         <div className="flex h-[20px] items-center gap-[7px] px-[13px] text-[8px]">
           <Plus className="h-[9px] w-[9px]" />
-          Add workspace
+          <Trans>Add workspace</Trans>
         </div>
         <div className="mx-[11px] h-px bg-white/10" />
         <div className="flex h-[25px] items-center gap-[7px] px-[13px] text-[8px]">
           <Command className="h-[9px] w-[9px]" />
-          Profile
+          <Trans>Profile</Trans>
         </div>
       </div>
     </div>

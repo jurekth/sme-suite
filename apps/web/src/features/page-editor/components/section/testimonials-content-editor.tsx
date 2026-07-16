@@ -17,33 +17,44 @@ import {
     type ParagraphSize,
     type RepeatableFieldPatch,
     type RepeatableValueFor,
+    type SectionNode,
     type TestimonialsAtomFieldDefinitions,
     type TestimonialsAtomFieldId,
     type TestimonialsAtomFields,
     type TestimonialsAtomStructuredItem,
+    type TestimonialsGridContent,
 } from "@sme-suite/editor-content";
 
-import { BooleanInput } from "../../prop-editor/boolean-input";
-import { ButtonGroupInput } from "../../prop-editor/button-group-input";
-import { SelectInput } from "../../prop-editor/select-input";
+import { BooleanInput } from "../prop-editor/boolean-input";
+import { ButtonGroupInput } from "../prop-editor/button-group-input";
+import { SelectInput } from "../prop-editor/select-input";
 import {
     RepeatableImageValueEditor,
     RepeatableItemEditorShell,
     RepeatableItemList,
     RepeatableTextValueInput,
     RepeatableTextValueTextarea,
-} from "./repeatable-atom-editor";
-import { AtomEditorSection } from "./shared";
-import type { AtomEditorProps } from "./types";
+} from "../atom/atom-editors/repeatable-atom-editor";
+import { AtomEditorSection } from "../atom/atom-editors/shared";
+import { useBuilderStore } from "../../lib/store";
+import { useLingui, Trans } from "@lingui/react/macro";
 
-export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"testimonials">) {
-    const testimonials = useMemo(() => normalizeTestimonialsAtomProps(node.props), [node.props]);
+export function TestimonialsContentEditor({ section }: { section: SectionNode }) {
+    const { t } = useLingui();
+    const updateProps = useBuilderStore((state) => state.updateProps);
+    const rawContent = (section.props as Record<string, unknown>).content as
+        | TestimonialsGridContent
+        | undefined;
+    const testimonials = useMemo(
+        () => normalizeTestimonialsAtomProps(rawContent ?? { items: [] }),
+        [rawContent],
+    );
     const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
     const columns = testimonials.columns ?? "3";
 
     useEffect(() => {
         setSelectedItemId(null);
-    }, [node.id]);
+    }, [section.id]);
 
     useEffect(() => {
         if (selectedItemId && !testimonials.items.some((item) => item.id === selectedItemId)) {
@@ -61,10 +72,12 @@ export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"t
             variant: typeof testimonials.variant;
         }>,
     ) => {
-        updateProps({
-            fields: testimonials.fields,
-            items: testimonials.items,
-            ...patch,
+        updateProps(section.id, {
+            content: {
+                fields: testimonials.fields,
+                items: testimonials.items,
+                ...patch,
+            },
         });
     };
 
@@ -114,29 +127,29 @@ export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"t
     return (
         <>
             <AtomEditorSection
-                title="Layout"
-                description="These settings are shared by every testimonial."
+                title={t`Layout`}
+                description={t`These settings are shared by every testimonial.`}
             >
                 <ButtonGroupInput
-                    label="Columns"
+                    label={t`Columns`}
                     value={columns}
                     onChange={(value) => commitTestimonialsPatch({ columns: value })}
                     options={TESTIMONIALS_COLUMN_OPTIONS}
                 />
                 <SelectInput
-                    label="Grid Gap"
+                    label={t`Grid Gap`}
                     value={testimonials.gap ?? "md"}
                     onChange={(value) => commitTestimonialsPatch({ gap: value })}
                     options={TESTIMONIALS_GAP_OPTIONS}
                 />
                 <SelectInput
-                    label="Align"
+                    label={t`Align`}
                     value={testimonials.align ?? "left"}
                     onChange={(value) => commitTestimonialsPatch({ align: value })}
                     options={TESTIMONIALS_ALIGN_OPTIONS}
                 />
                 <SelectInput
-                    label="Card Style"
+                    label={t`Card Style`}
                     value={testimonials.variant ?? "card"}
                     onChange={(value) => commitTestimonialsPatch({ variant: value })}
                     options={TESTIMONIALS_VARIANT_OPTIONS}
@@ -144,30 +157,30 @@ export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"t
             </AtomEditorSection>
 
             <AtomEditorSection
-                title="Synced Fields"
-                description="These field settings apply to all testimonials. Item content remains editable per testimonial."
+                title={t`Synced Fields`}
+                description={t`These field settings apply to all testimonials. Item content remains editable per testimonial.`}
             >
                 <BooleanInput
-                    label="Show avatar field"
+                    label={t`Show avatar field`}
                     value={testimonials.fields.avatar.enabled ?? false}
                     onChange={(enabled) => updateField("avatar", { enabled })}
                 />
                 {testimonials.fields.avatar.enabled ? (
                     <>
                         <SelectInput
-                            label="Avatar Aspect"
+                            label={t`Avatar Aspect`}
                             value={testimonials.fields.avatar.sharedProps.aspectRatio ?? "square"}
                             onChange={(aspectRatio) => updateField("avatar", { sharedProps: { aspectRatio } })}
                             options={IMAGE_ASPECT_RATIO_OPTIONS}
                         />
                         <SelectInput
-                            label="Avatar Fit"
+                            label={t`Avatar Fit`}
                             value={testimonials.fields.avatar.sharedProps.objectFit ?? "cover"}
                             onChange={(objectFit) => updateField("avatar", { sharedProps: { objectFit } })}
                             options={IMAGE_OBJECT_FIT_OPTIONS}
                         />
                         <SelectInput
-                            label="Avatar Corners"
+                            label={t`Avatar Corners`}
                             value={testimonials.fields.avatar.sharedProps.rounded ?? "full"}
                             onChange={(rounded) => updateField("avatar", { sharedProps: { rounded } })}
                             options={IMAGE_ROUNDED_OPTIONS}
@@ -176,19 +189,19 @@ export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"t
                 ) : null}
 
                 <SelectInput
-                    label="Quote Size"
+                    label={t`Quote Size`}
                     value={(testimonials.fields.quote.sharedProps.size ?? "Base") as ParagraphSize}
                     onChange={(size) => updateField("quote", { sharedProps: { size } })}
                     options={TEXT_PARAGRAPH_SIZE_OPTIONS}
                 />
                 <SelectInput
-                    label="Author Size"
+                    label={t`Author Size`}
                     value={(testimonials.fields.author.sharedProps.size ?? "SM") as ParagraphSize}
                     onChange={(size) => updateField("author", { sharedProps: { size } })}
                     options={TEXT_PARAGRAPH_SIZE_OPTIONS}
                 />
                 <SelectInput
-                    label="Role Size"
+                    label={t`Role Size`}
                     value={(testimonials.fields.role.sharedProps.size ?? "SM") as ParagraphSize}
                     onChange={(size) => updateField("role", { sharedProps: { size } })}
                     options={TEXT_PARAGRAPH_SIZE_OPTIONS}
@@ -196,11 +209,11 @@ export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"t
             </AtomEditorSection>
 
             <AtomEditorSection
-                title="Testimonials"
+                title={t`Testimonials`}
                 description={
                     selectedItem
-                        ? "Edit this testimonial's values. Structure and styling remain synced."
-                        : "Choose a testimonial to edit its individual content."
+                        ? t`Edit this testimonial's values. Structure and styling remain synced.`
+                        : t`Choose a testimonial to edit its individual content.`
                 }
             >
                 <div className="space-y-3">
@@ -215,14 +228,14 @@ export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"t
                     ) : (
                         <RepeatableItemList
                             items={testimonials.items}
-                            itemLabel="Testimonial"
-                            emptyTitle="No testimonials yet"
-                            emptyDescription="Add a testimonial to start editing the list."
-                            getTitle={(item) => item.values.author?.content || "Untitled testimonial"}
+                            itemLabel={t`Testimonial`}
+                            emptyTitle={t`No testimonials yet`}
+                            emptyDescription={t`Add a testimonial to start editing the list.`}
+                            getTitle={(item) => item.values.author?.content || t`Untitled testimonial`}
                             getDescription={(item) =>
                                 item.values.role?.content ||
                                 item.values.quote?.content ||
-                                "No secondary label yet"
+                                t`No secondary label yet`
                             }
                             onSelect={setSelectedItemId}
                             onRemove={removeItem}
@@ -230,7 +243,7 @@ export function TestimonialsAtomEditor({ node, updateProps }: AtomEditorProps<"t
                     )}
 
                     <Button type="button" variant="outline" className="w-full" onClick={addItem}>
-                        Add testimonial
+                        <Trans>Add testimonial</Trans>
                     </Button>
                 </div>
             </AtomEditorSection>
@@ -254,10 +267,11 @@ function SelectedTestimonialEditor({
         patch: Partial<RepeatableValueFor<TestimonialsAtomFieldDefinitions, TFieldId>>,
     ) => void;
 }) {
+    const { t } = useLingui();
     return (
         <RepeatableItemEditorShell
-            title={item.values.author?.content || "Untitled testimonial"}
-            backLabel="Back to testimonials"
+            title={item.values.author?.content || t`Untitled testimonial`}
+            backLabel={t`Back to testimonials`}
             onBack={onBack}
             onRemove={onRemove}
         >
@@ -269,23 +283,25 @@ function SelectedTestimonialEditor({
             ) : null}
 
             <RepeatableTextValueTextarea
-                label="Quote"
+                label={t`Quote`}
                 value={item.values.quote}
                 onChange={(patch) => onUpdateValue("quote", patch)}
-                placeholder="Customer quote"
+                placeholder={t`Customer quote`}
             />
             <RepeatableTextValueInput
-                label="Author"
+                label={t`Author`}
                 value={item.values.author}
                 onChange={(patch) => onUpdateValue("author", patch)}
-                placeholder="Customer name"
+                placeholder={t`Customer name`}
             />
             <RepeatableTextValueInput
-                label="Role"
+                label={t`Role`}
                 value={item.values.role}
                 onChange={(patch) => onUpdateValue("role", patch)}
-                placeholder="Owner, Company"
+                placeholder={t`Owner, Company`}
             />
         </RepeatableItemEditorShell>
     );
 }
+
+export default TestimonialsContentEditor;

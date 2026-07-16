@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Text } from "@/components/ui/text"
 import { Surface } from "@/components/ui/surface"
+import { useLingui } from "@lingui/react/macro"
 
 export type TrafficBreakdownTab = string
 
@@ -77,9 +78,9 @@ export function TrafficBreakdown({
   className,
   defaultGroupId,
   defaultTab = "regions",
-  emptyLabel = "No traffic data",
+  emptyLabel,
   groups,
-  heading = "Locations",
+  heading,
   itemsByTab,
   maxRows,
   onGroupChange,
@@ -89,6 +90,9 @@ export function TrafficBreakdown({
   valueFormatter = formatNumber,
   ...props
 }: TrafficBreakdownProps) {
+  const { t } = useLingui()
+  const resolvedHeading = heading ?? t`Locations`
+  const resolvedEmptyLabel = emptyLabel ?? t`No traffic data`
   const resolvedGroups =
     groups?.length ? groups : getGroupsFromItems(itemsByTab ?? defaultTrafficBreakdownItems)
   const initialGroupId =
@@ -132,7 +136,7 @@ export function TrafficBreakdown({
       {...props}
     >
       <div className="mb-2 flex shrink-0 items-start justify-between">
-        <Text variant="heading-sm">{heading}</Text>
+        <Text variant="heading-sm">{resolvedHeading}</Text>
         {shouldShowTabs && (
           <div className="flex items-center gap-[13px] text-[14px] leading-[17px]">
             {resolvedGroups.map((group) => {
@@ -190,7 +194,7 @@ export function TrafficBreakdown({
             )
           }) : (
             <li className="flex h-[104px] items-center justify-center text-[13px] font-medium text-[#8f8b86]">
-              {emptyLabel}
+              {resolvedEmptyLabel}
             </li>
           )}
         </ol>

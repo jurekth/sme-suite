@@ -6,4 +6,7 @@ export { imgproxySchema } from "./imgproxy";
 export { analyticsSchema } from "./analytics";
 export { aiSchema } from "./ai";
 export { pexelsSchema } from "./pexels";
+export { queueSchema } from "./queue";
+export { emailSchema } from "./email";
+export { bullboardSchema } from "./bullboard";
 export { commonServerSchema, commonWebSchema } from "./common";

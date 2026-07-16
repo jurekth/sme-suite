@@ -48,6 +48,7 @@ import {
 } from '@f/page-editor/lib/page-content'
 import { PublicSiteRenderer } from '@f/page-editor/components/public-page-renderer'
 import { Surface } from '@/components/ui/surface'
+import { Trans, useLingui } from '@lingui/react/macro'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/pages')({
     component: RouteComponent,
@@ -58,12 +59,14 @@ type PageCardPage = {
     name: string
     slug: string
     content: unknown | null
+    isPrivate?: boolean
 }
 
 function RouteComponent() {
     const { projectId } = Route.useParams()
     const [isCreateOpen, setIsCreateOpen] = useState(false)
-    const [, setActiveTab] = useState<'active' | 'archive'>('active')
+    const [activeTab, setActiveTab] = useState<'public' | 'private'>('public')
+    const { t } = useLingui()
 
     const { data: pages, isLoading, error } = useProjectPages(projectId)
     const {
@@ -81,8 +84,8 @@ function RouteComponent() {
         input: { projectId: projectId as ProjectId },
     }))
 
-    if (isLoading || isProjectLoading || isSiteLayoutLoading) return <div className="h-full flex items-center justify-center"><Loader message="Loading..." /></div>
-    if (error || projectError || siteLayoutError || !project) return <div className="p-8 text-center text-red-500">Error loading pages</div>
+    if (isLoading || isProjectLoading || isSiteLayoutLoading) return <div className="h-full flex items-center justify-center"><Loader message={t`Loading...`} /></div>
+    if (error || projectError || siteLayoutError || !project) return <div className="p-8 text-center text-red-500"><Trans>Error loading pages</Trans></div>
 
     const branding: Branding = project.settings?.branding
         ? normalizeBranding(project.settings.branding)
@@ -91,25 +94,27 @@ function RouteComponent() {
     const footer = parseBuilderDocument(siteLayout?.footer?.content)
 
     return (
-        <SiteWrapper title="Pages">
+        <SiteWrapper title={t`Pages`}>
             <div className="min-h-screen p-8 w-full">
                 <div className="max-w-[1200px] mx-auto space-y-8">
                     <div className='flex justify-between'>
-                        <Tabs defaultValue="active" onValueChange={(v) => setActiveTab(v as 'active' | 'archive')}>
+                        <Tabs defaultValue="public" onValueChange={(v) => setActiveTab(v as 'public' | 'private')}>
                             <TabsList>
-                                <TabsTrigger value="active">Active</TabsTrigger>
-                                <TabsTrigger value="archive">Archive</TabsTrigger>
+                                <TabsTrigger value="public"><Trans>Public</Trans></TabsTrigger>
+                                <TabsTrigger value="private"><Trans>Private</Trans></TabsTrigger>
                             </TabsList>
                         </Tabs>
                         <Button onClick={() => setIsCreateOpen(true)}>
-                            <Plus className="h-4 w-4" /> Create Page
+                            <Plus className="h-4 w-4" /> <Trans>Create Page</Trans>
                         </Button>
                     </div>
 
 
                     {/* --- The Grid --- */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-6">
-                        {pages?.map((page) => (
+                        {pages
+                            ?.filter((page) => (activeTab === 'private') === !!page.isPrivate)
+                            .map((page) => (
                             <PageCard
                                 key={page.id}
                                 page={page}
@@ -128,7 +133,7 @@ function RouteComponent() {
                             <div className="h-10 w-10 rounded-full bg-secondary group-hover:bg-background flex items-center justify-center transition-colors mb-3 border">
                                 <Plus className="h-5 w-5 text-muted-foreground group-hover:text-primary" />
                             </div>
-                            <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">Create New Page</span>
+                            <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors"><Trans>Create New Page</Trans></span>
                         </Surface>
                     </div>
 
@@ -159,12 +164,23 @@ function PageCard({
     const [isNavigating, setIsNavigating] = useState(false)
     const navigate = useNavigate()
     const isHome = page.slug === 'home' || page.slug === '';
+    const { t } = useLingui()
 
     const deletePage = useMutation(orpc.page.delete.mutationOptions({
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: orpc.page.getAll.key({ input: { projectId } }) })
-            toast.success("Page deleted")
+            toast.success(t`Page deleted`)
             setDeleteOpen(false)
+        },
+        onError: (err) => {
+            toast.error(err.message)
+        }
+    }))
+
+    const setVisibility = useMutation(orpc.page.setVisibility.mutationOptions({
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: orpc.page.getAll.key({ input: { projectId } }) })
+            toast.success(page.isPrivate ? t`Page moved to Public` : t`Page moved to Private`)
         },
         onError: (err) => {
             toast.error(err.message)
@@ -184,7 +200,7 @@ function PageCard({
         <>
             <Surface className="group flex flex-col">
                 {/* 1. Thumbnail Area */}
-                <div className="relative aspect-[16/10] overflow-hidden transition-all duration-300">
+                <div className="relative rounded-t-xl aspect-[16/10] overflow-hidden transition-all duration-300">
 
 
                     {/* Loading overlay */}
@@ -226,7 +242,7 @@ function PageCard({
                             </span>
                             {isHome && (
                                 <Badge variant="secondary" className="text-[10px] h-4 px-1 py-0 rounded-sm font-normal">
-                                    Home
+                                    <Trans>Home</Trans>
                                 </Badge>
                             )}
                         </div>
@@ -240,7 +256,7 @@ function PageCard({
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                            <DropdownMenuLabel><Trans>Actions</Trans></DropdownMenuLabel>
                             <DropdownMenuItem
                                 onSelect={() =>
                                     navigate({
@@ -249,20 +265,32 @@ function PageCard({
                                     })
                                 }
                             >
-                                Edit Design
+                                <Trans>Edit Design</Trans>
                             </DropdownMenuItem>
                             <DropdownMenuItem>
-                                Duplicate
+                                <Trans>Duplicate</Trans>
                             </DropdownMenuItem>
                             <DropdownMenuItem>
-                                Open Live
+                                <Trans>Open Live</Trans>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onSelect={() =>
+                                    setVisibility.mutate({
+                                        projectId: projectId as ProjectId,
+                                        id: page.id as PageId,
+                                        isPrivate: !page.isPrivate,
+                                    })
+                                }
+                                disabled={setVisibility.isPending}
+                            >
+                                {page.isPrivate ? <Trans>Move to Public</Trans> : <Trans>Move to Private</Trans>}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 className="text-destructive focus:text-destructive"
                                 onClick={() => setDeleteOpen(true)}
                             >
-                                Delete
+                                <Trans>Delete</Trans>
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -273,15 +301,14 @@ function PageCard({
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Delete Page</DialogTitle>
+                        <DialogTitle><Trans>Delete Page</Trans></DialogTitle>
                         <DialogDescription>
-                            Are you sure you want to delete <span className="font-medium text-foreground">"{page.name}"</span>?
-                            This action cannot be undone.
+                            <Trans>Are you sure you want to delete "{page.name}"? This action cannot be undone.</Trans>
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <DialogClose asChild>
-                            <Button variant="secondary">Cancel</Button>
+                            <Button variant="secondary"><Trans>Cancel</Trans></Button>
                         </DialogClose>
                         <Button
                             onClick={() => {
@@ -293,7 +320,7 @@ function PageCard({
                             disabled={deletePage.isPending}
                             variant="destructive"
                         >
-                            {deletePage.isPending ? "Deleting..." : "Delete Page"}
+                            {deletePage.isPending ? <Trans>Deleting...</Trans> : <Trans>Delete Page</Trans>}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -320,13 +347,13 @@ function PageThumbnailPreview({
     if (!content?.page || content.page.rootOrder.length === 0) {
         return (
             <div className="absolute inset-0 flex items-center justify-center text-xs font-medium text-muted-foreground">
-                No saved content
+                <Trans>No saved content</Trans>
             </div>
         )
     }
 
     return (
-        <div className="absolute inset-0 overflow-hidden bg-white" aria-hidden="true" inert>
+        <div className="absolute inset-0 pt-1 px-1 overflow-hidden bg-white" aria-hidden="true" inert>
             <div
                 className="pointer-events-none origin-top-left"
                 style={{
@@ -352,6 +379,7 @@ function PageThumbnailPreview({
 function CreatePageDialog({ open, onOpenChange, projectId }: { open: boolean, onOpenChange: (v: boolean) => void, projectId: string }) {
     const [name, setName] = useState('')
     const [slug, setSlug] = useState('')
+    const { t } = useLingui()
 
     const createPage = useMutation(orpc.page.create.mutationOptions({
         onSuccess: () => {
@@ -359,7 +387,7 @@ function CreatePageDialog({ open, onOpenChange, projectId }: { open: boolean, on
             onOpenChange(false)
             setName('')
             setSlug('')
-            toast.success("Page created successfully")
+            toast.success(t`Page created successfully`)
         },
         onError: (err) => {
             toast.error(err.message)
@@ -384,23 +412,23 @@ function CreatePageDialog({ open, onOpenChange, projectId }: { open: boolean, on
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Create New Page</DialogTitle>
-                    <DialogDescription>Add a new page to your website structure.</DialogDescription>
+                    <DialogTitle><Trans>Create New Page</Trans></DialogTitle>
+                    <DialogDescription><Trans>Add a new page to your website structure.</Trans></DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4 pt-4">
                     <div className="space-y-2">
-                        <Label htmlFor="name">Page Name</Label>
+                        <Label htmlFor="name"><Trans>Page Name</Trans></Label>
                         <Input
                             id="name"
                             className='w-full'
-                            placeholder="e.g. Legal Notice"
+                            placeholder={t`e.g. Legal Notice`}
                             value={name}
                             onChange={handleNameChange}
                             required
                         />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="slug">URL Slug</Label>
+                        <Label htmlFor="slug"><Trans>URL Slug</Trans></Label>
                         <div className="relative">
                             <span className="absolute left-3 top-2.5 text-muted-foreground text-sm font-mono">/</span>
                             <Input
@@ -413,9 +441,9 @@ function CreatePageDialog({ open, onOpenChange, projectId }: { open: boolean, on
                         </div>
                     </div>
                     <DialogFooter className="mt-4">
-                        <Button className='flex-1' type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
+                        <Button className='flex-1' type="button" variant="secondary" onClick={() => onOpenChange(false)}><Trans>Cancel</Trans></Button>
                         <Button className='flex-1' type="submit" disabled={createPage.isPending}>
-                            {createPage.isPending ? "Creating..." : "Create Page"}
+                            {createPage.isPending ? <Trans>Creating...</Trans> : <Trans>Create Page</Trans>}
                         </Button>
                     </DialogFooter>
                 </form>

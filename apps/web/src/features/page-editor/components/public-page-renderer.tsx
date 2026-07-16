@@ -3,9 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import {
-  CardsAtom,
   ImageAtom,
-  TestimonialsAtom,
   VideoAtom,
   PageNodeTree,
   definePageRenderAdapter,
@@ -14,18 +12,14 @@ import {
   normalizeTestimonialsAtomProps,
   type AtomRenderComponent,
   type BuilderNode,
-  type CardsAtomProps,
   type ImageAtomProps,
   type PageRenderDocument,
   type RepeatableFields,
   type RepeatableImageField,
   type RepeatableImageValue,
-  type RepeatableItem,
   type RepeatableRenderField,
   type SectionFieldAdapter,
-  type SectionImageArrayFieldRenderArgs,
   type SectionRenderComponent,
-  type TestimonialsAtomProps,
   type VideoAtomProps,
 } from "@sme-suite/editor-content";
 import {
@@ -153,38 +147,6 @@ function createPublicRepeatableFieldRenderer<TFields extends RepeatableFields>(
   };
 }
 
-const CardsWithPresignedUrls: React.FC<{
-  projectId: ProjectId | string;
-  props: CardsAtomProps;
-}> = ({ projectId, props }) => {
-  const cards = normalizeCardsAtomProps(props);
-
-  return (
-    <CardsAtom
-      {...props}
-      fields={cards.fields}
-      items={cards.items as RepeatableItem<typeof cards.fields>[]}
-      renderField={createPublicRepeatableFieldRenderer(projectId)}
-    />
-  );
-};
-
-const TestimonialsWithPresignedUrls: React.FC<{
-  projectId: ProjectId | string;
-  props: TestimonialsAtomProps;
-}> = ({ projectId, props }) => {
-  const testimonials = normalizeTestimonialsAtomProps(props);
-
-  return (
-    <TestimonialsAtom
-      {...props}
-      fields={testimonials.fields}
-      items={testimonials.items as RepeatableItem<typeof testimonials.fields>[]}
-      renderField={createPublicRepeatableFieldRenderer(projectId)}
-    />
-  );
-};
-
 const PublicImageAtomRenderer: AtomRenderComponent<"image", PublicRenderContext> = ({
   node,
   context,
@@ -205,25 +167,47 @@ const PublicVideoAtomRenderer: AtomRenderComponent<"video", PublicRenderContext>
   />
 );
 
-const PublicCardsAtomRenderer: AtomRenderComponent<"cards", PublicRenderContext> = ({
+const PublicTestimonialsGridSectionRenderer: SectionRenderComponent<"testimonials-grid", PublicRenderContext> = ({
   node,
   context,
-}) => (
-  <CardsWithPresignedUrls
-    projectId={context.projectId}
-    props={node.props}
-  />
-);
+  renderDefault,
+}) => {
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeTestimonialsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeTestimonialsAtomProps>[0],
+  );
+  const renderField = createPublicRepeatableFieldRenderer(context.projectId) as RepeatableRenderField<typeof content.fields>;
 
-const PublicTestimonialsAtomRenderer: AtomRenderComponent<"testimonials", PublicRenderContext> = ({
+  return (
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
+  );
+};
+
+const PublicFeaturesCardsSectionRenderer: SectionRenderComponent<"features-cards", PublicRenderContext> = ({
   node,
   context,
-}) => (
-  <TestimonialsWithPresignedUrls
-    projectId={context.projectId}
-    props={node.props}
-  />
-);
+  renderDefault,
+}) => {
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeCardsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeCardsAtomProps>[0],
+  );
+  const renderField = createPublicRepeatableFieldRenderer(context.projectId) as RepeatableRenderField<typeof content.fields>;
+
+  return (
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
+  );
+};
 
 const PublicContactFormSectionRenderer: SectionRenderComponent<"contact-form", PublicRenderContext> = ({
   node,
@@ -292,11 +276,11 @@ const publicPageAdapter = definePageRenderAdapter<PublicRenderContext>({
   atomRenderers: {
     image: PublicImageAtomRenderer,
     video: PublicVideoAtomRenderer,
-    cards: PublicCardsAtomRenderer,
-    testimonials: PublicTestimonialsAtomRenderer,
   },
   sectionRenderers: {
     "contact-form": PublicContactFormSectionRenderer,
+    "testimonials-grid": PublicTestimonialsGridSectionRenderer,
+    "features-cards": PublicFeaturesCardsSectionRenderer,
   },
   fieldAdapter: publicFieldAdapter,
 });

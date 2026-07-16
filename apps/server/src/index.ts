@@ -19,10 +19,22 @@ import { randomUUID } from "node:crypto";
 import { inspect } from "node:util";
 import Stripe from "stripe";
 import { handleCaddyAsk } from "./project-domain";
+import { mountBullBoard } from "./bull-board";
 import { createPublicFormSubmission } from "./form";
+import { trackEvent as trackAnalyticsEvent } from "@sme-suite/analytics";
+import { rateLimitMiddleware, clientIp } from "./rate-limit";
+import {
+  createAnalyticsChallenge,
+  consumeAnalyticsCapToken,
+  isCapEnabled,
+  validateAnalyticsChallenge,
+} from "./cap";
+
+console.log("[boot] process.env.CAP_SECRET set:", Boolean(process.env.CAP_SECRET));
+console.log("[boot] env.CAP_SECRET set:", Boolean(env.CAP_SECRET));
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
-  apiVersion: "2026-03-25.dahlia",
+  apiVersion: "2026-04-22.dahlia",
 });
 
 const currentSubscriptionStatuses = new Set<Stripe.Subscription.Status>([
@@ -98,9 +110,13 @@ async function syncLocalSubscription(userId: UserId, customerId: string, stripeS
     where: eq(subscriptionTable.stripeSubscriptionId, stripeSubscription.id),
   });
 
+  // The better-auth Stripe plugin owns `referenceId` (scoped to the project via
+  // `client_reference_id` at checkout). This manual sync only keeps the row's
+  // status/period fields fresh for the billing-tab display — it must never
+  // overwrite `referenceId`, otherwise the project-scoped row that
+  // `getProjectPlan` reads gets clobbered with the user id.
   const payload = {
     plan,
-    referenceId: userId,
     stripeCustomerId: customerId,
     stripeSubscriptionId: stripeSubscription.id,
     status: stripeSubscription.status,
@@ -124,8 +140,11 @@ async function syncLocalSubscription(userId: UserId, customerId: string, stripeS
     return;
   }
 
+  // Fallback for a Stripe subscription with no better-auth-created row: create
+  // one scoped to the user (legacy compatibility).
   await db.insert(subscriptionTable).values({
     id: randomUUID(),
+    referenceId: userId,
     ...payload,
   });
 }
@@ -161,7 +180,10 @@ app.use(
   "/*",
   cors({
     origin: (origin, c) => {
-      if (c.req.path.startsWith("/api/public/forms/")) {
+      if (
+        c.req.path.startsWith("/api/public/forms/") ||
+        c.req.path.startsWith("/api/public/analytics/")
+      ) {
         return origin || env.CORS_ORIGIN.split(",")[0];
       }
 
@@ -176,9 +198,27 @@ app.use(
   }),
 );
 
+// Brute-force protection for auth endpoints (login, signup, password reset).
+app.use("/api/auth/*", rateLimitMiddleware({
+  keyFn: (c) => `auth:${clientIp(c)}`,
+  max: 20,
+  windowMs: 60_000,
+  message: "Too many authentication attempts. Please try again later.",
+}));
+
 app.on(["POST", "GET", "OPTIONS"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
 app.get("/internal/caddy/ask", handleCaddyAsk);
+
+// Bull Board queue dashboard (basic-auth gated, only if BULLBOARD_PASSWORD set).
+mountBullBoard(app);
+
+app.use("/api/public/forms/*", rateLimitMiddleware({
+  keyFn: (c) => `form-submit:${clientIp(c)}`,
+  max: 10,
+  windowMs: 60_000,
+  message: "Too many form submissions. Please slow down.",
+}));
 
 app.post("/api/public/forms/:formId/submissions", async (c) => {
   const parsedFormId = FormIdSchema.safeParse(c.req.param("formId"));
@@ -210,6 +250,115 @@ app.post("/api/public/forms/:formId/submissions", async (c) => {
   }
 
   return c.json({ success: true, message: result.message });
+});
+
+app.use("/api/public/analytics/*", rateLimitMiddleware({
+  keyFn: (c) => `analytics-track:${clientIp(c)}`,
+  max: 60,
+  windowMs: 60_000,
+  message: "Too many analytics events. Please slow down.",
+}));
+
+app.post("/api/public/analytics/cap/challenge", async (c) => {
+  if (!isCapEnabled()) {
+    return c.json({ error: "Cap validation is not configured" }, 503);
+  }
+  try {
+    const challenge = await createAnalyticsChallenge();
+    return c.json(challenge);
+  } catch (error) {
+    console.error("Failed to create Cap challenge:", error);
+    return c.json({ error: "Failed to create challenge" }, 500);
+  }
+});
+
+app.post("/api/public/analytics/cap/redeem", async (c) => {
+  if (!isCapEnabled()) {
+    return c.json({ error: "Cap validation is not configured" }, 503);
+  }
+  const body = await c.req.json().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Invalid payload" }, 400);
+  }
+  try {
+    const result = await validateAnalyticsChallenge(body);
+    if (!result.success) {
+      return c.json({ success: false, error: result.reason }, 403);
+    }
+    return c.json({
+      success: true,
+      token: result.token,
+      expires: result.expires,
+    });
+  } catch (error) {
+    console.error("Cap redeem error:", error);
+    return c.json({ error: "Failed to validate challenge" }, 500);
+  }
+});
+
+app.post("/api/public/analytics/track", async (c) => {
+  const body = await c.req.json<{
+    projectId?: string;
+    sessionId?: string;
+    eventType?: string;
+    eventName?: string;
+    url?: string;
+    referrer?: string;
+    userAgent?: string;
+    deviceType?: string;
+    countryCode?: string;
+    browser?: string;
+    os?: string;
+    capToken?: string;
+  }>().catch(() => null);
+
+  if (!body || typeof body !== "object") {
+    return c.json({ error: "Invalid payload" }, 400);
+  }
+
+  if (!body.projectId || !body.sessionId || !body.eventType || !body.url) {
+    return c.json({ error: "Missing required fields" }, 400);
+  }
+
+  if (!isCapEnabled()) {
+    return c.json(
+      { error: "Analytics tracking is not configured" },
+      503,
+    );
+  }
+
+  if (!body.capToken || typeof body.capToken !== "string") {
+    return c.json({ error: "Missing Cap token" }, 403);
+  }
+
+  const valid = await consumeAnalyticsCapToken(body.capToken);
+  if (!valid) {
+    return c.json({ error: "Cap token expired or invalid" }, 403);
+  }
+
+  const userAgent = body.userAgent || c.req.header("user-agent") || undefined;
+  const cfCountry = c.req.header("CF-IPCountry") || "";
+  const countryCode = cfCountry || body.countryCode || "DE";
+
+  try {
+    await trackAnalyticsEvent({
+      projectId: body.projectId,
+      sessionId: body.sessionId,
+      eventType: body.eventType,
+      eventName: body.eventName,
+      url: body.url,
+      referrer: body.referrer,
+      userAgent,
+      deviceType: body.deviceType,
+      countryCode,
+      browser: body.browser,
+      os: body.os,
+    });
+    return c.json({ success: true });
+  } catch (error) {
+    console.error("Public analytics track error:", error);
+    return c.json({ error: "Failed to track event" }, 500);
+  }
 });
 
 app.get("/api/stripe/price", async (c) => {

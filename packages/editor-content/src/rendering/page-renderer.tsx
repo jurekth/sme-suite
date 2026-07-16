@@ -16,6 +16,8 @@ import { resolveHeroSectionOwnedPropsForRender } from '../sections/hero/hero-con
 import { resolveGalleryGridOwnedPropsForRender } from '../sections/gallery/gallery-content';
 import { resolveGallerySliderOwnedPropsForRender } from '../sections/gallery/gallery-content';
 import { resolveMediaImageOwnedPropsForRender } from '../sections/media/media-content';
+import { resolveFeaturesCardsOwnedPropsForRender } from '../sections/features/cards-content';
+import { resolveTestimonialsGridOwnedPropsForRender } from '../sections/testimonials/testimonials-content';
 import {
   isAtomNode,
   isSectionNode,
@@ -398,6 +400,14 @@ function getSectionOwnedRenderProps(
 
   if (node.variantId === 'media-image') {
     return resolveMediaImageOwnedPropsForRender(args) as unknown as Record<string, unknown>;
+  }
+
+  if (node.variantId === 'features-cards') {
+    return resolveFeaturesCardsOwnedPropsForRender(args) as unknown as Record<string, unknown>;
+  }
+
+  if (node.variantId === 'testimonials-grid') {
+    return resolveTestimonialsGridOwnedPropsForRender(args) as unknown as Record<string, unknown>;
   }
 
   return {};

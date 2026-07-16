@@ -4,6 +4,7 @@ const cardShadow =
 const USE_MOCK_ANALYTICS_DATA = false
 
 const ranges = [
+  { label: "24H", value: "24h", days: 1, bucketHours: 1 },
   { label: "7D", value: "7d", days: 7, bucketHours: 6 },
   { label: "30D", value: "30d", days: 30, bucketHours: 24 },
   { label: "90D", value: "90d", days: 90, bucketHours: 72 },

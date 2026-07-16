@@ -331,7 +331,8 @@ export function useEditorDocumentPersistence({
     dirtyRef.current = createDirtyMap();
     siteLayoutDataKeyRef.current = null;
 
-    const pageDocument = parsePageContent(pageData.content)?.page ?? null;
+    // Editor works on the draft: fall back to published content when no draft.
+    const pageDocument = parsePageContent(pageData.draftContent ?? pageData.content)?.page ?? null;
     const resolvedPage = resolveServerDocument({
       serverDocument: pageDocument,
     });
@@ -342,8 +343,9 @@ export function useEditorDocumentPersistence({
     dirtyRef.current.page = false;
 
     for (const layoutScope of ["header", "footer"] as const) {
+      const layoutRow = siteLayoutData?.[layoutScope];
       const resolvedLayout = resolveServerDocument({
-        serverDocument: parseBuilderDocument(siteLayoutData?.[layoutScope]?.content),
+        serverDocument: parseBuilderDocument(layoutRow?.draftContent ?? layoutRow?.content),
       });
 
       documentsRef.current[layoutScope] = resolvedLayout.document;
@@ -374,7 +376,8 @@ export function useEditorDocumentPersistence({
     for (const layoutScope of ["header", "footer"] as const) {
       if (dirtyRef.current[layoutScope]) continue;
 
-      const serverDocument = parseBuilderDocument(siteLayoutData[layoutScope]?.content);
+      const layoutRow = siteLayoutData[layoutScope];
+      const serverDocument = parseBuilderDocument(layoutRow?.draftContent ?? layoutRow?.content);
       if (!serverDocument) continue;
 
       const document = cloneDocument(serverDocument);

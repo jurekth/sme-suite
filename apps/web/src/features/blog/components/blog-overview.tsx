@@ -8,6 +8,7 @@ import {
 import { useState, type FormEvent } from "react";
 import { BLOG_POST_TITLE_MAX_LENGTH } from "@sme-suite/domain/blog-post";
 import { toast } from "@/components/ui/toast";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import Loader from "@/components/loader";
 import { SiteWrapper } from "@/components/site-wrapper";
@@ -64,6 +65,7 @@ type BlogPost = {
 };
 
 export function BlogOverview({ projectId }: BlogOverviewProps) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -71,9 +73,9 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
 
   if (isLoading) {
     return (
-      <SiteWrapper title="Blog">
+      <SiteWrapper title={t`Blog`}>
         <div className="flex h-[80vh] items-center justify-center">
-          <Loader message="Loading blog posts..." />
+          <Loader message={t`Loading blog posts...`} />
         </div>
       </SiteWrapper>
     );
@@ -81,30 +83,30 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
 
   if (error) {
     return (
-      <SiteWrapper title="Blog">
+      <SiteWrapper title={t`Blog`}>
         <div className="flex h-[80vh] items-center justify-center p-6 text-destructive">
-          Error loading blog posts.
+          <Trans>Error loading blog posts.</Trans>
         </div>
       </SiteWrapper>
     );
   }
 
   return (
-    <SiteWrapper title="Blog">
+    <SiteWrapper title={t`Blog`}>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
 
         {/* Header Actions */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Blog Overview</h2>
+            <h2 className="text-2xl font-bold tracking-tight"><Trans>Blog Overview</Trans></h2>
             <p className="text-muted-foreground">
-              Manage your posts, drafts, and editorial cadence.
+              <Trans>Manage your posts, drafts, and editorial cadence.</Trans>
             </p>
           </div>
           <div className="flex gap-2">
             <Button onClick={() => setIsCreateOpen(true)} className="h-9">
               <Plus className="mr-2 h-4 w-4" />
-              New Post
+              <Trans>New Post</Trans>
             </Button>
           </div>
         </div>
@@ -118,11 +120,11 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Read Time</TableHead>
-                  <TableHead>Last Updated</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead><Trans>Title</Trans></TableHead>
+                  <TableHead><Trans>Status</Trans></TableHead>
+                  <TableHead><Trans>Read Time</Trans></TableHead>
+                  <TableHead><Trans>Last Updated</Trans></TableHead>
+                  <TableHead className="text-right"><Trans>Actions</Trans></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -146,13 +148,13 @@ export function BlogOverview({ projectId }: BlogOverviewProps) {
               <div className="rounded-full bg-muted p-3 mb-3">
                 <FileText className="h-6 w-6 text-muted-foreground" />
               </div>
-              <h3 className="font-semibold text-lg">No posts yet</h3>
+              <h3 className="font-semibold text-lg"><Trans>No posts yet</Trans></h3>
               <p className="text-muted-foreground text-sm max-w-sm mt-1 mb-4">
-                Create your first blog post to start building your audience and improving your SEO.
+                <Trans>Create your first blog post to start building your audience and improving your SEO.</Trans>
               </p>
               <Button onClick={() => setIsCreateOpen(true)} size="sm">
                 <Plus className="mr-2 h-4 w-4" />
-                New Post
+                <Trans>New Post</Trans>
               </Button>
             </div>
           )}
@@ -180,6 +182,7 @@ function BlogPostRow({
   post: BlogPost;
   onEdit: () => void;
 }) {
+  const { t } = useLingui();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const deletePost = useMutation(
@@ -188,7 +191,7 @@ function BlogPostRow({
         queryClient.invalidateQueries({
           queryKey: orpc.blog.getAll.key({ input: { projectId } }),
         });
-        toast.success("Blog post deleted");
+        toast.success(t`Blog post deleted`);
         setIsDeleting(false);
       },
       onError: (error) => {
@@ -212,7 +215,7 @@ function BlogPostRow({
           </Badge>
         </TableCell>
         <TableCell className="text-muted-foreground text-sm">
-          {estimateReadingMinutes(post.content)} min
+          {t`${estimateReadingMinutes(post.content)} min`}
         </TableCell>
         <TableCell className="text-muted-foreground text-sm">
           {formatRelativeDate(post.updatedAt)}
@@ -226,11 +229,11 @@ function BlogPostRow({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onEdit}>
-                Edit
+                <Trans>Edit</Trans>
               </DropdownMenuItem>
               {post.status === 'published' && (
                 <DropdownMenuItem disabled>
-                  View Live
+                  <Trans>View Live</Trans>
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator />
@@ -238,7 +241,7 @@ function BlogPostRow({
                 className="text-destructive focus:text-destructive"
                 onClick={() => setIsDeleting(true)}
               >
-                Delete
+                <Trans>Delete</Trans>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -248,21 +251,21 @@ function BlogPostRow({
       <Dialog open={isDeleting} onOpenChange={setIsDeleting}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete blog post</DialogTitle>
+            <DialogTitle><Trans>Delete blog post</Trans></DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete <span className="font-medium text-foreground">{post.title}</span>? This action cannot be undone.
+              <Trans>Are you sure you want to delete <span className="font-medium text-foreground">{post.title}</span>? This action cannot be undone.</Trans>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setIsDeleting(false)}>
-              Cancel
+              <Trans>Cancel</Trans>
             </Button>
             <Button
               variant="destructive"
               onClick={() => deletePost.mutate({ projectId, id: post.id })}
               disabled={deletePost.isPending}
             >
-              {deletePost.isPending ? "Deleting..." : "Delete"}
+              {deletePost.isPending ? <Trans>Deleting...</Trans> : <Trans>Delete</Trans>}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -280,6 +283,7 @@ function CreateBlogPostDialog({
   onOpenChange: (open: boolean) => void;
   projectId: string;
 }) {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -290,7 +294,7 @@ function CreateBlogPostDialog({
         queryClient.invalidateQueries({
           queryKey: orpc.blog.getAll.key({ input: { projectId } }),
         });
-        toast.success("Blog post created");
+        toast.success(t`Blog post created`);
         setTitle("");
         setSlug("");
         onOpenChange(false);
@@ -329,39 +333,39 @@ function CreateBlogPostDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create blog post</DialogTitle>
+          <DialogTitle><Trans>Create blog post</Trans></DialogTitle>
           <DialogDescription>
-            Start with the essentials. You can shape the content in the editor.
+            <Trans>Start with the essentials. You can shape the content in the editor.</Trans>
           </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
-            <Label htmlFor="blog-title">Title</Label>
+            <Label htmlFor="blog-title"><Trans>Title</Trans></Label>
             <Input
               id="blog-title"
               value={title}
               onChange={(event) => handleTitleChange(event.target.value)}
               maxLength={BLOG_POST_TITLE_MAX_LENGTH}
-              placeholder="e.g. Spring Menu Updates"
+              placeholder={t`e.g. Spring Menu Updates`}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="blog-slug">Slug</Label>
+            <Label htmlFor="blog-slug"><Trans>Slug</Trans></Label>
             <Input
               id="blog-slug"
               value={slug}
               onChange={(event) => setSlug(slugifyBlogTitle(event.target.value))}
-              placeholder="e.g. spring-menu-updates"
+              placeholder={t`e.g. spring-menu-updates`}
               required
             />
           </div>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <Trans>Cancel</Trans>
             </Button>
             <Button type="submit" disabled={createPost.isPending || !title.trim() || !slug.trim()}>
-              {createPost.isPending ? "Creating..." : "Create post"}
+              {createPost.isPending ? <Trans>Creating...</Trans> : <Trans>Create post</Trans>}
             </Button>
           </DialogFooter>
         </form>

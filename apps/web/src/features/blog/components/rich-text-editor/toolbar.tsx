@@ -72,6 +72,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
   $createBlogImageNode,
   $createBlogTableNode,
@@ -96,99 +97,105 @@ type IconComponent = LucideIcon;
 
 const FLOATING_MENU_WIDTH = 260;
 
-const TEXT_BLOCK_OPTIONS: Array<{ value: TextBlockType; label: string }> = [
-  { value: "paragraph", label: "Text" },
-  { value: "h2", label: "Heading large" },
-  { value: "h3", label: "Heading small" },
-  { value: "quote", label: "Quote" },
-];
+function getTextBlockOptions(t: ReturnType<typeof useLingui>["t"]): Array<{ value: TextBlockType; label: string }> {
+  return [
+    { value: "paragraph", label: t`Text` },
+    { value: "h2", label: t`Heading large` },
+    { value: "h3", label: t`Heading small` },
+    { value: "quote", label: t`Quote` },
+  ];
+}
 
-const MARK_BUTTONS: Array<{ format: TextFormatType; label: string; icon: IconComponent }> = [
-  { format: "bold", label: "Bold", icon: Bold },
-  { format: "italic", label: "Italic", icon: Italic },
-  { format: "underline", label: "Underline", icon: Underline },
-  { format: "strikethrough", label: "Strikethrough", icon: Strikethrough },
-  { format: "code", label: "Inline code", icon: Code },
-];
+function getMarkButtons(t: ReturnType<typeof useLingui>["t"]): Array<{ format: TextFormatType; label: string; icon: IconComponent }> {
+  return [
+    { format: "bold", label: t`Bold`, icon: Bold },
+    { format: "italic", label: t`Italic`, icon: Italic },
+    { format: "underline", label: t`Underline`, icon: Underline },
+    { format: "strikethrough", label: t`Strikethrough`, icon: Strikethrough },
+    { format: "code", label: t`Inline code`, icon: Code },
+  ];
+}
 
-const SLASH_COMMANDS: Array<{
+function getSlashCommands(t: ReturnType<typeof useLingui>["t"]): Array<{
   value: SlashCommandValue;
   label: string;
   description: string;
   icon: IconComponent;
   keywords: string[];
-}> = [
-  {
-    value: "paragraph",
-    label: "Text",
-    description: "Just start typing with plain text.",
-    icon: Pilcrow,
-    keywords: ["plain", "paragraph", "text"],
-  },
-  {
-    value: "h2",
-    label: "Heading 2",
-    description: "Medium section heading.",
-    icon: Heading2,
-    keywords: ["heading", "large", "h2", "title"],
-  },
-  {
-    value: "h3",
-    label: "Heading 3",
-    description: "Small section heading.",
-    icon: Heading3,
-    keywords: ["heading", "small", "h3", "subtitle"],
-  },
-  {
-    value: "bullet",
-    label: "Bullet List",
-    description: "Create a simple bullet list.",
-    icon: List,
-    keywords: ["ul", "unordered", "list"],
-  },
-  {
-    value: "ordered",
-    label: "Numbered List",
-    description: "Create a list with numbering.",
-    icon: ListOrdered,
-    keywords: ["ol", "ordered", "number", "list"],
-  },
-  {
-    value: "quote",
-    label: "Quote",
-    description: "Capture a quote.",
-    icon: Quote,
-    keywords: ["blockquote", "quote", "cite"],
-  },
-  {
-    value: "image",
-    label: "Image",
-    description: "Add an image from a URL.",
-    icon: ImageIcon,
-    keywords: ["photo", "picture", "media"],
-  },
-  {
-    value: "youtube",
-    label: "YouTube",
-    description: "Embed a YouTube video.",
-    icon: Youtube,
-    keywords: ["video", "embed"],
-  },
-  {
-    value: "table",
-    label: "Table",
-    description: "Create a simple table.",
-    icon: Table2,
-    keywords: ["grid", "cells"],
-  },
-  {
-    value: "divider",
-    label: "Divider",
-    description: "Visually separate sections.",
-    icon: Minus,
-    keywords: ["hr", "line", "separator", "divider"],
-  },
-];
+}> {
+  return [
+    {
+      value: "paragraph",
+      label: t`Text`,
+      description: t`Just start typing with plain text.`,
+      icon: Pilcrow,
+      keywords: ["plain", "paragraph", "text"],
+    },
+    {
+      value: "h2",
+      label: t`Heading 2`,
+      description: t`Medium section heading.`,
+      icon: Heading2,
+      keywords: ["heading", "large", "h2", "title"],
+    },
+    {
+      value: "h3",
+      label: t`Heading 3`,
+      description: t`Small section heading.`,
+      icon: Heading3,
+      keywords: ["heading", "small", "h3", "subtitle"],
+    },
+    {
+      value: "bullet",
+      label: t`Bullet List`,
+      description: t`Create a simple bullet list.`,
+      icon: List,
+      keywords: ["ul", "unordered", "list"],
+    },
+    {
+      value: "ordered",
+      label: t`Numbered List`,
+      description: t`Create a list with numbering.`,
+      icon: ListOrdered,
+      keywords: ["ol", "ordered", "number", "list"],
+    },
+    {
+      value: "quote",
+      label: t`Quote`,
+      description: t`Capture a quote.`,
+      icon: Quote,
+      keywords: ["blockquote", "quote", "cite"],
+    },
+    {
+      value: "image",
+      label: t`Image`,
+      description: t`Add an image from a URL.`,
+      icon: ImageIcon,
+      keywords: ["photo", "picture", "media"],
+    },
+    {
+      value: "youtube",
+      label: t`YouTube`,
+      description: t`Embed a YouTube video.`,
+      icon: Youtube,
+      keywords: ["video", "embed"],
+    },
+    {
+      value: "table",
+      label: t`Table`,
+      description: t`Create a simple table.`,
+      icon: Table2,
+      keywords: ["grid", "cells"],
+    },
+    {
+      value: "divider",
+      label: t`Divider`,
+      description: t`Visually separate sections.`,
+      icon: Minus,
+      keywords: ["hr", "line", "separator", "divider"],
+    },
+  ];
+}
 
 function canUseDocument() {
   return typeof document !== "undefined";
@@ -248,13 +255,15 @@ function getLinkStateFromSelection() {
   };
 }
 
+const MARK_FORMATS: TextFormatType[] = ["bold", "italic", "underline", "strikethrough", "code"];
+
 function getSelectionMarks(): Set<TextFormatType> {
   const selection = $getSelection();
   const marks = new Set<TextFormatType>();
 
   if (!$isRangeSelection(selection)) return marks;
 
-  for (const { format } of MARK_BUTTONS) {
+  for (const format of MARK_FORMATS) {
     if (selection.hasFormat(format)) marks.add(format);
   }
 
@@ -318,11 +327,11 @@ function removeSlashQueryFromSelection(): ElementNode | null {
   return currentBlock;
 }
 
-function filterSlashCommands(query: string) {
+function filterSlashCommands(query: string, commands: ReturnType<typeof getSlashCommands>) {
   const normalizedQuery = query.trim().toLowerCase();
-  if (!normalizedQuery) return SLASH_COMMANDS;
+  if (!normalizedQuery) return commands;
 
-  return SLASH_COMMANDS.filter((command) => {
+  return commands.filter((command) => {
     const searchableText = [command.label, command.description, ...command.keywords]
       .join(" ")
       .toLowerCase();
@@ -376,6 +385,9 @@ function PortalRoot({ children }: { children: ReactNode }) {
 }
 
 export function RichTextEditorFloatingToolbar() {
+  const { t } = useLingui();
+  const textBlockOptions = getTextBlockOptions(t);
+  const markButtons = getMarkButtons(t);
   const [editor] = useLexicalComposerContext();
   const [position, setPosition] = useState<FloatingPosition | null>(null);
   const [blockType, setBlockType] = useState<BlockType>("paragraph");
@@ -488,14 +500,14 @@ export function RichTextEditorFloatingToolbar() {
       >
         <Select value={selectValue} onValueChange={(value) => applyBlockType(value as TextBlockType)}>
           <SelectTrigger
-            aria-label="Text style"
+            aria-label={t`Text style`}
             size="sm"
             className="h-8 w-[158px] rounded-full border-0 bg-transparent px-3 text-sm font-medium shadow-none focus:ring-0"
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="start">
-            {TEXT_BLOCK_OPTIONS.map((option) => (
+            {textBlockOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -505,7 +517,7 @@ export function RichTextEditorFloatingToolbar() {
 
         <Separator orientation="vertical" className="mx-0.5 h-5" />
 
-        {MARK_BUTTONS.slice(0, 4).map(({ format, label, icon }) => (
+        {markButtons.slice(0, 4).map(({ format, label, icon }) => (
           <ToolbarIconButton
             key={format}
             label={label}
@@ -525,7 +537,7 @@ export function RichTextEditorFloatingToolbar() {
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Link"
+                  aria-label={t`Link`}
                   aria-pressed={isLink}
                   className={cn("rounded-full", isLink && "bg-muted text-foreground")}
                   onMouseDown={(event) => event.preventDefault()}
@@ -534,7 +546,7 @@ export function RichTextEditorFloatingToolbar() {
                 </Button>
               </PopoverTrigger>
             </TooltipTrigger>
-            <TooltipContent sideOffset={6}>Link</TooltipContent>
+            <TooltipContent sideOffset={6}><Trans>Link</Trans></TooltipContent>
           </Tooltip>
           <PopoverContent align="start" className="w-80 p-3">
             <form className="flex items-center gap-2" onSubmit={handleLinkSubmit}>
@@ -546,11 +558,11 @@ export function RichTextEditorFloatingToolbar() {
                 autoFocus
               />
               <Button type="submit" size="sm" className="h-8">
-                Apply
+                <Trans>Apply</Trans>
               </Button>
               {isLink ? (
                 <Button type="button" size="sm" variant="ghost" className="h-8" onClick={removeLink}>
-                  Remove
+                  <Trans>Remove</Trans>
                 </Button>
               ) : null}
             </form>
@@ -558,19 +570,19 @@ export function RichTextEditorFloatingToolbar() {
         </Popover>
 
         <ToolbarIconButton
-          label="Inline code"
+          label={t`Inline code`}
           icon={Code}
           active={activeMarks.has("code")}
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "code")}
         />
         <ToolbarIconButton
-          label="Bulleted list"
+          label={t`Bulleted list`}
           icon={List}
           active={blockType === "bullet"}
           onClick={() => toggleList("bullet")}
         />
         <ToolbarIconButton
-          label="Numbered list"
+          label={t`Numbered list`}
           icon={ListOrdered}
           active={blockType === "ordered"}
           onClick={() => toggleList("ordered")}
@@ -581,12 +593,14 @@ export function RichTextEditorFloatingToolbar() {
 }
 
 export function RichTextEditorSlashMenu() {
+  const { t } = useLingui();
+  const slashCommands = useMemo(() => getSlashCommands(t), [t]);
   const [editor] = useLexicalComposerContext();
   const [menuState, setMenuState] = useState<SlashMenuState | null>(null);
 
   const visibleCommands = useMemo(
-    () => filterSlashCommands(menuState?.query ?? ""),
-    [menuState?.query],
+    () => filterSlashCommands(menuState?.query ?? "", slashCommands),
+    [menuState?.query, slashCommands],
   );
 
   const closeMenu = useCallback(() => setMenuState(null), []);
@@ -632,7 +646,7 @@ export function RichTextEditorSlashMenu() {
       );
       const nextSelectedIndex =
         currentState?.query === activeQuery
-          ? Math.min(currentState.selectedIndex, filterSlashCommands(activeQuery).length - 1)
+          ? Math.min(currentState.selectedIndex, filterSlashCommands(activeQuery, slashCommands).length - 1)
           : 0;
 
       return {
@@ -642,7 +656,7 @@ export function RichTextEditorSlashMenu() {
         top: rect.bottom + 8,
       };
     });
-  }, [editor]);
+  }, [editor, slashCommands]);
 
   const applyCommand = useCallback(
     (value: SlashCommandValue) => {

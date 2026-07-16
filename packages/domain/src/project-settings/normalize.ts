@@ -1,16 +1,11 @@
 import { DEFAULT_BRANDING, normalizeBranding } from "../branding";
-import {
-  DEFAULT_PROJECT_FEATURES,
-  DEFAULT_PROJECT_SETTINGS,
-} from "./defaults";
+import { DEFAULT_PROJECT_SETTINGS } from "./defaults";
 import {
   ProjectContactSettingsSchema,
-  ProjectFeaturesSchema,
   ProjectProfileSettingsSchema,
   ProjectSettingsSchema,
   ProjectSettingsStorageSchema,
   type ProjectContactSettings,
-  type ProjectFeatures,
   type ProjectProfileSettings,
   type ProjectSettings,
   type ProjectSettingsStorage,
@@ -24,17 +19,6 @@ export function normalizeProjectContactSettings(input: unknown): ProjectContactS
   const parsed = ProjectContactSettingsSchema.safeParse(input);
   if (!parsed.success) return {};
   return parsed.data;
-}
-
-export function normalizeProjectFeatures(input: unknown): Required<ProjectFeatures> {
-  const parsed = ProjectFeaturesSchema.safeParse(input);
-  const features = parsed.success ? parsed.data : {};
-
-  return {
-    forms: features.forms ?? DEFAULT_PROJECT_FEATURES.forms,
-    blog: features.blog ?? DEFAULT_PROJECT_FEATURES.blog,
-    ai: features.ai ?? DEFAULT_PROJECT_FEATURES.ai,
-  };
 }
 
 export function normalizeProjectProfileSettings(input: unknown): ProjectProfileSettings {
@@ -59,7 +43,6 @@ export function normalizeProjectSettings(input: unknown): ProjectSettings {
     ...settings,
     profile: normalizeProjectProfileSettings(settings.profile),
     contact: normalizeProjectContactSettings(settings.contact),
-    features: normalizeProjectFeatures(settings.features),
   };
 }
 

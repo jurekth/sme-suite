@@ -7,6 +7,11 @@ interface SettingsTabConfig {
 }
 
 export const SETTINGS_TAB_CONFIG = {
+  profile: {
+    id: "profile",
+    title: "Profile",
+    description: "Manage your personal account details.",
+  },
   general: {
     id: "general",
     title: "General",
@@ -22,10 +27,10 @@ export const SETTINGS_TAB_CONFIG = {
     title: "Contact",
     description: "How customers can reach you.",
   },
-  features: {
-    id: "features",
-    title: "Features",
-    description: "Turn features on or off for your project.",
+  members: {
+    id: "members",
+    title: "Team",
+    description: "Manage who can access and edit this project.",
   },
   billing: {
     id: "billing",

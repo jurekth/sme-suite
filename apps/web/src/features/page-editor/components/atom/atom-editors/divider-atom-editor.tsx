@@ -6,32 +6,34 @@ import {
     DIVIDER_THICKNESS_OPTIONS,
     DIVIDER_VARIANT_OPTIONS,
 } from "@sme-suite/editor-content";
+import { useLingui } from "@lingui/react/macro";
 
 import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function DividerAtomEditor(props: AtomEditorProps<"divider">) {
+    const { t } = useLingui();
     return (
         <>
-            <AtomEditorSection title="Structure">
+            <AtomEditorSection title={t`Structure`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "orientation",
-                            label: "Orientation",
+                            label: t`Orientation`,
                             type: "select",
                             options: DIVIDER_ORIENTATION_OPTIONS,
                         },
                         {
                             key: "length",
-                            label: "Length",
+                            label: t`Length`,
                             type: "select",
                             options: DIVIDER_LENGTH_OPTIONS,
                         },
                         {
                             key: "spacing",
-                            label: "Spacing",
+                            label: t`Spacing`,
                             type: "select",
                             options: DIVIDER_SPACING_OPTIONS,
                         },
@@ -39,25 +41,25 @@ export function DividerAtomEditor(props: AtomEditorProps<"divider">) {
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Appearance">
+            <AtomEditorSection title={t`Appearance`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "variant",
-                            label: "Style",
+                            label: t`Style`,
                             type: "select",
                             options: DIVIDER_VARIANT_OPTIONS,
                         },
                         {
                             key: "thickness",
-                            label: "Thickness",
+                            label: t`Thickness`,
                             type: "select",
                             options: DIVIDER_THICKNESS_OPTIONS,
                         },
                         {
                             key: "color",
-                            label: "Color",
+                            label: t`Color`,
                             type: "select",
                             options: DIVIDER_COLOR_OPTIONS,
                         },

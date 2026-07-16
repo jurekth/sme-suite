@@ -1,4 +1,5 @@
 import { formatCompact } from "@f/analytics/lib/utils"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 export function ScreenshotTooltip({
   active,
@@ -9,6 +10,7 @@ export function ScreenshotTooltip({
   payload?: Array<{ name?: string; value?: number | string; color?: string }>
   label?: string | number
 }) {
+  const { t } = useLingui()
   if (!active || !payload?.length) return null
 
   return (
@@ -16,7 +18,7 @@ export function ScreenshotTooltip({
       <p className="mb-1 font-semibold text-[#202126]">{label}</p>
       {payload.map((item) => (
         <p key={item.name} className="text-[#747b85]">
-          {item.name}: {formatCompact(Number(item.value ?? 0))}
+          {t`${item.name}: ${formatCompact(Number(item.value ?? 0))}`}
         </p>
       ))}
     </div>

@@ -15,6 +15,8 @@ export const siteLayoutSelectSchema = z.object({
     projectId: ProjectIdSchema,
     slot: siteLayoutSlotSchema,
     content: z.unknown(),
+    // Unpublished editor edits; the editor reads `draftContent ?? content`.
+    draftContent: z.unknown().nullable().optional(),
     updatedAt: z.date().nullable().optional(),
 });
 

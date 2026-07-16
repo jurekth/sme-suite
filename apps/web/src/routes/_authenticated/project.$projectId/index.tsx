@@ -2,13 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardFooter
 } from '@/components/ui/card'
+import { Surface } from '@/components/ui/surface'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
 import {
   Table,
   TableBody,
@@ -25,8 +21,8 @@ import { orpc } from '@/utils/orpc'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import {
-  AreaChart,
-  Area,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -38,22 +34,25 @@ import {
   Plus,
   BarChart2,
   Globe,
-  CheckCircle2,
-  Circle,
+  Check,
   ExternalLink,
-  Zap,
 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { env } from "@sme-suite/env/web"
 import { useSettingsStore } from "@/features/settings/lib/store"
 import { UpgradeDialog } from "@/features/billing/components/upgrade-dialog"
 import { LiveIndicatorDot } from '@/features/page-editor/components/live-indicator-dot'
 import { KpiCard } from "@f/analytics/components/kpi-card"
+import { DeltaBadge } from "@f/analytics/components/delta-badge"
+import { ScreenshotTooltip } from "@f/analytics/components/screenshot-tooltip"
 import {
   formatDuration,
+  formatCompact,
   getTrend,
   sum,
 } from "@f/analytics/lib/utils"
 import type { AnalyticsDashboardData, TrafficPoint } from "@f/analytics/lib/types"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 // --- Helper Functions ---
 
@@ -82,6 +81,7 @@ function RouteComponent() {
   const { data: project, isLoading, error } = useProject()
   const { hasVisited: hasVisitedBranding, markVisited: markBrandingVisited } = useBrandingVisited(projectId)
   const openSettings = useSettingsStore((state) => state.openSettings)
+  const { t } = useLingui()
 
   const { data: customDomainData } = useQuery(
     orpc.project.getDomain.queryOptions({ input: { projectId } })
@@ -116,318 +116,339 @@ function RouteComponent() {
   )
   const pageviewTrend = getTrend(trafficData.map((point) => point.sessions))
 
-  if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader message="Loading..." /></div>
-  if (error || !project) return <div className="p-8 text-center text-red-500">Error loading project</div>
+  if (isLoading) return <div className="h-[80vh] flex items-center justify-center"><Loader message={t`Loading...`} /></div>
+  if (error || !project) return <div className="p-8 text-center text-red-500"><Trans>Error loading project</Trans></div>
 
   const activeCustomDomain = customDomainData?.domain?.status === "active"
     ? customDomainData.domain.hostname
     : null
   const liveSiteHost = activeCustomDomain ?? (project.subdomain ? `${project.subdomain}.${env.VITE_PUBLIC_DOMAIN}` : null)
 
-  // Calculate real onboarding progress based on project state
   const onboardingSteps = [
-    { id: 1, label: "Generate your first site", completed: project.pages.length > 0 },
-    { id: 2, label: "Customize your branding", completed: hasVisitedBranding },
-    { id: 3, label: "Publish your site", completed: project.isPublished },
+    { id: 1, label: t`Generate your first site`, completed: project.pages.length > 0 },
+    { id: 2, label: t`Customize your branding`, completed: hasVisitedBranding },
+    { id: 3, label: t`Publish your site`, completed: project.isPublished },
   ]
 
   const completedSteps = onboardingSteps.filter(s => s.completed).length
-  const progressPercentage = (completedSteps / onboardingSteps.length) * 100
+  const nextStepIndex = onboardingSteps.findIndex(s => !s.completed)
 
   return (
-    <SiteWrapper title="Overview">
-      <div className="space-y-3 p-6 max-w-[1200px] mx-auto w-full">
+    <SiteWrapper title={t`Overview`}>
+      <div className="px-3 pb-3 pt-[14px] max-w-[1200px] mx-auto w-full">
 
-        {/* --- Header Actions --- */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <Text variant={"h2"}>Welcome back!</Text>
-            <Text variant={"body"}>Here's what's happening with <span className="font-medium text-foreground">{project.name || 'your site'}</span> today.</Text>
-          </div>
-          <div className="flex gap-2">
+        {/* Header */}
+        <div className="mb-[17px] flex items-center justify-between gap-4">
+          <Text variant="h5" className="text-neutral-600 font-semibold">
+            {project.name || t`Your site`} — <Trans>overview</Trans>
+          </Text>
+          <div className="flex shrink-0 gap-2">
             {project.isPublished && liveSiteHost && (
-              <Button asChild variant="secondary" className="h-9">
+              <Button asChild variant="secondary" size="sm" className="h-8">
                 <a href={`https://${liveSiteHost}`} target="_blank" rel="noreferrer">
                   <ExternalLink className="h-4 w-4" />
-                  View Live Site
+                  <Trans>View Live Site</Trans>
                 </a>
               </Button>
             )}
-            <Button asChild className="h-9">
+            <Button asChild size="sm" className="h-8">
               <Link to="/project/$projectId/pages" params={{ projectId }}>
-                Edit Website <ArrowRight className="h-4 w-4" />
+                <Trans>Edit Website</Trans> <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </div>
         </div>
 
-        {/* --- KPI Stats Row --- */}
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          <KpiCard
-            label="Total Visitors"
-            value={totalVisitors.toLocaleString()}
-            delta={visitorTrend}
-            color="#27d779"
-            data={trafficData}
-            dataKey="visitors"
-          />
+        <div className="flex flex-col gap-3">
 
-          <KpiCard
-            label="Avg. Session"
-            value={formatDuration(avgDuration)}
-            delta={durationTrend}
-            color="#1288ff"
-            data={trafficData}
-            dataKey="avgDuration"
-          />
+          {/* KPI Stats Row */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <KpiCard
+              label={t`Total Visitors`}
+              value={totalVisitors.toLocaleString()}
+              delta={visitorTrend}
+              color="#27d779"
+              data={trafficData}
+              dataKey="visitors"
+            />
+            <KpiCard
+              label={t`Avg. Session`}
+              value={formatDuration(avgDuration)}
+              delta={durationTrend}
+              color="#1288ff"
+              data={trafficData}
+              dataKey="avgDuration"
+            />
+            <KpiCard
+              label={t`Page Views`}
+              value={totalPageviews.toLocaleString()}
+              delta={pageviewTrend}
+              color="#ff981a"
+              data={trafficData}
+              dataKey="sessions"
+            />
+            <Card className="relative h-42 overflow-hidden">
+              <div className="flex flex-col gap-2">
+                <Text variant="subheading"><Trans>Site Status</Trans></Text>
+                <div className="flex items-center gap-2">
+                  {project.isPublished ? (
+                    <>
+                      <LiveIndicatorDot />
+                      <Text variant="metric" className="text-green-600"><Trans>Live</Trans></Text>
+                    </>
+                  ) : (
+                    <Text variant="metric" className="text-yellow-500"><Trans>Unpublished</Trans></Text>
+                  )}
+                </div>
+                <Text variant="body-sm" className="text-muted-foreground">
+                  {project.isPublished
+                    ? (liveSiteHost ? t`At ${liveSiteHost}` : t`No problems detected.`)
+                    : t`Draft mode — only you can see it.`}
+                </Text>
+              </div>
+            </Card>
+          </div>
 
-          <KpiCard
-            label="Page Views"
-            value={totalPageviews.toLocaleString()}
-            delta={pageviewTrend}
-            color="#ff981a"
-            data={trafficData}
-            dataKey="sessions"
-          />
+          {/* Main Content Grid */}
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-7">
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-              <CardTitle>Site Status</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {project.isPublished ? (
-                <>
-                  <div className="text-xl font-bold text-green-600 flex items-center gap-2">
-                    <LiveIndicatorDot />
-                    Live
+            {/* Visitors + Page Views Chart */}
+            <Surface className="col-span-4 flex min-w-0 flex-col p-card">
+              <div className="flex items-start justify-between">
+                <div>
+                  <Text variant="subheading"><Trans>Visitors &amp; page views</Trans></Text>
+                  <div className="mt-2 flex items-center gap-2">
+                    <Text variant="metric" className="text-foreground">
+                      {totalVisitors.toLocaleString()}
+                    </Text>
+                    <DeltaBadge tone={visitorTrend.tone}>{visitorTrend.label}</DeltaBadge>
                   </div>
-
-                  <div className="flex items-center gap-1 mt-1">
-                    <Text variant={"body"} className="">No problems detected.</Text></div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {liveSiteHost
-                      ? `Live at ${liveSiteHost}`
-                      : "Your site is online and reachable."}
-                  </p>
-
-                </>
-              ) : (
-                <>
-                  <Text variant={"h2"} className="text-yellow-500 flex items-center gap-2">
-                    <Globe className="h-6 w-6" />
-                    Unpublished
-                  </Text>
-                  <Text variant={"body"}>
-                    Site is in draft mode. Only you can see it.
-                  </Text>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* --- Main Content Grid --- */}
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-7">
-
-          {/* Main Chart (Visitors) */}
-          <Card className="col-span-4 lg:col-span-4">
-            <CardHeader>
-              <CardTitle>Traffic Overview</CardTitle>
-              <CardDescription>
-                Your website visits over the last 7 days.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pl-2">
-              <div className="h-[300px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={trafficData}>
-                    <defs>
-                      <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#8884d8" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#8884d8" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+                </div>
+                <div className="mt-[2px] flex items-center gap-[18px] text-[10px] leading-none text-[#737b86]">
+                  <span className="flex items-center gap-[5px]">
+                    <span className="h-[10px] w-[10px] rounded-full bg-[#27d779]" />
+                    <Trans>Visitors</Trans>
+                  </span>
+                  <span className="flex items-center gap-[5px]">
+                    <span className="h-[10px] w-[10px] rounded-full bg-[#ff981a]" />
+                    <Trans>Page views</Trans>
+                  </span>
+                </div>
+              </div>
+              <div className="mt-4 w-full">
+                <ResponsiveContainer width="100%" aspect={3.5}>
+                  <LineChart data={trafficData} margin={{ top: 2, right: 2, bottom: 0, left: -16 }}>
+                    <CartesianGrid vertical={false} stroke="#e8e9eb" strokeWidth={1} />
                     <XAxis
                       dataKey="label"
-                      stroke="#888888"
-                      fontSize={12}
-                      tickLine={false}
                       axisLine={false}
+                      tickLine={false}
+                      interval="preserveStartEnd"
+                      minTickGap={28}
+                      tick={{ fill: "#737b86", fontSize: 9 }}
+                      dy={10}
                     />
                     <YAxis
-                      stroke="#888888"
-                      fontSize={12}
-                      tickLine={false}
                       axisLine={false}
-                      tickFormatter={(value) => `${value}`}
+                      tickLine={false}
+                      tick={{ fill: "#77808b", fontSize: 9 }}
+                      tickFormatter={formatCompact}
+                      width={45}
                     />
-                    <Tooltip
-                      contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb' }}
-                      labelFormatter={((_label) => "Visits")}
-                    />
-                    <Area
+                    <Line
+                      name="Visitors"
                       type="monotone"
                       dataKey="visitors"
-                      stroke="#8884d8"
-                      fillOpacity={1}
-                      fill="url(#colorVisits)"
+                      stroke="#27d779"
                       strokeWidth={2}
+                      dot={false}
+                      isAnimationActive={false}
                     />
-                  </AreaChart>
+                    <Line
+                      name="Page views"
+                      type="monotone"
+                      dataKey="sessions"
+                      stroke="#ff981a"
+                      strokeWidth={2}
+                      dot={false}
+                      isAnimationActive={false}
+                    />
+                    <Tooltip content={<ScreenshotTooltip />} cursor={{ stroke: "#d7d9dd" }} />
+                  </LineChart>
                 </ResponsiveContainer>
               </div>
-            </CardContent>
-          </Card>
+            </Surface>
 
-          {/* Getting Started / Onboarding Card */}
-          <Card className="col-span-4 md:col-span-2 lg:col-span-3 flex flex-col py-0 gap-0 overflow-hidden">
+            {/* Getting Started — vertical timeline */}
+            <Card className="col-span-4 md:col-span-2 lg:col-span-3">
 
-            <CardHeader className="pt-6">
-              <CardTitle className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                Getting Started
-              </CardTitle>
-              <CardDescription>
-                Complete these steps to launch your site.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="flex-1 pb-6">
-              <div className="mb-6 space-y-2">
-                <div className="flex justify-between text-sm font-medium">
-                  <span>Progress</span>
-                  <span>{Math.round(progressPercentage)}%</span>
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <Text variant="subheading" className="text-neutral-700"><Trans>Launch checklist</Trans></Text>
+                <div className="flex items-center gap-1.5">
+                  {onboardingSteps.map((step, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "h-1.5 w-6 rounded-full transition-colors",
+                        step.completed ? "bg-primary" : "bg-neutral-200"
+                      )}
+                    />
+                  ))}
+                  <span className="ml-1 text-[10px] text-neutral-400 tabular-nums">
+                    {completedSteps}/{onboardingSteps.length}
+                  </span>
                 </div>
-                <Progress value={progressPercentage} className="h-2" />
               </div>
 
-              <div className="space-y-4">
-                {onboardingSteps.map((step) => (
-                  <div key={step.id} className="flex items-center gap-3">
-                    {step.completed ? (
-                      <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                    ) : (
-                      <Circle className="h-5 w-5 text-muted-foreground mt-0.5" />
-                    )}
-                    <div className={`space-y-1 ${step.completed ? 'opacity-50 line-through' : ''}`}>
-                      <p className="text-sm font-medium leading-none">{step.label}</p>
+              {/* Timeline steps */}
+              <div className="mt-4 flex flex-col">
+                {onboardingSteps.map((step, i) => {
+                  const isNext = i === nextStepIndex
+                  return (
+                    <div
+                      key={step.id}
+                      className={cn(
+                        "relative flex gap-3",
+                        i < onboardingSteps.length - 1 && "pb-[18px]"
+                      )}
+                    >
+                      {/* Connecting line */}
+                      {i < onboardingSteps.length - 1 && (
+                        <div className="absolute left-[11px] top-6 bottom-0 w-px bg-neutral-100" />
+                      )}
+
+                      {/* Step indicator */}
+                      <div
+                        className={cn(
+                          "relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition-all",
+                          step.completed
+                            ? "bg-primary text-white"
+                            : isNext
+                              ? "border-2 border-primary bg-white text-primary ring-[3px] ring-primary/15"
+                              : "border border-neutral-200 bg-white text-neutral-300"
+                        )}
+                      >
+                        {step.completed
+                          ? <Check className="h-[10px] w-[10px] stroke-[3]" />
+                          : i + 1
+                        }
+                      </div>
+
+                      {/* Step content */}
+                      <div className="flex flex-1 items-center justify-between pt-[3px]">
+                        <p className={cn(
+                          "text-sm leading-none",
+                          step.completed
+                            ? "font-normal text-neutral-400 line-through decoration-neutral-300"
+                            : isNext
+                              ? "font-semibold text-foreground"
+                              : "font-normal text-neutral-400"
+                        )}>
+                          {step.label}
+                        </p>
+                        {isNext && step.id === 1 && (
+                          <Button size="sm" variant="ghost" className="h-5 px-1.5 text-xs text-primary hover:bg-primary/10 -mt-0.5" asChild>
+                            <Link to="/project/$projectId/pages" params={{ projectId }}><Trans>Create →</Trans></Link>
+                          </Button>
+                        )}
+                        {isNext && step.id === 2 && (
+                          <Button size="sm" variant="ghost" className="h-5 px-1.5 text-xs text-primary hover:bg-primary/10 -mt-0.5" asChild onClick={markBrandingVisited}>
+                            <Link to="/project/$projectId/branding" params={{ projectId }}><Trans>Set up →</Trans></Link>
+                          </Button>
+                        )}
+                        {isNext && step.id === 3 && (
+                          <Button size="sm" variant="ghost" className="h-5 px-1.5 text-xs text-primary hover:bg-primary/10 -mt-0.5" onClick={() => openSettings(projectId)}>
+                            <Trans>Publish →</Trans>
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    {!step.completed && step.id === 3 && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="ml-auto h-6 text-xs"
-                        asChild
-                        onClick={markBrandingVisited}
-                      >
-                        <Link to="/project/$projectId/branding" params={{ projectId }}>
-                          Go
-                        </Link>
-                      </Button>
-                    )}
-                    {!step.completed && step.id === 4 && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="ml-auto h-6 text-xs"
-                        onClick={() => openSettings(projectId)}
-                      >
-                        Go
-                      </Button>
-                    )}
-                    {!step.completed && step.id === 5 && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="ml-auto h-6 text-xs"
-                        onClick={() => openSettings(projectId)}
-                      >
-                        Go
-                      </Button>
-                    )}
-                  </div>
-                ))}
+                  )
+                })}
               </div>
-            </CardContent>
 
-            <CardFooter className=" p-6 border-t">
-              <p className="text-xs text-muted-foreground">Need help? <a href="#" className="underline">Contact Support</a></p>
-            </CardFooter>
-          </Card>
-        </div>
-
-        {/* --- Bottom Row: Quick Actions & Leads --- */}
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-7">
-
-          {/* Recent Leads / Activity */}
-          <Card className="col-span-4">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Recent Leads</CardTitle>
-                <CardDescription>Latest interactions from your site visitors.</CardDescription>
+              {/* Footer */}
+              <div className="mt-4 border-t border-neutral-100 pt-3">
+                <p className="text-xs text-muted-foreground">
+                  <Trans>Need help?</Trans>{' '}
+                  <a href="#" className="underline underline-offset-2"><Trans>Contact support</Trans></a>
+                </p>
               </div>
-              <Button size="sm" variant="outline" asChild>
-                <Link to="/project/$projectId/analytics" params={{ projectId }}>View All</Link>
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Source</TableHead>
-                    <TableHead className="text-right">Time</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell colSpan={3} className="text-center h-24 text-muted-foreground">
-                      Form submissions coming soon. Share your site to get started!
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
 
-          {/* Quick Actions / Upsell */}
-          <Card className="col-span-4 lg:col-span-3">
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-3">
-              <Button variant="outline" className="justify-start h-12" asChild>
-                <Link to="/project/$projectId/pages" params={{ projectId }}>
-                  <Plus className="mr-2 h-4 w-4 bg-primary text-primary-foreground rounded-full p-0.5" />
-                  Create New Page
-                </Link>
-              </Button>
-              <UpgradeDialog
-                featureName="Custom domains"
-                onSubscribedClick={() => openSettings(projectId)}
-              >
-                {({ onClick, disabled }) => (
-                  <Button
-                    variant="outline"
-                    className="justify-start h-12"
-                    onClick={onClick}
-                    disabled={disabled}
-                  >
-                    <Globe className="mr-2 h-4 w-4" />
-                    Connect Custom Domain
-                  </Button>
-                )}
-              </UpgradeDialog>
-              <Button variant="outline" className="justify-start h-12" asChild>
-                <Link to="/project/$projectId/media" params={{ projectId }}>
-                  <BarChart2 className="mr-2 h-4 w-4" />
-                  Configure SEO Settings
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+            </Card>
+          </div>
 
+          {/* Bottom Row: Leads & Quick Actions */}
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-7">
+
+            {/* Recent Leads */}
+            <Card className="col-span-4">
+              <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-1">
+                  <Text variant="subheading" className="text-neutral-700"><Trans>Recent Leads</Trans></Text>
+                  <Text variant="body-sm" className="text-muted-foreground"><Trans>Latest interactions from your site visitors.</Trans></Text>
+                </div>
+                <Button size="sm" variant="outline" asChild>
+                  <Link to="/project/$projectId/analytics" params={{ projectId }}><Trans>View All</Trans></Link>
+                </Button>
+              </div>
+              <CardContent className="px-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead><Trans>Contact</Trans></TableHead>
+                      <TableHead><Trans>Source</Trans></TableHead>
+                      <TableHead className="text-right"><Trans>Time</Trans></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-center h-24 text-muted-foreground">
+                        <Trans>Form submissions coming soon. Share your site to get started!</Trans>
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card className="col-span-4 lg:col-span-3">
+              <Text variant="subheading" className="text-neutral-700"><Trans>Quick Actions</Trans></Text>
+              <CardContent className="grid gap-3 px-0 pt-2">
+                <Button variant="outline" className="justify-start h-12" asChild>
+                  <Link to="/project/$projectId/pages" params={{ projectId }}>
+                    <Plus className="mr-2 h-4 w-4 bg-primary text-primary-foreground rounded-full p-0.5" />
+                    <Trans>Create New Page</Trans>
+                  </Link>
+                </Button>
+                <UpgradeDialog
+                  featureName="Custom domains"
+                  onSubscribedClick={() => openSettings(projectId)}
+                >
+                  {({ onClick, disabled }) => (
+                    <Button
+                      variant="outline"
+                      className="justify-start h-12"
+                      onClick={onClick}
+                      disabled={disabled}
+                    >
+                      <Globe className="mr-2 h-4 w-4" />
+                      <Trans>Connect Custom Domain</Trans>
+                    </Button>
+                  )}
+                </UpgradeDialog>
+                <Button variant="outline" className="justify-start h-12" asChild>
+                  <Link to="/project/$projectId/media" params={{ projectId }}>
+                    <BarChart2 className="mr-2 h-4 w-4" />
+                    <Trans>Configure SEO Settings</Trans>
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+
+          </div>
         </div>
       </div>
     </SiteWrapper>

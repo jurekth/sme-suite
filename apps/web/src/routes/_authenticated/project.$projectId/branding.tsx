@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { useProject } from "@/hooks/use-project"
+import { Trans } from "@lingui/react/macro"
 
 export const Route = createFileRoute("/_authenticated/project/$projectId/branding")({
   component: BrandingPage,
@@ -26,9 +27,9 @@ function BrandingPage() {
         <section className="overflow-hidden rounded-[2rem] border border-border bg-[linear-gradient(135deg,#fff_0%,#f7f7f2_48%,#f3f0ea_100%)]">
           <Card>
             <CardHeader>
-              <CardTitle>Branding</CardTitle>
+              <CardTitle><Trans>Branding</Trans></CardTitle>
               <CardDescription>
-                Customize your brand's colors, typography, and button styles.
+                <Trans>Customize your brand's colors, typography, and button styles.</Trans>
               </CardDescription>
             </CardHeader>
             <CardContent>

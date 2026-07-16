@@ -1,6 +1,6 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
-import { PageIdSchema, ProjectDomainIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
+import { PageIdSchema, PlanIdSchema, ProjectDomainIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
 import {
     ProjectContactSettingsSchema,
     ProjectNameSchema,
@@ -135,9 +135,38 @@ const publishProject = authorizedContractBase
     })
     .input(z.object({
         id: ProjectIdSchema,
-        publish: z.boolean(), // true = publish, false = unpublish
+        publish: z.boolean(), // true = publish (promote drafts), false = unpublish
     }))
     .output(projectSelectSchema)
+
+const discardProjectDraft = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(z.object({
+        discarded: z.number(), // number of pages + layouts reverted
+    }))
+
+const getProjectPublishState = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(z.object({
+        isPublished: z.boolean(),
+        publishedAt: z.date().nullable().optional(),
+        changeCount: z.number(),
+        hasChanges: z.boolean(),
+    }))
 
 const getProjectDomain = authorizedContractBase
     .errors({
@@ -149,6 +178,19 @@ const getProjectDomain = authorizedContractBase
         projectId: ProjectIdSchema,
     }))
     .output(domainResponseSchema)
+
+const getProjectPlan = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(z.object({
+        planId: PlanIdSchema,
+    }))
 
 const upsertProjectDomain = authorizedContractBase
     .errors({
@@ -163,6 +205,9 @@ const upsertProjectDomain = authorizedContractBase
         },
         RATE_LIMITED: {
             message: "Too many domain changes. Try again later"
+        },
+        UPGRADE_REQUIRED: {
+            message: "Custom domains require a Pro plan"
         },
     })
     .input(z.object({
@@ -219,6 +264,9 @@ export const projectContract = {
     update: updateProject,
     getOne: getOneProject,
     publish: publishProject,
+    discardDraft: discardProjectDraft,
+    publishState: getProjectPublishState,
+    getPlan: getProjectPlan,
     getDomain: getProjectDomain,
     upsertDomain: upsertProjectDomain,
     checkDomain: checkProjectDomain,

@@ -2,18 +2,13 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import {
   type BuilderNode,
-  type CardsAtomProps,
-  type TestimonialsAtomProps,
-  type RepeatableItem,
   type RepeatableFields,
   type RepeatableImageField,
   type RepeatableImageValue,
   type RepeatableRenderField,
   isAtomNode,
   isSectionNode,
-  CardsAtom,
   ImageAtom,
-  TestimonialsAtom,
   PageNodeTree,
   definePageRenderAdapter,
   getSectionImageObjectPosition,
@@ -21,6 +16,7 @@ import {
   normalizeTestimonialsAtomProps,
   type AtomRenderComponent,
   type SectionFieldAdapter,
+  type SectionRenderComponent,
 } from '@sme-suite/editor-content';
 import {
   DEFAULT_BRANDING,
@@ -63,19 +59,6 @@ export function collectMediaIds(content: PageContent): string[] {
       const posterMediaId = p.posterMediaId as string | undefined;
       if (mediaId) mediaIds.add(mediaId);
       if (posterMediaId) mediaIds.add(posterMediaId);
-    }
-    if (node.atomType === 'cards' || node.atomType === 'testimonials') {
-      const items = (p.items as Array<Record<string, unknown>>) ?? [];
-      for (const item of items) {
-        const values = item.values as Record<string, unknown> | undefined;
-        if (!values) continue;
-        for (const value of Object.values(values)) {
-          if (value && typeof value === 'object' && 'mediaId' in value) {
-            const mediaId = (value as Record<string, unknown>).mediaId as string | undefined;
-            if (mediaId) mediaIds.add(mediaId);
-          }
-        }
-      }
     }
   }
 
@@ -151,37 +134,45 @@ const SsrVideoAtomRenderer: AtomRenderComponent<'video', SsrRenderContext> = ({
   );
 };
 
-const SsrCardsAtomRenderer: AtomRenderComponent<'cards', SsrRenderContext> = ({
+const SsrTestimonialsGridSectionRenderer: SectionRenderComponent<'testimonials-grid', SsrRenderContext> = ({
   node,
   context,
+  renderDefault,
 }) => {
-  const normalized = normalizeCardsAtomProps(node.props as CardsAtomProps);
-  const renderField = createSsrRepeatableFieldRenderer(context.mediaUrls);
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeTestimonialsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeTestimonialsAtomProps>[0],
+  );
+  const renderField = createSsrRepeatableFieldRenderer(context.mediaUrls) as RepeatableRenderField<typeof content.fields>;
 
   return (
-    <CardsAtom
-      {...node.props}
-      fields={normalized.fields}
-      items={normalized.items as RepeatableItem<typeof normalized.fields>[]}
-      renderField={renderField}
-    />
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
   );
 };
 
-const SsrTestimonialsAtomRenderer: AtomRenderComponent<'testimonials', SsrRenderContext> = ({
+const SsrFeaturesCardsSectionRenderer: SectionRenderComponent<'features-cards', SsrRenderContext> = ({
   node,
   context,
+  renderDefault,
 }) => {
-  const normalized = normalizeTestimonialsAtomProps(node.props as TestimonialsAtomProps);
-  const renderField = createSsrRepeatableFieldRenderer(context.mediaUrls);
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeCardsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeCardsAtomProps>[0],
+  );
+  const renderField = createSsrRepeatableFieldRenderer(context.mediaUrls) as RepeatableRenderField<typeof content.fields>;
 
   return (
-    <TestimonialsAtom
-      {...node.props}
-      fields={normalized.fields}
-      items={normalized.items as RepeatableItem<typeof normalized.fields>[]}
-      renderField={renderField}
-    />
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
   );
 };
 
@@ -231,8 +222,10 @@ const ssrPageAdapter = definePageRenderAdapter<SsrRenderContext>({
   atomRenderers: {
     image: SsrImageAtomRenderer,
     video: SsrVideoAtomRenderer,
-    cards: SsrCardsAtomRenderer,
-    testimonials: SsrTestimonialsAtomRenderer,
+  },
+  sectionRenderers: {
+    'testimonials-grid': SsrTestimonialsGridSectionRenderer,
+    'features-cards': SsrFeaturesCardsSectionRenderer,
   },
   fieldAdapter: ssrFieldAdapter,
 });
@@ -302,6 +295,8 @@ export function renderPageToHtml(options: {
   branding?: Branding;
   mediaUrls?: MediaUrlMap;
   formsApiBaseUrl?: string;
+  projectId?: string;
+  analyticsApiBaseUrl?: string;
 }): string {
   const branding = normalizeBranding(options.branding || DEFAULT_BRANDING);
   const mediaUrls = options.mediaUrls || {};
@@ -311,6 +306,12 @@ export function renderPageToHtml(options: {
   const formsConfig = {
     apiBaseUrl: options.formsApiBaseUrl || 'http://localhost:3000',
   };
+  const analyticsConfig = options.projectId
+    ? {
+        projectId: options.projectId,
+        apiBaseUrl: options.analyticsApiBaseUrl || options.formsApiBaseUrl || 'http://localhost:3000',
+      }
+    : null;
 
   const bodyContent = hasHeaderOrFooter
     ? React.createElement(
@@ -370,6 +371,22 @@ export function renderPageToHtml(options: {
       }),
       React.createElement('script', {
         src: '/assets/forms.v1.js',
+        defer: true,
+      }),
+      analyticsConfig &&
+      React.createElement('script', {
+        src: '/assets/cap-widget.v1.js',
+        defer: true,
+      }),
+      analyticsConfig &&
+      React.createElement('script', {
+        dangerouslySetInnerHTML: {
+          __html: `window.__SME_ANALYTICS__=${JSON.stringify(analyticsConfig)};`,
+        },
+      }),
+      analyticsConfig &&
+      React.createElement('script', {
+        src: '/assets/analytics.v1.js',
         defer: true,
       }),
     ),

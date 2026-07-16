@@ -38,7 +38,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function T
       ref={textareaRef}
       data-slot="textarea"
       className={cn(
-        "w-full rounded-2xl bg-neutral-200 p-3 text-sm placeholder:text-neutral-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/40 disabled:cursor-not-allowed disabled:opacity-60",
+        "w-full rounded-2xl p-3 bg-white text-sm placeholder:text-neutral-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/40 disabled:cursor-not-allowed disabled:opacity-60",
         autoResize && "resize-none",
         className
       )}

@@ -26,46 +26,6 @@ export {
   type ResolvedLinkTarget,
 } from './link-target';
 export { BadgeAtom, type BadgeAtomProps } from './BadgeAtom';
-export {
-  CardsAtom,
-  createCardsAtomItem,
-  createDefaultCardsAtomFields,
-  mergeCardsAtomFields,
-  normalizeCardsAtomProps,
-  type CardsAtomFieldDefinitions,
-  type CardsAtomFieldId,
-  type CardsAtomFieldTarget,
-  type CardsAtomFields,
-  type CardsAtomItem,
-  type CardsAtomItemValues,
-  type CardsAtomProps,
-  type CardsAtomStructuredItem,
-  type CardsImageField,
-  type CardsImageValue,
-  type CardsLinkField,
-  type CardsLinkValue,
-  type CardsTextField,
-  type CardsTextValue,
-} from './CardsAtom';
-export {
-  TestimonialsAtom,
-  createDefaultTestimonialsAtomFields,
-  createTestimonialsAtomItem,
-  mergeTestimonialsAtomFields,
-  normalizeTestimonialsAtomProps,
-  type TestimonialsAtomFieldDefinitions,
-  type TestimonialsAtomFieldId,
-  type TestimonialsAtomFieldTarget,
-  type TestimonialsAtomFields,
-  type TestimonialsAtomItem,
-  type TestimonialsAtomItemValues,
-  type TestimonialsAtomProps,
-  type TestimonialsAtomStructuredItem,
-  type TestimonialsImageField,
-  type TestimonialsImageValue,
-  type TestimonialsTextField,
-  type TestimonialsTextValue,
-} from './TestimonialsAtom';
 export { LinkAtom, type LinkAtomProps } from './LinkAtom';
 export { TextAtom, getTextAtomRenderSpec, type TextAtomProps, type TextAtomRenderSpec } from './TextAtom';
 export { ImageAtom, type ImageAtomProps } from './ImageAtom';

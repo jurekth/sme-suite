@@ -12,10 +12,12 @@ import { Buffer } from "node:buffer";
 import { db } from "@sme-suite/db";
 import { media } from "@sme-suite/db/schema/media";
 import { env } from "@sme-suite/env/server";
-import { MediaIdSchema, ProjectIdSchema } from "@sme-suite/domain";
-import { and, count, desc, eq } from "drizzle-orm";
+import { MediaIdSchema, ProjectIdSchema, type ProjectId } from "@sme-suite/domain";
+import { and, count, desc, eq, sum } from "drizzle-orm";
 
 import { assertOwnedProject, protectedProcedure } from "./auth";
+import { getProjectEntitlements } from "./plan";
+import { consume } from "./rate-limit";
 import { getOptimizedImageUrl } from "./imgproxy";
 import {
     checkFileExists,
@@ -384,6 +386,25 @@ function buildPexelsAlt(photo: PexelsPhoto) {
     return `${description}. Photo by ${photo.photographer} on Pexels.`.slice(0, 500);
 }
 
+async function assertMediaStorageLimit(
+    projectId: ProjectId,
+    newFileSizeBytes: number,
+    throwFn: () => never,
+) {
+    const entitlements = await getProjectEntitlements(projectId);
+    const limitBytes = entitlements.maxStorageMb * 1024 * 1024;
+
+    const [result] = await db
+        .select({ total: sum(media.size) })
+        .from(media)
+        .where(and(eq(media.projectId, projectId), eq(media.status, "uploaded")));
+
+    const usedBytes = Number(result?.total ?? 0);
+    if (usedBytes + newFileSizeBytes > limitBytes) {
+        throw throwFn();
+    }
+}
+
 export const requestMediaUrl = protectedProcedure.media.requestMediaUrl.handler(async ({ input, errors, context }) => {
     const ownedProject = await assertOwnedProject(
         input.projectId,
@@ -423,6 +444,10 @@ export const requestUploadUrl = protectedProcedure.media.requestUploadUrl.handle
         () => errors.FORBIDDEN(),
     );
 
+    if (!(await consume(`media:upload:${context.session.user.id}`, 30, 60_000))) {
+        throw errors.RATE_LIMITED();
+    }
+
     const validation = validateFile(input.mimeType, input.size);
     if (!validation.valid) {
         if (validation.error.includes("type")) {
@@ -431,6 +456,8 @@ export const requestUploadUrl = protectedProcedure.media.requestUploadUrl.handle
 
         throw errors.FILE_TOO_LARGE();
     }
+
+    await assertMediaStorageLimit(ownedProject.id, input.size, () => errors.STORAGE_LIMIT_EXCEEDED());
 
     const s3Key = generateS3Key(ownedProject.id, input.filename);
     const mediaType = getMediaType(input.mimeType);
@@ -648,6 +675,10 @@ export const generateImage = protectedProcedure.media.generateImage.handler(asyn
         throw errors.AI_NOT_CONFIGURED();
     }
 
+    if (!(await consume(`media:generate:${context.session.user.id}`, 5, 60_000))) {
+        throw errors.RATE_LIMITED();
+    }
+
     const prompt = input.prompt.trim();
     let generatedImage: GeneratedImage;
 
@@ -666,6 +697,9 @@ export const generateImage = protectedProcedure.media.generateImage.handler(asyn
     const originalFilename = buildGeneratedFilename(prompt, extension);
     const s3Key = generateS3Key(ownedProject.id, originalFilename);
     const dimensions = getPngDimensions(generatedImage.bytes);
+
+    await assertMediaStorageLimit(ownedProject.id, generatedImage.bytes.byteLength, () => errors.STORAGE_LIMIT_EXCEEDED());
+
     let createdMedia: MediaRecord | undefined;
 
     try {
@@ -783,6 +817,10 @@ export const importPexelsImage = protectedProcedure.media.importPexelsImage.hand
         throw errors.PEXELS_NOT_CONFIGURED();
     }
 
+    if (!(await consume(`media:pexels-import:${context.session.user.id}`, 20, 60_000))) {
+        throw errors.RATE_LIMITED();
+    }
+
     let photo: PexelsPhoto | null;
 
     try {
@@ -808,6 +846,9 @@ export const importPexelsImage = protectedProcedure.media.importPexelsImage.hand
     const extension = getImageExtension(downloadedImage.mimeType);
     const originalFilename = buildPexelsFilename(photo, extension);
     const s3Key = generateS3Key(ownedProject.id, originalFilename);
+
+    await assertMediaStorageLimit(ownedProject.id, downloadedImage.bytes.byteLength, () => errors.STORAGE_LIMIT_EXCEEDED());
+
     let createdMedia: MediaRecord | undefined;
 
     try {

@@ -1,5 +1,6 @@
 import React, { useRef, useState, useLayoutEffect } from 'react';
 import { getRegistryEntry, type SectionVariantId } from '@sme-suite/editor-content';
+import { useLingui } from '@lingui/react/macro';
 
 const SCALE = 0.25;
 
@@ -12,6 +13,7 @@ export const SectionPreviewRenderer: React.FC<SectionPreviewRendererProps> = ({
     variantId,
     className,
 }) => {
+    const { t } = useLingui();
     const entry = getRegistryEntry(variantId);
     const innerRef = useRef<HTMLDivElement>(null);
     const [height, setHeight] = useState<number | null>(null);
@@ -26,7 +28,7 @@ export const SectionPreviewRenderer: React.FC<SectionPreviewRendererProps> = ({
     if (!entry) {
         return (
             <div className={className}>
-                <p className="text-sm text-muted-foreground">Unknown section: {variantId}</p>
+                <p className="text-sm text-muted-foreground">{t`Unknown section: ${variantId}`}</p>
             </div>
         );
     }

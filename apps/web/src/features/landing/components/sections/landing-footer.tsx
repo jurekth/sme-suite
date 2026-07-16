@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Trans } from "@lingui/react/macro";
 import { Code2, Star, Store } from "lucide-react";
 
 function LandingFooter() {
@@ -9,13 +10,13 @@ function LandingFooter() {
           <div className="md:col-span-2">
             <Link to="/" className="mb-4 inline-flex items-center gap-2 text-xl font-bold">
               <Store className="h-6 w-6 text-primary" />
-              SME Suite
+              Klero
             </Link>
             <p className="mb-4 text-sm text-gray-600">
-              The simpler way for small businesses to build and grow their online presence.
+              <Trans>The simpler way for small businesses to build and grow their online presence.</Trans>
             </p>
             <p className="mb-4 text-sm text-gray-600">
-              Our mission is to help every small business thrive online with beautiful, professional websites they can build themselves.
+              <Trans>Our mission is to help every small business thrive online with beautiful, professional websites they can build themselves.</Trans>
             </p>
             <div className="flex gap-2">
               <div className="flex items-center gap-1">
@@ -27,8 +28,8 @@ function LandingFooter() {
             </div>
             <p className="mt-4 text-xs text-gray-500">
               Need Help?{" "}
-              <a href="mailto:support@smesuite.com" className="text-primary">
-                support@smesuite.com
+              <a href="mailto:support@klero.com" className="text-primary">
+                support@klero.com
               </a>
             </p>
           </div>
@@ -75,7 +76,7 @@ function LandingFooter() {
         <div className="mt-12 border-t border-gray-100 pt-8">
           <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
             <p className="text-sm text-gray-500">
-              © {new Date().getFullYear()} SME Suite. Made with ❤️ All rights reserved.
+              © {new Date().getFullYear()} Klero. Made with ❤️ All rights reserved.
             </p>
             <div className="flex items-center gap-4">
               <a href="https://github.com" className="text-gray-400 hover:text-gray-600">

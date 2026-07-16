@@ -75,7 +75,13 @@ const requestUploadUrl = authorizedContractBase
         },
         FILE_TOO_LARGE: {
             message: "File size exceeds maximum limit"
-        }
+        },
+        STORAGE_LIMIT_EXCEEDED: {
+            message: "Project storage limit exceeded"
+        },
+        RATE_LIMITED: {
+            message: "Too many uploads. Please slow down."
+        },
     })
     .input(z.object({
         projectId: ProjectIdSchema,
@@ -214,7 +220,13 @@ const generateImage = authorizedContractBase
         },
         STORAGE_FAILED: {
             message: "Failed to save generated image"
-        }
+        },
+        STORAGE_LIMIT_EXCEEDED: {
+            message: "Project storage limit exceeded"
+        },
+        RATE_LIMITED: {
+            message: "Too many image generation requests. Please slow down."
+        },
     })
     .input(z.object({
         projectId: ProjectIdSchema,
@@ -269,7 +281,13 @@ const importPexelsImage = authorizedContractBase
         },
         PEXELS_IMPORT_FAILED: {
             message: "Failed to import Pexels photo"
-        }
+        },
+        STORAGE_LIMIT_EXCEEDED: {
+            message: "Project storage limit exceeded"
+        },
+        RATE_LIMITED: {
+            message: "Too many import requests. Please slow down."
+        },
     })
     .input(z.object({
         projectId: ProjectIdSchema,

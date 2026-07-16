@@ -8,18 +8,6 @@ import {
   type ButtonAtomProps,
 } from '../atoms/ButtonAtom';
 import {
-  CardsAtom,
-  createCardsAtomItem,
-  createDefaultCardsAtomFields,
-  type CardsAtomProps,
-} from '../atoms/CardsAtom';
-import {
-  TestimonialsAtom,
-  createTestimonialsAtomItem,
-  createDefaultTestimonialsAtomFields,
-  type TestimonialsAtomProps,
-} from '../atoms/TestimonialsAtom';
-import {
   DividerAtom,
   type DividerAtomProps,
 } from '../atoms/DividerAtom';
@@ -91,74 +79,6 @@ export const atomRegistry = {
       openInNewTab: false,
     },
     label: 'Button',
-  }),
-  cards: defineAtomEntry<CardsAtomProps>({
-    component: CardsAtom,
-    defaultProps: {
-      fields: createDefaultCardsAtomFields(),
-      columns: '3',
-      gap: 'md',
-      align: 'left',
-      variant: 'elevated',
-      items: [
-        createCardsAtomItem({
-          eyebrow: { content: 'Planning' },
-          title: { content: 'Start from the pages customers actually need' },
-          body: { content: 'Focus on clarity first so people can understand the offer and take the next step without friction.' },
-          cta: { label: 'Learn more', href: '#' },
-        }, 'card-1'),
-        createCardsAtomItem({
-          eyebrow: { content: 'Messaging' },
-          title: { content: 'Use direct language instead of generic marketing copy' },
-          body: { content: 'Specific benefits and strong proof points help smaller teams look more credible immediately.' },
-          cta: { label: 'See example', href: '#' },
-        }, 'card-2'),
-        createCardsAtomItem({
-          eyebrow: { content: 'Conversion' },
-          title: { content: 'Give every card a clear reason to click' },
-          body: { content: 'A simple supporting sentence and clear CTA make card grids useful instead of decorative.' },
-          cta: { label: 'Explore', href: '#' },
-        }, 'card-3'),
-      ],
-    },
-    label: 'Cards',
-  }),
-  testimonials: defineAtomEntry<TestimonialsAtomProps>({
-    component: TestimonialsAtom,
-    defaultProps: {
-      fields: createDefaultTestimonialsAtomFields(),
-      columns: '3',
-      gap: 'md',
-      align: 'left',
-      variant: 'card',
-      items: [
-        createTestimonialsAtomItem({
-          quote: {
-            content:
-              'The new site gave us a much sharper first impression. We started getting better-fit enquiries within the first two weeks.',
-          },
-          author: { content: 'Leah Warren' },
-          role: { content: 'Founder, Warren Studio' },
-        }, 'testimonial-1'),
-        createTestimonialsAtomItem({
-          quote: {
-            content:
-              'It finally feels like our online presence matches the quality of the work we deliver in person. That made sales conversations easier.',
-          },
-          author: { content: 'Daniel Kim' },
-          role: { content: 'Owner, Northline Build Co.' },
-        }, 'testimonial-2'),
-        createTestimonialsAtomItem({
-          quote: {
-            content:
-              'The structure is simple, clear, and trustworthy. Customers find what they need faster and we spend less time explaining the basics.',
-          },
-          author: { content: 'Mina Patel' },
-          role: { content: 'Director, Elm Street Wellness' },
-        }, 'testimonial-3'),
-      ],
-    },
-    label: 'Testimonials',
   }),
   divider: defineAtomEntry<DividerAtomProps>({
     component: DividerAtom,

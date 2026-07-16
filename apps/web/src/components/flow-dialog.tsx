@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 export interface FlowStep {
   /** Title shown for this step (only rendered when no top-level `title` prop is set). */
@@ -84,6 +85,7 @@ export function FlowDialog({
   className,
 }: FlowDialogProps) {
   const [currentStep, setCurrentStep] = React.useState(0);
+  const { t } = useLingui();
 
   React.useEffect(() => {
     if (open) {
@@ -179,29 +181,29 @@ export function FlowDialog({
             <div>{step.footer}</div>
           ) : (
             <div className="flex items-center justify-between pt-4">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleCancel}
-                disabled={!dismissible && !onCancel}
-              >
-                Cancel
-              </Button>
-
-              <div className="flex items-center gap-2">
-                {!isFirst && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={goBack}
-                  >
-                    Back
-                  </Button>
-                )}
-                <Button type="button" onClick={goNext}>
-                  {isLast ? "Finish" : "Next"}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleCancel}
+                  disabled={!dismissible && !onCancel}
+                >
+                  <Trans>Cancel</Trans>
                 </Button>
-              </div>
+
+                <div className="flex items-center gap-2">
+                  {!isFirst && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={goBack}
+                    >
+                      <Trans>Back</Trans>
+                    </Button>
+                  )}
+                  <Button type="button" onClick={goNext}>
+                    {isLast ? t`Finish` : t`Next`}
+                  </Button>
+                </div>
             </div>
           )}
         </FlowDialogContext.Provider>

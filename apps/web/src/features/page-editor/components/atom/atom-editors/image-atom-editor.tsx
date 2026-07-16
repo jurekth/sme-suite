@@ -10,11 +10,13 @@ import { ImagePickerPopover, type MediaImage } from "@/features/media/components
 import { useResolvedProjectId } from "@/hooks/use-project";
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import { ImageIcon } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function ImageAtomEditor({ node, updateProp, updateProps }: AtomEditorProps<"image">) {
+    const { t } = useLingui();
     const projectId = useResolvedProjectId();
     const [pickerOpen, setPickerOpen] = useState(false);
     const { data: imageUrlData } = useMediaUrl({
@@ -35,8 +37,8 @@ export function ImageAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
     return (
         <>
             <AtomEditorSection
-                title="Media"
-                description="Store the media id and let the renderer resolve the signed delivery URL."
+                title={t`Media`}
+                description={t`Store the media id and let the renderer resolve the signed delivery URL.`}
             >
                 <div className="mb-3 space-y-2">
                     <button
@@ -53,12 +55,12 @@ export function ImageAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                         ) : (
                             <div className="space-y-2 text-center text-neutral-500">
                                 <ImageIcon className="mx-auto h-6 w-6" />
-                                <p className="text-xs">No image selected</p>
+                                <p className="text-xs"><Trans>No image selected</Trans></p>
                             </div>
                         )}
                         <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
                         <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
-                            Change
+                            <Trans>Change</Trans>
                         </div>
                     </button>
                     <ImagePickerPopover
@@ -78,12 +80,12 @@ export function ImageAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                         className="h-8 text-xs"
                         onClick={() => updateProps({ mediaId: undefined, mediaUrl: undefined })}
                     >
-                        Remove image
+                        <Trans>Remove image</Trans>
                     </Button>
                 ) : null}
             </AtomEditorSection>
 
-            <AtomEditorSection title="Content">
+            <AtomEditorSection title={t`Content`}>
                 <AtomEditorFieldList
                     node={node}
                     updateProp={updateProp}
@@ -91,27 +93,27 @@ export function ImageAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                     fields={[
                         {
                             key: "alt",
-                            label: "Alt text",
+                            label: t`Alt text`,
                             type: "text",
-                            placeholder: "Describe the image",
+                            placeholder: t`Describe the image`,
                         },
                         {
                             key: "caption",
-                            label: "Caption",
+                            label: t`Caption`,
                             type: "text",
-                            placeholder: "Optional caption",
+                            placeholder: t`Optional caption`,
                         },
                         {
                             key: "width",
-                            label: "Width",
+                            label: t`Width`,
                             type: "text",
-                            placeholder: "full, auto, or 420px",
+                            placeholder: t`full, auto, or 420px`,
                         },
                     ]}
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Appearance">
+            <AtomEditorSection title={t`Appearance`}>
                 <AtomEditorFieldList
                     node={node}
                     updateProp={updateProp}
@@ -119,19 +121,19 @@ export function ImageAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                     fields={[
                         {
                             key: "aspectRatio",
-                            label: "Aspect Ratio",
+                            label: t`Aspect Ratio`,
                             type: "select",
                             options: IMAGE_ASPECT_RATIO_OPTIONS,
                         },
                         {
                             key: "objectFit",
-                            label: "Fit",
+                            label: t`Fit`,
                             type: "select",
                             options: IMAGE_OBJECT_FIT_OPTIONS,
                         },
                         {
                             key: "rounded",
-                            label: "Corners",
+                            label: t`Corners`,
                             type: "select",
                             options: IMAGE_ROUNDED_OPTIONS,
                         },

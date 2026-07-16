@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input"
 import { orpc } from "@/utils/orpc"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowRight, Sparkles, Loader2, ArrowLeft } from "lucide-react"
 import { useState } from "react"
@@ -19,6 +20,7 @@ const REVENUE_OPTIONS = [
 ]
 
 export function OnboardingFlow() {
+  const { t } = useLingui()
   const [step, setStep] = useState<Step>("type")
   const [formData, setFormData] = useState({
     type: "",
@@ -34,13 +36,13 @@ export function OnboardingFlow() {
     onSuccess: async (data) => {
       await queryClient.invalidateQueries({ queryKey: orpc.project.getAll.key() })
       setTimeout(() => {
-        toast.success("Workspace ready 🚀")
+        toast.success(t`Workspace ready 🚀`)
         if (data?.id) navigate({ to: "/project/$projectId", params: { projectId: data.id } })
       }, 800)
     },
     onError: () => {
       setStep("type")
-      toast.error("Something went wrong 😓")
+      toast.error(t`Something went wrong 😓`)
     }
   }))
 
@@ -89,7 +91,7 @@ export function OnboardingFlow() {
       <div className="w-full h-16 px-6 flex items-center justify-between">
          <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4" />
-            <span className="font-semibold text-sm">SME Suite</span>
+            <span className="font-semibold text-sm">Seya</span>
          </div>
       </div>
 
@@ -107,11 +109,11 @@ export function OnboardingFlow() {
                 className="w-full space-y-6"
             >
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                What type of business are you building? 🏗️
+                <Trans>What type of business are you building? 🏗️</Trans>
               </h1>
               <Input 
                 autoFocus
-                placeholder="e.g. Design Agency 🎨"
+                placeholder={t`e.g. Design Agency 🎨`}
                 value={formData.type}
                 onChange={handleChange("type")}
                 onKeyDown={handleKeyDown}
@@ -130,7 +132,7 @@ export function OnboardingFlow() {
                 className="w-full space-y-6"
             >
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                What is your monthly revenue? 💸
+                <Trans>What is your monthly revenue? 💸</Trans>
               </h1>
               {/* 3 Columns x 2 Rows Grid */}
               <div className="grid grid-cols-3 gap-4"> 
@@ -161,12 +163,12 @@ export function OnboardingFlow() {
                 className="w-full space-y-6"
             >
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Where is your business located? 📍
+                <Trans>Where is your business located? 📍</Trans>
               </h1>
               <div className="space-y-4">
                 <Input 
                   autoFocus
-                  placeholder="e.g. New York, USA 🗽"
+                  placeholder={t`e.g. New York, USA 🗽`}
                   value={formData.location}
                   onChange={handleChange("location")}
                   onKeyDown={handleKeyDown}
@@ -179,7 +181,7 @@ export function OnboardingFlow() {
                             setFormData(prev => ({ ...prev, location: "Global / Remote" }))
                         }}
                     >
-                        🌍 I operate globally / remote
+                        <Trans>🌍 I operate globally / remote</Trans>
                     </Button>
                 </div>
               </div>
@@ -196,11 +198,11 @@ export function OnboardingFlow() {
                 className="w-full space-y-6"
             >
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Finally, what is the name of your business? ✨
+                <Trans>Finally, what is the name of your business? ✨</Trans>
               </h1>
               <Input 
                 autoFocus
-                placeholder="e.g. Acme Innovations 🏷️"
+                placeholder={t`e.g. Acme Innovations 🏷️`}
                 value={formData.name}
                 onChange={handleChange("name")}
                 onKeyDown={handleKeyDown}
@@ -219,8 +221,8 @@ export function OnboardingFlow() {
             >
               <Loader2 className="h-10 w-10 animate-spin" />
               <div>
-                <h2 className="text-xl font-semibold">Setting up workspace... 🛠️</h2>
-                <p className="text-muted-foreground text-sm mt-1">Populating data for {formData.name}</p>
+                <h2 className="text-xl font-semibold"><Trans>Setting up workspace... 🛠️</Trans></h2>
+                <p className="text-muted-foreground text-sm mt-1"><Trans>Populating data for {formData.name}</Trans></p>
               </div>
             </motion.div>
           )}
@@ -248,7 +250,7 @@ export function OnboardingFlow() {
                 >
                     {step !== "type" ? (
                         <Button variant="ghost" onClick={handleBack}>
-                            <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                            <ArrowLeft className="mr-2 h-4 w-4" /> <Trans>Back</Trans>
                         </Button>
                     ) : (
                         <div /> /* Spacer */
@@ -264,7 +266,7 @@ export function OnboardingFlow() {
                             (step === "name" && !formData.name)
                         }
                     >
-                        {step === "name" ? "Complete Setup" : "Continue"}
+                        {step === "name" ? <Trans>Complete Setup</Trans> : <Trans>Continue</Trans>}
                         {step !== "name" && <ArrowRight className="ml-2 h-4 w-4" />}
                     </Button>
                 </motion.div>

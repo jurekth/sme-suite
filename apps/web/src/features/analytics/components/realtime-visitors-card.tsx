@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import { Card } from "@/components/ui/card"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 interface ActivitySlot {
   slot: number
@@ -30,6 +31,7 @@ export function ActivityByHourCard({
   rangeLabel = "30D",
   slotSizeMinutes = 15,
 }: ActivityByHourCardProps) {
+  const { t } = useLingui()
   const hourlyActivity =
     activity === undefined
       ? defaultActivity
@@ -44,11 +46,11 @@ export function ActivityByHourCard({
       entry.sessions > currentPeak.sessions ? entry : currentPeak,
     hourlyActivity[0] ?? { hour: 0, sessions: 0 },
   )
-  const peakLabel = hasActivity ? formatHour(peak.hour) : "No activity"
+  const peakLabel = hasActivity ? formatHour(peak.hour) : t`No activity`
 
   return (
     <Card
-      aria-label={`Daily activity by hour for ${rangeLabel}`}
+      aria-label={t`Daily activity by hour for ${rangeLabel}`}
       className={cn(
         "min-h-0 w-full overflow-hidden",
         className,
@@ -63,7 +65,7 @@ export function ActivityByHourCard({
         <div className="flex items-baseline gap-[4px] text-[16px] font-semibold leading-[20px] tracking-[0]">
           <span className="text-[#020617]">{peakLabel}</span>
           <span className="text-[#9aa0a8]">
-            {hasActivity ? "is busiest" : "yet"}
+            {hasActivity ? <Trans>is busiest</Trans> : <Trans>yet</Trans>}
           </span>
         </div>
         {/*<div className="mt-[4px] text-[11px] font-medium leading-none text-[#9aa0a8]">
@@ -82,7 +84,7 @@ export function ActivityByHourCard({
 
           return (
             <div
-              aria-label={`${formatHourRange(hour)}: ${sessions.toLocaleString()} sessions`}
+              aria-label={t`${formatHourRange(hour)}: ${sessions.toLocaleString()} sessions`}
               className="min-w-0 flex-1 rounded-t-[4px]"
               key={hour}
               style={{
@@ -90,7 +92,7 @@ export function ActivityByHourCard({
                 height: `${height}%`,
                 opacity: hasActivity ? 0.24 + intensity * 0.76 : 0.18,
               }}
-              title={`${formatHourRange(hour)}: ${sessions.toLocaleString()} sessions`}
+              title={t`${formatHourRange(hour)}: ${sessions.toLocaleString()} sessions`}
             />
           )
         })}
@@ -101,7 +103,7 @@ export function ActivityByHourCard({
         <span>6</span>
         <span>12</span>
         <span>18</span>
-        <span>24h</span>
+        <span><Trans>24h</Trans></span>
       </div>
     </Card>
   )

@@ -1,5 +1,6 @@
 import type { TrafficPoint } from "../lib/types"
 import { formatCompact } from "../lib/utils"
+import { useLingui } from "@lingui/react/macro"
 import { ScreenshotTooltip } from "./screenshot-tooltip"
 import {
   CartesianGrid,
@@ -12,6 +13,7 @@ import {
 } from "recharts"
 
 export function TrafficChart({ data }: { data: TrafficPoint[] }) {
+  const { t } = useLingui()
   return (
     <ResponsiveContainer width="100%" aspect={3.5}>
       <LineChart data={data} margin={{ top: 2, right: 2, bottom: 0, left: -16 }}>
@@ -34,7 +36,7 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
         />
         <Tooltip content={<ScreenshotTooltip />} cursor={{ stroke: "#d7d9dd" }} />
         <Line
-          name="Sessions"
+          name={t`Sessions`}
           type="monotone"
           dataKey="sessions"
           stroke="#096fe8"
@@ -43,7 +45,7 @@ export function TrafficChart({ data }: { data: TrafficPoint[] }) {
           isAnimationActive={false}
         />
         <Line
-          name="Users"
+          name={t`Users`}
           type="monotone"
           dataKey="visitors"
           stroke="#3ba1ff"

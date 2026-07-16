@@ -17,12 +17,6 @@ export const ProjectI18nSettingsSchema = z.object({
   locales: z.array(z.string().min(2)).min(1),
 });
 
-export const ProjectFeaturesSchema = z.object({
-  forms: z.boolean().optional(),
-  blog: z.boolean().optional(),
-  ai: z.boolean().optional(),
-});
-
 export const ProjectProfileSettingsSchema = z.object({
   category: z.string().optional(),
   audience: z.string().optional(),
@@ -38,7 +32,6 @@ export const ProjectSettingsSchema = z.object({
   seo: ProjectSeoSettingsSchema.optional(),
   i18n: ProjectI18nSettingsSchema.optional(),
   domains: z.array(z.string()).optional(),
-  features: ProjectFeaturesSchema.optional(),
 });
 
 // Branding is co-located in the current project.settings JSON column, but it is
@@ -81,7 +74,6 @@ export const ContactProjectSettingsFormSchema = ProjectContactSettingsSchema;
 export type ProjectContactSettings = z.infer<typeof ProjectContactSettingsSchema>;
 export type ProjectSeoSettings = z.infer<typeof ProjectSeoSettingsSchema>;
 export type ProjectI18nSettings = z.infer<typeof ProjectI18nSettingsSchema>;
-export type ProjectFeatures = z.infer<typeof ProjectFeaturesSchema>;
 export type ProjectProfileSettings = z.infer<typeof ProjectProfileSettingsSchema>;
 export type ProjectSettings = z.infer<typeof ProjectSettingsSchema>;
 export type ProjectSettingsStorage = z.infer<typeof ProjectSettingsStorageSchema>;

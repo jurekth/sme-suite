@@ -9,8 +9,6 @@ import {
   IconForms,
 } from "@tabler/icons-react"
 import { useParams } from "@tanstack/react-router"
-import { isProjectFeatureEnabled } from "@sme-suite/domain/project-settings"
-
 import { NavMain } from "@/components/nav-main"
 import { ProjectSwitcher } from "@/features/projects/components/project-switcher"
 import { authClient } from "@/lib/auth-client"
@@ -25,6 +23,7 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar"
 import { NavFooter } from "./nav-footer"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 function AppSidebarFrame({
   children,
@@ -58,62 +57,52 @@ function AppSidebarFrame({
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { projectId } = useParams({ strict: false })
   const { data: session, isPending: isSessionPending } = authClient.useSession();
-  const { data: project, isLoading: isProjectLoading } = useProject(projectId)
-
-  const features = React.useMemo(() => {
-    return {
-      forms: isProjectFeatureEnabled(project?.settings, "forms"),
-      blog: isProjectFeatureEnabled(project?.settings, "blog"),
-    }
-  }, [project])
+  const { isLoading: isProjectLoading } = useProject(projectId)
+  const { t } = useLingui()
 
   const navMain = React.useMemo(() => {
     if (!projectId) return []
     const items = [
       {
-        title: "Overview",
+        title: t`Overview`,
         url: `/project/${projectId}`,
         icon: IconDashboard,
         exact: true,
       },
       {
-        title: "Pages",
+        title: t`Pages`,
         url: `/project/${projectId}/pages`,
         icon: IconBrowser,
       },
       {
-        title: "Analytics",
+        title: t`Analytics`,
         url: `/project/${projectId}/analytics`,
         icon: IconChartBar,
       },
       {
-        title: "Media",
+        title: t`Media`,
         url: `/project/${projectId}/media`,
         icon: IconWorld,
       },
       {
-        title: "Forms",
+        title: t`Forms`,
         url: `/project/${projectId}/forms`,
         icon: IconForms,
       },
       {
-        title: "Blog",
+        title: t`Blog`,
         url: `/project/${projectId}/blog`,
         icon: IconFileDescription,
       },
       {
-        title: "Branding",
+        title: t`Branding`,
         url: `/project/${projectId}/branding`,
         icon: IconPalette,
       },
     ]
 
-    return items.filter((item) => {
-      if (item.title === "Forms" && features.forms === false) return false
-      if (item.title === "Blog" && features.blog === false) return false
-      return true
-    })
-  }, [projectId, features])
+    return items
+  }, [projectId, t])
 
   const isPending = isSessionPending || isProjectLoading
 
@@ -145,7 +134,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
 
       <SidebarFooter>
-        {!session ? <p>invalid session</p> : <NavFooter user={session.user} />}
+        {!session ? <p><Trans>invalid session</Trans></p> : <NavFooter user={session.user} />}
       </SidebarFooter>
     </AppSidebarFrame>
   )

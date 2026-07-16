@@ -12,6 +12,7 @@ import type {
     RepeatableTextValue,
 } from "@sme-suite/editor-content";
 import { ChevronLeft, ImageIcon, PencilLine } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import { BooleanInput } from "../../prop-editor/boolean-input";
 import { DebouncedInput } from "../../prop-editor/debounced-input";
@@ -84,7 +85,7 @@ export function RepeatableItemList<TFields extends RepeatableFields>({
                             }}
                         >
                             <PencilLine className="mr-1 h-3.5 w-3.5" />
-                            Edit
+                            <Trans>Edit</Trans>
                         </Button>
                         <Button
                             type="button"
@@ -96,7 +97,7 @@ export function RepeatableItemList<TFields extends RepeatableFields>({
                                 onRemove(item.id);
                             }}
                         >
-                            Remove
+                            <Trans>Remove</Trans>
                         </Button>
                     </div>
                 </div>
@@ -140,7 +141,7 @@ export function RepeatableItemEditorShell({
                     className="h-8 px-2 text-xs text-neutral-500 hover:text-destructive"
                     onClick={onRemove}
                 >
-                    Remove
+                    <Trans>Remove</Trans>
                 </Button>
             </div>
 
@@ -207,6 +208,7 @@ export function RepeatableLinkValueInputs({
     labelLabel?: string;
     hrefLabel?: string;
 }) {
+    const { t } = useLingui();
     const linkType = value?.linkType === "page" ? "page" : "url";
 
     return (
@@ -215,7 +217,7 @@ export function RepeatableLinkValueInputs({
                 label={labelLabel}
                 value={value?.label ?? ""}
                 onChange={(label) => onChange({ label })}
-                placeholder="Learn more"
+                placeholder={t`Learn more`}
             />
             <LinkTypeSwitcherInput
                 value={linkType}
@@ -234,7 +236,7 @@ export function RepeatableLinkValueInputs({
             />
             {linkType === "page" ? (
                 <PageSelectInput
-                    label="Page"
+                    label={t`Page`}
                     value={value?.pageId ?? ""}
                     onChange={(pageId, pageSlug) => {
                         onChange({
@@ -253,7 +255,7 @@ export function RepeatableLinkValueInputs({
                         placeholder="https://example.com"
                     />
                     <BooleanInput
-                        label="Open in new tab"
+                        label={t`Open in new tab`}
                         value={value?.openInNewTab ?? false}
                         onChange={(openInNewTab) => onChange({ openInNewTab })}
                     />
@@ -270,6 +272,7 @@ export function RepeatableImageValueEditor({
     value?: RepeatableImageValue;
     onChange: (patch: Partial<RepeatableImageValue>) => void;
 }) {
+    const { t } = useLingui();
     const projectId = useResolvedProjectId();
     const [pickerOpen, setPickerOpen] = useState(false);
     const { data: imageUrlData } = useMediaUrl({
@@ -303,12 +306,12 @@ export function RepeatableImageValueEditor({
                 ) : (
                     <div className="space-y-2 text-center text-neutral-500">
                         <ImageIcon className="mx-auto h-6 w-6" />
-                        <p className="text-xs">No image selected</p>
+                        <p className="text-xs"><Trans>No image selected</Trans></p>
                     </div>
                 )}
                 <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
                 <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
-                    Change
+                    <Trans>Change</Trans>
                 </div>
             </button>
             <ImagePickerPopover
@@ -327,14 +330,14 @@ export function RepeatableImageValueEditor({
                     className="h-8 text-xs"
                     onClick={() => onChange({ mediaId: undefined, mediaUrl: undefined })}
                 >
-                    Remove image
+                    <Trans>Remove image</Trans>
                 </Button>
             ) : null}
             <DebouncedInput
-                label="Alt text"
+                label={t`Alt text`}
                 value={value?.alt ?? ""}
                 onChange={(alt) => onChange({ alt })}
-                placeholder="Describe the image"
+                placeholder={t`Describe the image`}
             />
         </div>
     );

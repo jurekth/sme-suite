@@ -1,45 +1,47 @@
 import { BUTTON_SIZE_OPTIONS, BUTTON_VARIANT_OPTIONS } from "@sme-suite/editor-content";
+import { useLingui } from "@lingui/react/macro";
 
 import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function ButtonAtomEditor(props: AtomEditorProps<"button">) {
+    const { t } = useLingui();
     const linkType = props.node.props.linkType === "page" ? "page" : "url";
 
     return (
         <>
-            <AtomEditorSection title="Content">
+            <AtomEditorSection title={t`Content`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "label",
-                            label: "Label",
+                            label: t`Label`,
                             type: "text",
-                            placeholder: "Get started",
+                            placeholder: t`Get started`,
                         },
                     ]}
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Destination">
+            <AtomEditorSection title={t`Destination`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "linkType",
-                            label: "Link Type",
+                            label: t`Link Type`,
                             type: "link-type",
                         },
                         linkType === "page"
                             ? {
                                 key: "pageId",
-                                label: "Page",
+                                label: t`Page`,
                                 type: "page-select",
                             }
                             : {
                                 key: "href",
-                                label: "URL",
+                                label: t`URL`,
                                 type: "text",
                                 placeholder: "https://example.com",
                             },
@@ -47,7 +49,7 @@ export function ButtonAtomEditor(props: AtomEditorProps<"button">) {
                             ? [
                                 {
                                     key: "openInNewTab",
-                                    label: "Open in new tab",
+                                    label: t`Open in new tab`,
                                     type: "boolean",
                                 } as const,
                             ]
@@ -56,25 +58,25 @@ export function ButtonAtomEditor(props: AtomEditorProps<"button">) {
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Appearance">
+            <AtomEditorSection title={t`Appearance`}>
                 <AtomEditorFieldList
                     {...props}
                     fields={[
                         {
                             key: "variant",
-                            label: "Style",
+                            label: t`Style`,
                             type: "select",
                             options: BUTTON_VARIANT_OPTIONS,
                         },
                         {
                             key: "size",
-                            label: "Size",
+                            label: t`Size`,
                             type: "select",
                             options: BUTTON_SIZE_OPTIONS,
                         },
                         {
                             key: "disabled",
-                            label: "Disabled",
+                            label: t`Disabled`,
                             type: "boolean",
                         },
                     ]}

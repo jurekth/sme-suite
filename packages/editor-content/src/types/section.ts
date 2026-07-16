@@ -17,6 +17,8 @@ import {
     resolveGalleryGridOwnedProps,
     resolveGallerySliderOwnedProps,
     resolveMediaImageOwnedProps,
+    resolveFeaturesCardsOwnedProps,
+    resolveTestimonialsGridOwnedProps,
     type BlogPostsSectionProps,
     type ContactFormSectionProps,
     type FooterSimpleSectionProps,
@@ -37,8 +39,6 @@ import {
     type AtomSeed,
     type AtomType,
 } from "./atom";
-import { createCardsAtomItem } from "../atoms/CardsAtom";
-import { createTestimonialsAtomItem } from "../atoms/TestimonialsAtom";
 
 export type SectionBaseProps = SectionSurfaceBaseProps;
 
@@ -164,8 +164,10 @@ export const sectionRegistry = {
         cards: defineSectionEntry<FeaturesCardsSectionProps, typeof FeaturesCards, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: FeaturesCards,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                ...resolveFeaturesCardsOwnedProps({
+                    sectionSpacingTop: "large",
+                    sectionSpacingBottom: "large",
+                }),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Features",
@@ -203,43 +205,6 @@ export const sectionRegistry = {
                                 size: "LG",
                                 align: "center",
                                 pretty: true,
-                            },
-                        },
-                    ],
-                },
-                {
-                    name: "cards",
-                    label: "Cards",
-                    accepts: ["cards"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "cards",
-                            props: {
-                                columns: "3",
-                                gap: "md",
-                                align: "left",
-                                variant: "elevated",
-                                items: [
-                                    createCardsAtomItem({
-                                        eyebrow: { content: "Fast setup" },
-                                        title: { content: "Launch faster" },
-                                        body: { content: "Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces." },
-                                        cta: { label: "Explore", href: "#" },
-                                    }, "card-1"),
-                                    createCardsAtomItem({
-                                        eyebrow: { content: "Clear structure" },
-                                        title: { content: "Simplify offers" },
-                                        body: { content: "Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size." },
-                                        cta: { label: "View details", href: "#" },
-                                    }, "card-2"),
-                                    createCardsAtomItem({
-                                        eyebrow: { content: "Stronger conversion" },
-                                        title: { content: "Guide action" },
-                                        body: { content: "Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight." },
-                                        cta: { label: "See how", href: "#" },
-                                    }, "card-3"),
-                                ],
                             },
                         },
                     ],
@@ -332,8 +297,10 @@ export const sectionRegistry = {
         grid: defineSectionEntry<TestimonialsGridSectionProps, typeof TestimonialsGrid, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: TestimonialsGrid,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                ...resolveTestimonialsGridOwnedProps({
+                    sectionSpacingTop: "large",
+                    sectionSpacingBottom: "large",
+                }),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Testimonials",
@@ -371,40 +338,6 @@ export const sectionRegistry = {
                                 size: "LG",
                                 align: "center",
                                 pretty: true,
-                            },
-                        },
-                    ],
-                },
-                {
-                    name: "testimonials",
-                    label: "Testimonials",
-                    accepts: ["testimonials"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "testimonials",
-                            props: {
-                                columns: "3",
-                                gap: "md",
-                                align: "left",
-                                variant: "card",
-                                items: [
-                                    createTestimonialsAtomItem({
-                                        quote: { content: "The new site gave us a much sharper first impression. We started getting better-fit enquiries within the first two weeks." },
-                                        author: { content: "Leah Warren" },
-                                        role: { content: "Founder, Warren Studio" },
-                                    }, "testimonial-1"),
-                                    createTestimonialsAtomItem({
-                                        quote: { content: "It finally feels like our online presence matches the quality of the work we deliver in person. That made sales conversations easier." },
-                                        author: { content: "Daniel Kim" },
-                                        role: { content: "Owner, Northline Build Co." },
-                                    }, "testimonial-2"),
-                                    createTestimonialsAtomItem({
-                                        quote: { content: "The structure is simple, clear, and trustworthy. Customers find what they need faster and we spend less time explaining the basics." },
-                                        author: { content: "Mina Patel" },
-                                        role: { content: "Director, Elm Street Wellness" },
-                                    }, "testimonial-3"),
-                                ],
                             },
                         },
                     ],
@@ -707,6 +640,31 @@ export function canAcceptAtomInSlot(
     if (!slot) return false;
 
     return slot.accepts.includes(atomType);
+}
+
+export type SectionMainContentKind =
+    | "testimonials"
+    | "cards"
+    | "gallery"
+    | "contact-form";
+
+export interface SectionMainContentEditor {
+    label: string;
+    kind: SectionMainContentKind;
+}
+
+const SECTION_MAIN_CONTENT_EDITORS: Partial<Record<SectionVariantId, SectionMainContentEditor>> = {
+    "testimonials-grid": { label: "Edit Testimonials", kind: "testimonials" },
+    "features-cards": { label: "Edit Cards", kind: "cards" },
+    "gallery-grid": { label: "Edit Images", kind: "gallery" },
+    "gallery-slider": { label: "Edit Images", kind: "gallery" },
+    "contact-form": { label: "Edit Form", kind: "contact-form" },
+};
+
+export function getSectionMainContentEditor(
+    variantId: SectionVariantId,
+): SectionMainContentEditor | null {
+    return SECTION_MAIN_CONTENT_EDITORS[variantId] ?? null;
 }
 
 const generateId = (prefix: string) =>

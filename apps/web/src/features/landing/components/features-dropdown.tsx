@@ -14,72 +14,26 @@ import {
   Workflow,
   Bell,
 } from "lucide-react";
-
-const features = [
-  {
-    icon: <Layout className="h-5 w-5" />,
-    title: "Page Builder",
-    description: "Build pages with our intuitive drag-and-drop editor",
-  },
-  {
-    icon: <Code2 className="h-5 w-5" />,
-    title: "Custom Code",
-    description: "Add custom HTML, CSS, or JavaScript when needed",
-  },
-  {
-    icon: <FileText className="h-5 w-5" />,
-    title: "Blog",
-    description: "Share updates and news with your customers",
-  },
-  {
-    icon: <AppWindow className="h-5 w-5" />,
-    title: "Templates",
-    description: "Start with 50+ professionally designed templates",
-  },
-  {
-    icon: <Moon className="h-5 w-5" />,
-    title: "Custom Domain",
-    description: "Connect your own domain with free SSL",
-  },
-  {
-    icon: <Zap className="h-5 w-5" />,
-    title: "Fast Hosting",
-    description: "Lightning-fast hosting included for free",
-  },
-  {
-    icon: <Palette className="h-5 w-5" />,
-    title: "Branding",
-    description: "Set colors, fonts, and logos globally",
-  },
-  {
-    icon: <CreditCard className="h-5 w-5" />,
-    title: "Contact Forms",
-    description: "Collect leads with customizable forms",
-  },
-  {
-    icon: <Users className="h-5 w-5" />,
-    title: "Team Access",
-    description: "Invite team members to collaborate",
-  },
-  {
-    icon: <BookOpen className="h-5 w-5" />,
-    title: "Help Docs",
-    description: "Learn more with our comprehensive guides",
-  },
-  {
-    icon: <Workflow className="h-5 w-5" />,
-    title: "AI SEO",
-    description: "Optimize for search engines automatically",
-  },
-  {
-    icon: <Bell className="h-5 w-5" />,
-    title: "Notifications",
-    description: "Get notified when visitors contact you",
-  },
-];
+import { Trans, useLingui } from "@lingui/react/macro";
 
 function FeaturesDropdown() {
+  const { t } = useLingui();
   const [isOpen, setIsOpen] = useState(false);
+
+  const features = [
+    { icon: <Layout className="h-5 w-5" />, title: t`Page Builder`, description: t`Build pages with our intuitive drag-and-drop editor` },
+    { icon: <Code2 className="h-5 w-5" />, title: t`Custom Code`, description: t`Add custom HTML, CSS, or JavaScript when needed` },
+    { icon: <FileText className="h-5 w-5" />, title: t`Blog`, description: t`Share updates and news with your customers` },
+    { icon: <AppWindow className="h-5 w-5" />, title: t`Templates`, description: t`Start with 50+ professionally designed templates` },
+    { icon: <Moon className="h-5 w-5" />, title: t`Custom Domain`, description: t`Connect your own domain with free SSL` },
+    { icon: <Zap className="h-5 w-5" />, title: t`Fast Hosting`, description: t`Lightning-fast hosting included for free` },
+    { icon: <Palette className="h-5 w-5" />, title: t`Branding`, description: t`Set colors, fonts, and logos globally` },
+    { icon: <CreditCard className="h-5 w-5" />, title: t`Contact Forms`, description: t`Collect leads with customizable forms` },
+    { icon: <Users className="h-5 w-5" />, title: t`Team Access`, description: t`Invite team members to collaborate` },
+    { icon: <BookOpen className="h-5 w-5" />, title: t`Help Docs`, description: t`Learn more with our comprehensive guides` },
+    { icon: <Workflow className="h-5 w-5" />, title: t`AI SEO`, description: t`Optimize for search engines automatically` },
+    { icon: <Bell className="h-5 w-5" />, title: t`Notifications`, description: t`Get notified when visitors contact you` },
+  ];
 
   return (
     <div
@@ -88,7 +42,7 @@ function FeaturesDropdown() {
       onMouseLeave={() => setIsOpen(false)}
     >
       <button className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900">
-        Features
+        <Trans>Features</Trans>
         <ChevronDown className={`h-3 w-3 transition-transform ${isOpen ? "rotate-180" : ""}`} />
       </button>
 

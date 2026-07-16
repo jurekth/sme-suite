@@ -1,33 +1,18 @@
 import React, { useState } from "react";
 import { useBuilderStore, useNode } from "../../lib/store";
 import {
-    CardsAtom,
     ImageAtom,
-    TestimonialsAtom,
     VideoAtom,
     PageRenderAtom,
     definePageRenderAdapter,
-    getRepeatableTextValue,
-    isRepeatableTextField,
-    normalizeCardsAtomProps,
-    normalizeTestimonialsAtomProps,
-    patchRepeatableTextValue,
     type AnyAtomNode,
     type AtomRenderComponent,
     type AtomRenderers,
     type AtomType,
     type AtomWrapperProps,
-    type CardsAtomProps,
     type ImageAtomProps,
-    type RepeatableFields,
     type RepeatableImageField,
     type RepeatableImageValue,
-    type RepeatableItem,
-    type RepeatableRenderField,
-    type RepeatableTextFieldId,
-    type TestimonialsAtomProps,
-    type TextAtomProps,
-    type TextAlign,
     type VideoAtomProps,
 } from "@sme-suite/editor-content";
 import { cn } from "@/lib/utils";
@@ -35,6 +20,7 @@ import { isAtomNode } from "@sme-suite/editor-content";
 import { useProject } from "@/hooks/use-project";
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import { Pen } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { InlineTextEditable } from "../inline-editing/inline-text-editable";
 
 type UpdateProps = ReturnType<typeof useBuilderStore.getState>["updateProps"];
@@ -112,7 +98,7 @@ const VideoWithPresignedUrl: React.FC<VideoWithPresignedUrlProps> = ({
     );
 };
 
-function RepeatableImageWithPresignedUrl({
+export function RepeatableImageWithPresignedUrl({
     projectId,
     field,
     value,
@@ -137,134 +123,6 @@ function RepeatableImageWithPresignedUrl({
         />
     );
 }
-
-function createInlineRepeatableFieldRenderer<TFields extends RepeatableFields>({
-    nodeId,
-    projectId,
-    fields,
-    items,
-    textFallbackAlign,
-    selectNode,
-    updateProps,
-}: {
-    nodeId: string;
-    projectId?: string;
-    fields: TFields;
-    items: RepeatableItem<TFields>[];
-    textFallbackAlign?: TextAlign;
-    selectNode: (nodeId: string | null) => void;
-    updateProps: UpdateProps;
-}): RepeatableRenderField<TFields> {
-    return ({ item, fieldId, field, value }) => {
-        if (isRepeatableTextField(field)) {
-            const textFieldId = fieldId as RepeatableTextFieldId<TFields>;
-            const textValue = getRepeatableTextValue(item, textFieldId);
-            const textProps = {
-                ...field.sharedProps,
-                align: field.sharedProps.align ?? textFallbackAlign,
-                content: textValue?.content ?? "",
-            } as TextAtomProps;
-
-            return (
-                <InlineTextEditable
-                    target={{
-                        type: "repeatableText",
-                        nodeId,
-                        itemId: item.id,
-                        fieldId: textFieldId,
-                    }}
-                    value={textValue?.content ?? ""}
-                    textProps={textProps}
-                    placeholder={field.label}
-                    onTargetFocus={() => selectNode(nodeId)}
-                    onCommit={(content) => {
-                        updateProps(nodeId, {
-                            fields,
-                            items: patchRepeatableTextValue(
-                                items,
-                                item.id,
-                                textFieldId,
-                                content,
-                            ),
-                        } as Parameters<UpdateProps>[1]);
-                    }}
-                />
-            );
-        }
-
-        if (field.atomType !== "image") {
-            return undefined;
-        }
-
-        return (
-            <RepeatableImageWithPresignedUrl
-                projectId={projectId}
-                field={field}
-                value={
-                    value as RepeatableImageValue | undefined
-                }
-            />
-        );
-    };
-}
-
-const CardsWithPresignedUrls: React.FC<{
-    nodeId: string;
-    props: CardsAtomProps;
-    context: EditorPageRenderContext;
-}> = ({
-    nodeId,
-    props,
-    context,
-}) => {
-    const cards = normalizeCardsAtomProps(props);
-
-    return (
-        <CardsAtom
-            {...props}
-            fields={cards.fields}
-            items={cards.items}
-            renderField={createInlineRepeatableFieldRenderer({
-                nodeId,
-                projectId: context.projectId,
-                fields: cards.fields,
-                items: cards.items,
-                textFallbackAlign: props.align ?? "left",
-                selectNode: context.selectNode,
-                updateProps: context.updateProps,
-            })}
-        />
-    );
-};
-
-const TestimonialsWithPresignedUrls: React.FC<{
-    nodeId: string;
-    props: TestimonialsAtomProps;
-    context: EditorPageRenderContext;
-}> = ({
-    nodeId,
-    props,
-    context,
-}) => {
-    const testimonials = normalizeTestimonialsAtomProps(props);
-
-    return (
-        <TestimonialsAtom
-            {...props}
-            fields={testimonials.fields}
-            items={testimonials.items}
-            renderField={createInlineRepeatableFieldRenderer({
-                nodeId,
-                projectId: context.projectId,
-                fields: testimonials.fields,
-                items: testimonials.items,
-                textFallbackAlign: props.align ?? "left",
-                selectNode: context.selectNode,
-                updateProps: context.updateProps,
-            })}
-        />
-    );
-};
 
 const EditorImageAtomRenderer: AtomRenderComponent<"image", EditorPageRenderContext> = ({
     node,
@@ -299,34 +157,10 @@ const EditorTextAtomRenderer: AtomRenderComponent<"text", EditorPageRenderContex
     />
 );
 
-const EditorCardsAtomRenderer: AtomRenderComponent<"cards", EditorPageRenderContext> = ({
-    node,
-    context,
-}) => (
-    <CardsWithPresignedUrls
-        nodeId={node.id}
-        props={node.props}
-        context={context}
-    />
-);
-
-const EditorTestimonialsAtomRenderer: AtomRenderComponent<"testimonials", EditorPageRenderContext> = ({
-    node,
-    context,
-}) => (
-    <TestimonialsWithPresignedUrls
-        nodeId={node.id}
-        props={node.props}
-        context={context}
-    />
-);
-
 export const editorAtomRenderers = {
     image: EditorImageAtomRenderer,
     video: EditorVideoAtomRenderer,
     text: EditorTextAtomRenderer,
-    cards: EditorCardsAtomRenderer,
-    testimonials: EditorTestimonialsAtomRenderer,
 } satisfies AtomRenderers<EditorPageRenderContext>;
 
 interface AtomRendererProps {
@@ -343,7 +177,7 @@ export function EditorAtomWrapper<TAtomType extends AtomType>({
 
     const isSelected = context.selectedNodeId === node.id;
     const isTextAtom = node.atomType === "text";
-    const supportsInlineEditing = isTextAtom || node.atomType === "cards" || node.atomType === "testimonials";
+    const supportsInlineEditing = isTextAtom;
     const showEditOverlay = !supportsInlineEditing && !isEditing;
     const overlayVisible = showEditOverlay && (isHovered || isSelected);
 
@@ -404,7 +238,7 @@ export function EditorAtomWrapper<TAtomType extends AtomType>({
                             }}
                         >
                             <Pen className="h-3.5 w-3.5" />
-                            Edit
+                            <Trans>Edit</Trans>
                         </button>
                     </div>
                 </div>
@@ -422,6 +256,7 @@ export const editorAtomAdapter = definePageRenderAdapter<EditorPageRenderContext
 });
 
 export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
+    const { t } = useLingui();
     const node = useNode(nodeId);
     const selectNode = useBuilderStore((state) => state.selectNode);
     const updateProps = useBuilderStore((state) => state.updateProps);
@@ -432,7 +267,7 @@ export const AtomRenderer: React.FC<AtomRendererProps> = ({ nodeId }) => {
     if (!node || !isAtomNode(node)) {
         return (
             <div className="p-2 text-xs text-red-500 border border-red-300 rounded">
-                Invalid component: {nodeId}
+                {t`Invalid component: ${nodeId}`}
             </div>
         );
     }

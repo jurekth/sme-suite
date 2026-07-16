@@ -10,6 +10,8 @@ import { normalizeCustomHostname } from "@sme-suite/domain/custom-domain";
 import { env } from "@sme-suite/env/server";
 
 import { assertOwnedProject, protectedProcedure } from "./auth";
+import { getProjectEntitlements } from "./plan";
+import { consume, clientIp } from "./rate-limit";
 
 type DnsRecordType = "CNAME";
 type DomainCheckStatus = "valid" | "missing" | "error";
@@ -34,12 +36,6 @@ interface DomainCheck {
   actual: string[];
 }
 
-interface RateBucket {
-  count: number;
-  resetAt: number;
-}
-
-const rateBuckets = new Map<string, RateBucket>();
 const DNS_MISSING_ERROR_CODES = new Set(["ENODATA", "ENOTFOUND", "ENODOMAIN"]);
 
 function logDomainEvent(event: string, fields: Record<string, unknown>) {
@@ -81,27 +77,6 @@ function buildDomainResponse(domain: typeof projectDomain.$inferSelect | null) {
 
 function generateVerificationToken(): string {
   return `sme_${randomBytes(24).toString("hex")}`;
-}
-
-function consumeRateLimit(key: string, maxRequests: number, windowMs: number): boolean {
-  const now = Date.now();
-  const existing = rateBuckets.get(key);
-
-  if (!existing || existing.resetAt <= now) {
-    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
-  }
-
-  if (existing.count >= maxRequests) return false;
-  existing.count += 1;
-
-  if (rateBuckets.size > 10_000) {
-    for (const [bucketKey, bucket] of rateBuckets) {
-      if (bucket.resetAt <= now) rateBuckets.delete(bucketKey);
-    }
-  }
-
-  return true;
 }
 
 function isDnsMissingError(error: unknown): boolean {
@@ -216,11 +191,17 @@ export const getProjectDomain = protectedProcedure.project.getDomain
 
 export const upsertProjectDomain = protectedProcedure.project.upsertDomain
   .handler(async ({ input, context, errors }) => {
-    if (!consumeRateLimit(`domain:upsert:${context.session.user.id}`, 5, 60_000)) {
+    if (!(await consume(`domain:upsert:${context.session.user.id}`, 5, 60_000))) {
       throw errors.RATE_LIMITED();
     }
 
     await assertOwnedProject(input.projectId, context.session.user.id, errors.NOT_FOUND);
+
+    // Custom domains are a Pro feature.
+    const entitlements = await getProjectEntitlements(input.projectId);
+    if (!entitlements.customDomain) {
+      throw errors.UPGRADE_REQUIRED();
+    }
 
     const normalized = normalizeCustomHostname(input.hostname, {
       reservedBaseDomains: getReservedBaseDomains(),
@@ -290,7 +271,7 @@ export const upsertProjectDomain = protectedProcedure.project.upsertDomain
 
 export const checkProjectDomain = protectedProcedure.project.checkDomain
   .handler(async ({ input, context, errors }) => {
-    if (!consumeRateLimit(`domain:check:${context.session.user.id}`, 12, 60_000)) {
+    if (!(await consume(`domain:check:${context.session.user.id}`, 12, 60_000))) {
       throw errors.RATE_LIMITED();
     }
 
@@ -347,7 +328,7 @@ export const checkProjectDomain = protectedProcedure.project.checkDomain
 
 export const deleteProjectDomain = protectedProcedure.project.deleteDomain
   .handler(async ({ input, context, errors }) => {
-    if (!consumeRateLimit(`domain:delete:${context.session.user.id}`, 5, 60_000)) {
+    if (!(await consume(`domain:delete:${context.session.user.id}`, 5, 60_000))) {
       throw errors.RATE_LIMITED();
     }
 
@@ -372,7 +353,7 @@ export async function handleCaddyAsk(c: HonoContext) {
   const forwardedFor = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
   const remoteIp = c.req.header("cf-connecting-ip") ?? forwardedFor ?? "unknown";
 
-  if (!consumeRateLimit(`caddy-ask:${remoteIp}`, 120, 60_000)) {
+  if (!(await consume(`caddy-ask:${remoteIp}`, 120, 60_000))) {
     logDomainEvent("ask_denied", {
       remoteIp,
       reason: "rate_limited",

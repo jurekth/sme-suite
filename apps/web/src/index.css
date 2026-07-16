@@ -99,11 +99,11 @@
   --primary-black: oklch(0.23 0 0);
   --primary-black-foreground: oklch(0.26 0 0);
 
-  --primary: oklch(63.138% 0.20056 256.491);
-  --primary-backup: #6857D4;
+  --primary: oklch(71.123% 0.15181 254.538);
+  --primary-backup: oklch(63.138% 0.20056 256.491);
 
-  --primary-slight-variant: oklch(0.26 0 0);
-  --primary-foreground: oklch(95.332% 0.02293 252.269);
+  --primary-slight-variant: oklch(63.138% 0.20056 256.491);
+  --primary-foreground: oklch(96.361% 0.01773 253.453);
 
   --secondary: oklch(0.9512 0 0);
   --secondary-foreground: oklch(26.862% 0.00003 271.152);

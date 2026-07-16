@@ -22,6 +22,7 @@ import {
     isAtomNode,
 } from "@sme-suite/editor-content";
 import { Trash2, X } from "lucide-react";
+import { useLingui } from "@lingui/react/macro";
 
 import { useBuilderStore, useSelectedNode } from "../../../lib/store";
 import { atomEditorRegistry } from "./registry";
@@ -100,6 +101,7 @@ function DynamicScrollArea({ children }: { children: React.ReactNode }) {
 }
 
 export function PageEditorAtomEditorWindow() {
+    const { t } = useLingui();
     const selectedNode = useSelectedNode();
     const removeNode = useBuilderStore((state) => state.removeNode);
     const selectNode = useBuilderStore((state) => state.selectNode);
@@ -143,7 +145,7 @@ export function PageEditorAtomEditorWindow() {
                         }}
                     >
                         <SelectTrigger
-                            aria-label="Text role"
+                            aria-label={t`Text role`}
                             size="sm"
                             className="h-8 w-36 bg-neutral-100 text-xs font-semibold"
                         >

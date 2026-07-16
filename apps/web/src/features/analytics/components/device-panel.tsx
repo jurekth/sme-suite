@@ -1,4 +1,5 @@
 import { formatCompact, sum } from "@f/analytics/lib/utils"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { ScreenshotTooltip } from "./screenshot-tooltip"
 import {
   Pie,
@@ -15,16 +16,17 @@ export function DevicePanel({
 }: {
   devices: NamedValue[]
 }) {
+  const { t } = useLingui()
   const total = sum(devices.map((device) => device.value))
 
   return (
     <Surface className={`h-[360px]`}>
       <div className="px-[13px] pt-[15px]">
         <h3 className="text-[14px] font-semibold leading-none text-[#202126]">
-          Traffic by device
+          <Trans>Traffic by device</Trans>
         </h3>
         <p className="mt-[6px] text-[12px] leading-none text-[#747b85]">
-          How visitors are reaching your site.
+          <Trans>How visitors are reaching your site.</Trans>
         </p>
       </div>
       <div className="relative mx-auto mt-[24px] h-[160px] w-[160px]">
@@ -66,7 +68,7 @@ export function DevicePanel({
               <span className="text-right font-bold text-[#202126]">
                 {formatCompact(device.value)}
               </span>
-              <span className="text-right text-[#747b85]">{percent}%</span>
+              <span className="text-right text-[#747b85]">{percent}<Trans>%</Trans></span>
             </div>
           )
         })}

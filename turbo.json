@@ -32,6 +32,7 @@
     "CLICKHOUSE_USER",
     "CLICKHOUSE_PASSWORD",
     "CLICKHOUSE_HOST",
+    "CAP_SECRET",
     "S3_BUCKET",
     "S3_REGION",
     "S3_ACCESS_KEY_ID",
@@ -49,6 +50,11 @@
     "OPENROUTER_IMAGE_MODEL",
     "OPENROUTER_HTTP_REFERER",
     "PEXELS_API_KEY",
+    "REDIS_URL",
+    "RESEND_API_KEY",
+    "EMAIL_FROM",
+    "BULLBOARD_USER",
+    "BULLBOARD_PASSWORD",
     "NODE_ENV"
   ],
   "tasks": {
@@ -64,6 +70,10 @@
       "dependsOn": ["^check-types"]
     },
 "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "worker": {
       "cache": false,
       "persistent": true
     },

@@ -21,6 +21,7 @@ import {
 import { useSidebarNav } from '@f/page-editor/lib/sidebar-nav-context';
 import { ThemeWrapper } from './theme-wrapper';
 import { deriveBrandingValues } from '@sme-suite/domain/branding';
+import { Trans, useLingui } from '@lingui/react/macro';
 
 // =============================================================================
 // PREDEFINED THEMES
@@ -58,46 +59,6 @@ const PRESET_THEMES: PresetTheme[] = [
     },
   },
   {
-    id: 'warm-orange',
-    name: 'Warm Orange',
-    branding: {
-      colors: { primary: '#f97316', background: '#ffffff' },
-      typography: { headingFont: 'Syne', bodyFont: 'Poppins' },
-    },
-  },
-  {
-    id: 'rose-pink',
-    name: 'Rose Pink',
-    branding: {
-      colors: { primary: '#f43f5e', background: '#ffffff' },
-      typography: { headingFont: 'Instrument Sans', bodyFont: 'Outfit' },
-    },
-  },
-  {
-    id: 'forest-green',
-    name: 'Forest Green',
-    branding: {
-      colors: { primary: '#16a34a', background: '#ffffff' },
-      typography: { headingFont: 'Space Grotesk', bodyFont: 'Lato' },
-    },
-  },
-  {
-    id: 'midnight-dark',
-    name: 'Midnight',
-    branding: {
-      colors: { primary: '#38bdf8', background: '#0f172a' },
-      typography: { headingFont: 'Instrument Sans', bodyFont: 'Inter' },
-    },
-  },
-  {
-    id: 'vibrant-dark',
-    name: 'Vibrant Dark',
-    branding: {
-      colors: { primary: '#db2777', background: '#020617' },
-      typography: { headingFont: 'Syne', bodyFont: 'Plus Jakarta Sans' },
-    },
-  },
-  {
     id: 'sunset-dark',
     name: 'Sunset Dark',
     branding: {
@@ -106,99 +67,83 @@ const PRESET_THEMES: PresetTheme[] = [
     },
   },
   {
-    id: 'elegant-serif',
-    name: 'Elegant Serif',
-    branding: {
-      colors: { primary: '#ca8a04', background: '#ffffff' },
-      typography: { headingFont: 'Playfair Display', bodyFont: 'Lato' },
-    },
-  },
-  {
-    id: 'deep-blue',
-    name: 'Deep Blue',
-    branding: {
-      colors: { primary: '#60a5fa', background: '#172554' },
-      typography: { headingFont: 'Space Grotesk', bodyFont: 'Inter' },
-    },
-  },
-  {
-    id: 'neon-night',
-    name: 'Neon Night',
-    branding: {
-      colors: { primary: '#22c55e', background: '#09090b' },
-      typography: { headingFont: 'Oswald', bodyFont: 'Source Sans 3' },
-    },
-  },
-  {
     id: 'lavender-cream',
     name: 'Lavender Cream',
     branding: {
-      colors: { primary: '#7c3aed', background: '#faf5ff' },
+      colors: { primary: '#7c3aed', background: '#ffffff' },
       typography: { headingFont: 'Bricolage Grotesque', bodyFont: 'Nunito Sans' },
-    },
-  },
-  {
-    id: 'rustic-earth',
-    name: 'Rustic Earth',
-    branding: {
-      colors: { primary: '#92400e', background: '#fffbeb' },
-      typography: { headingFont: 'Instrument Serif', bodyFont: 'Lato' },
-    },
-  },
-  {
-    id: 'arctic-blue',
-    name: 'Arctic Blue',
-    branding: {
-      colors: { primary: '#0284c7', background: '#f0f9ff' },
-      typography: { headingFont: 'Space Grotesk', bodyFont: 'DM Sans' },
-    },
-  },
-  {
-    id: 'charcoal-mint',
-    name: 'Charcoal Mint',
-    branding: {
-      colors: { primary: '#10b981', background: '#f9fafb' },
-      typography: { headingFont: 'Instrument Sans', bodyFont: 'Inter' },
-    },
-  },
-  {
-    id: 'wine-dark',
-    name: 'Wine Dark',
-    branding: {
-      colors: { primary: '#e11d48', background: '#1c1917' },
-      typography: { headingFont: 'Playfair Display', bodyFont: 'Lato' },
-    },
-  },
-  {
-    id: 'sage-natural',
-    name: 'Sage Natural',
-    branding: {
-      colors: { primary: '#4d7c0f', background: '#fefce8' },
-      typography: { headingFont: 'Instrument Serif', bodyFont: 'Source Sans 3' },
-    },
-  },
-  {
-    id: 'cyberpunk',
-    name: 'Cyberpunk',
-    branding: {
-      colors: { primary: '#f43f5e', background: '#09090b' },
-      typography: { headingFont: 'Oswald', bodyFont: 'Plus Jakarta Sans' },
     },
   },
   {
     id: 'coral-breeze',
     name: 'Coral Breeze',
     branding: {
-      colors: { primary: '#fb7185', background: '#fff1f2' },
+      colors: { primary: '#fb7185', background: '#ffffff' },
       typography: { headingFont: 'Bricolage Grotesque', bodyFont: 'Outfit' },
     },
   },
   {
-    id: 'slate-modern',
-    name: 'Slate Modern',
+    id: 'studio-ink',
+    name: 'Studio Ink',
     branding: {
-      colors: { primary: '#475569', background: '#ffffff' },
+      colors: { primary: '#1e293b', background: '#ffffff' },
+      typography: { headingFont: 'Playfair Display', bodyFont: 'Lato' },
+    },
+  },
+  {
+    id: 'meadow',
+    name: 'Meadow',
+    branding: {
+      colors: { primary: '#16a34a', background: '#ffffff' },
+      typography: { headingFont: 'Bricolage Grotesque', bodyFont: 'Inter' },
+    },
+  },
+  {
+    id: 'graphite',
+    name: 'Graphite',
+    branding: {
+      colors: { primary: '#64748b', background: '#0f172a' },
       typography: { headingFont: 'Instrument Sans', bodyFont: 'Inter' },
+    },
+  },
+  {
+    id: 'amber-glow',
+    name: 'Amber Glow',
+    branding: {
+      colors: { primary: '#d97706', background: '#ffffff' },
+      typography: { headingFont: 'Bricolage Grotesque', bodyFont: 'Plus Jakarta Sans' },
+    },
+  },
+  {
+    id: 'berry-dark',
+    name: 'Berry Dark',
+    branding: {
+      colors: { primary: '#e11d48', background: '#18181b' },
+      typography: { headingFont: 'Syne', bodyFont: 'Plus Jakarta Sans' },
+    },
+  },
+  {
+    id: 'lagoon',
+    name: 'Lagoon',
+    branding: {
+      colors: { primary: '#0891b2', background: '#ffffff' },
+      typography: { headingFont: 'Space Grotesk', bodyFont: 'DM Sans' },
+    },
+  },
+  {
+    id: 'editorial',
+    name: 'Editorial',
+    branding: {
+      colors: { primary: '#9333ea', background: '#ffffff' },
+      typography: { headingFont: 'Instrument Serif', bodyFont: 'Source Sans 3' },
+    },
+  },
+  {
+    id: 'slate-pro',
+    name: 'Slate Pro',
+    branding: {
+      colors: { primary: '#0f172a', background: '#ffffff' },
+      typography: { headingFont: 'Space Grotesk', bodyFont: 'Inter' },
     },
   },
 ];
@@ -215,7 +160,7 @@ const setBranding = (branding: Branding) => useBuilderStore.getState().setBrandi
 // =============================================================================
 
 interface BentoCardProps {
-  title: string;
+  title: React.ReactNode;
   onClick: () => void;
   children: React.ReactNode;
   className?: string;
@@ -257,7 +202,7 @@ const ColorsBentoCard = memo<{ onClick: () => void }>(({ onClick }) => {
   );
 
   return (
-    <BentoCard title="Colors" onClick={onClick}>
+    <BentoCard title={<Trans>Colors</Trans>} onClick={onClick}>
       <div className="flex -space-x-3">
         <div
           className="w-12 h-12 rounded-full border-4 border-background"
@@ -289,7 +234,7 @@ const TextBentoCard = memo<{ onClick: () => void }>(({ onClick }) => {
   );
 
   return (
-    <BentoCard title="Text" onClick={onClick}>
+    <BentoCard title={<Trans>Text</Trans>} onClick={onClick}>
       <div className="flex flex-col items-center gap-0.5">
         <span
           className="text-lg font-semibold text-foreground"
@@ -320,6 +265,7 @@ interface ColorChipProps {
 }
 
 const ColorChip = memo<ColorChipProps>(({ label, colorKey }) => {
+  const { t } = useLingui();
   const value = useSyncExternalStore(
     useBuilderStore.subscribe,
     () => getBranding().colors[colorKey]
@@ -355,7 +301,7 @@ const ColorChip = memo<ColorChipProps>(({ label, colorKey }) => {
         value={value}
         onChange={(e) => handleChange(e.target.value)}
         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-        title={`Select ${label.toLowerCase()} color`}
+        title={t`Select ${label.toLowerCase()} color`}
       />
       <div className="text-xs font-medium" style={{ color: mutedTextColor }}>
         {label}
@@ -471,24 +417,27 @@ const PalettePresetCard = memo<PalettePresetCardProps>(({ preset }) => {
 
 PalettePresetCard.displayName = 'PalettePresetCard';
 
-export const ColorPaletteEditor = memo(() => (
-  <div className="space-y-4">
-    <div className="grid grid-cols-2 gap-2">
-      <ColorChip label="Background" colorKey="background" />
-      <ColorChip label="Primary" colorKey="primary" />
-    </div>
+export const ColorPaletteEditor = memo(() => {
+  const { t } = useLingui();
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-2">
+        <ColorChip label={t`Background`} colorKey="background" />
+        <ColorChip label={t`Primary`} colorKey="primary" />
+      </div>
 
-    {/* Palette Presets */}
-    <div>
-      <h4 className="text-sm font-medium text-foreground mb-3">Palettes</h4>
-      <div className="grid grid-cols-3 gap-2">
-        {COLOR_PALETTE_PRESETS.map((preset) => (
-          <PalettePresetCard key={preset.id} preset={preset} />
-        ))}
+      {/* Palette Presets */}
+      <div>
+        <h4 className="text-sm font-medium text-foreground mb-3"><Trans>Palettes</Trans></h4>
+        <div className="grid grid-cols-3 gap-2">
+          {COLOR_PALETTE_PRESETS.map((preset) => (
+            <PalettePresetCard key={preset.id} preset={preset} />
+          ))}
+        </div>
       </div>
     </div>
-  </div>
-));
+  );
+});
 
 ColorPaletteEditor.displayName = 'ColorPaletteEditor';
 
@@ -647,25 +596,28 @@ const FontPairingCard = memo<FontPairingCardProps>(({ preset }) => {
 
 FontPairingCard.displayName = 'FontPairingCard';
 
-export const TextEditor = memo(() => (
-  <div className="space-y-4">
-    {/* Font Selectors */}
-    <div className="grid grid-cols-2 gap-2">
-      <FontSelect label="Display" fontKey="headingFont" options={DISPLAY_FONT_OPTIONS} />
-      <FontSelect label="Body" fontKey="bodyFont" options={BODY_FONT_OPTIONS} />
-    </div>
-
-    {/* Font Pairing Presets */}
-    <div>
-      <h4 className="text-sm font-medium text-foreground mb-3">Pairings</h4>
+export const TextEditor = memo(() => {
+  const { t } = useLingui();
+  return (
+    <div className="space-y-4">
+      {/* Font Selectors */}
       <div className="grid grid-cols-2 gap-2">
-        {FONT_PAIRING_PRESETS.map((preset) => (
-          <FontPairingCard key={preset.id} preset={preset} />
-        ))}
+        <FontSelect label={t`Display`} fontKey="headingFont" options={DISPLAY_FONT_OPTIONS} />
+        <FontSelect label={t`Body`} fontKey="bodyFont" options={BODY_FONT_OPTIONS} />
+      </div>
+
+      {/* Font Pairing Presets */}
+      <div>
+        <h4 className="text-sm font-medium text-foreground mb-3"><Trans>Pairings</Trans></h4>
+        <div className="grid grid-cols-2 gap-2">
+          {FONT_PAIRING_PRESETS.map((preset) => (
+            <FontPairingCard key={preset.id} preset={preset} />
+          ))}
+        </div>
       </div>
     </div>
-  </div>
-));
+  );
+});
 
 TextEditor.displayName = 'TextEditor';
 
@@ -678,6 +630,7 @@ interface ThemeCardProps {
 }
 
 const ThemeCard = memo<ThemeCardProps>(({ theme }) => {
+  const { t } = useLingui();
   const { colors, typography } = theme.branding;
   const derived = deriveBrandingValues(theme.branding);
 
@@ -723,7 +676,7 @@ const ThemeCard = memo<ThemeCardProps>(({ theme }) => {
         </div>
         <div className='flex flex-col gap-0'>
           <span className="text-3xl font-medium truncate text-start leading-none" style={{ fontFamily: typography.headingFont, color: colors.primary }}>Aa</span>
-          <span className="text-base truncate text-start leading-none" style={{ fontFamily: typography.bodyFont, color: derived.colors.foreground }}>Body</span>
+          <span className="text-base truncate text-start leading-none" style={{ fontFamily: typography.bodyFont, color: derived.colors.foreground }}>{t`Body`}</span>
         </div>
       </button>
     </ThemeWrapper>
@@ -737,23 +690,24 @@ ThemeCard.displayName = 'ThemeCard';
 // =============================================================================
 
 export const BrandingPanel: React.FC = memo(() => {
+  const { t } = useLingui();
   const { push } = useSidebarNav();
 
   const handleOpenColors = useCallback(() => {
     push({
       id: 'branding-colors',
-      title: 'Colors',
+      title: t`Colors`,
       component: <ColorPaletteEditor />,
     });
-  }, [push]);
+  }, [push, t]);
 
   const handleOpenText = useCallback(() => {
     push({
       id: 'branding-text',
-      title: 'Text',
+      title: t`Text`,
       component: <TextEditor />,
     });
-  }, [push]);
+  }, [push, t]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -768,9 +722,9 @@ export const BrandingPanel: React.FC = memo(() => {
 
       {/* Theme Presets */}
       <div>
-        <h4 className="text-sm font-semibold mb-2 text-foreground">Theme Presets</h4>
+        <h4 className="text-sm font-semibold mb-2 text-foreground"><Trans>Theme Presets</Trans></h4>
         <p className="text-xs text-muted-foreground mb-3">
-          Quick-apply a complete theme
+          <Trans>Quick-apply a complete theme</Trans>
         </p>
         <div className="grid grid-cols-2 gap-2">
           {PRESET_THEMES.map((theme) => (
