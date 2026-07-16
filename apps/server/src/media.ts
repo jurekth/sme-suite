@@ -518,7 +518,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload.handler(asyn
             .where(
                 and(
                     eq(media.id, input.mediaId),
-                    eq(media.projectId, ownedProject.id),
+                    eq(media.projectId, context.project.id),
                 ),
             );
 
@@ -618,7 +618,7 @@ export const updateMedia = protectedProcedure.media.update.handler(async ({ inpu
         .where(
             and(
                 eq(media.id, input.id),
-                eq(media.projectId, ownedProject.id),
+                eq(media.projectId, context.project.id),
             ),
         )
         .returning();

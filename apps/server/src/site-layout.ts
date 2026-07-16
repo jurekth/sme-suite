@@ -2,7 +2,7 @@ import { db } from "@sme-suite/db";
 import { siteLayout, type SiteLayoutSlot } from "@sme-suite/db/schema/project";
 import { and, eq, sql } from "drizzle-orm";
 
-import { assertOwnedProject, protectedProcedure } from "./auth";
+import { ownedProjectProcedure } from "./auth";
 
 const EMPTY_SITE_LAYOUTS = {
     header: null,
@@ -22,31 +22,19 @@ function toSiteLayoutMap(rows: Array<typeof siteLayout.$inferSelect>) {
     }, { ...EMPTY_SITE_LAYOUTS });
 }
 
-export const getSiteLayouts = protectedProcedure.siteLayout.getAll.handler(async ({ input, context, errors }) => {
-    const ownedProject = await assertOwnedProject(
-        input.projectId,
-        context.session.user.id,
-        () => errors.FORBIDDEN(),
-    );
-
+export const getSiteLayouts = ownedProjectProcedure.siteLayout.getAll.handler(async ({ context }) => {
     const rows = await db
         .select()
         .from(siteLayout)
-        .where(eq(siteLayout.projectId, ownedProject.id));
+        .where(eq(siteLayout.projectId, context.project.id));
 
     return toSiteLayoutMap(rows);
 });
 
-export const getSiteLayoutBySlot = protectedProcedure.siteLayout.getBySlot.handler(async ({ input, context, errors }) => {
-    const ownedProject = await assertOwnedProject(
-        input.projectId,
-        context.session.user.id,
-        () => errors.FORBIDDEN(),
-    );
-
+export const getSiteLayoutBySlot = ownedProjectProcedure.siteLayout.getBySlot.handler(async ({ input, context }) => {
     const row = await db.query.siteLayout.findFirst({
         where: and(
-            eq(siteLayout.projectId, ownedProject.id),
+            eq(siteLayout.projectId, context.project.id),
             eq(siteLayout.slot, input.slot),
         ),
     });
@@ -68,7 +56,7 @@ export const upsertSiteLayout = protectedProcedure.siteLayout.upsert.handler(asy
     const [row] = await db
         .insert(siteLayout)
         .values({
-            projectId: ownedProject.id,
+            projectId: context.project.id,
             slot: input.slot as SiteLayoutSlot,
             draftContent: input.content,
             updatedAt: new Date(),

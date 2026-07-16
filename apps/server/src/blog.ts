@@ -39,24 +39,19 @@ export const getAllBlogPosts = protectedProcedure.blog.getAll.handler(async ({ i
             () => errors.FORBIDDEN(),
         );
 
+export const getAllBlogPosts = ownedProjectProcedure.blog.getAll.handler(async ({ context }) => {
         return await db
             .select()
             .from(blogPost)
-            .where(eq(blogPost.projectId, ownedProject.id))
+            .where(eq(blogPost.projectId, context.project.id))
             .orderBy(desc(blogPost.updatedAt), desc(blogPost.createdAt));
     });
 
-export const getOneBlogPost = protectedProcedure.blog.getOne.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getOneBlogPost = ownedProjectProcedure.blog.getOne.handler(async ({ input, errors, context }) => {
         const foundPost = await db.query.blogPost.findFirst({
             where: and(
                 eq(blogPost.id, input.id),
-                eq(blogPost.projectId, ownedProject.id),
+                eq(blogPost.projectId, context.project.id),
             ),
         });
 
@@ -162,18 +157,12 @@ export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ in
         }
     });
 
-export const deleteBlogPost = protectedProcedure.blog.delete.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const deleteBlogPost = ownedProjectProcedure.blog.delete.handler(async ({ input, errors, context }) => {
         const deleted = await db.delete(blogPost)
             .where(
                 and(
                     eq(blogPost.id, input.id),
-                    eq(blogPost.projectId, ownedProject.id),
+                    eq(blogPost.projectId, context.project.id),
                 ),
             )
             .returning();

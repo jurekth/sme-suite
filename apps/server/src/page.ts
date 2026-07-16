@@ -3,7 +3,7 @@ import { page } from "@sme-suite/db/schema/project";
 import { siteLayout, type SiteLayoutSlot } from "@sme-suite/db/schema/project";
 import { and, eq, sql } from "drizzle-orm";
 
-import { assertOwnedProject, protectedProcedure } from "./auth";
+import { ownedProjectProcedure } from "./auth";
 import { env } from "@sme-suite/env/server";
 import { generateWebsitePage } from "./page-generator";
 import { consume } from "./rate-limit";
@@ -12,29 +12,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
         return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-export const getAllPages = protectedProcedure.page.getAll.handler(async ({ input, context, errors }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getAllPages = ownedProjectProcedure.page.getAll.handler(async ({ context }) => {
         return await db
             .select()
             .from(page)
-            .where(eq(page.projectId, ownedProject.id));
+            .where(eq(page.projectId, context.project.id));
     });
 
-export const createPage = protectedProcedure.page.create.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const createPage = ownedProjectProcedure.page.create.handler(async ({ input, errors, context }) => {
         const values = await db.insert(page).values({
             ...input,
-            projectId: ownedProject.id,
+            projectId: context.project.id,
         }).returning();
 
         if (!values[0]) {
@@ -44,17 +32,11 @@ export const createPage = protectedProcedure.page.create.handler(async ({ input,
         return values[0];
     });
 
-export const getOnePage = protectedProcedure.page.getOne.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getOnePage = ownedProjectProcedure.page.getOne.handler(async ({ input, errors, context }) => {
         const foundPage = await db.query.page.findFirst({
             where: and(
                 eq(page.id, input.id),
-                eq(page.projectId, ownedProject.id),
+                eq(page.projectId, context.project.id),
             ),
         });
 
@@ -65,16 +47,10 @@ export const getOnePage = protectedProcedure.page.getOne.handler(async ({ input,
         return foundPage;
     });
 
-export const getPageBySlug = protectedProcedure.page.getBySlug.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const getPageBySlug = ownedProjectProcedure.page.getBySlug.handler(async ({ input, errors, context }) => {
         const foundPage = await db.query.page.findFirst({
             where: and(
-                eq(page.projectId, ownedProject.id),
+                eq(page.projectId, context.project.id),
                 eq(page.slug, input.slug),
             ),
         });
@@ -105,7 +81,7 @@ export const updatePage = protectedProcedure.page.update.handler(async ({ input,
             .where(
                 and(
                     eq(page.id, input.id),
-                    eq(page.projectId, ownedProject.id),
+                    eq(page.projectId, context.project.id),
                 ),
             )
             .returning();
@@ -117,13 +93,7 @@ export const updatePage = protectedProcedure.page.update.handler(async ({ input,
         return updated[0];
     });
 
-export const generatePage = protectedProcedure.page.generate.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const generatePage = ownedProjectProcedure.page.generate.handler(async ({ input, errors, context }) => {
         if (!env.OPENROUTER_API_KEY) {
             throw errors.AI_NOT_CONFIGURED();
         }
@@ -135,7 +105,7 @@ export const generatePage = protectedProcedure.page.generate.handler(async ({ in
         const foundPage = await db.query.page.findFirst({
             where: and(
                 eq(page.id, input.id),
-                eq(page.projectId, ownedProject.id),
+                eq(page.projectId, context.project.id),
             ),
         });
 
@@ -144,15 +114,15 @@ export const generatePage = protectedProcedure.page.generate.handler(async ({ in
         }
 
         try {
-            const projectSettings = isRecord(ownedProject.settings)
-                ? ownedProject.settings
+            const projectSettings = isRecord(context.project.settings)
+                ? context.project.settings
                 : {};
             const contact = isRecord(projectSettings.contact)
                 ? projectSettings.contact
                 : {};
 
             const generation = await generateWebsitePage({
-                projectName: ownedProject.name,
+                projectName: context.project.name,
                 pageName: foundPage.name,
                 pageSlug: foundPage.slug,
                 projectDescription:
@@ -184,7 +154,7 @@ export const generatePage = protectedProcedure.page.generate.handler(async ({ in
                 .where(
                     and(
                         eq(page.id, input.id),
-                        eq(page.projectId, ownedProject.id),
+                        eq(page.projectId, context.project.id),
                     ),
                 )
                 .returning();
@@ -251,18 +221,12 @@ export const generatePage = protectedProcedure.page.generate.handler(async ({ in
         }
     });
 
-export const deletePage = protectedProcedure.page.delete.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const deletePage = ownedProjectProcedure.page.delete.handler(async ({ input, errors, context }) => {
         const deleted = await db.delete(page)
             .where(
                 and(
                     eq(page.id, input.id),
-                    eq(page.projectId, ownedProject.id),
+                    eq(page.projectId, context.project.id),
                 ),
             )
             .returning();
