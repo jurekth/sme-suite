@@ -53,9 +53,9 @@ jobs:
 
       - name: Validate web build variables
         env:
-          VITE_SERVER_URL: ${{ secrets.VITE_SERVER_URL }}
-          VITE_PUBLIC_DOMAIN: ${{ secrets.VITE_PUBLIC_DOMAIN }}
-          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ vars.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: |
           missing=0
           for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
@@ -68,9 +68,9 @@ jobs:
 
       - name: Build deployable apps
         env:
-          VITE_SERVER_URL: ${{ secrets.VITE_SERVER_URL }}
-          VITE_PUBLIC_DOMAIN: ${{ secrets.VITE_PUBLIC_DOMAIN }}
-          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ vars.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: bunx turbo run build --filter=web... --filter=@sme-suite/server...
 
   publish-images:
@@ -114,9 +114,9 @@ jobs:
       - name: Validate web build variables
         if: matrix.app == 'web'
         env:
-          VITE_SERVER_URL: ${{ secrets.VITE_SERVER_URL }}
-          VITE_PUBLIC_DOMAIN: ${{ secrets.VITE_PUBLIC_DOMAIN }}
-          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ vars.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: |
           missing=0
           for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
@@ -148,9 +148,9 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
           build-args: |
-            VITE_SERVER_URL=${{ secrets.VITE_SERVER_URL }}
-            VITE_PUBLIC_DOMAIN=${{ secrets.VITE_PUBLIC_DOMAIN }}
-            VITE_STRIPE_PUBLISHABLE_KEY=${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
+            VITE_SERVER_URL=${{ vars.VITE_SERVER_URL }}
+            VITE_PUBLIC_DOMAIN=${{ vars.VITE_PUBLIC_DOMAIN }}
+            VITE_STRIPE_PUBLISHABLE_KEY=${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
 
       - name: Build and push non-web
         if: matrix.app != 'web'
