@@ -4,7 +4,7 @@ import type { BlogPostId, ProjectId } from "@sme-suite/domain";
 import { normalizeRichTextContent } from "@sme-suite/editor-content/rich-text";
 import { and, desc, eq, ne } from "drizzle-orm";
 
-import { assertOwnedProject, protectedProcedure } from "./auth";
+import { ownedProjectProcedure } from "./auth";
 
 const POSTGRES_UNIQUE_VIOLATION = "23505";
 
@@ -31,13 +31,6 @@ async function isBlogSlugTaken(
 
     return existing !== undefined;
 }
-
-export const getAllBlogPosts = protectedProcedure.blog.getAll.handler(async ({ input, context, errors }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
 
 export const getAllBlogPosts = ownedProjectProcedure.blog.getAll.handler(async ({ context }) => {
         return await db

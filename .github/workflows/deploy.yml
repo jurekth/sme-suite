@@ -60,7 +60,7 @@ jobs:
           missing=0
           for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::error::Set the ${name} GitHub secret for the production web build."
+              echo "::error::Set the ${name} GitHub variable for the production web build."
               missing=1
             fi
           done
@@ -71,7 +71,7 @@ jobs:
           VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
           VITE_PUBLIC_DOMAIN: ${{ vars.VITE_PUBLIC_DOMAIN }}
           VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
-        run: bunx turbo run build --filter=web... --filter=@sme-suite/server...
+        run: bunx turbo run build --filter=@sme-suite/web... --filter=@sme-suite/server...
 
   publish-images:
     name: Publish ${{ matrix.app }} image
@@ -121,7 +121,7 @@ jobs:
           missing=0
           for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::error::Set the ${name} GitHub secret for the production web image."
+              echo "::error::Set the ${name} GitHub variable for the production web image."
               missing=1
             fi
           done
