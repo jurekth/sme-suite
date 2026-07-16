@@ -1,37 +1,36 @@
 import React from "react";
+import { useQuery } from "@tanstack/react-query";
 
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import {
-  ATOM_REGISTRY,
-  CardsAtom,
   ImageAtom,
-  TestimonialsAtom,
   VideoAtom,
-  getSlotPropName,
-  getSlotDefinitions,
-  getRegistryEntry,
-  isAtomNode,
-  isSectionNode,
+  PageNodeTree,
+  definePageRenderAdapter,
+  getSectionImageObjectPosition,
   normalizeCardsAtomProps,
   normalizeTestimonialsAtomProps,
-  type AtomNode,
-  type Branding,
+  type AtomRenderComponent,
   type BuilderNode,
-  type CardsAtomProps,
   type ImageAtomProps,
+  type PageRenderDocument,
   type RepeatableFields,
   type RepeatableImageField,
   type RepeatableImageValue,
-  type RepeatableItem,
   type RepeatableRenderField,
-  type SectionNode,
-  type TestimonialsAtomProps,
+  type SectionFieldAdapter,
+  type SectionRenderComponent,
   type VideoAtomProps,
 } from "@sme-suite/editor-content";
-import { generateThemeVariables } from "@sme-suite/editor-content";
+import {
+  generateBrandingThemeVariables,
+  type Branding,
+} from "@sme-suite/domain/branding";
 import type { ProjectId } from "@sme-suite/domain";
+import type { FormId } from "@sme-suite/domain";
 
 import { cn } from "@/lib/utils";
+import { orpc } from "@/utils/orpc";
 
 interface PublicPageRendererProps {
   projectId: ProjectId | string;
@@ -41,10 +40,7 @@ interface PublicPageRendererProps {
   className?: string;
 }
 
-export interface PublicBuilderDocument {
-  rootOrder: string[];
-  nodes: Record<string, BuilderNode>;
-}
+export interface PublicBuilderDocument extends PageRenderDocument {}
 
 interface PublicThemeRootProps {
   branding: Branding;
@@ -66,21 +62,8 @@ interface PublicSiteRendererProps {
   className?: string;
 }
 
-interface PublicRendererNodeProps {
+interface PublicRenderContext {
   projectId: ProjectId | string;
-  nodeId: string;
-  nodes: Record<string, BuilderNode>;
-}
-
-interface PublicAtomRendererProps {
-  projectId: ProjectId | string;
-  node: AtomNode;
-}
-
-interface PublicSlotRendererProps {
-  projectId: ProjectId | string;
-  nodeIds: string[];
-  nodes: Record<string, BuilderNode>;
 }
 
 interface ImageWithPresignedUrlProps extends ImageAtomProps {
@@ -164,173 +147,143 @@ function createPublicRepeatableFieldRenderer<TFields extends RepeatableFields>(
   };
 }
 
-const CardsWithPresignedUrls: React.FC<{
-  projectId: ProjectId | string;
-  props: CardsAtomProps;
-}> = ({ projectId, props }) => {
-  const cards = normalizeCardsAtomProps(props);
-
-  return (
-    <CardsAtom
-      {...props}
-      fields={cards.fields}
-      items={cards.items as RepeatableItem<typeof cards.fields>[]}
-      renderField={createPublicRepeatableFieldRenderer(projectId)}
-    />
-  );
-};
-
-const TestimonialsWithPresignedUrls: React.FC<{
-  projectId: ProjectId | string;
-  props: TestimonialsAtomProps;
-}> = ({ projectId, props }) => {
-  const testimonials = normalizeTestimonialsAtomProps(props);
-
-  return (
-    <TestimonialsAtom
-      {...props}
-      fields={testimonials.fields}
-      items={testimonials.items as RepeatableItem<typeof testimonials.fields>[]}
-      renderField={createPublicRepeatableFieldRenderer(projectId)}
-    />
-  );
-};
-
-const PublicAtomRenderer: React.FC<PublicAtomRendererProps> = ({
-  projectId,
+const PublicImageAtomRenderer: AtomRenderComponent<"image", PublicRenderContext> = ({
   node,
+  context,
+}) => (
+  <ImageWithPresignedUrl
+    projectId={context.projectId}
+    {...node.props}
+  />
+);
+
+const PublicVideoAtomRenderer: AtomRenderComponent<"video", PublicRenderContext> = ({
+  node,
+  context,
+}) => (
+  <VideoWithPresignedUrl
+    projectId={context.projectId}
+    {...node.props}
+  />
+);
+
+const PublicTestimonialsGridSectionRenderer: SectionRenderComponent<"testimonials-grid", PublicRenderContext> = ({
+  node,
+  context,
+  renderDefault,
 }) => {
-  if (node.atomType === "image") {
-    return (
-      <ImageWithPresignedUrl
-        projectId={projectId}
-        {...(node.props as ImageAtomProps)}
-      />
-    );
-  }
-
-  if (node.atomType === "video") {
-    return (
-      <VideoWithPresignedUrl
-        projectId={projectId}
-        {...(node.props as VideoAtomProps)}
-      />
-    );
-  }
-
-  if (node.atomType === "cards") {
-    return (
-      <CardsWithPresignedUrls
-        projectId={projectId}
-        props={node.props as CardsAtomProps}
-      />
-    );
-  }
-
-  if (node.atomType === "testimonials") {
-    return (
-      <TestimonialsWithPresignedUrls
-        projectId={projectId}
-        props={node.props as TestimonialsAtomProps}
-      />
-    );
-  }
-
-  const AtomComponent = ATOM_REGISTRY[node.atomType];
-
-  if (!AtomComponent) {
-    return null;
-  }
-
-  return React.createElement(
-    AtomComponent as React.ComponentType<Record<string, unknown>>,
-    node.props as Record<string, unknown>,
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeTestimonialsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeTestimonialsAtomProps>[0],
   );
-};
-
-const PublicSlotRenderer: React.FC<PublicSlotRendererProps> = ({
-  projectId,
-  nodeIds,
-  nodes,
-}) => {
-  if (nodeIds.length === 0) {
-    return <></>;
-  }
+  const renderField = createPublicRepeatableFieldRenderer(context.projectId) as RepeatableRenderField<typeof content.fields>;
 
   return (
     <>
-      {nodeIds.map((nodeId) => (
-        <PublicRendererNode
-          key={nodeId}
-          projectId={projectId}
-          nodeId={nodeId}
-          nodes={nodes}
-        />
-      ))}
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
     </>
   );
 };
 
-const PublicSectionRenderer: React.FC<{
-  projectId: ProjectId | string;
-  node: SectionNode;
-  nodes: Record<string, BuilderNode>;
-}> = ({ projectId, node, nodes }) => {
-  const entry = getRegistryEntry(node.variantId);
-
-  if (!entry) {
-    return null;
-  }
-
-  const SectionComponent = entry.component;
-  const slotDefinitions = getSlotDefinitions(node.variantId);
-  const slotNames = slotDefinitions.length > 0
-    ? slotDefinitions.map((slot) => slot.name)
-    : Object.keys(node.slots);
-
-  const slotProps = Object.fromEntries(
-    slotNames.map((slotName) => [
-      getSlotPropName(slotName),
-      (
-        <PublicSlotRenderer
-          key={slotName}
-          projectId={projectId}
-          nodeIds={node.slots[slotName] ?? []}
-          nodes={nodes}
-        />
-      ),
-    ]),
+const PublicFeaturesCardsSectionRenderer: SectionRenderComponent<"features-cards", PublicRenderContext> = ({
+  node,
+  context,
+  renderDefault,
+}) => {
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeCardsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeCardsAtomProps>[0],
   );
+  const renderField = createPublicRepeatableFieldRenderer(context.projectId) as RepeatableRenderField<typeof content.fields>;
 
   return (
-    <SectionComponent
-      {...slotProps}
-      {...node.props}
-    />
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
   );
 };
 
-const PublicRendererNode: React.FC<PublicRendererNodeProps> = ({
-  projectId,
-  nodeId,
-  nodes,
+const PublicContactFormSectionRenderer: SectionRenderComponent<"contact-form", PublicRenderContext> = ({
+  node,
+  context,
+  renderDefault,
 }) => {
-  const node = nodes[nodeId];
+  const formId = node.props.formId;
+  const shouldResolveForm = Boolean(typeof formId === "string" && formId.length > 0);
+  const formQuery = useQuery({
+    ...orpc.form.getOne.queryOptions({
+      input: {
+        projectId: context.projectId as ProjectId,
+        id: (typeof formId === "string" ? formId : "00000000-0000-0000-0000-000000000000") as FormId,
+      },
+    }),
+    enabled: shouldResolveForm,
+  });
 
-  if (!node) {
-    return null;
-  }
-
-  if (isSectionNode(node)) {
-    return <PublicSectionRenderer projectId={projectId} node={node} nodes={nodes} />;
-  }
-
-  if (isAtomNode(node)) {
-    return <PublicAtomRenderer projectId={projectId} node={node} />;
-  }
-
-  return null;
+  return (
+    <>
+      {renderDefault(
+        formQuery.data
+          ? {
+            formSchema: formQuery.data.schema,
+            formSettings: formQuery.data.settings,
+          }
+          : undefined,
+      )}
+    </>
+  );
 };
+
+const publicFieldAdapter = {
+  image: ({ context, value, imageProps }) => (
+    <ImageWithPresignedUrl
+      projectId={context.projectId}
+      {...imageProps}
+      mediaId={value?.mediaId}
+      mediaUrl={value?.mediaUrl}
+      alt={value?.alt ?? ""}
+      caption={value?.caption}
+      objectFit={value?.fit ?? imageProps.objectFit}
+      objectPosition={getSectionImageObjectPosition(value?.focalPoint)}
+    />
+  ),
+  imageArray: ({ context, items, imageProps }) => (
+    <>
+      {items.map((item) => (
+        <ImageWithPresignedUrl
+          key={item.id}
+          projectId={context.projectId}
+          {...imageProps}
+          mediaId={item.mediaId}
+          mediaUrl={item.mediaUrl}
+          alt={item.alt ?? ""}
+          caption={item.caption}
+          objectFit={item.fit ?? imageProps.objectFit}
+          objectPosition={getSectionImageObjectPosition(item.focalPoint)}
+        />
+      ))}
+    </>
+  ),
+} satisfies SectionFieldAdapter<PublicRenderContext>;
+
+const publicPageAdapter = definePageRenderAdapter<PublicRenderContext>({
+  atomRenderers: {
+    image: PublicImageAtomRenderer,
+    video: PublicVideoAtomRenderer,
+  },
+  sectionRenderers: {
+    "contact-form": PublicContactFormSectionRenderer,
+    "testimonials-grid": PublicTestimonialsGridSectionRenderer,
+    "features-cards": PublicFeaturesCardsSectionRenderer,
+  },
+  fieldAdapter: publicFieldAdapter,
+});
 
 const PublicThemeRoot: React.FC<PublicThemeRootProps> = ({
   branding,
@@ -344,7 +297,7 @@ const PublicThemeRoot: React.FC<PublicThemeRootProps> = ({
         className,
       )}
       style={{
-        ...generateThemeVariables(branding),
+        ...generateBrandingThemeVariables(branding),
         fontSize: "var(--text-theme-base)",
         fontFamily: "var(--font-theme-body)",
       }}
@@ -358,24 +311,13 @@ const PublicThemeRoot: React.FC<PublicThemeRootProps> = ({
 export const PublicNodeTree: React.FC<PublicNodeTreeProps> = ({
   projectId,
   document,
-}) => {
-  if (!document || document.rootOrder.length === 0) {
-    return null;
-  }
-
-  return (
-    <>
-      {document.rootOrder.map((nodeId) => (
-        <PublicRendererNode
-          key={nodeId}
-          projectId={projectId}
-          nodeId={nodeId}
-          nodes={document.nodes}
-        />
-      ))}
-    </>
-  );
-};
+}) => (
+  <PageNodeTree
+    document={document}
+    context={{ projectId }}
+    adapter={publicPageAdapter}
+  />
+);
 
 export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
   projectId,
@@ -387,14 +329,10 @@ export const PublicPageRenderer: React.FC<PublicPageRendererProps> = ({
   return (
     <PublicThemeRoot branding={branding} className={className}>
       <main>
-        {rootOrder.map((nodeId) => (
-          <PublicRendererNode
-            key={nodeId}
-            projectId={projectId}
-            nodeId={nodeId}
-            nodes={nodes}
-          />
-        ))}
+        <PublicNodeTree
+          projectId={projectId}
+          document={{ rootOrder, nodes }}
+        />
       </main>
     </PublicThemeRoot>
   );

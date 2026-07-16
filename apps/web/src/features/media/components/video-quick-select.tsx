@@ -8,6 +8,7 @@ import { useProjectMedia } from "@f/media/hooks/use-media"
 import { CheckCircle2, VideoIcon, Loader2, Upload, X } from "lucide-react"
 import { useRef, useState, useCallback } from "react"
 import Loader from "@/components/loader"
+import { Trans, useLingui } from "@lingui/react/macro"
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 
 export interface VideoPickerPopoverProps {
@@ -53,6 +53,7 @@ export const VideoQuickSelect = ({
   onSelect,
   selectedId,
 }: VideoPickerPopoverProps) => {
+  const { t } = useLingui()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const { data, isLoading } = useProjectMedia({ projectId, type: 'video' })
@@ -147,7 +148,7 @@ export const VideoQuickSelect = ({
   return (
     <div className="flex flex-col gap-3 w-64">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium">Select Video</h3>
+        <h3 className="text-sm font-medium"><Trans>Select Video</Trans></h3>
         <Button
           variant="ghost"
           size="sm"
@@ -155,7 +156,7 @@ export const VideoQuickSelect = ({
           onClick={() => fileInputRef.current?.click()}
         >
           <Upload className="h-3.5 w-3.5 mr-1" />
-          Upload
+          <Trans>Upload</Trans>
         </Button>
       </div>
 
@@ -202,8 +203,8 @@ export const VideoQuickSelect = ({
       ) : filteredVideos.length === 0 ? (
         <div className="py-6 text-center text-muted-foreground">
           <VideoIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
-          <p className="text-xs">No videos yet</p>
-          <p className="text-[10px] mt-1">Upload a video to get started</p>
+          <p className="text-xs"><Trans>No videos yet</Trans></p>
+          <p className="text-[10px] mt-1"><Trans>Upload a video to get started</Trans></p>
         </div>
       ) : (
         <ScrollArea className="max-h-64">
@@ -285,6 +286,7 @@ function VideoPickerDialog({
   onSelect,
   selectedId,
 }: VideoPickerPopoverProps) {
+  const { t } = useLingui()
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -379,9 +381,9 @@ function VideoPickerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[85vh] flex flex-col z-[200]" overlayClassName="z-[200]">
         <DialogHeader>
-          <DialogTitle>Select Video</DialogTitle>
+          <DialogTitle><Trans>Select Video</Trans></DialogTitle>
           <DialogDescription>
-            Choose a video from your media library or upload a new one.
+            <Trans>Choose a video from your media library or upload a new one.</Trans>
           </DialogDescription>
         </DialogHeader>
 
@@ -400,7 +402,7 @@ function VideoPickerDialog({
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload className="mr-2 h-4 w-4" />
-            Upload
+            <Trans>Upload</Trans>
           </Button>
         </div>
 
@@ -447,13 +449,13 @@ function VideoPickerDialog({
           ) : filteredVideos.length === 0 ? (
             <div className="py-20 text-center text-muted-foreground">
               <VideoIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>No videos found.</p>
+              <p><Trans>No videos found.</Trans></p>
               <Button
                 variant="link"
                 onClick={() => fileInputRef.current?.click()}
                 className="mt-2"
               >
-                Upload your first video
+                <Trans>Upload your first video</Trans>
               </Button>
             </div>
           ) : (

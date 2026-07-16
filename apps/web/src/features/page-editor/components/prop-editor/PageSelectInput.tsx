@@ -2,7 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEffect, useState } from "react";
 import { useParams } from "@tanstack/react-router";
-import { useProjectPages } from "@/hooks/use-page";
+import { useProjectPages } from "@f/page-editor/hooks/use-page";
 
 interface PageSelectInputProps {
     value: string;
@@ -11,7 +11,7 @@ interface PageSelectInputProps {
 }
 
 export const PageSelectInput: React.FC<PageSelectInputProps> = ({ value, onChange, label }) => {
-    const { projectId } = useParams({ from: '/_authenticated/project/$projectId/page/$pageId' });
+    const { projectId } = useParams({ strict: false });
     const { data: pages = [], isLoading } = useProjectPages(projectId);
     const [selectedPageId, setSelectedPageId] = useState(value || '');
 

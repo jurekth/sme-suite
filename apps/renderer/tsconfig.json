@@ -1,9 +1,8 @@
 {
-  "extends": "@sme-suite/config/tsconfig.base.json",
+  "extends": "@sme-suite/config/tsconfig.renderer.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src",
-    "jsx": "react-jsx"
+    "rootDir": "./src"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": ["node_modules", "dist"]

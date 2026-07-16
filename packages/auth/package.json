@@ -18,8 +18,11 @@
   "dependencies": {
     "@better-auth/stripe": "^1.6.4",
     "@sme-suite/db": "workspace:*",
+    "@sme-suite/domain": "workspace:*",
     "@sme-suite/env": "workspace:*",
+    "@sme-suite/queue": "workspace:*",
     "better-auth": "catalog:",
+    "drizzle-orm": "catalog:",
     "dotenv": "catalog:",
     "zod": "catalog:"
   }

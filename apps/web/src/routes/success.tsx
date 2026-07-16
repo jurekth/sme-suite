@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button"
 import { CheckCircle2 } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
+import { Trans } from "@lingui/react/macro"
 
 export const Route = createFileRoute('/success')({
   component: SuccessPage,
@@ -22,19 +23,19 @@ function SuccessPage() {
               <CheckCircle2 className="h-12 w-12 text-green-600" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold tracking-tight">Payment Successful!</CardTitle>
+          <CardTitle className="text-3xl font-bold tracking-tight"><Trans>Payment Successful!</Trans></CardTitle>
           <CardDescription className="text-base mt-3">
-            Thank you for subscribing. Your account has been upgraded and your premium features are now unlocked.
+            <Trans>Thank you for subscribing. Your account has been upgraded and your premium features are now unlocked.</Trans>
           </CardDescription>
         </CardHeader>
 
         <CardContent className="text-center text-sm text-muted-foreground pt-4">
-          <p>Your subscription is now active.</p>
+          <p><Trans>Your subscription is now active.</Trans></p>
         </CardContent>
 
         <CardFooter className="pt-6">
           <Button asChild className="w-full text-lg h-12" size="lg">
-            <Link to="/">Return to Dashboard</Link>
+            <Link to="/"><Trans>Return to Dashboard</Trans></Link>
           </Button>
         </CardFooter>
       </Card>

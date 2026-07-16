@@ -31,6 +31,7 @@ import {
   LayoutGrid,
   X,
 } from 'lucide-react'
+import { Trans, useLingui } from '@lingui/react/macro'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -41,7 +42,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Slider } from '@/components/ui/slider'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
@@ -132,11 +132,13 @@ export function ImageField({
   onChange,
   onDelete,
   onDuplicate,
-  title = 'Image',
+  title,
   showClose = true,
   onClose,
   className,
 }: ImageFieldProps) {
+  const { t } = useLingui()
+  const resolvedTitle = title ?? t`Image`
   const [pickerOpen, setPickerOpen] = useState(false)
 
   // Fetch signed URL for the selected image
@@ -156,13 +158,6 @@ export function ImageField({
     })
   }
 
-  const handleClearImage = () => {
-    onChange({
-      ...value,
-      mediaId: null,
-    })
-  }
-
   const updateValue = <K extends keyof ImageFieldValue>(
     key: K,
     val: ImageFieldValue[K]
@@ -174,7 +169,7 @@ export function ImageField({
     <div className={cn('w-full max-w-sm bg-background rounded-xl border shadow-lg', className)}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b">
-        <h3 className="font-medium text-sm">{title}</h3>
+        <h3 className="font-medium text-sm">{resolvedTitle}</h3>
         {showClose && onClose && (
           <Button
             variant="ghost"
@@ -197,7 +192,7 @@ export function ImageField({
           {imageUrl ? (
             <img
               src={imageUrl}
-              alt={value.alt || 'Selected image'}
+              alt={value.alt || t`Selected image`}
               className="w-full h-full"
               style={{
                 objectFit: value.objectFit,
@@ -208,7 +203,7 @@ export function ImageField({
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center text-muted-foreground">
                 <LayoutGrid className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-xs">No image selected</p>
+                <p className="text-xs"><Trans>No image selected</Trans></p>
               </div>
             </div>
           )}
@@ -217,7 +212,7 @@ export function ImageField({
           <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/20 transition-colors">
             <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 backdrop-blur-sm border shadow-sm text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
               <LayoutGrid className="h-4 w-4" />
-              Select
+              <Trans>Select</Trans>
             </span>
           </div>
         </button>
@@ -236,10 +231,10 @@ export function ImageField({
               </div>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="cover">Cover</SelectItem>
-              <SelectItem value="contain">Contain</SelectItem>
-              <SelectItem value="fill">Fill</SelectItem>
-              <SelectItem value="none">None</SelectItem>
+              <SelectItem value="cover"><Trans>Cover</Trans></SelectItem>
+              <SelectItem value="contain"><Trans>Contain</Trans></SelectItem>
+              <SelectItem value="fill"><Trans>Fill</Trans></SelectItem>
+              <SelectItem value="none"><Trans>None</Trans></SelectItem>
             </SelectContent>
           </Select>
 
@@ -260,7 +255,7 @@ export function ImageField({
 
         {/* Dimensions */}
         <div className="space-y-2">
-          <label className="text-xs font-medium text-muted-foreground">Dimensions</label>
+          <label className="text-xs font-medium text-muted-foreground"><Trans>Dimensions</Trans></label>
           <div className="grid grid-cols-2 gap-2">
             {/* Height */}
             <DimensionInput
@@ -279,7 +274,7 @@ export function ImageField({
 
         {/* Border */}
         <div className="space-y-2">
-          <label className="text-xs font-medium text-muted-foreground">Border</label>
+          <label className="text-xs font-medium text-muted-foreground"><Trans>Border</Trans></label>
           <div className="flex items-center gap-2">
             <Select
               value={value.border.style}
@@ -289,10 +284,10 @@ export function ImageField({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">None</SelectItem>
-                <SelectItem value="solid">Solid</SelectItem>
-                <SelectItem value="dashed">Dashed</SelectItem>
-                <SelectItem value="dotted">Dotted</SelectItem>
+                <SelectItem value="none"><Trans>None</Trans></SelectItem>
+                <SelectItem value="solid"><Trans>Solid</Trans></SelectItem>
+                <SelectItem value="dashed"><Trans>Dashed</Trans></SelectItem>
+                <SelectItem value="dotted"><Trans>Dotted</Trans></SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -362,6 +357,7 @@ interface DimensionInputProps {
 }
 
 function DimensionInput({ icon, value, onChange }: DimensionInputProps) {
+  const { t } = useLingui()
   const handleValueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const numValue = parseInt(e.target.value) || 0
     onChange({ ...value, value: numValue })
@@ -370,7 +366,7 @@ function DimensionInput({ icon, value, onChange }: DimensionInputProps) {
   const cycleUnit = () => {
     const units: DimensionUnit[] = ['px', '%', 'auto']
     const currentIndex = units.indexOf(value.unit)
-    const nextUnit = units[(currentIndex + 1) % units.length]
+    const nextUnit = units[(currentIndex + 1) % units.length] ?? 'px'
     onChange({ ...value, unit: nextUnit })
   }
 
@@ -378,7 +374,7 @@ function DimensionInput({ icon, value, onChange }: DimensionInputProps) {
     <div className="flex items-center border rounded-md h-9 overflow-hidden">
       <span className="px-2 text-muted-foreground text-sm shrink-0">{icon}</span>
       {value.unit === 'auto' ? (
-        <span className="flex-1 text-sm text-muted-foreground px-1">auto</span>
+        <span className="flex-1 text-sm text-muted-foreground px-1"><Trans>auto</Trans></span>
       ) : (
         <Input
           type="number"

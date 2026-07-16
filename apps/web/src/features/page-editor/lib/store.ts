@@ -28,8 +28,11 @@ import {
   createSection,
   getSlotDefinition,
   isAtomNode,
+  type SectionFieldPath,
+  type SectionImageArrayItem,
   type SectionVariantId,
 } from '@sme-suite/editor-content';
+import { DEFAULT_BRANDING, normalizeBranding } from '@sme-suite/domain/branding';
 
 
 function cloneSlots(slots: Record<string, string[]>): Record<string, string[]> {
@@ -55,6 +58,77 @@ function applyNodePropsUpdate(
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function toFieldPathArray(path: SectionFieldPath): string[] {
+  return typeof path === "string" ? [path] : [...path];
+}
+
+function writeFieldPathValue(
+  target: Record<string, unknown>,
+  path: SectionFieldPath,
+  value: unknown,
+) {
+  const segments = toFieldPathArray(path);
+  if (segments.length === 0) return;
+
+  let current: unknown = target;
+
+  for (const segment of segments.slice(0, -1)) {
+    if (Array.isArray(current)) {
+      let item = current.find((candidate) => isRecord(candidate) && candidate.id === segment);
+
+      if (!item) {
+        item = { id: segment };
+        current.push(item);
+      }
+
+      current = item;
+      continue;
+    }
+
+    if (!isRecord(current)) {
+      return;
+    }
+
+    if (!isRecord(current[segment]) && !Array.isArray(current[segment])) {
+      current[segment] = {};
+    }
+
+    current = current[segment];
+  }
+
+  const lastSegment = segments[segments.length - 1];
+  if (!lastSegment) return;
+
+  if (Array.isArray(current)) {
+    const item = current.find((candidate) => isRecord(candidate) && candidate.id === lastSegment);
+    if (item && isRecord(item)) {
+      Object.assign(item, value);
+    }
+    return;
+  }
+
+  if (isRecord(current)) {
+    current[lastSegment] = value;
+  }
+}
+
+function ensureNodeRecordProp(
+  node: SectionNode,
+  propName: string,
+): Record<string, unknown> {
+  const props = node.props as Record<string, unknown>;
+
+  if (!isRecord(props[propName])) {
+    props[propName] = {};
+  }
+
+  return props[propName] as Record<string, unknown>;
+}
+
 // =============================================================================
 // 1. ACTION TYPES
 // =============================================================================
@@ -78,6 +152,11 @@ interface BuilderActions {
    * @deprecated Use updateProps.
    */
   updateSettings: (nodeId: string, data: Partial<SectionSettings> | Partial<ComponentProps>) => void;
+
+  updateSectionContent: (sectionId: string, path: SectionFieldPath, value: unknown) => void;
+  updateSectionSettings: (sectionId: string, data: Record<string, unknown>) => void;
+  addSectionContentImage: (sectionId: string, field: string, index?: number) => void;
+  removeSectionContentImage: (sectionId: string, field: string, itemId: string) => void;
 
   // --- Section Variant Swapping ---
   /**
@@ -116,7 +195,7 @@ interface BuilderActions {
 
   // --- Bulk Operations ---
   setPage: (nodes: Record<string, BuilderNode>, rootOrder: string[]) => void;
-  setBranding: (branding: Partial<Branding>) => void;
+  setBranding: (branding: Branding) => void;
   resetToDefault: () => void;
 
   // --- Root Order ---
@@ -149,28 +228,6 @@ interface BuilderActions {
 // 2. INITIAL STATE
 // =============================================================================
 
-const defaultBranding: Branding = {
-  colors: {
-    primary: '#3b82f6',
-    secondary: '#64748b',
-    accent: '#f59e0b',
-    background: '#ffffff',
-    foreground: '#0f172a',
-  },
-  typography: {
-    headingFont: 'Inter',
-    bodyFont: 'Inter',
-    baseSize: 16,
-    typeScale: 'classic',
-  },
-  borderRadius: '0.5rem',
-  buttonStyle: 'gradient',
-  spacing: {
-    containerPadding: '2rem',
-    sectionGap: '4rem',
-  },
-};
-
 /**
  * Mock initial state with a sample hero section and components.
  * Demonstrates the normalized flat structure with slot-based content.
@@ -197,7 +254,7 @@ const createMockInitialState = (): BuilderState => {
   }
 
   return {
-    branding: defaultBranding,
+    branding: DEFAULT_BRANDING,
     page: {
       rootOrder: [section.id],
       selectedNodeId: null,
@@ -266,7 +323,7 @@ type BuilderStore = BuilderState & BuilderActions;
 
 export const useBuilderStore = create<BuilderStore>()(
   temporal(
-    immer((set, get) => ({
+    immer((set, _get) => ({
       // --- Initial State ---
       ...createMockInitialState(),
 
@@ -298,6 +355,81 @@ export const useBuilderStore = create<BuilderStore>()(
           applyNodePropsUpdate(state, nodeId, data, "updateSettings");
         }),
 
+      updateSectionContent: (sectionId, path, value) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[updateSectionContent] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          writeFieldPathValue(ensureNodeRecordProp(node, "content"), path, value);
+        }),
+
+      updateSectionSettings: (sectionId, data) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[updateSectionSettings] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          Object.assign(ensureNodeRecordProp(node, "settings"), data);
+        }),
+
+      addSectionContentImage: (sectionId, field, index) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[addSectionContentImage] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          const content = ensureNodeRecordProp(node, "content");
+
+          if (!Array.isArray(content[field])) {
+            content[field] = [];
+          }
+
+          const items = content[field] as SectionImageArrayItem[];
+          const newItem: SectionImageArrayItem = {
+            id: `img-${crypto.randomUUID()}`,
+            alt: "",
+          };
+
+          if (index !== undefined && index >= 0 && index <= items.length) {
+            items.splice(index, 0, newItem);
+          } else {
+            items.push(newItem);
+          }
+        }),
+
+      removeSectionContentImage: (sectionId, field, itemId) =>
+        set((state) => {
+          const node = state.page.nodes[sectionId];
+
+          if (!node || !isSectionNode(node)) {
+            console.warn(`[removeSectionContentImage] Invalid section: ${sectionId}`);
+            return;
+          }
+
+          const content = ensureNodeRecordProp(node, "content");
+
+          if (!Array.isArray(content[field])) {
+            return;
+          }
+
+          const items = content[field] as SectionImageArrayItem[];
+          const itemIndex = items.findIndex((item) => item.id === itemId);
+
+          if (itemIndex !== -1) {
+            items.splice(itemIndex, 1);
+          }
+        }),
+
       // =========================================================================
       // SWAP SECTION VARIANT ACTION
       // =========================================================================
@@ -318,34 +450,12 @@ export const useBuilderStore = create<BuilderStore>()(
           }
 
           /**
-           * CRUCIAL NON-DESTRUCTIVE LOGIC:
-           * 
-           * 1. We ONLY change the `variantId` field
-           * 2. The `content` object is PRESERVED completely
-           *    - Even fields not used by the new variant stay in storage
-           *    - If user swaps back, their data reappears
-           * 3. The `slots` object is PRESERVED completely
-           *    - All child components remain in their slots
-           *    - New variant may display slots differently or hide some
-           *    - But the data stays intact for potential swap-back
-           * 
-           * This is the key UX feature: users can experiment with
-           * different looks without losing their work.
+           * Variant swaps are intentionally non-destructive. We only change the
+           * variant id; matching slot names are reused by the new layout, stored
+           * slots stay intact for swap-back, and render-time defaults cover
+           * target props or slots that were never present on the original layout.
            */
           node.variantId = newVariantId as SectionVariantId;
-
-          // Optional: You could add variant migration logic here
-          // For example, if new variant has additional required fields,
-          // you could set sensible defaults:
-          // 
-          // const variantDef = getVariantDefinition(newVariantId);
-          // if (variantDef.requiredFields) {
-          //   for (const field of variantDef.requiredFields) {
-          //     if (node.content[field] === undefined) {
-          //       node.content[field] = variantDef.defaults[field];
-          //     }
-          //   }
-          // }
         }),
 
       addSectionToPage: (createdSection, insertIndex) =>
@@ -572,7 +682,7 @@ export const useBuilderStore = create<BuilderStore>()(
 
       setBranding: (branding) =>
         set((state) => {
-          Object.assign(state.branding, branding);
+          state.branding = normalizeBranding(branding);
         }),
 
       resetToDefault: () =>
@@ -628,7 +738,9 @@ export const useBuilderStore = create<BuilderStore>()(
           // Clone all nodes with new IDs and updated references
           for (const oldId of idsToClone) {
             const originalNode = state.page.nodes[oldId];
+            if (!originalNode) continue;
             const newId = idMap[oldId];
+            if (!newId) continue;
 
             if (isSectionNode(originalNode)) {
               // Clone section with updated slot references
@@ -662,10 +774,10 @@ export const useBuilderStore = create<BuilderStore>()(
           const originalIndex = state.page.rootOrder.indexOf(sectionId);
           if (originalIndex !== -1) {
             const newSectionId = idMap[sectionId];
-            state.page.rootOrder.splice(originalIndex + 1, 0, newSectionId);
-
-            // Select the newly created section
-            state.page.selectedNodeId = newSectionId;
+            if (newSectionId) {
+              state.page.rootOrder.splice(originalIndex + 1, 0, newSectionId);
+              state.page.selectedNodeId = newSectionId;
+            }
           }
         }),
 

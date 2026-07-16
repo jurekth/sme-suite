@@ -2,7 +2,7 @@ import { implement } from "@orpc/server";
 import type { Context } from "./context";
 import { appContract } from "@sme-suite/api/routers/index";
 import { db } from "@sme-suite/db";
-import { project } from "@sme-suite/db/schema/project";
+import { project, projectMember } from "@sme-suite/db/schema/project";
 import type { ProjectId, UserId } from "@sme-suite/domain";
 import { and, eq } from "drizzle-orm";
 
@@ -55,21 +55,69 @@ export const ownedProjectProcedure = protectedProcedure.use(async ({ input, cont
     })
 })
 
-export async function assertOwnedProject(
+export type ProjectAccessRole = "owner" | "member"
+
+/**
+ * Resolve a user's access to a project.
+ *
+ * Access is granted to the project owner (`project.userOwnerId`) or to any user
+ * with a `project_member` row. Owner-only operations (delete, billing, member
+ * management) should pass `{ requireOwner: true }`.
+ *
+ * Calls `forbidden()` (which is expected to throw) when access is denied.
+ */
+export async function assertProjectAccess(
     projectId: ProjectId,
     userId: UserId,
     forbidden: () => unknown,
-) {
+    opts?: { requireOwner?: boolean },
+): Promise<{ project: typeof project.$inferSelect; role: ProjectAccessRole }> {
     const foundProject = await db.query.project.findFirst({
-        where: and(
-            eq(project.id, projectId),
-            eq(project.userOwnerId, userId),
-        ),
+        where: eq(project.id, projectId),
     })
 
     if (!foundProject) {
         throw forbidden()
     }
+
+    let role: ProjectAccessRole | null =
+        foundProject.userOwnerId === userId ? "owner" : null
+
+    if (!role) {
+        const membership = await db.query.projectMember.findFirst({
+            where: and(
+                eq(projectMember.projectId, projectId),
+                eq(projectMember.userId, userId),
+            ),
+        })
+        if (membership) {
+            role = "member"
+        }
+    }
+
+    if (!role || (opts?.requireOwner && role !== "owner")) {
+        throw forbidden()
+    }
+
+    return { project: foundProject, role }
+}
+
+/**
+ * Backwards-compatible access check used by content handlers
+ * (blog/page/form/media/site-layout/analytics/domain). Grants access to the
+ * owner or any member and returns the project row, matching the previous
+ * sole-owner helper's return shape.
+ */
+export async function assertOwnedProject(
+    projectId: ProjectId,
+    userId: UserId,
+    forbidden: () => unknown,
+) {
+    const { project: foundProject } = await assertProjectAccess(
+        projectId,
+        userId,
+        forbidden,
+    )
 
     return foundProject
 }

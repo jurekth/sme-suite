@@ -8,16 +8,10 @@
 import type {
   AtomProps,
   AtomType,
-  Branding,
   BuilderNode,
   SectionProps,
 } from '@sme-suite/editor-content';
-
-import {
-  isAtomNode,
-  isContainerNode,
-  isSectionNode,
-} from '@sme-suite/editor-content';
+import type { Branding } from '@sme-suite/domain/branding';
 
 export type {
   AtomDraft,
@@ -28,7 +22,6 @@ export type {
   AtomSeed,
   AtomType,
   BaseNode,
-  Branding,
   BuilderNode,
   ContainerNode,
   MoveNodePayload,
@@ -44,6 +37,8 @@ export type {
   SlotDefinition,
   UpdateNodePayload,
 } from '@sme-suite/editor-content';
+
+export type { Branding } from '@sme-suite/domain/branding';
 
 export {
   isAtomNode,
@@ -141,3 +136,15 @@ export type SectionSettings = SectionProps;
  * @deprecated Use SectionSettings instead.
  */
 export type SectionContent = SectionProps;
+
+export type StructuredItemType =
+  | 'feature'
+  | 'testimonial'
+  | 'stat'
+  | 'logo'
+  | 'team-member'
+  | 'pricing-tier'
+  | 'faq-item'
+  | 'timeline-step'
+  | 'gallery-item'
+  | 'blog-post';

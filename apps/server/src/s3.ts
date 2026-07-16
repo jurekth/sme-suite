@@ -1,32 +1,34 @@
 /**
  * S3 Client Configuration and Utilities
- * 
+ *
  * Provides presigned URL generation for secure client-side uploads.
  * Compatible with AWS S3 and S3-compatible services (R2, MinIO, Backblaze B2, etc.)
  */
 
-import { S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "@sme-suite/env/server";
+import { S3Client } from "bun";
 
-// Initialize S3 client
-// For Backblaze B2, set:
-//   S3_ENDPOINT=https://s3.{region}.backblazeb2.com
-//   S3_REGION={region} (e.g., us-west-004)
-//   S3_PUBLIC_URL=https://f{bucketId}.backblazeb2.com/file/{bucketName} (optional, for friendly URLs)
-export const s3Client = new S3Client({
+// Bun reads these credentials from env automatically, but we pass them
+// explicitly to keep the server isolated from process-global configuration.
+const s3Credentials = {
+    accessKeyId: env.S3_ACCESS_KEY_ID,
+    secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+    bucket: env.S3_BUCKET,
     region: env.S3_REGION,
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    credentials: {
-        accessKeyId: env.S3_ACCESS_KEY_ID,
-        secretAccessKey: env.S3_SECRET_ACCESS_KEY,
-    },
-    // Support for S3-compatible services (Cloudflare R2, MinIO, Backblaze B2, etc.)
-    ...(env.S3_ENDPOINT && { 
-        endpoint: env.S3_ENDPOINT,
-        forcePathStyle: true, // Required for B2 and some other S3-compatible services
-    }),
-});
+    ...(env.S3_ENDPOINT && { endpoint: env.S3_ENDPOINT }),
+} as const;
+
+// Shared Bun S3 client for object existence/deletion and presigning.
+export const s3Client = new S3Client(s3Credentials);
+
+interface S3Storage {
+    generatePresignedUploadUrl(params: Required<GeneratePresignedUploadUrlParams>): Promise<string>;
+    generatePresignedDownloadUrl(params: Required<Omit<GeneratePresignedDownloadUrlParams, "downloadFilename">> & {
+        downloadFilename?: string;
+    }): Promise<string>;
+    checkFileExists(s3Key: string): Promise<boolean>;
+    deleteFile(s3Key: string): Promise<void>;
+}
 
 // Default presigned URL expiration (15 minutes)
 const DEFAULT_EXPIRATION = 15 * 60;
@@ -115,6 +117,44 @@ interface GeneratePresignedUploadUrlParams {
     expiresIn?: number;
 }
 
+interface GeneratePresignedDownloadUrlParams {
+    s3Key: string;
+    expiresIn?: number;
+    /** Optional filename for Content-Disposition header (forces download) */
+    downloadFilename?: string;
+}
+
+const defaultS3Storage: S3Storage = {
+    async generatePresignedUploadUrl({ s3Key, contentType, expiresIn }) {
+        return S3Client.presign(s3Key, {
+            ...s3Credentials,
+            expiresIn,
+            method: "PUT",
+            type: contentType,
+        });
+    },
+    async generatePresignedDownloadUrl({ s3Key, expiresIn, downloadFilename }) {
+        return S3Client.presign(s3Key, {
+            ...s3Credentials,
+            expiresIn,
+            method: "GET",
+            ...(downloadFilename && {
+                contentDisposition: `attachment; filename="${downloadFilename}"`,
+            }),
+        });
+    },
+    async checkFileExists(s3Key) {
+        return await S3Client.exists(s3Key, s3Credentials);
+    },
+    async deleteFile(s3Key) {
+        await S3Client.delete(s3Key, s3Credentials);
+    },
+};
+
+let s3Storage = defaultS3Storage;
+
+
+
 /**
  * Generate a presigned URL for uploading a file to S3
  */
@@ -123,13 +163,7 @@ export async function generatePresignedUploadUrl({
     contentType,
     expiresIn = DEFAULT_EXPIRATION,
 }: GeneratePresignedUploadUrlParams): Promise<string> {
-    const command = new PutObjectCommand({
-        Bucket: env.S3_BUCKET,
-        Key: s3Key,
-        ContentType: contentType,
-    });
-
-    return getSignedUrl(s3Client, command, { expiresIn });
+    return s3Storage.generatePresignedUploadUrl({ s3Key, contentType, expiresIn });
 }
 
 /**
@@ -137,13 +171,7 @@ export async function generatePresignedUploadUrl({
  */
 export async function checkFileExists(s3Key: string): Promise<boolean> {
     try {
-        await s3Client.send(
-            new HeadObjectCommand({
-                Bucket: env.S3_BUCKET,
-                Key: s3Key,
-            })
-        );
-        return true;
+        return await s3Storage.checkFileExists(s3Key);
     } catch {
         return false;
     }
@@ -153,12 +181,7 @@ export async function checkFileExists(s3Key: string): Promise<boolean> {
  * Delete a file from S3
  */
 export async function deleteFile(s3Key: string): Promise<void> {
-    await s3Client.send(
-        new DeleteObjectCommand({
-            Bucket: env.S3_BUCKET,
-            Key: s3Key,
-        })
-    );
+    await s3Storage.deleteFile(s3Key);
 }
 
 /**
@@ -188,13 +211,6 @@ export function validateFile(
 // Default download URL expiration (1 hour)
 const DEFAULT_DOWNLOAD_EXPIRATION = 60 * 60;
 
-interface GeneratePresignedDownloadUrlParams {
-    s3Key: string;
-    expiresIn?: number;
-    /** Optional filename for Content-Disposition header (forces download) */
-    downloadFilename?: string;
-}
-
 /**
  * Generate a presigned URL for downloading/viewing a file from S3
  */
@@ -203,14 +219,5 @@ export async function generatePresignedDownloadUrl({
     expiresIn = DEFAULT_DOWNLOAD_EXPIRATION,
     downloadFilename,
 }: GeneratePresignedDownloadUrlParams): Promise<string> {
-    const command = new GetObjectCommand({
-        Bucket: env.S3_BUCKET,
-        Key: s3Key,
-        // If downloadFilename is provided, set Content-Disposition to force download
-        ...(downloadFilename && {
-            ResponseContentDisposition: `attachment; filename="${downloadFilename}"`,
-        }),
-    });
-
-    return getSignedUrl(s3Client, command, { expiresIn });
+    return s3Storage.generatePresignedDownloadUrl({ s3Key, expiresIn, downloadFilename });
 }

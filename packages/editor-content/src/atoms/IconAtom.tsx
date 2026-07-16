@@ -23,11 +23,11 @@ const SIZE_VALUES = {
 } satisfies Record<IconSize, { icon: number; shell: string }>;
 
 const COLOR_CLASSES = {
-  default: 'bg-white text-neutral-700 ring-1 ring-neutral-200 shadow-sm',
-  muted: 'bg-neutral-100 text-neutral-500',
-  primary: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100',
-  secondary: 'bg-neutral-950 text-white shadow-sm',
-  accent: 'bg-sky-50 text-sky-700 ring-1 ring-sky-100',
+  default: 'bg-theme-background text-theme-muted-foreground ring-1 ring-theme-border shadow-sm',
+  muted: 'bg-theme-muted text-theme-muted-foreground',
+  primary: 'bg-theme-accent text-theme-accent-foreground ring-1 ring-theme-border',
+  secondary: 'bg-theme-foreground text-theme-background shadow-sm',
+  accent: 'bg-theme-accent text-theme-accent-foreground ring-1 ring-theme-border',
 } satisfies Record<IconColor, string>;
 
 interface IconifySvgData {

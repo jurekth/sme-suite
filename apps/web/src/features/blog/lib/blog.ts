@@ -1,11 +1,11 @@
+import { slugifyBlogPostTitle } from "@sme-suite/domain/blog-post";
+import {
+  estimateRichTextReadingMinutes,
+  parseRichTextContent,
+} from "@sme-suite/editor-content/rich-text";
+
 export function slugifyBlogTitle(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return slugifyBlogPostTitle(value);
 }
 
 export function formatRelativeDate(value: string | Date | null | undefined) {
@@ -39,18 +39,14 @@ export function formatRelativeDate(value: string | Date | null | undefined) {
   return then.toLocaleDateString();
 }
 
+/** Reading time for stored blog content (serialized rich text or legacy plain text). */
 export function estimateReadingMinutes(content: string) {
-  const words = content.trim().split(/\s+/).filter(Boolean).length;
-
-  if (words === 0) {
-    return 0;
-  }
-
-  return Math.max(1, Math.ceil(words / 220));
+  return estimateRichTextReadingMinutes(parseRichTextContent(content));
 }
 
-export function createExcerpt(content: string, fallback = "No excerpt yet.") {
-  const normalized = content.replace(/\s+/g, " ").trim();
+/** Derive a short excerpt from plain text (use richTextDocumentToPlainText first). */
+export function createExcerpt(plainText: string, fallback = "No excerpt yet.") {
+  const normalized = plainText.replace(/\s+/g, " ").trim();
 
   if (!normalized) {
     return fallback;

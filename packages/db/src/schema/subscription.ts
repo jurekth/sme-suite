@@ -1,14 +1,15 @@
 import { relations } from "drizzle-orm";
 import { pgTable, text, integer, boolean, timestamp, index } from "drizzle-orm/pg-core";
 import { user } from "./auth";
-import { type UserId } from "@sme-suite/domain";
 
 export const subscription = pgTable(
     "subscription",
     {
         id: text("id").primaryKey(),
         plan: text("plan").notNull(),
-        referenceId: text("reference_id").$type<UserId>().notNull(),
+        // Polymorphic owner of the subscription. Project subscriptions store the
+        // project id here; legacy/user subscriptions store the user id.
+        referenceId: text("reference_id").notNull(),
         stripeCustomerId: text("stripe_customer_id"),
         stripeSubscriptionId: text("stripe_subscription_id"),
         status: text("status").notNull().default("incomplete"),

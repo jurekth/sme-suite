@@ -1,14 +1,18 @@
 {
 	email {$CADDY_EMAIL}
-	on_demand_tls {
-		ask {$CADDY_ASK_URL}
-	}
 }
 
 {$APP_DOMAIN} {
 	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
 	encode zstd gzip
 	reverse_proxy web:3000
+}
+
+# The wildcard site route below also matches app.<PUBLIC_DOMAIN>. Keep the
+# legacy app host from resolving to a customer site.
+app.{$PUBLIC_DOMAIN}, www.{$PUBLIC_DOMAIN} {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
+	redir https://{$APP_DOMAIN}{uri} permanent
 }
 
 {$API_DOMAIN} {
@@ -66,11 +70,10 @@
 }
 
 :443 {
-	tls {
-		on_demand
-	}
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
 	encode zstd gzip
 
+	# Customer custom domains are expected to arrive through Cloudflare.
 	request_header -X-Project-Slug
 
 	handle /assets/fonts/* {

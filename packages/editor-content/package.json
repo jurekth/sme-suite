@@ -16,6 +16,12 @@
     },
     "./definitions": {
       "default": "./src/definitions/index.ts"
+    },
+    "./rendering": {
+      "default": "./src/rendering/index.ts"
+    },
+    "./rich-text": {
+      "default": "./src/rich-text/index.ts"
     }
   },
   "scripts": {

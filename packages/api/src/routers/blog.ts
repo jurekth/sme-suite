@@ -1,8 +1,15 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
 import { BlogPostIdSchema, ProjectIdSchema } from "@sme-suite/domain";
+import {
+    BLOG_POST_CONTENT_MAX_LENGTH,
+    BLOG_POST_EXCERPT_MAX_LENGTH,
+    BlogPostSlugSchema,
+    BlogPostStatusSchema,
+    BlogPostTitleSchema,
+} from "@sme-suite/domain/blog-post";
 
-const blogPostStatusSchema = z.enum(["draft", "published"]);
+const blogPostStatusSchema = BlogPostStatusSchema;
 
 const blogPostSchema = z.object({
     id: BlogPostIdSchema,
@@ -22,11 +29,14 @@ const createBlogPost = authorizedContractBase
         FAILED_TO_CREATE: {
             message: "Could not create blog post",
         },
+        SLUG_TAKEN: {
+            message: "A blog post with this slug already exists",
+        },
     })
     .input(z.object({
         projectId: ProjectIdSchema,
-        title: z.string().min(1),
-        slug: z.string().min(1),
+        title: BlogPostTitleSchema,
+        slug: BlogPostSlugSchema,
     }))
     .output(blogPostSchema);
 
@@ -53,14 +63,17 @@ const updateBlogPost = authorizedContractBase
         NOT_FOUND: {
             message: "Blog post not found",
         },
+        SLUG_TAKEN: {
+            message: "A blog post with this slug already exists",
+        },
     })
     .input(z.object({
         id: BlogPostIdSchema,
         projectId: ProjectIdSchema,
-        title: z.string().min(1),
-        slug: z.string().min(1),
-        excerpt: z.string(),
-        content: z.string(),
+        title: BlogPostTitleSchema,
+        slug: BlogPostSlugSchema,
+        excerpt: z.string().max(BLOG_POST_EXCERPT_MAX_LENGTH),
+        content: z.string().max(BLOG_POST_CONTENT_MAX_LENGTH),
         status: blogPostStatusSchema,
     }))
     .output(blogPostSchema);

@@ -2,18 +2,19 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import { createORPCClient } from "@orpc/client";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
+import { msg } from "@lingui/core/macro";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { HeadContent, Link, Outlet, createRootRouteWithContext, useNavigate } from "@tanstack/react-router";
+import { HeadContent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useState } from "react";
 
-import { AuthUIProvider } from "@daveyplate/better-auth-ui"
-import { Toaster } from "@/components/ui/sonner";
+import { NotFound } from "@/components/not-found";
+import { Toaster } from "@/components/ui/toast";
+import { i18n } from "@/lib/i18n";
 import { link, orpc } from "@/utils/orpc";
 
 import "../index.css";
 import "leaflet/dist/leaflet.css";
-import { authClient } from "@/lib/auth-client";
 import type { AppRouterClient } from "@sme-suite/server/orpc";
 
 export interface RouterAppContext {
@@ -21,7 +22,7 @@ export interface RouterAppContext {
   queryClient: QueryClient;
 }
 
-import { NotFound } from "@/components/not-found";
+const appDescription = msg`sme-suite is a web application`;
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
@@ -29,11 +30,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
       {
-        title: "SME Suite",
+        title: "Seya",
       },
       {
         name: "description",
-        content: "sme-suite is a web application",
+        content: i18n._(appDescription),
       },
     ],
     links: [
@@ -47,13 +48,13 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootComponent() {
   const [client] = useState<AppRouterClient>(() => createORPCClient(link));
-  const [orpcUtils] = useState(() => createTanstackQueryUtils(client));
+  const [_orpcUtils] = useState(() => createTanstackQueryUtils(client));
 
 
   return (
     <>
       <HeadContent />
-      <div className="overflow-x-hidden bg-white flex flex-col h-screen">
+      <div className="overflow-x-hidden bg-background flex flex-col h-screen">
         <Outlet />
       </div>
       <Toaster />

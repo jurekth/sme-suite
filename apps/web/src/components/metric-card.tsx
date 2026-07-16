@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ResponsiveContainer, LineChart, Line } from "recharts"
+import { Trans } from "@lingui/react/macro"
 
 interface MetricCardProps {
   title: string
@@ -60,7 +61,7 @@ function MetricCard({
               {change}
             </span>
           )}
-          {isLive ? "Live user count" : "from last month"}
+          {isLive ? <Trans>Live user count</Trans> : <Trans>from last month</Trans>}
         </p>
       </CardContent>
     </Card>

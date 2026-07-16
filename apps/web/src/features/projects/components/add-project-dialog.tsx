@@ -1,8 +1,9 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
+import { Trans, useLingui } from "@lingui/react/macro"
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/ui/toast"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -23,6 +24,7 @@ interface AddProjectDialogProps {
 }
 
 export function AddProjectDialog({ open, onOpenChange }: AddProjectDialogProps) {
+  const { t } = useLingui()
   const [name, setName] = useState("")
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -31,7 +33,7 @@ export function AddProjectDialog({ open, onOpenChange }: AddProjectDialogProps) 
     orpc.project.create.mutationOptions({
       onSuccess: async (data) => {
         await queryClient.invalidateQueries({ queryKey: orpc.project.getAll.key() })
-        toast.success("Project created successfully")
+        toast.success(t`Project created successfully`)
         setName("")
         onOpenChange(false)
         if (data?.id) {
@@ -39,7 +41,7 @@ export function AddProjectDialog({ open, onOpenChange }: AddProjectDialogProps) 
         }
       },
       onError: () => {
-        toast.error("Failed to create project")
+        toast.error(t`Failed to create project`)
       },
     })
   )
@@ -62,18 +64,18 @@ export function AddProjectDialog({ open, onOpenChange }: AddProjectDialogProps) 
       <DialogContent>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Create new project</DialogTitle>
+            <DialogTitle><Trans>Create new project</Trans></DialogTitle>
             <DialogDescription>
-              Enter a name for your new project. You can add more details later.
+              <Trans>Enter a name for your new project. You can add more details later.</Trans>
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
             <Label htmlFor="project-name" className="sr-only">
-              Project name
+              <Trans>Project name</Trans>
             </Label>
             <Input
               id="project-name"
-              placeholder="e.g. My New Business"
+              placeholder={t`e.g. My New Business`}
               value={name}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -88,13 +90,13 @@ export function AddProjectDialog({ open, onOpenChange }: AddProjectDialogProps) 
               onClick={() => onOpenChange(false)}
               disabled={createProject.isPending}
             >
-              Cancel
+              <Trans>Cancel</Trans>
             </Button>
             <Button type="submit" disabled={!name.trim() || createProject.isPending}>
               {createProject.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Create project
+              <Trans>Create project</Trans>
             </Button>
           </DialogFooter>
         </form>

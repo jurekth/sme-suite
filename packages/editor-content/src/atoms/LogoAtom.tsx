@@ -39,7 +39,7 @@ export const LogoAtom: React.FC<LogoAtomProps> = ({
       {showMark ? (
         <span
           className={cn(
-            'flex items-center justify-center rounded-2xl bg-neutral-950 font-semibold text-white shadow-sm',
+            'flex items-center justify-center rounded-2xl bg-theme-foreground font-semibold text-theme-background',
             MARK_SIZE_CLASSES[size]
           )}
         >
@@ -48,7 +48,7 @@ export const LogoAtom: React.FC<LogoAtomProps> = ({
       ) : null}
       <span
         className={cn(
-          'font-semibold tracking-tight text-neutral-950',
+          'font-semibold tracking-tight text-theme-foreground',
           TEXT_SIZE_CLASSES[size]
         )}
       >

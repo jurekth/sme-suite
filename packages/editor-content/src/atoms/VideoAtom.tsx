@@ -89,7 +89,7 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
   return (
     <div
       className={cn(
-        'w-full overflow-hidden bg-neutral-950 ring-1 ring-neutral-950/10 shadow-[0_1px_1px_rgba(15,23,42,0.04),0_18px_48px_rgba(15,23,42,0.08)]',
+        'w-full overflow-hidden bg-theme-foreground ring-1 ring-theme-border',
         ASPECT_CLASSES[aspectRatio],
         ROUNDED_CLASSES[rounded],
         className
@@ -121,7 +121,7 @@ export const VideoAtom: React.FC<VideoAtomProps> = ({
           Your browser does not support the video tag.
         </video>
       ) : (
-        <div className="flex h-full min-h-32 w-full items-center justify-center bg-gradient-to-br from-neutral-900 to-neutral-800 text-sm font-medium text-white/60">
+        <div className="flex h-full min-h-32 w-full items-center justify-center bg-theme-muted text-sm font-medium text-theme-muted-foreground">
           No video selected
         </div>
       )}

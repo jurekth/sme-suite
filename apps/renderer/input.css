@@ -21,6 +21,13 @@
     --color-theme-muted-foreground: var(--color-theme-muted-foreground);
 
     --color-theme-border: var(--color-theme-border);
+
+    --font-theme-display: var(--font-theme-display);
+    --font-theme-body: var(--font-theme-body);
+
+    --radius-theme-sm: calc(var(--radius-theme) * 0.625);
+    --radius-theme-md: calc(var(--radius-theme) * 1);
+    --radius-theme-lg: calc(var(--radius-theme) * 1.25);
 }
 
 /* 2. (Optional) Set defaults so the file doesn't break locally */

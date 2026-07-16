@@ -14,6 +14,9 @@ This repository is a monorepo managed with **Turbo** and **Bun**. It contains a 
 - Visual design, component usage, and UX consistency must follow `DESIGN.md`.
 - If implementation details conflict with assumptions, update work to match `PRODUCT.md` or ask the user.
 
+## Agent skills
+
+
 ## Hard Safety Rule: Database Migrations
 - Agents must **never** run Drizzle/database migration commands on their own.
 - Prohibited agent commands include (not exhaustive):
@@ -26,7 +29,7 @@ This repository is a monorepo managed with **Turbo** and **Bun**. It contains a 
   - Agent may edit schema files and prepare migration instructions.
   - Agent must stop and ask the user to run migration commands manually.
 
-## 1. Build, Lint, and Test Commands
+## 1. Build, Lint, and Type Check Commands
 
 ### Core Commands
 - **Install Dependencies:** `bun install`
@@ -54,11 +57,6 @@ Use `turbo` filters to target specific packages or apps.
 - `bun run db:migrate`
 - Note: these commands are for manual user execution only (see migration safety rule above).
 
-### Testing
-*Note: No explicit test scripts were found in the root `package.json` at the time of writing. If tests are added, they should follow the pattern `bun test` or `turbo test`.*
-
-- **Run a single test file (Bun default):** `bun test <path-to-file>`
-- **Run a single test by name:** `bun test -t "test name"`
 
 ## 2. Code Style & Architecture Constraints
 

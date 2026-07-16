@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils"
 import type { MediaId, ProjectId } from "@sme-suite/domain"
 import { CheckCircle2, ImageIcon, Loader2 } from "lucide-react"
 import { useRef, useState } from "react"
-import ImagePickerPopover from "./image-picker-popover"
 import Loader from "@/components/loader"
 import { useMediaUrl, useProjectMedia } from "@f/media/hooks/use-media"
+import { Trans, useLingui } from "@lingui/react/macro"
 
 export interface ImagePickerPopoverProps {
     projectId: ProjectId
@@ -38,12 +38,12 @@ interface MediaListItem {
 }
 
 export const ImageQuickSelect = ({ projectId,
-    open,
     onOpenChange,
     onSelect,
     selectedId,
 }: ImagePickerPopoverProps) => {
-    const [searchQuery, setSearchQuery] = useState('')
+    const { t } = useLingui()
+    const [searchQuery] = useState('')
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     // Fetch images from media library
@@ -70,7 +70,7 @@ export const ImageQuickSelect = ({ projectId,
 
 
     return <div className="flex flex-col h-full gap-3">
-        <h3 className="text-sm font-medium">Select Image</h3>
+        <h3 className="text-sm font-medium"><Trans>Select Image</Trans></h3>
         <ScrollArea className="flex-1 -mx-6 px-6">
             {isLoading ? (
                 <div className="py-20 flex justify-center">
@@ -79,13 +79,13 @@ export const ImageQuickSelect = ({ projectId,
             ) : filteredImages.length === 0 ? (
                 <div className="py-20 text-center text-muted-foreground">
                     <ImageIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>No images found.</p>
+                    <p><Trans>No images found.</Trans></p>
                     <Button
                         variant="link"
                         onClick={() => fileInputRef.current?.click()}
                         className="mt-2"
                     >
-                        Upload your first image
+                        <Trans>Upload your first image</Trans>
                     </Button>
                 </div>
             ) : (
@@ -102,13 +102,6 @@ export const ImageQuickSelect = ({ projectId,
                 </div>
             )}
         </ScrollArea>
-        <ImagePickerPopover
-            projectId={projectId}
-            open={open}
-            onOpenChange={onOpenChange}
-            onSelect={onSelect}
-            selectedId={selectedId}
-        />
     </div>
 }
 
@@ -125,6 +118,7 @@ interface ImageGridItemProps {
 }
 
 function ImageGridItem({ projectId, item, isSelected, onSelect }: ImageGridItemProps) {
+    const { t } = useLingui()
     // Fetch signed URL for viewing (using thumbnail preset)
     const { data: viewUrlData } = useMediaUrl({
         projectId,
@@ -175,7 +169,7 @@ function ImageGridItem({ projectId, item, isSelected, onSelect }: ImageGridItemP
                 <p className="text-xs text-white truncate">{item.originalFilename}</p>
                 {item.width && item.height && (
                     <p className="text-[10px] text-white/70">
-                        {item.width} x {item.height}
+                        {t`${item.width} x ${item.height}`}
                     </p>
                 )}
             </div>

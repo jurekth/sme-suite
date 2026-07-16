@@ -15,10 +15,10 @@ const SIZE_CLASSES = {
 } satisfies Record<BadgeSize, string>;
 
 const VARIANT_CLASSES = {
-  primary: 'bg-neutral-950 text-white',
-  secondary: 'bg-neutral-100 text-neutral-700',
-  accent: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-100',
-  outline: 'bg-white text-neutral-700 ring-1 ring-neutral-200',
+  primary: 'bg-theme-foreground text-theme-background',
+  secondary: 'bg-theme-muted text-theme-muted-foreground',
+  accent: 'bg-theme-accent text-theme-accent-foreground ring-1 ring-theme-border',
+  outline: 'bg-theme-background text-theme-muted-foreground ring-1 ring-theme-border',
 } satisfies Record<BadgeVariant, string>;
 
 export const BadgeAtom: React.FC<BadgeAtomProps> = ({

@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   X,
 } from 'lucide-react'
+import { Trans, useLingui } from '@lingui/react/macro'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -82,6 +83,7 @@ export function ImagePickerPopover({
   onSelect,
   selectedId,
 }: ImagePickerPopoverProps) {
+  const { t } = useLingui()
   const [searchQuery, setSearchQuery] = useState('')
   const [uploadingFiles, setUploadingFiles] = useState<UploadingFile[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -187,9 +189,9 @@ export function ImagePickerPopover({
         overlayClassName="z-[200]"
       >
         <DialogHeader>
-          <DialogTitle>Select Image</DialogTitle>
+          <DialogTitle><Trans>Select Image</Trans></DialogTitle>
           <DialogDescription>
-            Choose an image from your media library or upload a new one.
+            <Trans>Choose an image from your media library or upload a new one.</Trans>
           </DialogDescription>
         </DialogHeader>
 
@@ -208,7 +210,7 @@ export function ImagePickerPopover({
           <div className="flex-1 relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search images..."
+              placeholder={t`Search images...`}
               className="pl-8"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -219,7 +221,7 @@ export function ImagePickerPopover({
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload className="mr-2 h-4 w-4" />
-            Upload
+            <Trans>Upload</Trans>
           </Button>
         </div>
 
@@ -268,13 +270,13 @@ export function ImagePickerPopover({
           ) : filteredImages.length === 0 ? (
             <div className="py-20 text-center text-muted-foreground">
               <ImageIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>No images found.</p>
+              <p><Trans>No images found.</Trans></p>
               <Button
                 variant="link"
                 onClick={() => fileInputRef.current?.click()}
                 className="mt-2"
               >
-                Upload your first image
+                <Trans>Upload your first image</Trans>
               </Button>
             </div>
           ) : (
@@ -321,6 +323,7 @@ interface ImageGridItemProps {
 }
 
 function ImageGridItem({ projectId, item, isSelected, onSelect }: ImageGridItemProps) {
+  const { t } = useLingui()
   // Fetch signed URL for viewing (using thumbnail preset)
   const { data: viewUrlData } = useMediaUrl({
     projectId,
@@ -371,7 +374,7 @@ function ImageGridItem({ projectId, item, isSelected, onSelect }: ImageGridItemP
         <p className="text-xs text-white truncate">{item.originalFilename}</p>
         {item.width && item.height && (
           <p className="text-[10px] text-white/70">
-            {item.width} x {item.height}
+            {t`${item.width} x ${item.height}`}
           </p>
         )}
       </div>

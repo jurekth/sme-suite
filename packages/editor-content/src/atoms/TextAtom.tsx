@@ -98,7 +98,7 @@ export function getTextAtomRenderSpec(props: TextAtomProps): TextAtomRenderSpec 
   return {
     element: 'p',
     className: cn(
-      'm-0 text-neutral-600',
+      'm-0 text-theme-muted-foreground',
       PARAGRAPH_SIZE_CLASSES[resolvedSize],
       align && ALIGN_CLASSES[align],
       pretty && 'text-pretty',

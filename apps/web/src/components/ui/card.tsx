@@ -1,13 +1,30 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { cva } from "class-variance-authority"
+import { Label } from "./label"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+const cardVariants = cva(
+  "bg-card text-card-foreground flex flex-col gap-2 rounded-xl p-card",
+  {
+    variants: {
+      variant: {
+        border: "bg-white border border-neutral-200 shadow-[0px_4px_16px_0px_rgba(0,0,0,0.1)]",
+        secondary: "rounded-xl border border-[#eef0f377] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.02)]",
+      },
+    },
+    defaultVariants: {
+      variant: "border",
+    },
+  }
+)
+
+function Card({ className, variant = "secondary", ...props }: React.ComponentProps<"div"> & { variant?: "border" | "secondary" }) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl py-6",
+        cardVariants({ variant }),
         className
       )}
       {...props}
@@ -20,7 +37,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-header"
       className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
         className
       )}
       {...props}
@@ -28,11 +45,11 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+function CardTitle({ className, ...props }: React.ComponentProps<typeof Label>) {
   return (
-    <div
+    <Label
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      className={cn(className)}
       {...props}
     />
   )
@@ -65,7 +82,7 @@ function CardContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-6", className)}
+      className={cn("", className)}
       {...props}
     />
   )

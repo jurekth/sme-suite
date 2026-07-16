@@ -32,7 +32,8 @@ const getDashboardStats = authorizedContractBase
             pageviews: z.number(),
             bounceRate: z.number(),
             avgDuration: z.number(),
-            activeNow: z.number()
+            activeNow: z.number(),
+            experienceScore: z.number()
         }),
         traffic: z.array(z.object({
             date: z.string(),

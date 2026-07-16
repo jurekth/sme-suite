@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 import { orpc, queryClient } from "@/utils/orpc";
 import { useBuilderStore } from "@f/page-editor/lib/store";
@@ -176,7 +176,7 @@ export function useEditorDocumentPersistence({
   const initializedPageKeyRef = useRef<string | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isHydratingRef = useRef(false);
-  const hasAppliedSiteLayoutRef = useRef(false);
+  const siteLayoutDataKeyRef = useRef<string | null>(null);
   const pageIdRef = useRef(pageId);
   const projectIdRef = useRef(projectId);
 
@@ -329,9 +329,10 @@ export function useEditorDocumentPersistence({
     savedStringsRef.current = createStringMap();
     previousStringsRef.current = createStringMap();
     dirtyRef.current = createDirtyMap();
-    hasAppliedSiteLayoutRef.current = false;
+    siteLayoutDataKeyRef.current = null;
 
-    const pageDocument = parsePageContent(pageData.content)?.page ?? null;
+    // Editor works on the draft: fall back to published content when no draft.
+    const pageDocument = parsePageContent(pageData.draftContent ?? pageData.content)?.page ?? null;
     const resolvedPage = resolveServerDocument({
       serverDocument: pageDocument,
     });
@@ -342,8 +343,9 @@ export function useEditorDocumentPersistence({
     dirtyRef.current.page = false;
 
     for (const layoutScope of ["header", "footer"] as const) {
+      const layoutRow = siteLayoutData?.[layoutScope];
       const resolvedLayout = resolveServerDocument({
-        serverDocument: parseBuilderDocument(siteLayoutData?.[layoutScope]?.content),
+        serverDocument: parseBuilderDocument(layoutRow?.draftContent ?? layoutRow?.content),
       });
 
       documentsRef.current[layoutScope] = resolvedLayout.document;
@@ -364,12 +366,18 @@ export function useEditorDocumentPersistence({
   }, [hydrateScope, pageData, pageId, pageKey, projectId, publishDocuments, siteLayoutData]);
 
   useEffect(() => {
-    if (!isInitialized || !siteLayoutData || hasAppliedSiteLayoutRef.current) return;
+    if (!isInitialized || !siteLayoutData) return;
+
+    const dataKey = JSON.stringify(siteLayoutData);
+    if (dataKey === siteLayoutDataKeyRef.current) return;
+
+    siteLayoutDataKeyRef.current = dataKey;
 
     for (const layoutScope of ["header", "footer"] as const) {
       if (dirtyRef.current[layoutScope]) continue;
 
-      const serverDocument = parseBuilderDocument(siteLayoutData[layoutScope]?.content);
+      const layoutRow = siteLayoutData[layoutScope];
+      const serverDocument = parseBuilderDocument(layoutRow?.draftContent ?? layoutRow?.content);
       if (!serverDocument) continue;
 
       const document = cloneDocument(serverDocument);
@@ -383,7 +391,6 @@ export function useEditorDocumentPersistence({
       }
     }
 
-    hasAppliedSiteLayoutRef.current = true;
     publishDocuments();
   }, [hydrateScope, isInitialized, publishDocuments, siteLayoutData]);
 

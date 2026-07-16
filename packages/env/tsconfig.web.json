@@ -1,0 +1,4 @@
+{
+  "extends": "@sme-suite/config/tsconfig.web.json",
+  "include": ["src/schemas/**/*.ts", "src/web.ts"]
+}

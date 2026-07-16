@@ -31,10 +31,10 @@ const STYLE_CLASSES = {
 } satisfies Record<DividerVariant, string>;
 
 const COLOR_CLASSES = {
-  default: 'border-neutral-200',
-  muted: 'border-neutral-100',
-  primary: 'border-indigo-200',
-  accent: 'border-sky-200',
+  default: 'border-theme-border',
+  muted: 'border-theme-border/60',
+  primary: 'border-theme-primary/25',
+  accent: 'border-theme-accent/25',
 } satisfies Record<DividerColor, string>;
 
 const LENGTH_CLASSES = {

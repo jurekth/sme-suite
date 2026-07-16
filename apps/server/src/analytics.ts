@@ -1,7 +1,9 @@
 import {
+    createMockAnalyticsData,
     getCountries,
     getDashboardStats as chGetStats,
     getDeviceStats,
+    getExperienceScore,
     getHourlyActivity,
     getRealtimeVisitors,
     getSources,
@@ -9,6 +11,7 @@ import {
     getTrafficData,
     trackEvent as chTrackEvent,
 } from "@sme-suite/analytics";
+import { env } from "@sme-suite/env/server";
 
 import { ownedProjectProcedure, publicProcedure } from "./auth";
 
@@ -36,13 +39,16 @@ export const trackEvent = publicProcedure.analytics.trackEvent.handler(async ({ 
 export const getDashboardStats = ownedProjectProcedure.analytics.getDashboardStats.handler(async ({ input, context }) => {
         const to = input.to ? new Date(input.to) : new Date();
         const from = input.from ? new Date(input.from) : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
-        const activityFrom = new Date(Math.max(from.getTime(), to.getTime() - 30 * 24 * 60 * 60 * 1000));
-        const projectId = context.project.id;
+        const projectId = ownedProject.id;
+
+        if (env.USE_MOCK_DATA) {
+            return createMockAnalyticsData(from, to);
+        }
 
         const [kpiData, trafficData, activityData, sourcesData, pagesData, deviceData, countriesData, activeVisitors] = await Promise.all([
             chGetStats(projectId, from, to),
             getTrafficData(projectId, from, to),
-            getHourlyActivity(projectId, activityFrom, to),
+            getHourlyActivity(projectId, from, to),
             getSources(projectId, from, to),
             getTopPages(projectId, from, to),
             getDeviceStats(projectId, from, to),
@@ -50,13 +56,17 @@ export const getDashboardStats = ownedProjectProcedure.analytics.getDashboardSta
             getRealtimeVisitors(projectId),
         ]);
 
+        const bounceRate = Number(kpiData?.bounce_rate || 0);
+        const avgDuration = Number(kpiData?.avg_duration || 0);
+
         return {
             kpi: {
                 visitors: Number(kpiData?.total_sessions || 0),
                 pageviews: Number(kpiData?.total_pageviews || 0),
-                bounceRate: Number(kpiData?.bounce_rate || 0),
-                avgDuration: Number(kpiData?.avg_duration || 0),
+                bounceRate,
+                avgDuration,
                 activeNow: Number(activeVisitors || 0),
+                experienceScore: getExperienceScore({ bounceRate, avgDuration }),
             },
             traffic: trafficData.map((entry) => ({
                 date: entry.date,

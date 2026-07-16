@@ -1,64 +1,76 @@
-import React, { type ReactNode, useMemo, useState, useEffect, createContext, useContext, useRef, useLayoutEffect, useCallback } from 'react';
-import { Plus, Settings, Trash2, ArrowUp, ArrowDown, Copy, RotateCcw, ChevronDown, Settings2, Loader, ChevronLeft, Trash } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import React, { useEffect, useState } from 'react';
+import { ChevronLeft, FileText, Image as ImageIcon, Loader, Plus, Settings2, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useQuery } from '@tanstack/react-query';
+import { useParams } from '@tanstack/react-router';
+
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { useBuilderStore, useNode, useSlotChildIds } from '@f/page-editor/lib/store';
-
-
-// Import the component registries from editor-content
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { SidebarDialog, type SidebarDialogItem } from '@/components/sidebar-dialog';
+import { cn } from '@/lib/utils';
+import { orpc, queryClient } from '@/utils/orpc';
+import type { FormId, ProjectId } from '@sme-suite/domain';
+import { ImagePickerPopover, type MediaImage } from '@f/media/components/image-picker-popover';
+import { useMediaUrl } from '@f/media/hooks/use-media';
+import {
+  ImageAtom,
+  PageNodeTree,
+  PageRenderNode,
   createAtom,
+  createBlogPostPreview,
+  createSection,
+  definePageRenderAdapter,
+  getAtomEntry,
+  getSectionImageObjectPosition,
+  getSlotDefinition,
+  getSectionMainContentEditor,
+  normalizeBlogSectionSource,
+  normalizeCardsAtomProps,
+  normalizeTestimonialsAtomProps,
+  resolveBlogSectionPosts,
   sectionRegistry,
   type AtomType,
+  type BuilderNode,
+  type SectionFieldAdapter,
+  type SectionImageArrayFieldRenderArgs,
+  type SectionImageFit,
+  type SectionImageFieldRenderArgs,
+  type SectionImageValue,
   type SectionNode,
-  isSectionNode,
-  isAtomNode,
-  getAtomEntry,
-  getRegistryEntry,
-  getSlotDefinition,
-  getSlotPropName,
-  createSection,
-  toVariantId,
+  type SectionRenderComponent,
+  type SectionTextFieldRenderArgs,
+  type SectionVariantId,
+  type SectionWrapperProps,
+  type SlotControlProps,
 } from '@sme-suite/editor-content';
-import { AtomRenderer } from '../atom';
-import { AnimatePresence, motion } from 'motion/react';
-import { ButtonBarIconTextButton } from './button-bar';
-import { SectionPropsEditor } from './section-props-editor';
-import { SidebarDialog, type SidebarDialogItem } from '@/components/sidebar-dialog';
+import { useBuilderStore } from '@f/page-editor/lib/store';
+import { Trans, useLingui } from '@lingui/react/macro';
+
+import {
+  EditorAtomWrapper,
+  editorAtomRenderers,
+  type EditorPageRenderContext,
+} from '../atom/atom-renderer';
 import { createSectionCatalogItems } from '../../lib/section-catalog';
+import { ButtonBarIconTextButton } from './button-bar';
 import { SectionDesignEditor } from './section-design-editor';
-
-// =============================================================================
-// SECTION SETTINGS CONTEXT
-// =============================================================================
-
-interface SectionSettingsContextValue {
-  openSettings: (nodeId: string) => void;
-  closeSettings: () => void;
-  openNodeId: string | null;
-}
-
-const SectionSettingsContext = createContext<SectionSettingsContextValue | null>(null);
-
-// =============================================================================
-// 2. SLOT RENDERER
-// =============================================================================
-
-/**
- * Renders all children within a named slot.
- * Maps the flat array of node IDs into rendered AtomRenderer elements.
- * Shows an add-atom placeholder when the slot is empty.
- */
-interface SlotRendererProps {
-  parentId: string;
-  slotName: string;
-  className?: string;
-}
+import { SectionPropsEditor } from './section-props-editor';
+import { SectionMainContentEditor } from './section-main-content-editor';
+import { createSectionContentRepeatableFieldRenderer } from './section-inline-renderer';
+import { InlineTextEditable } from '../inline-editing/inline-text-editable';
 
 const COMPACT_EMPTY_SLOT_NAMES = new Set([
   'actions',
@@ -72,50 +84,44 @@ const isCompactEmptySlot = (slotName: string, atomTypes: readonly AtomType[]) =>
     atomTypes.every((atomType) => atomType === 'button' || atomType === 'link'));
 
 interface SlotAddControlProps {
-  parentId: string;
+  section: SectionNode;
   slotName: string;
   childCount: number;
   mode: 'empty' | 'append';
-  className?: string;
+  context: EditorPageRenderContext;
 }
 
 const SlotAddControl: React.FC<SlotAddControlProps> = ({
-  parentId,
+  section,
   slotName,
   childCount,
   mode,
-  className,
+  context,
 }) => {
-  const parentNode = useNode(parentId);
+  const { t } = useLingui();
   const addNode = useBuilderStore((state) => state.addNode);
-  const selectNode = useBuilderStore((state) => state.selectNode);
   const [open, setOpen] = useState(false);
-
-  if (!parentNode || !isSectionNode(parentNode)) {
-    return null;
-  }
-
-  const slotDefinition = getSlotDefinition(parentNode.variantId, slotName);
-  const allowedAtomTypes = slotDefinition?.accepts ?? [];
-  const isFull = slotDefinition?.maxItems !== undefined && childCount >= slotDefinition.maxItems;
+  const definition = getSlotDefinition(section.variantId, slotName);
+  const allowedAtomTypes = definition?.accepts ?? [];
+  const isFull = definition?.maxItems !== undefined && childCount >= definition.maxItems;
 
   if (allowedAtomTypes.length === 0 || isFull) {
     return null;
   }
 
   const compact = isCompactEmptySlot(slotName, allowedAtomTypes);
-  const label = slotDefinition?.label ?? slotName;
+  const label = definition?.label ?? slotName;
 
   const handleAddAtom = (atomType: AtomType, event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
 
     const atom = createAtom(atomType, {
-      parentId,
+      parentId: section.id,
       slotName,
     });
 
-    addNode(parentId, slotName, atom, childCount);
-    selectNode(atom.id);
+    addNode(section.id, slotName, atom, childCount);
+    context.selectNode(atom.id);
     setOpen(false);
   };
 
@@ -123,7 +129,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
     <button
       type="button"
       className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-dashed border-page-editor-accent/50 bg-white/90 text-page-editor-accent shadow-sm transition-colors hover:bg-page-editor-accent hover:text-white"
-      aria-label={`Add ${label}`}
+      aria-label={t`Add ${label}`}
       onClick={(event) => event.stopPropagation()}
     >
       <Plus className="h-4 w-4" />
@@ -132,7 +138,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
     <button
       type="button"
       className="flex min-h-24 w-full items-center justify-center rounded-lg border border-dashed border-page-editor-accent/45 bg-page-editor-accent/5 text-page-editor-accent transition-colors hover:border-page-editor-accent hover:bg-page-editor-accent/10"
-      aria-label={`Add ${label}`}
+      aria-label={t`Add ${label}`}
       onClick={(event) => event.stopPropagation()}
     >
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-page-editor-accent/20">
@@ -144,15 +150,10 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
   return (
     <div
       data-slot={slotName}
-      data-parent-id={parentId}
+      data-parent-id={section.id}
       data-empty={mode === 'empty' ? 'true' : undefined}
       data-slot-add-control={mode}
-      className={cn(
-        mode === 'append'
-          ? 'inline-flex shrink-0 items-center justify-center'
-          : compact ? 'inline-flex items-center justify-center' : 'w-full',
-        className,
-      )}
+      className="absolute z-10"
     >
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -166,7 +167,7 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
         >
           <div className="flex flex-col gap-1">
             <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-              Add atom
+              <Trans>Add atom</Trans>
             </div>
             {allowedAtomTypes.map((atomType) => {
               const entry = getAtomEntry(atomType);
@@ -190,444 +191,657 @@ const SlotAddControl: React.FC<SlotAddControlProps> = ({
   );
 };
 
-export const SlotRenderer: React.FC<SlotRendererProps> = ({
-  parentId,
+const EditorEmptySlot: React.FC<SlotControlProps<EditorPageRenderContext>> = ({
+  section,
   slotName,
-  className = '',
+  childCount,
+  context,
+}) => (
+  <SlotAddControl
+    section={section}
+    slotName={slotName}
+    childCount={childCount}
+    mode="empty"
+    context={context}
+  />
+);
+
+const EditorAppendSlot: React.FC<SlotControlProps<EditorPageRenderContext>> = ({
+  section,
+  slotName,
+  childCount,
+  context,
+}) => (
+  <SlotAddControl
+    section={section}
+    slotName={slotName}
+    childCount={childCount}
+    mode="append"
+    context={context}
+  />
+);
+
+const EditorContactFormSectionRenderer: SectionRenderComponent<'contact-form', EditorPageRenderContext> = ({
+  node,
+  context,
+  renderDefault,
 }) => {
-  const childIds = useSlotChildIds(parentId, slotName);
+  const formId = node.props.formId;
+  const shouldResolveContactForm = Boolean(
+    context.projectId && typeof formId === 'string' && formId.length > 0,
+  );
+  const contactFormQuery = useQuery({
+    ...orpc.form.getOne.queryOptions({
+      input: {
+        projectId: (context.projectId ?? '00000000-0000-0000-0000-000000000000') as ProjectId,
+        id: (typeof formId === 'string' ? formId : '00000000-0000-0000-0000-000000000000') as FormId,
+      },
+    }),
+    enabled: shouldResolveContactForm,
+  });
 
-  // Empty slot - show add-atom placeholder with plus button
-  if (childIds.length === 0) {
-    return (
-      <SlotAddControl
-        parentId={parentId}
-        slotName={slotName}
-        childCount={0}
-        mode="empty"
-        className={className}
-      />
-    );
-  }
-
-  // Render children directly as a fragment - the parent section component
-  // handles the layout via its own slot wrapper (flex-col for body, flex-row for actions, etc.)
   return (
     <>
-      {childIds.map((childId) => (
-        <SlotChildRenderer key={childId} nodeId={childId} />
-      ))}
-      <SlotAddControl
-        parentId={parentId}
-        slotName={slotName}
-        childCount={childIds.length}
-        mode="append"
-      />
+      {renderDefault(
+        contactFormQuery.data
+          ? {
+            formSchema: contactFormQuery.data.schema,
+            formSettings: contactFormQuery.data.settings,
+          }
+          : undefined,
+      )}
     </>
   );
 };
 
-/**
- * Renders a single child within a slot.
- * Subscribes to its own node updates independently.
- */
-const SlotChildRenderer: React.FC<{ nodeId: string }> = ({ nodeId }) => {
-  const node = useNode(nodeId);
+const EditorTestimonialsGridSectionRenderer: SectionRenderComponent<'testimonials-grid', EditorPageRenderContext> = ({
+  node,
+  context,
+  renderDefault,
+}) => {
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeTestimonialsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeTestimonialsAtomProps>[0],
+  );
+  const renderField = createSectionContentRepeatableFieldRenderer({
+    sectionId: node.id,
+    projectId: context.projectId,
+    fields: content.fields,
+    items: content.items,
+    textFallbackAlign: content.align,
+    selectNode: context.selectNode,
+    updateProps: context.updateProps,
+  });
 
-  if (!node) return null;
-
-  if (isSectionNode(node)) {
-    return <SectionRenderer nodeId={nodeId} />;
-  }
-
-  if (isAtomNode(node)) {
-    return <AtomRenderer nodeId={nodeId} />;
-  }
-
-  return null;
+  return (
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
+  );
 };
 
-
-// =============================================================================
-// 3. SECTION RENDERER (Main Export)
-// =============================================================================
-
-/**
- * SectionRenderer: The primary container component for page sections.
- * 
- * Responsibilities:
- * 1. Look up the section node from the normalized store
- * 2. Resolve the variantId to a React component from SECTION_REGISTRY
- * 3. Render slot contents as children
- * 4. Handle selection/hover states
- * 5. Show add section button on hover (fused to outline)
- */
-interface SectionRendererProps {
-  nodeId: string;
-  /** Index in the rootOrder array */
-  index?: number;
-  /** Total number of sections */
-  totalSections?: number;
-}
-
-export const SectionRenderer: React.FC<SectionRendererProps> = ({
-  nodeId,
-  index = 0,
-  totalSections = 1,
+const EditorFeaturesCardsSectionRenderer: SectionRenderComponent<'features-cards', EditorPageRenderContext> = ({
+  node,
+  context,
+  renderDefault,
 }) => {
-  const node = useNode(nodeId);
-  const selectNode = useBuilderStore((state) => state.selectNode);
-  const removeNode = useBuilderStore((state) => state.removeNode);
-  const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
-  const rootOrder = useBuilderStore((state) => state.page.rootOrder);
-  const reorderRootSections = useBuilderStore((state) => state.reorderRootSections);
+  const rawContent = (node.props as unknown as Record<string, unknown>).content;
+  const content = normalizeCardsAtomProps(
+    (rawContent ?? { items: [] }) as Parameters<typeof normalizeCardsAtomProps>[0],
+  );
+  const renderField = createSectionContentRepeatableFieldRenderer({
+    sectionId: node.id,
+    projectId: context.projectId,
+    fields: content.fields,
+    items: content.items,
+    textFallbackAlign: content.align,
+    selectNode: context.selectNode,
+    updateProps: context.updateProps,
+  });
 
-  const [sectionMenuState, setSectionMenuState] = useState<'design' | 'content' | false>(false);
+  return (
+    <>
+      {renderDefault({
+        content: { ...content, fields: content.fields, items: content.items },
+        renderField,
+      })}
+    </>
+  );
+};
 
-  // Hover state for visual feedback
-  const [isHovered, setIsHovered] = useState(false);
-  // Delete confirmation state
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+const EditorBlogPostsSectionRenderer: SectionRenderComponent<'blog-posts', EditorPageRenderContext> = ({
+  node,
+  context,
+  renderDefault,
+}) => {
+  const projectId = context.projectId as ProjectId | undefined;
+  const postsQuery = useQuery({
+    ...orpc.blog.getAll.queryOptions({
+      input: { projectId: (projectId ?? '00000000-0000-0000-0000-000000000000') as ProjectId },
+    }),
+    enabled: Boolean(projectId),
+  });
 
-  // Early return if node doesn't exist or isn't a section
-  if (!node || !isSectionNode(node)) {
-    return (
-      <div className="p-4 border border-red-300 bg-red-50 rounded-lg">
-        <p className="text-red-600 text-sm">Invalid section node: {nodeId}</p>
-      </div>
+  const posts = React.useMemo(() => {
+    if (!postsQuery.data) return undefined;
+
+    const publishedPreviews = postsQuery.data
+      .filter((post) => post.status === 'published')
+      .map(createBlogPostPreview);
+
+    return resolveBlogSectionPosts(
+      normalizeBlogSectionSource(node.props.source),
+      publishedPreviews,
     );
-  }
+  }, [postsQuery.data, node.props]);
 
-  const isSelected = selectedNodeId === nodeId;
-  const showSectionToolbar = isSelected || (!selectedNodeId && isHovered);
-  const section = node as SectionNode;
-  const isFirst = index === 0;
-  const isLast = index === totalSections - 1;
+  return <>{renderDefault(posts ? { posts } : undefined)}</>;
+};
+
+const EditorSectionTextField = ({
+  args,
+}: {
+  args: SectionTextFieldRenderArgs<EditorPageRenderContext>;
+}) => (
+  <InlineTextEditable
+    target={{
+      type: 'sectionText',
+      sectionId: args.sectionId,
+      field: args.field,
+    }}
+    value={args.value}
+    textProps={args.textProps}
+    placeholder={args.placeholder}
+    onTargetFocus={() => args.context.selectNode(args.sectionId)}
+    onCommit={(value) => args.context.updateSectionContent(args.sectionId, args.field, value)}
+  />
+);
+
+const EditorSectionImageField = ({
+  args,
+}: {
+  args: SectionImageFieldRenderArgs<EditorPageRenderContext>;
+}) => {
+  const { t } = useLingui();
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const projectId = args.context.projectId as ProjectId | undefined;
+  const imageValue: SectionImageValue = {
+    alt: '',
+    ...(args.value ?? {}),
+  };
+  const fit = imageValue.fit ?? 'cover';
+  const focalPoint = imageValue.focalPoint ?? { x: 0.5, y: 0.5 };
+  const { data: imageUrlData } = useMediaUrl({
+    projectId,
+    mediaId: imageValue.mediaId,
+    options: { width: 960, resizeType: 'fit' },
+  });
+  const imageUrl = imageUrlData?.url ?? imageValue.mediaUrl;
+
+  const commitImagePatch = (patch: Partial<SectionImageValue>) => {
+    args.context.updateSectionContent(args.sectionId, args.field, {
+      ...imageValue,
+      ...patch,
+      alt: patch.alt ?? imageValue.alt ?? '',
+    });
+  };
+
+  const handleSelectImage = (image: MediaImage) => {
+    commitImagePatch({
+      mediaId: image.id,
+      mediaUrl: undefined,
+      alt: imageValue.alt || image.originalFilename,
+    });
+    setPickerOpen(false);
+  };
+
+  const computeFocalPoint = (event: React.PointerEvent<HTMLButtonElement> | React.PointerEvent<HTMLDivElement>) => {
+    if (fit !== 'cover') return null;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+
+    return { x, y };
+  };
+
+  const focalPointDragRef = React.useRef(false);
+
+  const handleFocalPointPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (fit !== 'cover') return;
+    event.preventDefault();
+    (event.target as HTMLElement).setPointerCapture(event.pointerId);
+
+    const point = computeFocalPoint(event);
+    if (point) commitImagePatch({ focalPoint: point });
+    focalPointDragRef.current = true;
+  };
+
+  const handleFocalPointPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (!focalPointDragRef.current || fit !== 'cover') return;
+
+    const point = computeFocalPoint(event);
+    if (point) commitImagePatch({ focalPoint: point });
+  };
+
+  const handleFocalPointPointerUp = () => {
+    focalPointDragRef.current = false;
+  };
+
+  return (
+    <>
+      <Popover open={optionsOpen} onOpenChange={setOptionsOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            className="group relative block w-full rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-page-editor-accent"
+            onClick={(event) => {
+              event.stopPropagation();
+              args.context.selectNode(args.sectionId);
+            }}
+          >
+            <ImageAtom
+              {...args.imageProps}
+              mediaId={imageValue.mediaId}
+              mediaUrl={imageUrl}
+              alt={imageValue.alt}
+              caption={imageValue.caption}
+              objectFit={fit}
+              objectPosition={getSectionImageObjectPosition(imageValue.focalPoint)}
+            />
+            <span className="pointer-events-none absolute bottom-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-neutral-950 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+              <ImageIcon className="h-4 w-4" />
+            </span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="center"
+          sideOffset={10}
+          className="z-[300] w-80 space-y-4 rounded-2xl p-3"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50"
+            aria-label={t`Choose image`}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (projectId) {
+                setPickerOpen(true);
+              }
+            }}
+          >
+            {imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={imageValue.alt}
+                className="h-full w-full"
+                style={{
+                  objectFit: fit,
+                  objectPosition: getSectionImageObjectPosition(imageValue.focalPoint),
+                }}
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-neutral-500">
+                <ImageIcon className="h-6 w-6" />
+                <span className="text-xs"><Trans>No image selected</Trans></span>
+              </div>
+            )}
+            <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15" />
+          </button>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">{t`Fit`}</Label>
+              <Select
+                value={fit}
+                onValueChange={(value) => commitImagePatch({ fit: value as SectionImageFit })}
+              >
+                <SelectTrigger className="h-8 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cover" className="text-xs"><Trans>Fill</Trans></SelectItem>
+                  <SelectItem value="contain" className="text-xs"><Trans>Fit</Trans></SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">{t`Focus`}</Label>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 w-full text-xs"
+                disabled={fit !== 'cover'}
+                onClick={() => commitImagePatch({ focalPoint: { x: 0.5, y: 0.5 } })}
+              >
+                <Trans>Center</Trans>
+              </Button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium text-muted-foreground">{t`Focal point`}</Label>
+            <button
+              type="button"
+              className={cn(
+                'relative aspect-[4/3] w-full cursor-crosshair overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100',
+                fit !== 'cover' && 'cursor-not-allowed opacity-60',
+              )}
+              aria-label={t`Set focal point`}
+              disabled={fit !== 'cover'}
+              onPointerDown={handleFocalPointPointerDown}
+              onPointerMove={handleFocalPointPointerMove}
+              onPointerUp={handleFocalPointPointerUp}
+              onPointerCancel={handleFocalPointPointerUp}
+            >
+              {imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                  style={{ objectPosition: getSectionImageObjectPosition(imageValue.focalPoint) }}
+                />
+              ) : null}
+              <span className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.28)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.28)_1px,transparent_1px)] bg-[size:33.333%_33.333%]" />
+              <span
+                className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-page-editor-accent shadow"
+                style={{
+                  left: `${focalPoint.x * 100}%`,
+                  top: `${focalPoint.y * 100}%`,
+                }}
+              />
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">{t`Alt text`}</Label>
+              <Input
+                className="h-8 text-xs"
+                value={imageValue.alt}
+                onChange={(event) => commitImagePatch({ alt: event.target.value })}
+                placeholder={t`Describe the image`}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">{t`Caption`}</Label>
+              <Input
+                className="h-8 text-xs"
+                value={imageValue.caption ?? ''}
+                onChange={(event) => commitImagePatch({ caption: event.target.value || undefined })}
+                placeholder={t`Optional caption`}
+              />
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+      {projectId ? (
+        <ImagePickerPopover
+          projectId={projectId}
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          onSelect={handleSelectImage}
+          selectedId={imageValue.mediaId as never}
+        />
+      ) : null}
+    </>
+  );
+};
+
+const EditorSectionImageArrayField = ({
+  args,
+}: {
+  args: SectionImageArrayFieldRenderArgs<EditorPageRenderContext>;
+}) => {
+  const removeSectionContentImage = useBuilderStore((state) => state.removeSectionContentImage);
+  const basePath = typeof args.field === 'string' ? [args.field] : [...args.field];
+
+  return (
+    <>
+      {args.items.map((item) => (
+        <div key={item.id} className="group/image-item relative">
+          <EditorSectionImageField
+            args={{
+              sectionId: args.sectionId,
+              variantId: args.variantId,
+              context: args.context,
+              field: [...basePath, item.id],
+              value: item,
+              imageProps: args.imageProps,
+            }}
+          />
+          <button
+            type="button"
+            className="absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-md bg-black/60 text-white opacity-0 transition-opacity hover:bg-black/80 group-hover/image-item:opacity-100"
+            onClick={(e) => {
+              e.stopPropagation();
+              removeSectionContentImage(args.sectionId, typeof args.field === 'string' ? args.field : args.field[0] ?? '', item.id);
+            }}
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        </div>
+      ))}
+    </>
+  );
+};
+
+const editorFieldAdapter = {
+  text: (args) => <EditorSectionTextField args={args} />,
+  image: (args) => <EditorSectionImageField args={args} />,
+  imageArray: (args) => <EditorSectionImageArrayField args={args} />,
+} satisfies SectionFieldAdapter<EditorPageRenderContext>;
+
+function EditorSectionWrapper<TVariantId extends SectionVariantId>({
+  node,
+  context,
+  children,
+  rootIndex,
+}: SectionWrapperProps<TVariantId, EditorPageRenderContext>) {
+  const removeNode = useBuilderStore((state) => state.removeNode);
+  const [sectionMenuState, setSectionMenuState] = useState<'design' | 'content' | 'main-content' | false>(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const isSelected = context.selectedNodeId === node.id;
+  const showSectionToolbar = isSelected || (!context.selectedNodeId && isHovered);
+  const isRootSection = rootIndex !== undefined;
+  const isFirst = rootIndex === 0;
+  const mainContentEditor = getSectionMainContentEditor(node.variantId);
 
   useEffect(() => {
     if (!isSelected) {
       setSectionMenuState(false);
-      setShowDeleteConfirm(false);
     }
   }, [isSelected]);
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    selectNode(nodeId);
+  const handleClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    context.selectNode(node.id);
   };
 
-
-  const entry = getRegistryEntry(section.variantId);
-  const SectionComponent = entry?.component;
-
-  // Render registry-defined slots even when older/sparse documents are missing
-  // the slot key. Otherwise the section component falls back to static markup
-  // and that content cannot be selected or edited.
-  const slotNames = Array.from(
-    new Set([
-      ...(entry?.slots ?? []).map((slot) => slot.name),
-      ...Object.keys(section.slots),
-    ]),
-  );
-  const slotNamesKey = slotNames.join(',');
-
-  // Pre-resolve slots for injection into variant component
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const resolvedSlots = useMemo(() => {
-    const slots: Record<string, ReactNode> = {};
-    for (const slotName of slotNames) {
-      slots[slotName] = (
-        <SlotRenderer
-          key={slotName}
-          parentId={nodeId}
-          slotName={slotName}
-        />
-      );
-    }
-    return slots;
-  }, [nodeId, slotNamesKey]);
-
-  // Try to get the section variant from the registry
-  console.debug("Available Sections: ", sectionRegistry);
-  console.debug("Section: ", section);
-  console.debug("Section Variant: ", section.variantId);
-
-  console.debug("Section Component: ", SectionComponent);
-
   return (
-    <>
-      <div
-        onClick={handleClick}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        data-node-id={nodeId}
-        data-node-type="section"
-        data-variant-id={section.variantId}
-        className={cn(
-          'relative border border-transparent',
-          isSelected && 'border-page-editor-accent',
-          !isSelected && isHovered && ' border-page-editor-accent/50'
-        )}
-      >
-        {/*<SectionInspector />*/}
+    <div
+      onClick={handleClick}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      data-node-id={node.id}
+      data-node-type="section"
+      data-variant-id={node.variantId}
+      className={cn(
+        'relative border border-transparent',
+        isSelected && 'border-page-editor-accent',
+        !isSelected && isHovered && ' border-page-editor-accent/50',
+      )}
+    >
+      {isRootSection && isFirst && (isSelected || isHovered) ? (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 z-[60]">
+          <AddSectionButton insertIndex={0} />
+        </div>
+      ) : null}
 
-        {/* Top Add Section Button - only for first section, inside with padding */}
-        {isFirst && (isSelected || isHovered) && (
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 z-[60]">
-            <AddSectionButton insertIndex={0} />
-          </div>
-        )}
+      {isSelected ? (
+        <Button variant="secondary" className="absolute top-2 left-2 h-12 z-[60] flex items-center gap-2 pointer-events-none">
+          <span className="font-medium">{node.variantId}</span>
+        </Button>
+      ) : null}
 
-        {/* Selection indicator label - top left */}
-        {isSelected && (
-
-          <Button variant={"secondary"} className="absolute top-2 left-2 h-12 z-[60] flex items-center gap-2 pointer-events-none">
-            <span className="font-medium">{section.variantId}</span>
-          </Button>
-        )}
-
-        {/* Section Toolbar - top right */}
-        {showSectionToolbar && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.1 }}
-            className="absolute top-2 right-2 z-[60]">
-            <div className="relative">
-              <motion.div
-                layout
-                transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                className="absolute inset-0 rounded-2xl bg-white shadow-[0px_0px_0px_1px_rgba(0,0,0,0.05),0px_4px_16px_0px_rgba(0,0,0,0.1),inset_0_1px_0_0_white] outline-1 outline-neutral-200 pointer-events-none"
-              />
-              <AnimatePresence mode="popLayout">
-                {sectionMenuState === false ? (
-                  <motion.div
-                    key="collapsed"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.0 }}
-                    className="relative z-10 flex h-12 items-center justify-center p-1 text-neutral-600"
+      {showSectionToolbar ? (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.1 }}
+          className="absolute top-2 right-2 z-[60]"
+        >
+          <div className="relative">
+            <motion.div
+              layout
+              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              className="absolute inset-0 rounded-2xl bg-white shadow-[0px_0px_0px_1px_rgba(0,0,0,0.05),0px_4px_16px_0px_rgba(0,0,0,0.1),inset_0_1px_0_0_white] outline-1 outline-neutral-200 pointer-events-none"
+            />
+            <AnimatePresence mode="popLayout">
+              {sectionMenuState === false ? (
+                <motion.div
+                  key="collapsed"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0 }}
+                  className="relative z-10 flex h-12 items-center justify-center p-1 text-neutral-600"
+                >
+                  <ButtonBarIconTextButton
+                    icon={Loader}
+                    onClick={() => setSectionMenuState('design')}
                   >
-                    <ButtonBarIconTextButton
-                      icon={Loader}
-                      onClick={() => setSectionMenuState('design')}
-                    >
-                      Design
-                    </ButtonBarIconTextButton>
-                    <ButtonBarIconTextButton
-                      icon={Settings2}
-                      onClick={() => setSectionMenuState('content')}
-                    >
-                      Edit
-                    </ButtonBarIconTextButton>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="expanded"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.2, delay: 0.1 }}
-
-                    className="relative z-10 flex w-96 min-h-72 flex-col items-start gap-2 p-2 text-neutral-600"
+                    <Trans>Design</Trans>
+                  </ButtonBarIconTextButton>
+                  <ButtonBarIconTextButton
+                    icon={Settings2}
+                    onClick={() => setSectionMenuState('content')}
                   >
-                    <div className='flex gap-2 justify-between w-full'>
+                    <Trans>Edit</Trans>
+                  </ButtonBarIconTextButton>
+                  {mainContentEditor ? (
+                    <ButtonBarIconTextButton
+                      icon={FileText}
+                      onClick={() => setSectionMenuState('main-content')}
+                    >
+                      {mainContentEditor.label.replace(/^Edit\s/, '')}
+                    </ButtonBarIconTextButton>
+                  ) : null}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="expanded"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2, delay: 0.1 }}
+                  className="relative z-10 flex w-96 min-h-72 flex-col items-start gap-2 p-2 text-neutral-600 pointer-events-auto"
+                  onMouseDown={(event) => event.stopPropagation()}
+                >
+                  <div className="flex gap-2 justify-between w-full">
+                    <button
+                      className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-neutral-100"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setSectionMenuState(false);
+                      }}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      <Trans>Back</Trans>
+                    </button>
+                    {sectionMenuState === 'content' || sectionMenuState === 'main-content' ? (
                       <button
                         className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-neutral-100"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setSectionMenuState(false)
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          removeNode(node.id);
                         }}
                       >
-                        <ChevronLeft className="h-4 w-4" />
-                        Back
+                        <Trash2 className="h-4 w-4" />
+                        <Trans>Delete</Trans>
                       </button>
-                      {sectionMenuState === 'content' && (
-                        <button
-                          className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-neutral-100"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            removeNode(nodeId)
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                    <div className='px-4 w-full'>
-                      {sectionMenuState === 'design' && <SectionDesignEditor />}
-                      {sectionMenuState === 'content' && <SectionPropsEditor />}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
-          /*<div className="absolute top-2 right-2 z-[60] flex items-center gap-0.5 bg-background border rounded-lg shadow-sm p-1">
-            {
-              
-
-            /*<Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              title="Section settings"
-              onClick={(e) => {
-                e.stopPropagation();
-                selectNode(nodeId);
-              }}
-            >
-              <Settings className="h-4 w-4" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!isFirst) {
-                  const newOrder = [...rootOrder];
-                  [newOrder[index - 1], newOrder[index]] = [newOrder[index], newOrder[index - 1]];
-                  reorderRootSections(newOrder);
-                }
-              }}
-              disabled={isFirst}
-              title="Move up"
-            >
-              <ArrowUp className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!isLast) {
-                  const newOrder = [...rootOrder];
-                  [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
-                  reorderRootSections(newOrder);
-                }
-              }}
-              disabled={isLast}
-              title="Move down"
-            >
-              <ArrowDown className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={(e) => {
-                e.stopPropagation();
-                duplicateSection(nodeId);
-              }}
-              title="Duplicate section"
-            >
-              <Copy className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              onClick={(e) => {
-                e.stopPropagation();
-                resetSection(nodeId);
-              }}
-              title="Reset section"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </Button>
-
-            <Popover open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  title="Delete section"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="end"
-                sideOffset={8}
-                className="w-64 p-3"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="space-y-3">
-                  <p className="text-sm font-medium">Delete section?</p>
-                  <p className="text-xs text-muted-foreground">
-                    This removes the section and its content.
-                  </p>
-                  <div className="flex justify-end gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowDeleteConfirm(false);
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        removeNode(nodeId);
-                        setShowDeleteConfirm(false);
-                      }}
-                    >
-                      Delete
-                    </Button>
+                    ) : null}
                   </div>
-                </div>
-              </PopoverContent>
-            </Popover>}
+                  <div
+                    className="px-4 w-full max-h-[70vh] overflow-y-auto"
+                    onMouseDown={(event) => event.stopPropagation()}
+                  >
+                    {sectionMenuState === 'design' ? <SectionDesignEditor /> : null}
+                    {sectionMenuState === 'content' ? <SectionPropsEditor /> : null}
+                    {sectionMenuState === 'main-content' ? <SectionMainContentEditor /> : null}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-          */
-        )}
+        </motion.div>
+      ) : null}
 
-        {SectionComponent ? (
-          <SectionComponent
-            {...Object.fromEntries(
-              Object.entries(resolvedSlots).map(([slotName, slot]) => [getSlotPropName(slotName), slot])
-            )}
-            {...section.props}
-          />
-        ) : (
-          <p>unknown variant {section.variantId}</p>
-        )}
+      {children}
 
-
-
-
-        {
-          (isSelected || isHovered) && (
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 z-[60]">
-              <AddSectionButton insertIndex={index + 1} />
-            </div>
-          )
-        }
-      </div>
-    </>
+      {isRootSection && (isSelected || isHovered) ? (
+        <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 z-[60]">
+          <AddSectionButton insertIndex={(rootIndex ?? 0) + 1} />
+        </div>
+      ) : null}
+    </div>
   );
-};
+}
+
+export const editorPageAdapter = definePageRenderAdapter<EditorPageRenderContext>({
+  atomRenderers: editorAtomRenderers,
+  sectionRenderers: {
+    'blog-posts': EditorBlogPostsSectionRenderer,
+    'contact-form': EditorContactFormSectionRenderer,
+    'testimonials-grid': EditorTestimonialsGridSectionRenderer,
+    'features-cards': EditorFeaturesCardsSectionRenderer,
+  },
+  fieldAdapter: editorFieldAdapter,
+  AtomWrapper: EditorAtomWrapper,
+  SectionWrapper: EditorSectionWrapper,
+  EmptySlot: EditorEmptySlot,
+  AppendSlot: EditorAppendSlot,
+  renderMissingNode: (nodeId) => (
+    <div className="p-4 border border-red-300 bg-red-50 rounded-lg">
+      <p className="text-red-600 text-sm"><Trans>Invalid node: {nodeId}</Trans></p>
+    </div>
+  ),
+  renderUnknownSection: (section) => (
+    <p><Trans>unknown variant {section.variantId}</Trans></p>
+  ),
+});
 
 const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
+  const { t } = useLingui();
   const [open, setOpen] = React.useState(false);
   const addSectionToPage = useBuilderStore((state) => state.addSectionToPage);
+  const { projectId } = useParams({ strict: false });
 
-  const items: SidebarDialogItem[] = createSectionCatalogItems(sectionRegistry, (variantId) => {
+  const items: SidebarDialogItem[] = createSectionCatalogItems(sectionRegistry, async (variantId) => {
     setOpen(false);
-    const createdSection = createSection(variantId, {
+    const sectionProps: Record<string, unknown> = {};
 
-    });
+    if (variantId === 'contact-form' && projectId) {
+      try {
+        const defaultForm = await orpc.form.ensureDefault.call({
+          projectId: projectId as ProjectId,
+        });
+        sectionProps.formId = defaultForm.id;
+        queryClient.invalidateQueries({
+          queryKey: orpc.form.getAll.key({ input: { projectId: projectId as ProjectId } }),
+        });
+      } catch (error) {
+        console.error('Failed to create default contact form', error);
+      }
+    }
+
+    const createdSection = createSection(variantId, sectionProps);
+
     if (createdSection) {
       addSectionToPage(createdSection, insertIndex);
     }
@@ -641,57 +855,90 @@ const AddSectionButton = ({ insertIndex }: { insertIndex: number }) => {
           'inline-flex items-center gap-1 pl-2 pr-3.5 py-1.5',
           'text-xs font-medium',
           'text-white bg-page-editor-accent',
-          "rounded-lg",
+          'rounded-lg',
           'transition-colors',
         )}
-      ><Plus className='w-4 h-4' /> Add section</button>
-      <SidebarDialog open={open} onOpenChange={setOpen} items={items} title="Add Section" >
-
-      </SidebarDialog>
+      >
+        <Plus className="w-4 h-4" /> <Trans>Add section</Trans>
+      </button>
+      <SidebarDialog open={open} onOpenChange={setOpen} items={items} title={t`Add Section`} />
     </>
   );
 };
 
-// =============================================================================
-// 5. PAGE RENDERER (Root Component)
-// =============================================================================
+function useEditorRenderContext(): EditorPageRenderContext {
+  const { projectId } = useParams({ strict: false });
+  const selectedNodeId = useBuilderStore((state) => state.page.selectedNodeId);
+  const selectNode = useBuilderStore((state) => state.selectNode);
+  const updateProps = useBuilderStore((state) => state.updateProps);
+  const updateSectionContent = useBuilderStore((state) => state.updateSectionContent);
 
-/**
- * Renders the entire page by iterating through rootOrder.
- * This is the top-level component that renders all sections.
- * 
- * Add section buttons are now rendered inside each SectionRenderer:
- * - First section: has top add button
- * - All sections: have bottom add button (between sections or at end)
- */
+  return {
+    projectId,
+    selectedNodeId,
+    selectNode,
+    updateProps,
+    updateSectionContent,
+  };
+}
+
+interface SectionRendererProps {
+  nodeId: string;
+  index?: number;
+  totalSections?: number;
+}
+
+export const SectionRenderer: React.FC<SectionRendererProps> = ({
+  nodeId,
+  index = 0,
+  totalSections,
+}) => {
+  const nodes = useBuilderStore((state) => state.page.nodes);
+  const context = useEditorRenderContext();
+
+  return (
+    <PageRenderNode
+      nodeId={nodeId}
+      nodes={nodes}
+      context={context}
+      adapter={editorPageAdapter}
+      rootIndex={index}
+      totalRootNodes={totalSections}
+    />
+  );
+};
+
 export const PageRenderer: React.FC = () => {
   const rootOrder = useBuilderStore((state) => state.page.rootOrder);
+  const nodes = useBuilderStore((state) => state.page.nodes);
   const selectNode = useBuilderStore((state) => state.selectNode);
+  const context = useEditorRenderContext();
 
   const handleCanvasClick = () => {
     selectNode(null);
   };
 
-  // Empty state - just show a single add section button
   if (rootOrder.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <p className="text-muted-foreground text-sm">No sections yet</p>
+        <p className="text-muted-foreground text-sm"><Trans>No sections yet</Trans></p>
         <AddSectionButton insertIndex={0} />
       </div>
     );
   }
 
+  const document = { rootOrder, nodes } satisfies {
+    rootOrder: string[];
+    nodes: Record<string, BuilderNode>;
+  };
+
   return (
     <div onClick={handleCanvasClick} className="min-h-full">
-      {rootOrder.map((sectionId, index) => (
-        <SectionRenderer
-          key={sectionId}
-          nodeId={sectionId}
-          index={index}
-          totalSections={rootOrder.length}
-        />
-      ))}
+      <PageNodeTree
+        document={document}
+        context={context}
+        adapter={editorPageAdapter}
+      />
     </div>
   );
 };

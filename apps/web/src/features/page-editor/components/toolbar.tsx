@@ -1,21 +1,18 @@
 import { useState } from "react";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import {
   Check,
   AlertCircle,
-  Copy,
-  Eye,
   Loader2,
   Monitor,
   Redo2,
-  Rocket,
   Smartphone,
   Sparkles,
   Tablet,
   Undo2,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -42,9 +39,14 @@ import {
 } from "@/components/ui/tooltip";
 import { useProject } from "@/hooks/use-project";
 import { orpc, queryClient } from "@/utils/orpc";
+import { PublishButton } from "./publish-button";
 import { useBuilderStore, useTemporalStore } from "../lib/store";
-import type { Branding, BuilderNode } from "../lib/types";
-import type { EditorDocumentScope, SaveStatus } from "../hooks/use-editor-document-persistence";
+import type { BuilderNode } from "../lib/types";
+import type {
+  EditorDocumentScope,
+  SaveStatus,
+} from "../hooks/use-editor-document-persistence";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 type ViewportMode = "desktop" | "tablet" | "mobile";
 
@@ -58,15 +60,16 @@ const viewportOptions: Array<{
   label: string;
   value: ViewportMode;
 }> = [
-    { icon: Monitor, label: "Desktop", value: "desktop" },
-    { icon: Tablet, label: "Tablet", value: "tablet" },
-    { icon: Smartphone, label: "Mobile", value: "mobile" },
-  ];
+  { icon: Monitor, label: "Desktop", value: "desktop" },
+  { icon: Tablet, label: "Tablet", value: "tablet" },
+  { icon: Smartphone, label: "Mobile", value: "mobile" },
+];
 
 export const MiddleToolbar = ({
   viewportMode,
   onViewportChange,
 }: MiddleToolbarProps) => {
+  const { t } = useLingui();
   const { projectId, pageId } = useParams({
     from: "/_authenticated/project/$projectId/page/$pageId",
   });
@@ -79,8 +82,13 @@ export const MiddleToolbar = ({
   );
   const selectedViewportOption =
     viewportOptions.find((option) => option.value === viewportMode) ??
-    viewportOptions[0];
+    viewportOptions[0]!;
   const SelectedViewportIcon = selectedViewportOption.icon;
+  const viewportLabelMap: Record<ViewportMode, string> = {
+    desktop: t`Desktop`,
+    tablet: t`Tablet`,
+    mobile: t`Mobile`,
+  };
 
   return (
     <div className="flex items-center gap-2">
@@ -96,7 +104,7 @@ export const MiddleToolbar = ({
             <Undo2 className="h-3.5 w-3.5" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">Undo</TooltipContent>
+        <TooltipContent side="bottom">{t`Undo`}</TooltipContent>
       </Tooltip>
 
       <div className="flex h-8 items-center rounded-md px-2">
@@ -112,19 +120,16 @@ export const MiddleToolbar = ({
         <SelectTrigger
           size="sm"
           className="h-8 min-w-[132px] gap-1.5 rounded-md border-0 bg-neutral-100 text-xs font-medium text-foreground shadow-none"
-          aria-label="Viewport preview mode"
+          aria-label={t`Viewport preview mode`}
         >
           <SelectedViewportIcon className="h-3.5 w-3.5 text-muted-foreground" />
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {viewportOptions.map(({ icon: Icon, label, value }) => (
-            <SelectItem
-              key={value}
-              value={value}
-            >
+          {viewportOptions.map(({ icon: Icon, value }) => (
+            <SelectItem key={value} value={value}>
               <Icon className="h-3.5 w-3.5" />
-              <span>{label}</span>
+              <span>{viewportLabelMap[value]}</span>
             </SelectItem>
           ))}
         </SelectContent>
@@ -142,7 +147,7 @@ export const MiddleToolbar = ({
             <Redo2 className="h-3.5 w-3.5" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">Redo</TooltipContent>
+        <TooltipContent side="bottom">{t`Redo`}</TooltipContent>
       </Tooltip>
     </div>
   );
@@ -154,35 +159,28 @@ interface SaveStatusIndicatorProps {
   onSave: () => void;
 }
 
-const saveStatusContent: Record<SaveStatus, { label: string; tooltip: string }> = {
-  idle: {
-    label: "Saved",
-    tooltip: "All changes are saved",
-  },
-  unsaved: {
-    label: "Unsaved",
-    tooltip: "Changes are stored locally and will be saved shortly",
-  },
-  saving: {
-    label: "Saving",
-    tooltip: "Saving changes",
-  },
-  saved: {
-    label: "Saved",
-    tooltip: "All changes are saved",
-  },
-  error: {
-    label: "Save failed",
-    tooltip: "Click to retry saving",
-  },
-};
-
 const SaveStatusIndicator = ({
   status,
   isSaving,
   onSave,
 }: SaveStatusIndicatorProps) => {
-  const content = saveStatusContent[status];
+  const { t } = useLingui();
+  const labelMap: Record<SaveStatus, string> = {
+    idle: t`Saved`,
+    unsaved: t`Unsaved`,
+    saving: t`Saving`,
+    saved: t`Saved`,
+    error: t`Save failed`,
+  };
+  const tooltipMap: Record<SaveStatus, string> = {
+    idle: t`All changes are saved`,
+    unsaved: t`Changes are stored locally and will be saved shortly`,
+    saving: t`Saving changes`,
+    saved: t`All changes are saved`,
+    error: t`Click to retry saving`,
+  };
+  const label = labelMap[status];
+  const tooltip = tooltipMap[status];
   const canSave = status === "unsaved" || status === "error";
   const saving = isSaving || status === "saving";
   const Icon = status === "error" ? AlertCircle : saving ? Loader2 : Check;
@@ -198,11 +196,13 @@ const SaveStatusIndicator = ({
           disabled={!canSave || saving}
           onClick={onSave}
         >
-          <Icon className={saving ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} />
-          <span className="hidden sm:inline">{content.label}</span>
+          <Icon
+            className={saving ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"}
+          />
+          <span className="hidden sm:inline">{label}</span>
         </Button>
       </TooltipTrigger>
-      <TooltipContent side="bottom">{content.tooltip}</TooltipContent>
+      <TooltipContent side="bottom">{tooltip}</TooltipContent>
     </Tooltip>
   );
 };
@@ -220,24 +220,18 @@ export const RightToolbar = ({
   onSave,
   documentScope,
 }: RightToolbarProps) => {
+  const { t } = useLingui();
   const { projectId, pageId } = useParams({
     from: "/_authenticated/project/$projectId/page/$pageId",
   });
-  const rootOrder = useBuilderStore((state) => state.page.rootOrder);
-  const nodes = useBuilderStore((state) => state.page.nodes);
   const setPage = useBuilderStore((state) => state.setPage);
   const setBranding = useBuilderStore((state) => state.setBranding);
   const { data: page } = useSuspenseQuery(
     orpc.page.getOne.queryOptions({ input: { projectId, id: pageId } }),
   );
   const { data: project } = useProject();
-  const [copied, setCopied] = useState(false);
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [generationPrompt, setGenerationPrompt] = useState("");
-
-  const previewTo = page.slug
-    ? "/project/$projectId/preview/$slug"
-    : "/project/$projectId/preview";
 
   const generateMutation = useMutation({
     mutationFn: async (prompt: string) =>
@@ -251,8 +245,11 @@ export const RightToolbar = ({
         result.generatedPage.nodes as Record<string, BuilderNode>,
         result.generatedPage.rootOrder,
       );
-      if (result.generatedBranding && Object.keys(result.generatedBranding).length > 0) {
-        setBranding(result.generatedBranding as Partial<Branding>);
+      if (
+        result.generatedBranding &&
+        Object.keys(result.generatedBranding).length > 0
+      ) {
+        setBranding(result.generatedBranding);
       }
       queryClient.setQueryData(
         orpc.page.getOne.key({
@@ -260,42 +257,27 @@ export const RightToolbar = ({
         }),
         result.page,
       );
+      if (result.generatedHeader ?? result.generatedFooter) {
+        queryClient.invalidateQueries({
+          queryKey: orpc.siteLayout.getAll.key({
+            input: { projectId: project.id },
+          }),
+          refetchType: "all",
+        });
+      }
       setGenerationPrompt("");
       setIsGenerateOpen(false);
-      toast.success("Page generated with AI");
+      toast.success(t`Page generated with AI`);
     },
     onError: (error) => {
-      toast.error(`Generation failed: ${error.message}`);
+      toast.error(t`Generation failed: ${error.message}`);
     },
   });
-
-  const handleCopyState = async () => {
-    const content = documentScope === "page"
-      ? {
-        page: {
-          rootOrder,
-          nodes,
-        },
-      }
-      : {
-        rootOrder,
-        nodes,
-      };
-
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(content, null, 2));
-      setCopied(true);
-      toast.success("State copied");
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error("Copy failed");
-    }
-  };
 
   const handleGenerate = () => {
     const prompt = generationPrompt.trim();
     if (prompt.length < 20) {
-      toast.error("Add a more specific brief");
+      toast.error(t`Add a more specific brief`);
       return;
     }
 
@@ -315,33 +297,38 @@ export const RightToolbar = ({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant="secondary" className="h-8 gap-2"
+                variant="secondary"
+                className="h-8 gap-2"
                 onClick={() => setIsGenerateOpen(true)}
               >
                 <Sparkles className="h-4 w-4" />
-                <span className="hidden sm:inline">Generate</span>
+                <span className="hidden sm:inline"><Trans>Generate</Trans></span>
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="bottom">Generate this page with AI</TooltipContent>
+            <TooltipContent side="bottom">
+              {t`Generate this page with AI`}
+            </TooltipContent>
           </Tooltip>
 
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Generate Page</DialogTitle>
+              <DialogTitle><Trans>Generate Page</Trans></DialogTitle>
               <DialogDescription>
-                Describe the business, offer, audience, and tone. This replaces the
-                current page layout with AI-generated sections.
+                <Trans>
+                  Describe the business, offer, audience, and tone. This replaces
+                  the current page layout with AI-generated sections.
+                </Trans>
               </DialogDescription>
             </DialogHeader>
 
             <div className="grid gap-2">
-              <Label htmlFor="page-generation-prompt">Business Brief</Label>
+              <Label htmlFor="page-generation-prompt"><Trans>Business Brief</Trans></Label>
               <Textarea
                 id="page-generation-prompt"
                 value={generationPrompt}
                 onChange={(event) => setGenerationPrompt(event.target.value)}
                 className="min-h-40"
-                placeholder="Build a homepage for a family-owned dental clinic in Berlin. Emphasize same-week appointments, gentle care, Invisalign, and strong patient reviews. Tone should feel calm, modern, and trustworthy."
+                placeholder={t`Build a homepage for a family-owned dental clinic in Berlin. Emphasize same-week appointments, gentle care, Invisalign, and strong patient reviews. Tone should feel calm, modern, and trustworthy.`}
               />
             </div>
 
@@ -351,21 +338,24 @@ export const RightToolbar = ({
                 onClick={() => setIsGenerateOpen(false)}
                 disabled={generateMutation.isPending}
               >
-                Cancel
+                <Trans>Cancel</Trans>
               </Button>
               <Button
                 onClick={handleGenerate}
-                disabled={generateMutation.isPending || generationPrompt.trim().length < 20}
+                disabled={
+                  generateMutation.isPending ||
+                  generationPrompt.trim().length < 20
+                }
               >
                 {generateMutation.isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating
+                    <Trans>Generating</Trans>
                   </>
                 ) : (
                   <>
                     <Sparkles className="mr-2 h-4 w-4" />
-                    Generate Page
+                    <Trans>Generate Page</Trans>
                   </>
                 )}
               </Button>
@@ -374,8 +364,7 @@ export const RightToolbar = ({
         </Dialog>
       ) : null}
 
-
-      <Button asChild variant="secondary" className="h-8 gap-2">
+      {/*<Button asChild variant="secondary" className="h-8 gap-2">
         {page.slug ? (
           <Link
             to={previewTo}
@@ -386,29 +375,27 @@ export const RightToolbar = ({
             <span className="hidden sm:inline">Preview</span>
           </Link>
         ) : (
-          <Link to={previewTo} params={{ projectId: project.id }} target="_blank">
+          <Link
+            to={previewTo}
+            params={{ projectId: project.id }}
+            target="_blank"
+          >
             <Eye className="h-4 w-4" />
             <span className="hidden sm:inline">Preview</span>
           </Link>
         )}
-      </Button>
+      </Button>*/}
 
-
-
-      <Button
+      {/*<Button
         variant="secondary"
         className="h-8 gap-2"
         onClick={handleCopyState}
       >
         {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         <span className="hidden sm:inline">Copy State</span>
-      </Button>
+      </Button>*/}
 
-      <Button variant="blue" size="sm" className="h-8 gap-2">
-        <Rocket className="h-3 w-3" /> <span>Publish</span>
-      </Button>
-
-
+      <PublishButton projectId={project.id} />
     </div>
   );
 };

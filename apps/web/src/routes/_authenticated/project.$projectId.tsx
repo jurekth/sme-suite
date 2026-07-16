@@ -3,6 +3,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { ProjectSettings } from '@/features/settings/components/project-settings'
 import { orpc } from '@/utils/orpc'
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router'
+import { Trans } from '@lingui/react/macro'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId')({
   component: RouteComponent,
@@ -19,9 +20,9 @@ export const Route = createFileRoute('/_authenticated/project/$projectId')({
 function WorkInProgress() {
   return (
     <div className="flex h-full flex-col items-center justify-center p-4 text-center">
-      <h2 className="text-2xl font-bold">Work in Progress</h2>
+      <h2 className="text-2xl font-bold"><Trans>Work in Progress</Trans></h2>
       <p className="text-muted-foreground mt-2">
-        This feature is currently under development.
+        <Trans>This feature is currently under development.</Trans>
       </p>
     </div>
   )

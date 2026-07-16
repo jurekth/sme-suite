@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ImageQuickSelect, type MediaImage } from "@/features/media/components/image-quick-select";
+import { ImagePickerPopover, type MediaImage } from "@/features/media/components/image-picker-popover";
 import { useResolvedProjectId } from "@/hooks/use-project";
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import type {
@@ -13,8 +12,12 @@ import type {
     RepeatableTextValue,
 } from "@sme-suite/editor-content";
 import { ChevronLeft, ImageIcon, PencilLine } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
 
+import { BooleanInput } from "../../prop-editor/boolean-input";
 import { DebouncedInput } from "../../prop-editor/debounced-input";
+import { LinkTypeSwitcherInput } from "../../prop-editor/link-type-switcher-input";
+import { PageSelectInput } from "../../prop-editor/page-select-input";
 import { LabeledTextarea } from "./shared";
 
 export function RepeatableItemList<TFields extends RepeatableFields>({
@@ -82,7 +85,7 @@ export function RepeatableItemList<TFields extends RepeatableFields>({
                             }}
                         >
                             <PencilLine className="mr-1 h-3.5 w-3.5" />
-                            Edit
+                            <Trans>Edit</Trans>
                         </Button>
                         <Button
                             type="button"
@@ -94,7 +97,7 @@ export function RepeatableItemList<TFields extends RepeatableFields>({
                                 onRemove(item.id);
                             }}
                         >
-                            Remove
+                            <Trans>Remove</Trans>
                         </Button>
                     </div>
                 </div>
@@ -138,7 +141,7 @@ export function RepeatableItemEditorShell({
                     className="h-8 px-2 text-xs text-neutral-500 hover:text-destructive"
                     onClick={onRemove}
                 >
-                    Remove
+                    <Trans>Remove</Trans>
                 </Button>
             </div>
 
@@ -205,20 +208,59 @@ export function RepeatableLinkValueInputs({
     labelLabel?: string;
     hrefLabel?: string;
 }) {
+    const { t } = useLingui();
+    const linkType = value?.linkType === "page" ? "page" : "url";
+
     return (
         <>
             <DebouncedInput
                 label={labelLabel}
                 value={value?.label ?? ""}
                 onChange={(label) => onChange({ label })}
-                placeholder="Learn more"
+                placeholder={t`Learn more`}
             />
-            <DebouncedInput
-                label={hrefLabel}
-                value={value?.href ?? ""}
-                onChange={(href) => onChange({ href })}
-                placeholder="https://example.com"
+            <LinkTypeSwitcherInput
+                value={linkType}
+                onChange={(nextLinkType) => {
+                    if (nextLinkType === "page") {
+                        onChange({ linkType: "page" });
+                        return;
+                    }
+
+                    onChange({
+                        linkType: "url",
+                        pageId: undefined,
+                        pageSlug: undefined,
+                    });
+                }}
             />
+            {linkType === "page" ? (
+                <PageSelectInput
+                    label={t`Page`}
+                    value={value?.pageId ?? ""}
+                    onChange={(pageId, pageSlug) => {
+                        onChange({
+                            pageId,
+                            pageSlug,
+                            href: pageSlug === "" ? "/" : `/${pageSlug}`,
+                        });
+                    }}
+                />
+            ) : (
+                <>
+                    <DebouncedInput
+                        label={hrefLabel}
+                        value={value?.href ?? ""}
+                        onChange={(href) => onChange({ href })}
+                        placeholder="https://example.com"
+                    />
+                    <BooleanInput
+                        label={t`Open in new tab`}
+                        value={value?.openInNewTab ?? false}
+                        onChange={(openInNewTab) => onChange({ openInNewTab })}
+                    />
+                </>
+            )}
         </>
     );
 }
@@ -230,6 +272,7 @@ export function RepeatableImageValueEditor({
     value?: RepeatableImageValue;
     onChange: (patch: Partial<RepeatableImageValue>) => void;
 }) {
+    const { t } = useLingui();
     const projectId = useResolvedProjectId();
     const [pickerOpen, setPickerOpen] = useState(false);
     const { data: imageUrlData } = useMediaUrl({
@@ -249,40 +292,35 @@ export function RepeatableImageValueEditor({
 
     return (
         <div className="mb-3 space-y-2">
-            <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-                <PopoverTrigger asChild>
-                    <button
-                        type="button"
-                        className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-white"
-                    >
-                        {imageUrl ? (
-                            <img
-                                src={imageUrl}
-                                alt={value?.alt ?? ""}
-                                className="h-full w-full object-cover"
-                            />
-                        ) : (
-                            <div className="space-y-2 text-center text-neutral-500">
-                                <ImageIcon className="mx-auto h-6 w-6" />
-                                <p className="text-xs">No image selected</p>
-                            </div>
-                        )}
-                        <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
-                        <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
-                            Change
-                        </div>
-                    </button>
-                </PopoverTrigger>
-                <PopoverContent side="left" sideOffset={16} align="start" className="z-[300] w-[360px] p-4">
-                    <ImageQuickSelect
-                        projectId={projectId}
-                        open={pickerOpen}
-                        onOpenChange={setPickerOpen}
-                        onSelect={handleSelectImage}
-                        selectedId={value?.mediaId as never}
+            <button
+                type="button"
+                className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-neutral-200 bg-white"
+                onClick={() => setPickerOpen(true)}
+            >
+                {imageUrl ? (
+                    <img
+                        src={imageUrl}
+                        alt={value?.alt ?? ""}
+                        className="h-full w-full object-cover"
                     />
-                </PopoverContent>
-            </Popover>
+                ) : (
+                    <div className="space-y-2 text-center text-neutral-500">
+                        <ImageIcon className="mx-auto h-6 w-6" />
+                        <p className="text-xs"><Trans>No image selected</Trans></p>
+                    </div>
+                )}
+                <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
+                <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
+                    <Trans>Change</Trans>
+                </div>
+            </button>
+            <ImagePickerPopover
+                projectId={projectId}
+                open={pickerOpen}
+                onOpenChange={setPickerOpen}
+                onSelect={handleSelectImage}
+                selectedId={value?.mediaId as never}
+            />
 
             {value?.mediaId ? (
                 <Button
@@ -292,14 +330,14 @@ export function RepeatableImageValueEditor({
                     className="h-8 text-xs"
                     onClick={() => onChange({ mediaId: undefined, mediaUrl: undefined })}
                 >
-                    Remove image
+                    <Trans>Remove image</Trans>
                 </Button>
             ) : null}
             <DebouncedInput
-                label="Alt text"
+                label={t`Alt text`}
                 value={value?.alt ?? ""}
                 onChange={(alt) => onChange({ alt })}
-                placeholder="Describe the image"
+                placeholder={t`Describe the image`}
             />
         </div>
     );

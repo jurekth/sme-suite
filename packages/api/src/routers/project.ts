@@ -1,32 +1,18 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
-import { PageIdSchema, ProjectDomainIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
-import { brandingSchema } from "@sme-suite/db/schema/settings";
-
-const projectSettingsSchema = z.object({
-    description: z.string().optional(),
-    contact: z.object({
-        email: z.string().optional(),
-        phone: z.string().optional(),
-        address: z.string().optional(),
-    }).optional(),
-    seo: z.object({
-        title: z.string().optional(),
-        description: z.string().optional(),
-    }).optional(),
-    i18n: z.object({
-        defaultLocale: z.string().min(2),
-        locales: z.array(z.string().min(2)).min(1),
-    }).optional(),
-    domains: z.array(z.string()).optional(),
-    branding: brandingSchema.optional(),
-});
+import { PageIdSchema, PlanIdSchema, ProjectDomainIdSchema, ProjectIdSchema, UserIdSchema } from "@sme-suite/domain";
+import {
+    ProjectContactSettingsSchema,
+    ProjectNameSchema,
+    ProjectSettingsStorageSchema,
+    ProjectSubdomainSchema,
+} from "@sme-suite/domain/project-settings";
 
 const projectSelectSchema = z.object({
     id: ProjectIdSchema,
     name: z.string(),
     userOwnerId: UserIdSchema,
-    settings: projectSettingsSchema.nullable().optional(),
+    settings: ProjectSettingsStorageSchema.nullable().optional(),
     subdomain: z.string().nullable().optional(),
     isPublished: z.boolean(),
     publishedAt: z.date().nullable().optional(),
@@ -58,7 +44,7 @@ const domainDnsConfigSchema = z.object({
 });
 
 const domainCheckSchema = z.object({
-    kind: z.literal("target"),
+    kind: z.enum(["target", "edge"]),
     status: z.enum(["valid", "missing", "error"]),
     message: z.string(),
     expected: z.array(z.string()),
@@ -87,43 +73,17 @@ export const pageSelectSchema = z.object({
 
 
 const projectInsertSchema = z.object({
-    name: z.string(),
+    name: ProjectNameSchema,
     description: z.string().optional(),
-    contact: z.object({
-        email: z.email().optional().or(z.literal('')),
-        phone: z.string().optional(),
-        address: z.string().optional(),
-    }).optional(),
+    contact: ProjectContactSettingsSchema.optional(),
 });
 
 const projectUpdateSchema = z.object({
     id: ProjectIdSchema,
-    name: z.string().optional(),
-    subdomain: z.string()
-        .min(3, "Subdomain must be at least 3 characters")
-        .max(63, "Subdomain must be at most 63 characters")
-        .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Invalid subdomain format")
-        .nullable()
-        .optional(),
+    name: ProjectNameSchema.optional(),
+    subdomain: ProjectSubdomainSchema.nullable().optional(),
     isPublished: z.boolean().optional(),
-    settings: z.object({
-        description: z.string().optional(),
-        contact: z.object({
-            email: z.email().optional().or(z.literal('')),
-            phone: z.string().optional(),
-            address: z.string().optional(),
-        }).optional(),
-        seo: z.object({
-            title: z.string().optional(),
-            description: z.string().optional(),
-        }).optional(),
-        i18n: z.object({
-            defaultLocale: z.string().min(2),
-            locales: z.array(z.string().min(2)).min(1),
-        }).optional(),
-        domains: z.array(z.string()).optional(),
-        branding: brandingSchema.optional(),
-    }).optional(),
+    settings: ProjectSettingsStorageSchema.partial().optional(),
 });
 
 const getAllProjects = authorizedContractBase
@@ -175,9 +135,38 @@ const publishProject = authorizedContractBase
     })
     .input(z.object({
         id: ProjectIdSchema,
-        publish: z.boolean(), // true = publish, false = unpublish
+        publish: z.boolean(), // true = publish (promote drafts), false = unpublish
     }))
     .output(projectSelectSchema)
+
+const discardProjectDraft = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(z.object({
+        discarded: z.number(), // number of pages + layouts reverted
+    }))
+
+const getProjectPublishState = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(z.object({
+        isPublished: z.boolean(),
+        publishedAt: z.date().nullable().optional(),
+        changeCount: z.number(),
+        hasChanges: z.boolean(),
+    }))
 
 const getProjectDomain = authorizedContractBase
     .errors({
@@ -189,6 +178,19 @@ const getProjectDomain = authorizedContractBase
         projectId: ProjectIdSchema,
     }))
     .output(domainResponseSchema)
+
+const getProjectPlan = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Project not found"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+    }))
+    .output(z.object({
+        planId: PlanIdSchema,
+    }))
 
 const upsertProjectDomain = authorizedContractBase
     .errors({
@@ -203,6 +205,9 @@ const upsertProjectDomain = authorizedContractBase
         },
         RATE_LIMITED: {
             message: "Too many domain changes. Try again later"
+        },
+        UPGRADE_REQUIRED: {
+            message: "Custom domains require a Pro plan"
         },
     })
     .input(z.object({
@@ -259,6 +264,9 @@ export const projectContract = {
     update: updateProject,
     getOne: getOneProject,
     publish: publishProject,
+    discardDraft: discardProjectDraft,
+    publishState: getProjectPublishState,
+    getPlan: getProjectPlan,
     getDomain: getProjectDomain,
     upsertDomain: upsertProjectDomain,
     checkDomain: checkProjectDomain,

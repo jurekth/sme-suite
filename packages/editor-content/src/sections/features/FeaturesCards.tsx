@@ -1,5 +1,10 @@
 import React from 'react';
-import { CardsAtom, createCardsAtomItem, type CardsAtomProps } from '../../atoms/CardsAtom';
+import {
+  resolveFeaturesCardsOwnedPropsForRender,
+  type CardsAtomRuntimeProps,
+  type FeaturesCardsContent,
+} from './cards-content';
+import { CardsList } from './CardsList';
 import {
   SectionSurface,
   type SectionSpacingPreset,
@@ -13,66 +18,45 @@ export interface FeaturesCardsSectionProps {
 
 export interface FeaturesCardsProps extends FeaturesCardsSectionProps {
   contentSlot?: React.ReactNode;
-  cardsSlot?: React.ReactNode;
+  content?: FeaturesCardsContent;
+  renderField?: CardsAtomRuntimeProps['renderField'];
+  selectedField?: CardsAtomRuntimeProps['selectedField'];
+  onFieldSelect?: CardsAtomRuntimeProps['onFieldSelect'];
 }
-
-const FALLBACK_CARDS: CardsAtomProps['items'] = [
-  createCardsAtomItem({
-    eyebrow: { content: 'Fast setup' },
-    title: { content: 'Launch pages that already feel production-ready' },
-    body: {
-      content:
-        'Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces.',
-    },
-    cta: { label: 'Explore', href: '#' },
-  }, 'card-1'),
-  createCardsAtomItem({
-    eyebrow: { content: 'Clear structure' },
-    title: { content: 'Keep complex offers understandable at a glance' },
-    body: {
-      content:
-        'Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size.',
-    },
-    cta: { label: 'View details', href: '#' },
-  }, 'card-2'),
-  createCardsAtomItem({
-    eyebrow: { content: 'Stronger conversion' },
-    title: { content: 'Give each feature a clear next step' },
-    body: {
-      content:
-        'Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight.',
-    },
-    cta: { label: 'See how', href: '#' },
-  }, 'card-3'),
-];
 
 export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
   sectionSpacingTop,
   sectionSpacingBottom,
+  content,
   contentSlot,
-  cardsSlot,
+  renderField,
+  selectedField,
+  onFieldSelect,
 }) => {
   const baseProps: SectionSurfaceBaseProps = {
     sectionSpacingTop,
     sectionSpacingBottom,
   };
 
+  const owned = resolveFeaturesCardsOwnedPropsForRender({
+    variantId: 'features-cards',
+    props: { content, sectionSpacingTop, sectionSpacingBottom },
+  });
+
   return (
     <SectionSurface
       {...baseProps}
       contentClassName="flex flex-col gap-16"
-      className="overflow-hidden bg-white"
+      className="overflow-hidden"
     >
       <div className="mx-auto max-w-2xl text-center flex flex-col gap-4">
         {contentSlot ?? (
           <>
-            <p className="text-sm/6 font-semibold text-indigo-600">
-              Features
-            </p>
-            <h2 className="text-4xl font-semibold tracking-tight text-balance text-gray-900 sm:text-5xl">
+            <p className="text-sm/6 font-semibold text-theme-primary">Features</p>
+            <h2 className="text-4xl font-semibold tracking-tight text-balance text-theme-foreground sm:text-5xl">
               A flexible feature grid powered by one typed cards atom
             </h2>
-            <p className="text-lg text-pretty text-gray-600 sm:text-xl/8">
+            <p className="text-lg text-pretty text-theme-muted-foreground sm:text-xl/8">
               Keep the section layout stable while the editor controls the actual card content through structured props.
             </p>
           </>
@@ -80,15 +64,12 @@ export const FeaturesCards: React.FC<FeaturesCardsProps> = ({
       </div>
 
       <div>
-        {cardsSlot ?? (
-          <CardsAtom
-            items={FALLBACK_CARDS}
-            columns="3"
-            gap="md"
-            align="left"
-            variant="elevated"
-          />
-        )}
+        <CardsList
+          {...owned.content}
+          renderField={renderField}
+          selectedField={selectedField}
+          onFieldSelect={onFieldSelect}
+        />
       </div>
     </SectionSurface>
   );

@@ -1,12 +1,11 @@
 import { cn } from '../utils/cn';
+import { resolveLinkTarget, type LinkTargetProps } from './link-target';
 import type { LinkSize, LinkVariant } from './options';
 
-export interface LinkAtomProps {
+export interface LinkAtomProps extends LinkTargetProps {
   label: string;
-  href: string;
   variant?: LinkVariant;
   size?: LinkSize;
-  openInNewTab?: boolean;
   icon?: React.ReactNode;
   className?: string;
 }
@@ -18,10 +17,10 @@ const SIZE_CLASSES = {
 } satisfies Record<LinkSize, string>;
 
 const VARIANT_CLASSES = {
-  default: 'font-semibold text-neutral-950 hover:text-indigo-600',
-  muted: 'font-medium text-neutral-500 hover:text-neutral-900',
-  primary: 'font-semibold text-indigo-600 hover:text-indigo-500',
-  underline: 'font-semibold text-neutral-950 underline decoration-neutral-300 underline-offset-4 hover:text-indigo-600',
+  default: 'font-semibold text-theme-foreground hover:text-theme-primary',
+  muted: 'font-medium text-theme-muted-foreground hover:text-theme-foreground',
+  primary: 'font-semibold text-theme-primary hover:opacity-80',
+  underline: 'font-semibold text-theme-foreground underline decoration-theme-border underline-offset-4 hover:text-theme-primary',
 } satisfies Record<LinkVariant, string>;
 
 export const LinkAtom: React.FC<LinkAtomProps> = ({
@@ -30,14 +29,18 @@ export const LinkAtom: React.FC<LinkAtomProps> = ({
   variant = 'default',
   size = 'md',
   openInNewTab = false,
+  linkType = 'url',
+  pageSlug,
   icon,
   className,
 }) => {
+  const target = resolveLinkTarget({ linkType, href, pageSlug, openInNewTab });
+
   return (
     <a
-      href={href}
-      target={openInNewTab ? '_blank' : undefined}
-      rel={openInNewTab ? 'noopener noreferrer' : undefined}
+      href={target.href ?? '#'}
+      target={target.target}
+      rel={target.rel}
       className={cn(
         'inline-flex items-center gap-1.5 transition-colors',
         SIZE_CLASSES[size],

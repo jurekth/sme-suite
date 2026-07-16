@@ -1,6 +1,7 @@
-import { Edit, PanelBottom, PanelTop, Pen } from "lucide-react";
+import { Pen } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import type { BuilderDocumentContent } from "../lib/page-content";
 import type { EditorDocumentScope } from "../hooks/use-editor-document-persistence";
@@ -32,10 +33,11 @@ function SharedLayoutEditOverlay({
   scope: Extract<EditorDocumentScope, "header" | "footer">;
   onEnterScope: (scope: EditorDocumentScope) => void;
 }) {
+  const { t } = useLingui();
   return (
     <button
       type="button"
-      aria-label={`Edit ${sharedScopeLabels[scope]}`}
+      aria-label={t`Edit ${sharedScopeLabels[scope]}`}
       className={cn(
         "group absolute inset-0 z-30 flex items-center justify-center",
         "bg-neutral-950/0 text-neutral-950 transition-colors",
@@ -49,16 +51,17 @@ function SharedLayoutEditOverlay({
     >
       <Button variant="overlay" className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         <Pen className="size-3" />
-        Edit shared {scope}
+        <Trans>Edit shared {scope}</Trans>
       </Button>
     </button>
   );
 }
 
 function InactiveDocumentScrim({ label }: { label: string }) {
+  const { t } = useLingui();
   return (
     <div
-      aria-label={`${label} preview disabled while editing shared layout`}
+      aria-label={t`${label} preview disabled while editing shared layout`}
       className="absolute inset-0 z-30 bg-neutral-950/35 backdrop-blur-[1px]"
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => event.stopPropagation()}
@@ -86,15 +89,15 @@ function SharedEditingBanner({
     >
       <div className="min-w-0 hidden sm:block">
         <p className="font-medium text-neutral-950">
-          Editing {sharedScopeLabels[activeScope]}
+          <Trans>Editing {sharedScopeLabels[activeScope]}</Trans>
         </p>
         <p className="text-xs text-neutral-500">
-          The page remains visible as a read-only preview.
+          <Trans>The page remains visible as a read-only preview.</Trans>
         </p>
       </div>
       <div className="min-w-0 sm:hidden">
         <p className="font-medium text-neutral-950">
-          Editing {sharedScopeLabels[activeScope]}
+          <Trans>Editing {sharedScopeLabels[activeScope]}</Trans>
         </p>
       </div>
       <button
@@ -105,7 +108,7 @@ function SharedEditingBanner({
           onExitToPage();
         }}
       >
-        Done
+        <Trans>Done</Trans>
       </button>
     </div>
   );
@@ -120,6 +123,7 @@ function DocumentRegion(props: DocumentRegionProps) {
     projectId,
     scope,
   } = props;
+  const { t } = useLingui();
   const isActive = scope === activeScope;
   const isSharedScope = scope === "header" || scope === "footer";
   const isSharedEditing = activeScope !== "page";
@@ -159,7 +163,7 @@ function DocumentRegion(props: DocumentRegionProps) {
 
       {!isActive && isSharedEditing ? (
         <InactiveDocumentScrim
-          label={scope === "page" ? "Page" : sharedScopeLabels[scope]}
+          label={scope === "page" ? t`Page` : sharedScopeLabels[scope]}
         />
       ) : null}
     </div>

@@ -11,7 +11,7 @@
 import { useState, useCallback } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { orpc, queryClient } from '@/utils/orpc';
-import { toast } from 'sonner';
+import { toast } from "@/components/ui/toast";
 import type { ProjectId } from '@sme-suite/domain';
 
 // =============================================================================

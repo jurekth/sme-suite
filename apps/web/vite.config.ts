@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
+import { lingui } from "@lingui/vite-plugin";
 import path from "node:path";
 import { defineConfig, loadEnv } from "vite";
 
@@ -28,7 +29,16 @@ export default defineConfig(({ mode }) => {
   validateClientEnv(mode);
 
   return {
-    plugins: [tailwindcss(), tanstackRouter({}), react()],
+    plugins: [
+      tailwindcss(),
+      tanstackRouter({}),
+      react({
+        babel: {
+          plugins: ["@lingui/babel-plugin-lingui-macro"],
+        },
+      }),
+      lingui(),
+    ],
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

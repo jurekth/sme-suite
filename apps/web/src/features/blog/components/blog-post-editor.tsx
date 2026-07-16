@@ -1,8 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { ArrowLeft, Save } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
+import {
+  BLOG_POST_EXCERPT_MAX_LENGTH,
+  BLOG_POST_TITLE_MAX_LENGTH,
+} from "@sme-suite/domain/blog-post";
+import {
+  normalizeRichTextContent,
+  parseRichTextContent,
+  richTextDocumentToPlainText,
+  serializeRichTextContent,
+  type RichTextDocument,
+} from "@sme-suite/editor-content/rich-text";
+import { toast } from "@/components/ui/toast";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,32 +34,58 @@ import { SiteWrapper } from "@/components/site-wrapper";
 import Loader from "@/components/loader";
 import { useBlogPost } from "@f/blog/hooks/use-blog";
 import { createExcerpt, slugifyBlogTitle } from "../lib/blog";
+import { RichTextEditor } from "./rich-text-editor";
 
 type BlogPostEditorProps = {
   projectId: string;
   postId: string;
 };
 
+type BlogPost = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  status: "draft" | "published";
+};
+
 export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
+  const { t } = useLingui();
   const { data: post, isLoading, error } = useBlogPost({ projectId, postId });
 
-  const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [content, setContent] = useState("");
-  const [status, setStatus] = useState<"draft" | "published">("draft");
+  if (isLoading) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Loader message={t`Loading blog post...`} />
+      </div>
+    );
+  }
 
-  useEffect(() => {
-    if (!post) {
-      return;
-    }
+  if (error || !post) {
+    return (
+      <div className="flex h-full items-center justify-center p-6 text-destructive">
+        <Trans>Error loading blog post.</Trans>
+      </div>
+    );
+  }
 
-    setTitle(post.title);
-    setSlug(post.slug);
-    setExcerpt(post.excerpt);
-    setContent(post.content);
-    setStatus(post.status);
-  }, [post]);
+  return <BlogPostForm key={post.id} projectId={projectId} postId={postId} post={post} />;
+}
+
+function BlogPostForm({
+  projectId,
+  postId,
+  post,
+}: BlogPostEditorProps & { post: BlogPost }) {
+  const { t } = useLingui();
+  const [title, setTitle] = useState(post.title);
+  const [slug, setSlug] = useState(post.slug);
+  const [excerpt, setExcerpt] = useState(post.excerpt);
+  const [status, setStatus] = useState<"draft" | "published">(post.status);
+  const [content, setContent] = useState<RichTextDocument>(() =>
+    parseRichTextContent(post.content),
+  );
 
   const updatePost = useMutation(
     orpc.blog.update.mutationOptions({
@@ -60,8 +98,8 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
         });
         toast.success(
           updatedPost.status === "published"
-            ? "Blog post published"
-            : "Draft saved",
+            ? t`Blog post published`
+            : t`Draft saved`,
         );
       },
       onError: (mutationError) => {
@@ -70,30 +108,22 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
     }),
   );
 
-  const derivedExcerpt = useMemo(() => createExcerpt(content, ""), [content]);
-  const isDirty = post
-    ? title !== post.title ||
-      slug !== post.slug ||
-      excerpt !== post.excerpt ||
-      content !== post.content ||
-      status !== post.status
-    : false;
+  const serializedContent = useMemo(() => serializeRichTextContent(content), [content]);
+  const savedSerializedContent = useMemo(
+    () => normalizeRichTextContent(post.content),
+    [post.content],
+  );
+  const derivedExcerpt = useMemo(
+    () => createExcerpt(richTextDocumentToPlainText(content), ""),
+    [content],
+  );
 
-  if (isLoading) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader message="Loading blog post..." />
-      </div>
-    );
-  }
-
-  if (error || !post) {
-    return (
-      <div className="flex h-full items-center justify-center p-6 text-destructive">
-        Error loading blog post.
-      </div>
-    );
-  }
+  const isDirty =
+    title !== post.title ||
+    slug !== post.slug ||
+    excerpt !== post.excerpt ||
+    serializedContent !== savedSerializedContent ||
+    status !== post.status;
 
   const handleTitleChange = (value: string) => {
     const oldAutoSlug = slugifyBlogTitle(title);
@@ -113,7 +143,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
       title: title.trim(),
       slug: slug.trim(),
       excerpt: excerpt.trim(),
-      content,
+      content: serializedContent,
       status,
     });
   };
@@ -126,12 +156,12 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
             <Button asChild variant="ghost" size="sm" className="-ml-2 text-muted-foreground">
               <Link to="/project/$projectId/blog" params={{ projectId }}>
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back
+                <Trans>Back</Trans>
               </Link>
             </Button>
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="font-normal text-muted-foreground">
-                {status === "published" ? "Published" : "Draft"}
+                {status === "published" ? <Trans>Published</Trans> : <Trans>Draft</Trans>}
               </Badge>
               <Button
                 size="sm"
@@ -141,7 +171,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
                 }
               >
                 <Save className="mr-2 h-4 w-4" />
-                {updatePost.isPending ? "Saving..." : "Save changes"}
+                {updatePost.isPending ? <Trans>Saving...</Trans> : <Trans>Save changes</Trans>}
               </Button>
             </div>
           </div>
@@ -151,7 +181,8 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
               <Input
                 value={title}
                 onChange={(event) => handleTitleChange(event.target.value)}
-                placeholder="Post title"
+                maxLength={BLOG_POST_TITLE_MAX_LENGTH}
+                placeholder={t`Post title`}
                 className="border-0 bg-transparent px-0 text-4xl font-bold tracking-tight shadow-none focus-visible:ring-0"
               />
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -160,7 +191,7 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
                   <Input
                     value={slug}
                     onChange={(event) => setSlug(slugifyBlogTitle(event.target.value))}
-                    placeholder="post-slug"
+                    placeholder={t`post-slug`}
                     className="h-8 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
                   />
                 </div>
@@ -172,8 +203,8 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="draft"><Trans>Draft</Trans></SelectItem>
+                    <SelectItem value="published"><Trans>Published</Trans></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -184,33 +215,25 @@ export function BlogPostEditor({ projectId, postId }: BlogPostEditorProps) {
             <div className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="post-excerpt" className="text-xs font-medium uppercase text-muted-foreground tracking-wider">
-                  Excerpt
+                  <Trans>Excerpt</Trans>
                 </Label>
                 <Textarea
                   id="post-excerpt"
                   value={excerpt}
                   onChange={(event) => setExcerpt(event.target.value)}
-                  placeholder="A brief summary of the post..."
+                  maxLength={BLOG_POST_EXCERPT_MAX_LENGTH}
+                  placeholder={t`A brief summary of the post...`}
                   className="resize-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 text-lg leading-relaxed text-muted-foreground"
                   rows={2}
                 />
-                {!excerpt.trim() && derivedExcerpt ? (
-                  <p className="text-xs text-muted-foreground">
-                    Suggested from body text: {derivedExcerpt}
-                  </p>
-                ) : null}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="post-content" className="sr-only">Body</Label>
-                <Textarea
-                  id="post-content"
-                  value={content}
-                  onChange={(event) => setContent(event.target.value)}
-                  placeholder="Start writing..."
-                  className="min-h-[60vh] resize-y border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 text-lg leading-relaxed"
-                />
-              </div>
+              <RichTextEditor
+                initialValue={content}
+                onChange={setContent}
+                projectId={projectId}
+                placeholder={t`Start writing...`}
+              />
             </div>
           </div>
         </div>

@@ -6,7 +6,8 @@
   "exports": {
     "./server": "./src/server.ts",
     "./web": "./src/web.ts",
-    "./renderer": "./src/renderer.ts"
+    "./renderer": "./src/renderer.ts",
+    "./schemas": "./src/schemas/index.ts"
   },
   "dependencies": {
     "zod": "catalog:",
@@ -16,6 +17,7 @@
   "devDependencies": {
     "typescript": "catalog:",
     "@types/bun": "catalog:",
+    "vite": "catalog:",
     "@sme-suite/config": "workspace:*"
   }
 }

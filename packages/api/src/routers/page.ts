@@ -1,6 +1,7 @@
 import z from "zod";
 import { authorizedContractBase } from "./base";
 import { PageIdSchema, ProjectIdSchema } from "@sme-suite/domain";
+import { BrandingSchema } from "@sme-suite/domain/branding";
 
 
 
@@ -10,6 +11,10 @@ const pageSelectSchema = z.object({
     name: z.string(),
     slug: z.string(),
     content: z.unknown().nullable(),
+    // Unpublished editor edits; the editor reads `draftContent ?? content`.
+    draftContent: z.unknown().nullable().optional(),
+    // When true, the page is excluded from the public site.
+    isPrivate: z.boolean(),
 });
 
 const pageInsertSchema = z.object({
@@ -83,7 +88,10 @@ const generatePage = authorizedContractBase
         },
         GENERATION_FAILED: {
             message: "Failed to generate page"
-        }
+        },
+        RATE_LIMITED: {
+            message: "Too many generation requests. Please slow down."
+        },
     })
     .input(z.object({
         id: PageIdSchema,
@@ -96,9 +104,17 @@ const generatePage = authorizedContractBase
             rootOrder: z.array(z.string()),
             nodes: z.record(z.string(), z.unknown()),
         }),
-        generatedBranding: z.record(z.string(), z.unknown()),
+        generatedHeader: z.object({
+            rootOrder: z.array(z.string()),
+            nodes: z.record(z.string(), z.unknown()),
+        }).nullable(),
+        generatedFooter: z.object({
+            rootOrder: z.array(z.string()),
+            nodes: z.record(z.string(), z.unknown()),
+        }).nullable(),
+        generatedBranding: BrandingSchema,
         nested: z.unknown(),
-        promptVersion: z.literal(3),
+        promptVersion: z.literal(7),
     }))
 
 const deletePage = authorizedContractBase
@@ -115,6 +131,22 @@ const deletePage = authorizedContractBase
         success: z.boolean()
     }))
 
+const setPageVisibility = authorizedContractBase
+    .errors({
+        NOT_FOUND: {
+            message: "Page not found"
+        },
+        FAILED_TO_UPDATE: {
+            message: "Could not update page"
+        }
+    })
+    .input(z.object({
+        projectId: ProjectIdSchema,
+        id: PageIdSchema,
+        isPrivate: z.boolean(),
+    }))
+    .output(pageSelectSchema)
+
 export const pageContract = {
     getAll: getAllPages,
     getOne: getOnePage,
@@ -122,5 +154,6 @@ export const pageContract = {
     create: createPage,
     update: updatePage,
     generate: generatePage,
-    delete: deletePage
+    delete: deletePage,
+    setVisibility: setPageVisibility,
 }

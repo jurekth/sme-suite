@@ -22,19 +22,91 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Apfel Grotezk";
+  src: url("/assets/fonts/local/apfel-grotezk/apfel-grotezk-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Runde";
+  src: url("/assets/fonts/local/openrunde/OpenRunde-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.28 0 0);
-  --card: oklch(0.98 0 0);
+  --background: oklch(0.974 0 0);
+  --foreground: oklch(0.32 0 0);
+  --card: oklch(1.0 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.34 0 0);
-  --primary-slight-variant: oklch(0.26 0 0);
-  --primary-foreground: oklch(0.97 0 0);
-  --secondary: oklch(0.9612 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
+
+
+
+  --primary-black: oklch(0.23 0 0);
+  --primary-black-foreground: oklch(0.26 0 0);
+
+  --primary: oklch(71.123% 0.15181 254.538);
+  --primary-backup: oklch(63.138% 0.20056 256.491);
+
+  --primary-slight-variant: oklch(63.138% 0.20056 256.491);
+  --primary-foreground: oklch(96.361% 0.01773 253.453);
+
+  --secondary: oklch(0.9512 0 0);
+  --secondary-foreground: oklch(26.862% 0.00003 271.152);
   --muted: oklch(0.97 0 0);
 
   --muted-foreground: oklch(0.556 0 0);
@@ -42,7 +114,12 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.58 0.22 27);
   --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+
+  --input-secondary: oklch(0.9612 0 0);
+  --input-secondary-foreground: oklch(0.4 0 0);
+
+
+
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
@@ -50,7 +127,7 @@
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
   --radius: 0.75rem;
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -65,7 +142,7 @@
 
 @theme inline {
   --font-sans: "Raveo", sans-serif;
-  --font-display: "Geist", sans-serif;
+  --font-display: "Cal Sans", sans-serif;
 
   /* User theme colors (theme-* prefix for page builder canvas) */
   --color-theme-display: var(--color-theme-display);
@@ -92,6 +169,8 @@
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-input-secondary: var(--input-secondary);
+  --color-input-secondary-foreground: var(--input-secondary-foreground);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -119,6 +198,8 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
+  --spacing-card: 1.25rem;
 
   /* colors used after the great reset */
 
@@ -177,6 +258,15 @@
 
   --color-theme-primary: var(--color-theme-primary);
   --color-theme-primary-foreground: var(--color-theme-primary-foreground);
+  --color-theme-secondary: var(--color-theme-secondary);
+  --color-theme-secondary-foreground: var(--color-theme-secondary-foreground);
+  --color-theme-accent: var(--color-theme-accent);
+  --color-theme-accent-foreground: var(--color-theme-accent-foreground);
+  --color-theme-background: var(--color-theme-background);
+  --color-theme-foreground: var(--color-theme-foreground);
+  --color-theme-muted: var(--color-theme-muted);
+  --color-theme-muted-foreground: var(--color-theme-muted-foreground);
+  --color-theme-border: var(--color-theme-border);
 
   --radius-theme-sm: calc(var(--radius-theme) * 0.625);
   --radius-theme-md: calc(var(--radius-theme) * 1);
@@ -195,6 +285,19 @@
 
   --color-theme-primary: rgb(0, 0, 0);
   --color-theme-primary-foreground: rgb(255, 255, 255);
+  --color-theme-secondary: rgb(242, 242, 242);
+  --color-theme-secondary-foreground: rgb(15, 23, 42);
+  --color-theme-accent: rgb(230, 230, 230);
+  --color-theme-accent-foreground: rgb(15, 23, 42);
+  --color-theme-background: rgb(255, 255, 255);
+  --color-theme-foreground: rgb(15, 23, 42);
+  --color-theme-muted: rgb(245, 245, 245);
+  --color-theme-muted-foreground: rgb(106, 113, 124);
+  --color-theme-border: rgb(212, 214, 219);
+
+  --font-theme-display: system-ui, sans-serif;
+  --font-theme-body: system-ui, sans-serif;
+  --radius-theme: 0.75rem;
 
   --radius-theme-sm: 8px;
 }

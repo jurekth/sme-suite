@@ -1,8 +1,6 @@
-import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { AppSidebar } from '@/components/sidebar/app-sidebar'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
 import { OnboardingFlow } from '@/features/onboarding/components/onboarding-flow'
-import { useQuery } from '@tanstack/react-query'
 import { getCachedSession } from '@/lib/session-cache'
 import Loader from '@/components/loader'
 
@@ -28,9 +26,5 @@ function RouteComponent() {
     return <OnboardingFlow />
   }
 
-  return (
-
-    <Outlet />
-
-  )
+  return <Outlet />
 }

@@ -87,6 +87,7 @@ export const TESTIMONIALS_VARIANT_OPTIONS = defineAtomOptions([
 ]);
 export type TestimonialsVariant = AtomOptionValue<typeof TESTIMONIALS_VARIANT_OPTIONS>;
 
+
 export const DIVIDER_ORIENTATION_OPTIONS = defineAtomOptions([
   { value: 'horizontal', label: 'Horizontal' },
   { value: 'vertical', label: 'Vertical' },
@@ -206,9 +207,9 @@ export const LOGO_SIZE_OPTIONS = defineAtomOptions([
 export type LogoSize = AtomOptionValue<typeof LOGO_SIZE_OPTIONS>;
 
 export const TEXT_ROLE_OPTIONS = defineAtomOptions([
-  { value: 'paragraph', label: 'Paragraph' },
+  { value: 'paragraph', label: 'Text' },
   { value: 'heading', label: 'Heading' },
-  { value: 'eyebrow', label: 'Eyebrow' },
+  { value: 'eyebrow', label: 'Label' },
 ]);
 export type TextRole = AtomOptionValue<typeof TEXT_ROLE_OPTIONS>;
 

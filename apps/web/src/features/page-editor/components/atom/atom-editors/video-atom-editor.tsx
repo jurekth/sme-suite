@@ -11,11 +11,13 @@ import { useResolvedProjectId } from "@/hooks/use-project";
 import { VideoQuickSelect, type VideoPickerResult } from "@f/media";
 import { useMediaUrl } from "@f/media/hooks/use-media";
 import { Play, Video } from "lucide-react";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import { AtomEditorFieldList, AtomEditorSection } from "./shared";
 import type { AtomEditorProps } from "./types";
 
 export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorProps<"video">) {
+    const { t } = useLingui();
     const projectId = useResolvedProjectId();
     const [pickerOpen, setPickerOpen] = useState(false);
     const provider = node.props.videoProvider ?? "self-hosted";
@@ -39,7 +41,7 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
 
     return (
         <>
-            <AtomEditorSection title="Source">
+            <AtomEditorSection title={t`Source`}>
                 <AtomEditorFieldList
                     node={node}
                     updateProp={updateProp}
@@ -47,7 +49,7 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                     fields={[
                         {
                             key: "videoProvider",
-                            label: "Provider",
+                            label: t`Provider`,
                             type: "select",
                             options: VIDEO_PROVIDER_OPTIONS,
                         },
@@ -70,12 +72,12 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                                         ) : (
                                             <div className="space-y-2 text-center text-neutral-500">
                                                 <Video className="mx-auto h-6 w-6" />
-                                                <p className="text-xs">No video selected</p>
+                                                <p className="text-xs"><Trans>No video selected</Trans></p>
                                             </div>
                                         )}
                                         <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20" />
                                         <div className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-neutral-950 shadow-sm">
-                                            Change
+                                            <Trans>Change</Trans>
                                         </div>
                                     </button>
                                 </PopoverTrigger>
@@ -105,7 +107,7 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                                     })
                                 }
                             >
-                                Remove video
+                                <Trans>Remove video</Trans>
                             </Button>
                         ) : null}
                     </>
@@ -117,7 +119,7 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                         fields={[
                             {
                                 key: "videoId",
-                                label: provider === "youtube" ? "YouTube URL or ID" : "Vimeo URL or ID",
+                                label: provider === "youtube" ? t`YouTube URL or ID` : t`Vimeo URL or ID`,
                                 type: "text",
                                 placeholder: provider === "youtube" ? "https://youtube.com/watch?v=..." : "https://vimeo.com/...",
                             },
@@ -126,7 +128,7 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                 )}
             </AtomEditorSection>
 
-            <AtomEditorSection title="Playback">
+            <AtomEditorSection title={t`Playback`}>
                 <AtomEditorFieldList
                     node={node}
                     updateProp={updateProp}
@@ -134,29 +136,29 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                     fields={[
                         {
                             key: "autoplay",
-                            label: "Autoplay",
+                            label: t`Autoplay`,
                             type: "boolean",
                         },
                         {
                             key: "muted",
-                            label: "Muted",
+                            label: t`Muted`,
                             type: "boolean",
                         },
                         {
                             key: "loop",
-                            label: "Loop",
+                            label: t`Loop`,
                             type: "boolean",
                         },
                         {
                             key: "showControls",
-                            label: "Show controls",
+                            label: t`Show controls`,
                             type: "boolean",
                         },
                     ]}
                 />
             </AtomEditorSection>
 
-            <AtomEditorSection title="Appearance">
+            <AtomEditorSection title={t`Appearance`}>
                 <AtomEditorFieldList
                     node={node}
                     updateProp={updateProp}
@@ -164,13 +166,13 @@ export function VideoAtomEditor({ node, updateProp, updateProps }: AtomEditorPro
                     fields={[
                         {
                             key: "aspectRatio",
-                            label: "Aspect Ratio",
+                            label: t`Aspect Ratio`,
                             type: "select",
                             options: VIDEO_ASPECT_RATIO_OPTIONS,
                         },
                         {
                             key: "rounded",
-                            label: "Corners",
+                            label: t`Corners`,
                             type: "select",
                             options: VIDEO_ROUNDED_OPTIONS,
                         },

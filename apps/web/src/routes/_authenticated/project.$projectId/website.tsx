@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Trans } from '@lingui/react/macro'
 
 export const Route = createFileRoute(
   '/_authenticated/project/$projectId/website',
@@ -7,5 +8,5 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
-  return <div>Hello "/_authenticated/project/$projectId/website"!</div>
+  return <div><Trans>Hello "/_authenticated/project/$projectId/website"!</Trans></div>
 }

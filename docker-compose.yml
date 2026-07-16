@@ -13,17 +13,19 @@ services:
     extends:
       file: ./infra/clickhouse/docker-compose.yml
       service: clickhouse
-    env_file:
-      - apps/server/.env
 
   imgproxy:
     extends:
       file: ./infra/imgproxy/docker-compose.yml
       service: imgproxy
-    env_file:
-      - .env
+
+  redis:
+    extends:
+      file: ./infra/redis/docker-compose.yml
+      service: redis
 
 volumes:
   caddy_data:
   caddy_config:
   clickhouse_data:
+  redis_data:

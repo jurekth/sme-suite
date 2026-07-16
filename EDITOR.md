@@ -14,7 +14,7 @@ from:
 - **Slots**: named regions inside a section, such as `content`, `actions`,
   `media`, `links`, or `brand`.
 - **Atoms**: leaf content elements that render inside slots, such as `text`,
-  `button`, `link`, `image`, `video`, `cards`, or `testimonials`.
+  `button`, `link`, `image`, or `video`.
 
 The editable page is stored as a normalized document:
 
@@ -42,6 +42,13 @@ This package is the content model and renderable component library. It defines:
 - Shared render utilities, especially theme variable generation and slot prop
   naming, in `src/rendering`.
 - Pure React atom and section components in `src/atoms` and `src/sections`.
+- The portable rich text document model for blog content in `src/rich-text`:
+  Zod schema, parse/serialize (with legacy plain-text fallback), plain-text and
+  reading-time helpers, and the pure `RichTextContent` renderer. The
+  `./rich-text` subpath export is deliberately React-free so non-React runtimes
+  (the Hono server) can normalize content; `RichTextContent` is exported from
+  the package root. The web app's Lexical editor converts to/from this model in
+  `apps/web/src/features/blog/components/rich-text-editor/conversion.ts`.
 
 The web app should consume these definitions rather than duplicating schemas.
 
@@ -114,7 +121,7 @@ The public variant ID is built as `${type}-${variant}`. For example:
 
 - `hero-centered`
 - `hero-split`
-- `hero-split-copy`
+- `hero-text-split`
 - `navbar-centered`
 
 Use helpers instead of string parsing in app code:
@@ -151,6 +158,65 @@ type SlotDefinition = {
 `createSection(variantId, props?)` creates a section plus all default atoms for
 its slots. It returns `{ section, atoms }`.
 
+### Main Content Sections
+
+Some sections own structured "main content" that lives in `section.props.content`
+(not in slots/atoms). The editor exposes it via an **"Edit \<Content\>"** button in
+the section toolbar (alongside Design/Edit), which opens a dedicated main-content
+screen via `SectionMainContentEditor`. `getSectionMainContentEditor(variantId)`
+returns the editor kind/label, or null when a section has no main content.
+
+- `testimonials-grid` — `content: TestimonialsGridContent` (items, fields, columns,
+  gap, align, variant). Resolved by `resolveTestimonialsGridOwnedPropsForRender`.
+  Rendered by `TestimonialsList`; inline editing on canvas writes back to
+  `section.props.content.items`.
+- `features-cards` — `content: FeaturesCardsContent` (items, fields, columns, gap,
+  align, variant). Resolved by `resolveFeaturesCardsOwnedPropsForRender`. Rendered
+  by `CardsList`; inline editing writes back to `section.props.content.items`.
+- `gallery-grid` / `gallery-slider` — `content: { images: SectionImageArrayItem[] }`.
+  Resolved by `resolveGalleryGridOwnedPropsForRender` /
+  `resolveGallerySliderOwnedPropsForRender` (these also read legacy `images` slot
+  atoms for back-compat).
+- `contact-form` — `content` is the form reference (`formId` in props; the form
+  schema/settings are injected at render time — see Data-Bound Sections below).
+
+The editor registers per-variant `sectionRenderers` in `editorPageAdapter`
+(`section-renderer.tsx`) that resolve `content`, build a `renderField` for inline
+editing (presigning image URLs on the canvas), and call
+`renderDefault({ content, renderField })`. Public SSR mirrors this in
+`apps/renderer` (`render.tsx`); the public web renderer mirrors it in
+`public-page-renderer.tsx`. Pure section components render fallbacks when
+`content` is absent.
+
+The `testimonials` and `cards` **atoms** were removed when their content moved into
+the section props. Do not re-introduce them.
+
+### Data-Bound Sections
+
+Some sections render live project data. They store a reference or query
+description in props, never the data itself, so page documents cannot go
+stale:
+
+- `contact-form` stores a `formId`; the form schema/settings are injected at
+  render time.
+- `blog-posts` stores a `source` (`{ mode: "latest", count }` or
+  `{ mode: "selected", postIds }`, normalized by
+  `normalizeBlogSectionSource`). The rendering environment resolves it to
+  `BlogPostPreview[]` with `resolveBlogSectionPosts` and injects a `posts`
+  prop. Resolution only ever receives published posts, so drafts cannot leak;
+  dangling selected IDs are skipped silently.
+
+In the editor this injection happens through per-variant `sectionRenderers`
+in `editorPageAdapter` (`section-renderer.tsx`), which fetch via ORPC and call
+`renderDefault(extraProps)`. Public SSR must mirror this in `apps/renderer`
+(see `applyFormRenderData`); the blog equivalent is pending alongside the
+public `/blog` routes. Pure section components render placeholders when the
+injected prop is `undefined`.
+
+The `blog` section type is hidden from the add-section catalog when the
+project's blog feature is disabled (`isProjectFeatureEnabled`), but existing
+instances still render.
+
 ## Atom Registry
 
 Atoms are registered in `packages/editor-content/src/types/atom.ts`.
@@ -160,8 +226,6 @@ Current atom types include:
 - `badge`
 - `text`
 - `button`
-- `cards`
-- `testimonials`
 - `divider`
 - `link`
 - `image`
@@ -305,7 +369,8 @@ It:
 - Reads the atom node by ID.
 - Selects the node on click.
 - Adds builder-only hover and selection styling.
-- Uses inline editing for `text`, `cards`, and `testimonials`.
+- Uses inline editing for `text` and for repeatable fields in main-content
+  sections (testimonials, cards) via section renderers.
 - Fetches presigned media URLs for `image`, `video`, and repeatable image
   fields.
 - Falls back to `ATOM_REGISTRY[node.atomType]` for simple atoms.

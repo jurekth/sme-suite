@@ -4,8 +4,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 
 import Loader from "@/components/loader";
 import { orpc } from "@/utils/orpc";
-import { DEFAULT_BRANDING, mergeBrandingWithDefaults, type Branding } from "@sme-suite/editor-content";
 import type { ProjectId } from "@sme-suite/domain";
+import {
+  DEFAULT_BRANDING,
+  normalizeBranding,
+  type Branding,
+} from "@sme-suite/domain/branding";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import { parseBuilderDocument, parsePageContent } from "../lib/page-content";
 import { PublicSiteRenderer } from "./public-page-renderer";
@@ -16,6 +21,7 @@ interface ServerPagePreviewProps {
 }
 
 export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
+  const { t } = useLingui();
   const { data: project, isLoading: isProjectLoading } = useQuery(
     orpc.project.getOne.queryOptions({
       input: { id: projectId as ProjectId },
@@ -61,7 +67,7 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
   if (isProjectLoading || isPageLoading || isSiteLayoutLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <Loader message="Loading page..." />
+        <Loader message={t`Loading page...`} />
       </div>
     );
   }
@@ -69,7 +75,7 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
   if (!project || !page) {
     return (
       <div className="flex h-screen items-center justify-center text-red-500">
-        Page not found
+        <Trans>Page not found</Trans>
       </div>
     );
   }
@@ -78,13 +84,13 @@ export function ServerPagePreview({ projectId, slug }: ServerPagePreviewProps) {
   const header = parseBuilderDocument(siteLayout?.header?.content);
   const footer = parseBuilderDocument(siteLayout?.footer?.content);
   const branding: Branding = project.settings?.branding
-    ? mergeBrandingWithDefaults(project.settings.branding as Record<string, unknown>)
+    ? normalizeBranding(project.settings.branding)
     : DEFAULT_BRANDING;
 
   if (!content?.page || content.page.rootOrder.length === 0) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
-        No saved page content yet.
+        <Trans>No saved page content yet.</Trans>
       </main>
     );
   }

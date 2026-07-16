@@ -5,14 +5,14 @@ import { serveStatic } from 'hono/bun';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db } from '@sme-suite/db';
-import { page, project, siteLayout, media, projectDomain } from '@sme-suite/db/schema/index';
+import { page, project, siteLayout, media, projectDomain, form as formTable } from '@sme-suite/db/schema/index';
 import { eq, and, inArray } from 'drizzle-orm';
 import { isHostnameUnderDomain, normalizeRequestHostname } from '@sme-suite/domain/custom-domain';
 import {
   type Branding,
   DEFAULT_BRANDING,
-  mergeBrandingWithDefaults,
-} from '@sme-suite/editor-content';
+  normalizeBranding,
+} from '@sme-suite/domain/branding';
 import {
   renderPageToHtml,
   collectMediaIds,
@@ -26,6 +26,7 @@ const rendererDir = path.dirname(fileURLToPath(import.meta.url));
 const assetsRoot = path.resolve(rendererDir, '../assets');
 const normalizedPublicDomain = normalizeRequestHostname(env.PUBLIC_DOMAIN);
 const publicDomain = normalizedPublicDomain.ok ? normalizedPublicDomain.hostname : 'localhost';
+const formsApiBaseUrl = process.env.PUBLIC_API_BASE_URL || 'http://localhost:3000';
 
 app.use('*', logger());
 
@@ -78,6 +79,42 @@ interface RenderContext {
   mediaUrls: MediaUrlMap;
 }
 
+function collectFormIds(content: PageContent): string[] {
+  const formIds = new Set<string>();
+
+  for (const node of Object.values(content.nodes)) {
+    const props = (node as { props?: unknown }).props;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) continue;
+
+    const formId = (props as Record<string, unknown>).formId;
+    if (typeof formId === 'string' && formId) {
+      formIds.add(formId);
+    }
+  }
+
+  return Array.from(formIds);
+}
+
+function applyFormRenderData(
+  content: PageContent,
+  formsById: Map<string, { schema: unknown; settings: unknown }>,
+) {
+  for (const node of Object.values(content.nodes)) {
+    const props = (node as { props?: unknown }).props;
+    if (!props || typeof props !== 'object' || Array.isArray(props)) continue;
+
+    const typedProps = props as Record<string, unknown>;
+    const formId = typedProps.formId;
+    if (typeof formId !== 'string') continue;
+
+    const formData = formsById.get(formId);
+    if (!formData) continue;
+
+    typedProps.formSchema = formData.schema;
+    typedProps.formSettings = formData.settings;
+  }
+}
+
 async function buildRenderContext(
   pageData: typeof page.$inferSelect,
   projectData: typeof project.$inferSelect,
@@ -99,13 +136,46 @@ async function buildRenderContext(
 
   const brandingField = (projectData.settings as any)?.branding;
   const branding = brandingField
-    ? mergeBrandingWithDefaults(brandingField)
+    ? normalizeBranding(brandingField)
     : DEFAULT_BRANDING;
 
   const allMediaUrls: MediaUrlMap = {};
   const mediaSources = [pageContent, headerContent, footerContent].filter(
     (c): c is PageContent => c !== null,
   );
+
+  const formIds = new Set<string>();
+  for (const content of mediaSources) {
+    for (const formId of collectFormIds(content)) {
+      formIds.add(formId);
+    }
+  }
+
+  if (formIds.size > 0) {
+    const formRows = await db
+      .select({
+        id: formTable.id,
+        schema: formTable.schema,
+        settings: formTable.settings,
+      })
+      .from(formTable)
+      .where(
+        and(
+          inArray(formTable.id, Array.from(formIds) as never[]),
+          eq(formTable.projectId, projectData.id),
+          eq(formTable.status, 'active'),
+        ),
+      );
+
+    const formsById = new Map(
+      formRows.map((row) => [row.id, { schema: row.schema, settings: row.settings }]),
+    );
+
+    for (const content of mediaSources) {
+      applyFormRenderData(content, formsById);
+    }
+  }
+
   for (const content of mediaSources) {
     const urls = await prefetchMediaUrls(content);
     Object.assign(allMediaUrls, urls);
@@ -222,6 +292,9 @@ app.get('/', async (c) => {
       footer: ctx.footerContent,
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
+      formsApiBaseUrl,
+      projectId: row.project.id,
+      analyticsApiBaseUrl: formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -252,6 +325,9 @@ app.get('/:pageSlug', async (c) => {
       footer: ctx.footerContent,
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
+      formsApiBaseUrl,
+      projectId: row.project.id,
+      analyticsApiBaseUrl: formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -276,6 +352,9 @@ app.get('/_legacy/:projectId/:pageSlug', async (c) => {
       footer: ctx.footerContent,
       branding: ctx.branding,
       mediaUrls: ctx.mediaUrls,
+      formsApiBaseUrl,
+      projectId: row.project.id,
+      analyticsApiBaseUrl: formsApiBaseUrl,
     });
     return c.html(html);
   } catch (error) {
@@ -307,6 +386,7 @@ app.post('/preview', async (c) => {
       footer: body.footer ?? null,
       branding: body.branding || DEFAULT_BRANDING,
       mediaUrls,
+      formsApiBaseUrl,
     });
 
     return c.html(html);

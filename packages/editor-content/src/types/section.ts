@@ -1,15 +1,30 @@
 import type { ComponentType } from "react";
 import {
+    BlogPosts,
+    DEFAULT_BLOG_SECTION_SOURCE,
     FooterSimple,
     FeaturesCards,
+    GalleryGrid,
+    GallerySlider,
     HeroCentered,
     HeroSplit,
     HeroTextSplit,
     MediaImage,
     NavbarCentered,
+    ContactForm,
     TestimonialsGrid,
+    resolveHeroSectionOwnedProps,
+    resolveGalleryGridOwnedProps,
+    resolveGallerySliderOwnedProps,
+    resolveMediaImageOwnedProps,
+    resolveFeaturesCardsOwnedProps,
+    resolveTestimonialsGridOwnedProps,
+    type BlogPostsSectionProps,
+    type ContactFormSectionProps,
     type FooterSimpleSectionProps,
     type FeaturesCardsSectionProps,
+    type GalleryGridSectionProps,
+    type GallerySliderSectionProps,
     type HeroCenteredSectionProps,
     type HeroSplitSectionProps,
     type HeroTextSplitSectionProps,
@@ -24,8 +39,6 @@ import {
     type AtomSeed,
     type AtomType,
 } from "./atom";
-import { createCardsAtomItem } from "../atoms/CardsAtom";
-import { createTestimonialsAtomItem } from "../atoms/TestimonialsAtom";
 
 export type SectionBaseProps = SectionSurfaceBaseProps;
 
@@ -73,6 +86,7 @@ export const sectionRegistry = {
                 fullHeight: false,
                 sectionSpacingTop: "xl",
                 sectionSpacingBottom: "xl",
+                ...resolveHeroSectionOwnedProps("hero-centered", {}),
             },
             baseProps: ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Hero",
@@ -82,60 +96,12 @@ export const sectionRegistry = {
                     label: "Content",
                     accepts: ["text"],
                     maxItems: 4,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Announcing our next round of funding.",
-                                as: "eyebrow",
-                                size: "Base",
-                                align: "center",
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Data to enrich your online business",
-                                as: "heading",
-                                size: "2xl",
-                                align: "center",
-                                pretty: true,
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat.",
-                                as: "paragraph",
-                                size: "LG",
-                                align: "center",
-                                pretty: true,
-                            },
-                        },
-                    ],
                 },
                 {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
                     maxItems: 3,
-                    defaultAtoms: [
-                        {
-                            atomType: "button",
-                            props: {
-                                label: "Get started",
-                                variant: "primary",
-                            },
-                        },
-                        {
-                            atomType: "link",
-                            props: {
-                                label: "Learn more",
-                                href: "#",
-                                variant: "default",
-                            },
-                        },
-                    ],
                 },
             ],
         }),
@@ -143,6 +109,7 @@ export const sectionRegistry = {
             component: HeroSplit,
             defaultProps: {
                 fullHeight: false,
+                ...resolveHeroSectionOwnedProps("hero-split", {}),
             },
             baseProps: ["fullHeight"] as const,
             label: "Hero Split",
@@ -152,137 +119,43 @@ export const sectionRegistry = {
                     label: "Content",
                     accepts: ["text"],
                     maxItems: 4,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Announcing our next round of funding.",
-                                as: "eyebrow",
-                                size: "Base",
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Data to enrich your online business",
-                                as: "heading",
-                                size: "2xl",
-                                pretty: true,
-                            },
-                        },
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat.",
-                                as: "paragraph",
-                                size: "LG",
-                                pretty: true,
-                            },
-                        },
-                    ],
                 },
                 {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
                     maxItems: 3,
-                    defaultAtoms: [
-                        {
-                            atomType: "button",
-                            props: {
-                                label: "Get started",
-                            },
-                        },
-                        {
-                            atomType: "link",
-                            props: {
-                                label: "Learn more",
-                                href: "#",
-                            },
-                        },
-                    ],
                 },
                 {
                     name: "media",
                     label: "Media",
                     accepts: ["image", "video"],
                     maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Placeholder hero image",
-                                aspectRatio: "4/3",
-                            },
-                        },
-                    ],
                 },
             ],
         }),
-        "split-copy": defineSectionEntry<HeroTextSplitSectionProps, typeof HeroTextSplit, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
+        "text-split": defineSectionEntry<HeroTextSplitSectionProps, typeof HeroTextSplit, ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"]>({
             component: HeroTextSplit,
             defaultProps: {
                 fullHeight: false,
                 sectionSpacingTop: "xl",
                 sectionSpacingBottom: "xl",
+                ...resolveHeroSectionOwnedProps("hero-text-split", {}),
             },
             baseProps: ["fullHeight", "sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Hero Text Split",
             slots: [
                 {
-                    name: "heading",
-                    label: "Heading",
+                    name: "content",
+                    label: "Content",
                     accepts: ["text"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Build a website that turns visitors into customers",
-                                as: "heading",
-                                size: "2xl",
-                                pretty: true,
-                            },
-                        },
-                    ],
+                    maxItems: 4,
                 },
                 {
                     name: "actions",
                     label: "Actions",
                     accepts: ["button", "link"],
                     maxItems: 3,
-                    defaultAtoms: [
-                        {
-                            atomType: "button",
-                            props: {
-                                label: "Get started",
-                            },
-                        },
-                        {
-                            atomType: "link",
-                            props: {
-                                label: "Learn more",
-                                href: "#",
-                            },
-                        },
-                    ],
-                },
-                {
-                    name: "body",
-                    label: "Body",
-                    accepts: ["text"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "text",
-                            props: {
-                                content: "Bring your services, proof points, and next steps into one clear presence that helps customers understand what you do and why they should get in touch.",
-                                as: "paragraph",
-                                size: "LG",
-                                pretty: true,
-                            },
-                        },
-                    ],
                 },
             ],
         }),
@@ -291,8 +164,10 @@ export const sectionRegistry = {
         cards: defineSectionEntry<FeaturesCardsSectionProps, typeof FeaturesCards, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: FeaturesCards,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                ...resolveFeaturesCardsOwnedProps({
+                    sectionSpacingTop: "large",
+                    sectionSpacingBottom: "large",
+                }),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Features",
@@ -334,75 +209,38 @@ export const sectionRegistry = {
                         },
                     ],
                 },
-                {
-                    name: "cards",
-                    label: "Cards",
-                    accepts: ["cards"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "cards",
-                            props: {
-                                columns: "3",
-                                gap: "md",
-                                align: "left",
-                                variant: "elevated",
-                                items: [
-                                    createCardsAtomItem({
-                                        eyebrow: { content: "Fast setup" },
-                                        title: { content: "Launch faster" },
-                                        body: { content: "Start from opinionated building blocks so you spend time refining the offer instead of assembling basic layout pieces." },
-                                        cta: { label: "Explore", href: "#" },
-                                    }, "card-1"),
-                                    createCardsAtomItem({
-                                        eyebrow: { content: "Clear structure" },
-                                        title: { content: "Simplify offers" },
-                                        body: { content: "Use grouped cards to explain services, deliverables, or workflows in a way that stays easy to scan on any screen size." },
-                                        cta: { label: "View details", href: "#" },
-                                    }, "card-2"),
-                                    createCardsAtomItem({
-                                        eyebrow: { content: "Stronger conversion" },
-                                        title: { content: "Guide action" },
-                                        body: { content: "Pair a strong headline with supporting copy and an optional CTA so feature grids can carry real commercial weight." },
-                                        cta: { label: "See how", href: "#" },
-                                    }, "card-3"),
-                                ],
-                            },
-                        },
-                    ],
-                },
             ],
+        }),
+    },
+    gallery: {
+        grid: defineSectionEntry<GalleryGridSectionProps, typeof GalleryGrid, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: GalleryGrid,
+            defaultProps: {
+                ...resolveGalleryGridOwnedProps({}),
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Image Grid",
+            slots: [],
+        }),
+        slider: defineSectionEntry<GallerySliderSectionProps, typeof GallerySlider, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: GallerySlider,
+            defaultProps: {
+                ...resolveGallerySliderOwnedProps({}),
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Sliding Gallery",
+            slots: [],
         }),
     },
     media: {
         image: defineSectionEntry<MediaImageSectionProps, typeof MediaImage, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: MediaImage,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                ...resolveMediaImageOwnedProps({}),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Image",
-            slots: [
-                {
-                    name: "media",
-                    label: "Image",
-                    accepts: ["image"],
-                    maxItems: 1,
-                    defaultAtoms: [
-                        {
-                            atomType: "image",
-                            props: {
-                                alt: "Placeholder media image",
-                                aspectRatio: "16/9",
-                                objectFit: "cover",
-                                rounded: "none",
-                                width: "full",
-                            },
-                        },
-                    ],
-                },
-            ],
+            slots: [],
         }),
     },
     navbar: {
@@ -459,8 +297,10 @@ export const sectionRegistry = {
         grid: defineSectionEntry<TestimonialsGridSectionProps, typeof TestimonialsGrid, ["sectionSpacingTop", "sectionSpacingBottom"]>({
             component: TestimonialsGrid,
             defaultProps: {
-                sectionSpacingTop: "large",
-                sectionSpacingBottom: "large",
+                ...resolveTestimonialsGridOwnedProps({
+                    sectionSpacingTop: "large",
+                    sectionSpacingBottom: "large",
+                }),
             },
             baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
             label: "Testimonials",
@@ -502,36 +342,88 @@ export const sectionRegistry = {
                         },
                     ],
                 },
+            ],
+        }),
+    },
+    blog: {
+        posts: defineSectionEntry<BlogPostsSectionProps, typeof BlogPosts, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: BlogPosts,
+            defaultProps: {
+                source: DEFAULT_BLOG_SECTION_SOURCE,
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Blog Posts",
+            slots: [
                 {
-                    name: "testimonials",
-                    label: "Testimonials",
-                    accepts: ["testimonials"],
-                    maxItems: 1,
+                    name: "content",
+                    label: "Content",
+                    accepts: ["text"],
+                    maxItems: 3,
                     defaultAtoms: [
                         {
-                            atomType: "testimonials",
+                            atomType: "text",
                             props: {
-                                columns: "3",
-                                gap: "md",
-                                align: "left",
-                                variant: "card",
-                                items: [
-                                    createTestimonialsAtomItem({
-                                        quote: { content: "The new site gave us a much sharper first impression. We started getting better-fit enquiries within the first two weeks." },
-                                        author: { content: "Leah Warren" },
-                                        role: { content: "Founder, Warren Studio" },
-                                    }, "testimonial-1"),
-                                    createTestimonialsAtomItem({
-                                        quote: { content: "It finally feels like our online presence matches the quality of the work we deliver in person. That made sales conversations easier." },
-                                        author: { content: "Daniel Kim" },
-                                        role: { content: "Owner, Northline Build Co." },
-                                    }, "testimonial-2"),
-                                    createTestimonialsAtomItem({
-                                        quote: { content: "The structure is simple, clear, and trustworthy. Customers find what they need faster and we spend less time explaining the basics." },
-                                        author: { content: "Mina Patel" },
-                                        role: { content: "Director, Elm Street Wellness" },
-                                    }, "testimonial-3"),
-                                ],
+                                content: "Blog",
+                                as: "eyebrow",
+                                size: "Base",
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Latest from the blog",
+                                as: "heading",
+                                size: "lg",
+                                pretty: true,
+                            },
+                        },
+                    ],
+                },
+            ],
+        }),
+    },
+    contact: {
+        form: defineSectionEntry<ContactFormSectionProps, typeof ContactForm, ["sectionSpacingTop", "sectionSpacingBottom"]>({
+            component: ContactForm,
+            defaultProps: {
+                sectionSpacingTop: "large",
+                sectionSpacingBottom: "large",
+            },
+            baseProps: ["sectionSpacingTop", "sectionSpacingBottom"] as const,
+            label: "Contact Form",
+            slots: [
+                {
+                    name: "content",
+                    label: "Content",
+                    accepts: ["text"],
+                    maxItems: 4,
+                    defaultAtoms: [
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Contact",
+                                as: "eyebrow",
+                                size: "Base",
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Get in touch",
+                                as: "heading",
+                                size: "lg",
+                                pretty: true,
+                            },
+                        },
+                        {
+                            atomType: "text",
+                            props: {
+                                content: "Send a message and we will get back to you soon.",
+                                as: "paragraph",
+                                size: "LG",
+                                pretty: true,
                             },
                         },
                     ],
@@ -748,6 +640,31 @@ export function canAcceptAtomInSlot(
     if (!slot) return false;
 
     return slot.accepts.includes(atomType);
+}
+
+export type SectionMainContentKind =
+    | "testimonials"
+    | "cards"
+    | "gallery"
+    | "contact-form";
+
+export interface SectionMainContentEditor {
+    label: string;
+    kind: SectionMainContentKind;
+}
+
+const SECTION_MAIN_CONTENT_EDITORS: Partial<Record<SectionVariantId, SectionMainContentEditor>> = {
+    "testimonials-grid": { label: "Edit Testimonials", kind: "testimonials" },
+    "features-cards": { label: "Edit Cards", kind: "cards" },
+    "gallery-grid": { label: "Edit Images", kind: "gallery" },
+    "gallery-slider": { label: "Edit Images", kind: "gallery" },
+    "contact-form": { label: "Edit Form", kind: "contact-form" },
+};
+
+export function getSectionMainContentEditor(
+    variantId: SectionVariantId,
+): SectionMainContentEditor | null {
+    return SECTION_MAIN_CONTENT_EDITORS[variantId] ?? null;
 }
 
 const generateId = (prefix: string) =>

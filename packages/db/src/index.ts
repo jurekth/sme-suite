@@ -5,7 +5,15 @@ import ws from "ws";
 
 import * as schema from "./schema";
 
+function createProductionDb() {
+    const sql = neon(env.DATABASE_URL);
+    return drizzle(sql, { schema });
+}
+
 neonConfig.webSocketConstructor = ws;
 
-const sql = neon(env.DATABASE_URL);
-export const db = drizzle(sql, { schema });
+export type Db = ReturnType<typeof createProductionDb>;
+
+export let db: Db = createProductionDb();
+
+

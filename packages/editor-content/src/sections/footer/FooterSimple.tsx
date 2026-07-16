@@ -36,15 +36,15 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
     <SectionSurface
       as="footer"
       {...baseProps}
-      className="border-t border-neutral-200 bg-white"
+      className="border-t border-theme-border bg-theme-background"
       contentClassName="flex flex-col gap-10"
     >
       <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
         <div className="max-w-sm space-y-4">
           <div>
             {brandSlot ?? (
-              <span className="inline-flex items-center gap-3 text-base font-semibold tracking-tight text-neutral-950">
-                <span className="flex size-10 items-center justify-center rounded-2xl bg-neutral-950 text-sm font-semibold text-white shadow-sm">
+              <span className="inline-flex items-center gap-3 text-base font-semibold tracking-tight text-theme-foreground">
+                <span className="flex size-10 items-center justify-center rounded-2xl bg-theme-foreground text-sm font-semibold text-theme-background">
                   S
                 </span>
                 <span>Studio North</span>
@@ -53,7 +53,7 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
           </div>
           <div>
             {descriptionSlot ?? (
-              <p className="m-0 max-w-md text-sm leading-6 text-neutral-600">
+              <p className="m-0 max-w-md text-sm leading-6 text-theme-muted-foreground">
                 A simpler way for small businesses to build a clear, credible online presence that turns attention
                 into enquiries.
               </p>
@@ -64,16 +64,16 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
         <div className="flex max-w-2xl flex-wrap items-center gap-x-8 gap-y-3 lg:justify-end">
           {linksSlot ?? (
             <>
-              <a href="#" className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-950">
+              <a href="#" className="text-sm font-medium text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Services
               </a>
-              <a href="#" className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-950">
+              <a href="#" className="text-sm font-medium text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Work
               </a>
-              <a href="#" className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-950">
+              <a href="#" className="text-sm font-medium text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Pricing
               </a>
-              <a href="#" className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-950">
+              <a href="#" className="text-sm font-medium text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Contact
               </a>
             </>
@@ -81,20 +81,20 @@ export const FooterSimple: React.FC<FooterSimpleProps> = ({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 border-t border-neutral-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-t border-theme-border pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           {legalSlot ?? (
-            <p className="m-0 text-sm text-neutral-500">© 2026 Studio North. All rights reserved.</p>
+            <p className="m-0 text-sm text-theme-muted-foreground">© 2026 Studio North. All rights reserved.</p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {utilityLinksSlot ?? (
             <>
-              <a href="#" className="text-sm text-neutral-500 transition-colors hover:text-neutral-900">
+              <a href="#" className="text-sm text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Privacy
               </a>
-              <a href="#" className="text-sm text-neutral-500 transition-colors hover:text-neutral-900">
+              <a href="#" className="text-sm text-theme-muted-foreground transition-colors hover:text-theme-foreground">
                 Terms
               </a>
             </>
