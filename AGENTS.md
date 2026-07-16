@@ -41,14 +41,14 @@ This repository is a monorepo managed with **Turbo** and **Bun**. It contains a 
 Use `turbo` filters to target specific packages or apps.
 
 **Web (`apps/web`):**
-- **Dev:** `bun run dev:web` (or `turbo -F web dev`)
-- **Build:** `turbo -F web build`
-- **Type Check:** `turbo -F web check-types`
+- **Dev:** `bun run dev:web` (or `turbo -F @sme-suite/web dev`)
+- **Build:** `turbo -F @sme-suite/web build`
+- **Type Check:** `turbo -F @sme-suite/web check-types`
 
 **Server (`apps/server`):**
-- **Dev:** `bun run dev:server` (or `turbo -F server dev`)
-- **Build:** `turbo -F server build`
-- **Type Check:** `turbo -F server check-types`
+- **Dev:** `bun run dev:server` (or `turbo -F @sme-suite/server dev`)
+- **Build:** `turbo -F @sme-suite/server build`
+- **Type Check:** `turbo -F @sme-suite/server check-types`
 
 **Database (`packages/db`):**
 - `bun run db:generate`
