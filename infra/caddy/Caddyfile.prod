@@ -8,6 +8,13 @@
 	reverse_proxy web:3000
 }
 
+# The wildcard site route below also matches app.<PUBLIC_DOMAIN>. Keep the
+# legacy app host from resolving to a customer site.
+app.{$PUBLIC_DOMAIN}, www.{$PUBLIC_DOMAIN} {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
+	redir https://{$APP_DOMAIN}{uri} permanent
+}
+
 {$API_DOMAIN} {
 	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
 	encode zstd gzip
