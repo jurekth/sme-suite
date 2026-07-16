@@ -38,6 +38,12 @@ This project uses PostgreSQL with Drizzle ORM. Configure local database
 environment variables before running the server. Agents must not run database
 migration or Drizzle commands; see `AGENTS.md` for the repository safety rule.
 
+## Production deployment
+
+See [the production deployment guide](docs/production-deployment.md) for the
+Klero domain configuration, GitHub Actions variables and secrets, VPS
+Infisical setup, and build verification.
+
 ## Project Structure
 
 ```text
