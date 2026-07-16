@@ -62,13 +62,7 @@ export const getPageBySlug = ownedProjectProcedure.page.getBySlug.handler(async 
         return foundPage;
     });
 
-export const updatePage = protectedProcedure.page.update.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const updatePage = ownedProjectProcedure.page.update.handler(async ({ input, errors, context }) => {
         // Editor edits land in `draftContent`, not the published `content`.
         // If the incoming draft equals the published version (e.g. the user
         // reverted), store null so it isn't counted as an unpublished change.
@@ -170,7 +164,7 @@ export const generatePage = ownedProjectProcedure.page.generate.handler(async ({
                 const [upsertedHeader] = await db
                     .insert(siteLayout)
                     .values({
-                        projectId: ownedProject.id,
+                        projectId: context.project.id,
                         slot: "header" as SiteLayoutSlot,
                         draftContent: generatedHeader,
                         updatedAt: new Date(),
@@ -190,7 +184,7 @@ export const generatePage = ownedProjectProcedure.page.generate.handler(async ({
                 const [upsertedFooter] = await db
                     .insert(siteLayout)
                     .values({
-                        projectId: ownedProject.id,
+                        projectId: context.project.id,
                         slot: "footer" as SiteLayoutSlot,
                         draftContent: generatedFooter,
                         updatedAt: new Date(),
@@ -238,13 +232,7 @@ export const deletePage = ownedProjectProcedure.page.delete.handler(async ({ inp
         return { success: true };
     });
 
-export const setPageVisibility = protectedProcedure.page.setVisibility.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const setPageVisibility = ownedProjectProcedure.page.setVisibility.handler(async ({ input, errors, context }) => {
         const updated = await db.update(page)
             .set({
                 isPrivate: input.isPrivate,
@@ -253,7 +241,7 @@ export const setPageVisibility = protectedProcedure.page.setVisibility.handler(a
             .where(
                 and(
                     eq(page.id, input.id),
-                    eq(page.projectId, ownedProject.id),
+                    eq(page.projectId, context.project.id),
                 ),
             )
             .returning();

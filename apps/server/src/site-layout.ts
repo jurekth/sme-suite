@@ -42,13 +42,7 @@ export const getSiteLayoutBySlot = ownedProjectProcedure.siteLayout.getBySlot.ha
     return row ?? null;
 });
 
-export const upsertSiteLayout = protectedProcedure.siteLayout.upsert.handler(async ({ input, context, errors }) => {
-    const ownedProject = await assertOwnedProject(
-        input.projectId,
-        context.session.user.id,
-        () => errors.FORBIDDEN(),
-    );
-
+export const upsertSiteLayout = ownedProjectProcedure.siteLayout.upsert.handler(async ({ input, context, errors }) => {
     // Editor edits land in `draftContent`, not the published `content`. New
     // layout rows keep the empty default for `content` until first publish; on
     // an existing row, null the draft when it equals the published version.
