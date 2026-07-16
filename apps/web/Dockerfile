@@ -27,7 +27,7 @@ COPY . .
 
 RUN bun install --frozen-lockfile
 
-RUN bun run --filter web build
+RUN bun run --filter @sme-suite/web build
 
 # ---------- Runtime stage ----------
 FROM caddy:2-alpine AS runtime
