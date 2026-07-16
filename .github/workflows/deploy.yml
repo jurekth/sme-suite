@@ -11,7 +11,6 @@ env:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   build-apps:
@@ -52,26 +51,26 @@ jobs:
       - name: Install dependencies
         run: bun ci
 
-      - name: Load production configuration from Infisical
-        uses: Infisical/secrets-action@v1.0.9
-        with:
-          method: oidc
-          identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
-          project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
-          env-slug: prod
-
       - name: Validate web build variables
+        env:
+          VITE_SERVER_URL: ${{ secrets.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ secrets.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: |
           missing=0
           for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::error::Set the ${name} secret in Infisical's prod environment."
+              echo "::error::Set the ${name} GitHub secret for the production web build."
               missing=1
             fi
           done
           exit "$missing"
 
       - name: Build deployable apps
+        env:
+          VITE_SERVER_URL: ${{ secrets.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ secrets.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: bunx turbo run build --filter=web... --filter=@sme-suite/server...
 
   publish-images:
@@ -83,7 +82,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-      id-token: write
 
     strategy:
       fail-fast: false
@@ -103,15 +101,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Load production web build configuration from Infisical
-        if: matrix.app == 'web'
-        uses: Infisical/secrets-action@v1.0.9
-        with:
-          method: oidc
-          identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
-          project-slug: ${{ vars.INFISICAL_PROJECT_SLUG }}
-          env-slug: prod
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -124,25 +113,19 @@ jobs:
 
       - name: Validate web build variables
         if: matrix.app == 'web'
+        env:
+          VITE_SERVER_URL: ${{ secrets.VITE_SERVER_URL }}
+          VITE_PUBLIC_DOMAIN: ${{ secrets.VITE_PUBLIC_DOMAIN }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
         run: |
           missing=0
           for name in VITE_SERVER_URL VITE_PUBLIC_DOMAIN VITE_STRIPE_PUBLISHABLE_KEY; do
             if [ -z "${!name}" ]; then
-              echo "::error::Set the ${name} secret in Infisical's prod environment."
+              echo "::error::Set the ${name} GitHub secret for the production web image."
               missing=1
             fi
           done
           exit "$missing"
-
-      - name: Capture web build configuration
-        id: web-build-config
-        if: matrix.app == 'web'
-        run: |
-          {
-            echo "server_url=$VITE_SERVER_URL"
-            echo "public_domain=$VITE_PUBLIC_DOMAIN"
-            echo "stripe_publishable_key=$VITE_STRIPE_PUBLISHABLE_KEY"
-          } >> "$GITHUB_OUTPUT"
 
       - name: Extract metadata
         id: meta
@@ -165,9 +148,9 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.app }}
           cache-to: type=gha,mode=max,scope=${{ matrix.app }}
           build-args: |
-            VITE_SERVER_URL=${{ steps.web-build-config.outputs.server_url }}
-            VITE_PUBLIC_DOMAIN=${{ steps.web-build-config.outputs.public_domain }}
-            VITE_STRIPE_PUBLISHABLE_KEY=${{ steps.web-build-config.outputs.stripe_publishable_key }}
+            VITE_SERVER_URL=${{ secrets.VITE_SERVER_URL }}
+            VITE_PUBLIC_DOMAIN=${{ secrets.VITE_PUBLIC_DOMAIN }}
+            VITE_STRIPE_PUBLISHABLE_KEY=${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
 
       - name: Build and push non-web
         if: matrix.app != 'web'
