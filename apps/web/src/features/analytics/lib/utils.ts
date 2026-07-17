@@ -49,10 +49,25 @@ export function formatTrafficBucketLabel(date: Date, timeRange: RangeValue) {
   }
 
   if (timeRange === "7d") {
-    return date.toLocaleDateString("en-US", { weekday: "short" })
+    return date.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2)
+  }
+
+  if (timeRange === "12m") {
+    return `Week ${getIsoWeek(date)}`
   }
 
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+}
+
+function getIsoWeek(date: Date) {
+  const weekDate = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  )
+  const day = weekDate.getUTCDay() || 7
+  weekDate.setUTCDate(weekDate.getUTCDate() + 4 - day)
+  const yearStart = Date.UTC(weekDate.getUTCFullYear(), 0, 1)
+
+  return Math.ceil((weekDate.getTime() - yearStart + 86400000) / 604800000)
 }
 
 export function formatTitleCase(value: string) {
