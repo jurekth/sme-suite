@@ -389,7 +389,7 @@ function buildPexelsAlt(photo: PexelsPhoto) {
 async function assertMediaStorageLimit(
     projectId: ProjectId,
     newFileSizeBytes: number,
-    throwFn: () => never,
+    throwFn: () => unknown,
 ) {
     const entitlements = await getProjectEntitlements(projectId);
     const limitBytes = entitlements.maxStorageMb * 1024 * 1024;
@@ -518,7 +518,7 @@ export const confirmUpload = protectedProcedure.media.confirmUpload.handler(asyn
             .where(
                 and(
                     eq(media.id, input.mediaId),
-                    eq(media.projectId, context.project.id),
+                    eq(media.projectId, ownedProject.id),
                 ),
             );
 
@@ -618,7 +618,7 @@ export const updateMedia = protectedProcedure.media.update.handler(async ({ inpu
         .where(
             and(
                 eq(media.id, input.id),
-                eq(media.projectId, context.project.id),
+                eq(media.projectId, ownedProject.id),
             ),
         )
         .returning();

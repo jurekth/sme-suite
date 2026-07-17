@@ -11,7 +11,7 @@ import { env } from "@sme-suite/env/server";
 
 import { assertOwnedProject, protectedProcedure } from "./auth";
 import { getProjectEntitlements } from "./plan";
-import { consume, clientIp } from "./rate-limit";
+import { consume } from "./rate-limit";
 
 type DnsRecordType = "CNAME";
 type DomainCheckStatus = "valid" | "missing" | "error";
