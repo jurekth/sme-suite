@@ -4,6 +4,7 @@ import { toast } from "@/components/ui/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
+import { createSignUpPayload } from "@f/auth/sign-up-payload";
 
 import Loader from "@/components/loader";
 import { Button } from "@/components/ui/button";
@@ -26,11 +27,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
     },
     onSubmit: async ({ value }) => {
       await authClient.signUp.email(
-        {
-          email: value.email,
-          password: value.password,
-          name: value.name,
-        },
+        createSignUpPayload(value, window.location.origin),
         {
           onSuccess: () => {
             navigate({
