@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { Children, isValidElement } from "react"
 import type { ReactElement, ReactNode } from "react"
-import { Area, AreaChart, Line, XAxis } from "recharts"
+import { Area, AreaChart, XAxis } from "recharts"
 
 import { KpiCard } from "./kpi-card"
 import type { TrafficPoint } from "../lib/types"
@@ -91,29 +91,17 @@ describe("KpiCard", () => {
     const areaChart = findElement(card, AreaChart)
     const chartData = (
       areaChart?.props as {
-        data?: Array<
-          TrafficPoint & {
-            chartValue: number | null
-            emptyValue: number | null
-          }
-        >
+        data?: Array<TrafficPoint & { chartValue: number | null }>
       }
     ).data
     const area = findElement(card, Area)
-    const emptyLine = findElement(card, Line)
 
     expect(chartData?.map((point) => point.label)).toEqual(["Mo", "Tu", "We", "Th"])
     expect(chartData?.map((point) => point.chartValue)).toEqual([null, 12, 0, 8])
-    expect(chartData?.map((point) => point.emptyValue)).toEqual([0, 0, null, null])
     expect(area?.props).toMatchObject({ dataKey: "chartValue" })
-    expect(emptyLine?.props).toMatchObject({
-      dataKey: "emptyValue",
-      stroke: "#d7d9dd",
-      tooltipType: "none",
-    })
   })
 
-  it("shows no data instead of a sparkline when every traffic point is empty", () => {
+  it("does not draw a sparkline when every traffic point is empty", () => {
     const card = KpiCard({
       label: "Sessions",
       value: "0",
@@ -132,11 +120,14 @@ describe("KpiCard", () => {
     })
 
     const areaChart = findElement(card, AreaChart)
-    const noData = findElementByTestId(card, "kpi-no-data")
+    const chartData = (
+      areaChart?.props as {
+        data?: Array<TrafficPoint & { chartValue: number | null }>
+      }
+    ).data
 
-    expect(areaChart).toBeUndefined()
-    expect(noData).toBeDefined()
-    expect(noData?.props).toMatchObject({ children: "No data" })
+    expect(chartData).toHaveLength(1)
+    expect(chartData?.[0]?.chartValue).toBeNull()
   })
 
   it("keeps a genuine zero when the traffic bucket contains data", () => {
@@ -167,20 +158,3 @@ describe("KpiCard", () => {
     expect(chartData?.[0]?.chartValue).toBe(0)
   })
 })
-
-function findElementByTestId(
-  node: ReactNode,
-  testId: string,
-): ReactElement | undefined {
-  if (!isValidElement(node)) return undefined
-
-  const props = node.props as { children?: ReactNode; "data-testid"?: string }
-  if (props["data-testid"] === testId) return node
-
-  for (const child of Children.toArray(props.children)) {
-    const match = findElementByTestId(child, testId)
-    if (match) return match
-  }
-
-  return undefined
-}

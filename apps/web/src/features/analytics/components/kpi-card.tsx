@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text"
 import { DeltaBadge } from "./delta-badge"
-import { Area, AreaChart, Line, ResponsiveContainer, Tooltip, XAxis } from "recharts"
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts"
 import type { DeltaTone } from "../lib/constants"
 import type { TrafficPoint } from "../lib/types"
 import { formatDuration } from "../lib/utils"
@@ -48,7 +48,7 @@ function KpiChartTooltip({
   )
 }
 
-function prepareKpiChartData(data: TrafficPoint[], dataKey: KpiDataKey) {
+function hideLeadingEmptyTrafficValues(data: TrafficPoint[], dataKey: KpiDataKey) {
   const firstDataPoint = data.findIndex(
     (point) =>
       point.sessions !== 0 ||
@@ -56,17 +56,12 @@ function prepareKpiChartData(data: TrafficPoint[], dataKey: KpiDataKey) {
       point.bounceRate !== 0 ||
       point.avgDuration !== 0,
   )
-  const hasData = firstDataPoint !== -1
 
-  return {
-    hasData,
-    chartData: data.map((point, index) => ({
-      ...point,
-      chartValue: hasData && index >= firstDataPoint ? point[dataKey] : null,
-      emptyValue:
-        hasData && firstDataPoint > 0 && index <= firstDataPoint ? 0 : null,
-    })),
-  }
+  return data.map((point, index) => ({
+    ...point,
+    chartValue:
+      firstDataPoint === -1 || index < firstDataPoint ? null : point[dataKey],
+  }))
 }
 
 export function KpiCard({
@@ -84,7 +79,7 @@ export function KpiCard({
   data: TrafficPoint[]
   dataKey: KpiDataKey
 }) {
-  const { chartData, hasData } = prepareKpiChartData(data, dataKey)
+  const chartData = hideLeadingEmptyTrafficValues(data, dataKey)
 
   return (
     <Card className="relative h-42 overflow-hidden">
@@ -96,69 +91,40 @@ export function KpiCard({
         </div>
       </div>
       <div className="absolute bottom-[6px] left-0 h-[65px] w-full">
-        {hasData ? (
-          <>
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={chartData}
-                margin={{ top: 8, right: 0, bottom: 2, left: 0 }}
-              >
-                <defs>
-                  <linearGradient
-                    id={`lineFill-${dataKey}`}
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop offset="0%" stopColor={color} stopOpacity={0.28} />
-                    <stop offset="100%" stopColor={color} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={chartData} margin={{ top: 8, right: 0, bottom: 2, left: 0 }}>
+            <defs>
+              <linearGradient id={`lineFill-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+                <stop offset="100%" stopColor={color} stopOpacity={0} />
+              </linearGradient>
+            </defs>
 
-                <XAxis dataKey="label" hide />
-                <Tooltip
-                  content={<KpiChartTooltip dataKey={dataKey} />}
-                  cursor={{ stroke: color, strokeOpacity: 0.25 }}
-                  wrapperStyle={{ zIndex: 60 }}
-                />
+            <XAxis dataKey="label" hide />
+            <Tooltip
+              content={<KpiChartTooltip dataKey={dataKey} />}
+              cursor={{ stroke: color, strokeOpacity: 0.25 }}
+              wrapperStyle={{ zIndex: 60 }}
+            />
 
-                <Line
-                  type="linear"
-                  dataKey="emptyValue"
-                  stroke="#d7d9dd"
-                  strokeWidth={1.5}
-                  dot={false}
-                  isAnimationActive={false}
-                  tooltipType="none"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="chartValue"
-                  stroke={color}
-                  strokeWidth={1.5}
-                  fill={`url(#lineFill-${dataKey})`}
-                  dot={false}
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            <Area
+              type="monotone"
+              dataKey="chartValue"
+              stroke={color}
+              strokeWidth={1.5}
+              fill={`url(#lineFill-${dataKey})`}
+              dot={false}
+              isAnimationActive={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
 
-            <div
-              className="
+        <div
+          className="
       pointer-events-none absolute inset-0 z-50
       bg-[linear-gradient(to_right,white,white_2%,transparent_11%,transparent_89%,white_98%,white),linear-gradient(to_bottom,white,white_3%,transparent_6%,transparent_94%,white)]
     "
-            />
-          </>
-        ) : (
-          <div
-            data-testid="kpi-no-data"
-            className="flex h-full items-center justify-center text-xs font-medium text-neutral-400"
-          >
-            No data
-          </div>
-        )}
+        />
       </div>
     </Card>
   )
