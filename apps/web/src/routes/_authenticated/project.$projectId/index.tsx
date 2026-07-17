@@ -48,7 +48,6 @@ import { ScreenshotTooltip } from "@f/analytics/components/screenshot-tooltip"
 import {
   formatDuration,
   formatCompact,
-  formatTrafficBucketLabel,
   getTrend,
   sum,
 } from "@f/analytics/lib/utils"
@@ -479,7 +478,7 @@ function getOverviewTrafficData(
     const date = new Date(startDate)
     date.setUTCDate(startDate.getUTCDate() + index)
     dailyTraffic.set(getDayKey(date), {
-      label: formatTrafficBucketLabel(date, "7d"),
+      label: date.toLocaleDateString("en-US", { weekday: "short" }),
       visitors: 0,
       sessions: 0,
       bounceRateTotal: 0,

@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text"
 import { DeltaBadge } from "./delta-badge"
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts"
+import { Area, AreaChart, Line, ResponsiveContainer, Tooltip } from "recharts"
 import type { DeltaTone } from "../lib/constants"
 import type { TrafficPoint } from "../lib/types"
 import { formatDuration } from "../lib/utils"
@@ -30,11 +30,11 @@ function KpiChartTooltip({
   dataKey,
 }: {
   active?: boolean
-  payload?: Array<{ value?: number | string | null }>
+  payload?: Array<{ value?: number | string }>
   label?: string | number
   dataKey: KpiDataKey
 }) {
-  if (!active || !payload?.length || payload[0]?.value == null) return null
+  if (!active || !payload?.length) return null
 
   const value = Number(payload[0]?.value ?? 0)
 
@@ -48,7 +48,7 @@ function KpiChartTooltip({
   )
 }
 
-function hideLeadingEmptyTrafficValues(data: TrafficPoint[], dataKey: KpiDataKey) {
+function prepareKpiChartData(data: TrafficPoint[], dataKey: KpiDataKey) {
   const firstDataPoint = data.findIndex(
     (point) =>
       point.sessions !== 0 ||
@@ -60,7 +60,11 @@ function hideLeadingEmptyTrafficValues(data: TrafficPoint[], dataKey: KpiDataKey
   return data.map((point, index) => ({
     ...point,
     chartValue:
-      firstDataPoint === -1 || index < firstDataPoint ? null : point[dataKey],
+      firstDataPoint !== -1 && index >= firstDataPoint ? point[dataKey] : null,
+    leadingValue:
+      firstDataPoint === -1 || (firstDataPoint > 0 && index <= firstDataPoint)
+        ? 0
+        : null,
   }))
 }
 
@@ -79,7 +83,7 @@ export function KpiCard({
   data: TrafficPoint[]
   dataKey: KpiDataKey
 }) {
-  const chartData = hideLeadingEmptyTrafficValues(data, dataKey)
+  const chartData = prepareKpiChartData(data, dataKey)
 
   return (
     <Card className="relative h-42 overflow-hidden">
@@ -100,13 +104,22 @@ export function KpiCard({
               </linearGradient>
             </defs>
 
-            <XAxis dataKey="label" hide />
             <Tooltip
               content={<KpiChartTooltip dataKey={dataKey} />}
               cursor={{ stroke: color, strokeOpacity: 0.25 }}
               wrapperStyle={{ zIndex: 60 }}
             />
 
+            <Line
+              type="linear"
+              dataKey="leadingValue"
+              stroke={color}
+              strokeOpacity={0.6}
+              strokeWidth={1.5}
+              dot={false}
+              isAnimationActive={false}
+              tooltipType="none"
+            />
             <Area
               type="monotone"
               dataKey="chartValue"

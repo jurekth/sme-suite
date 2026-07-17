@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { Children, isValidElement } from "react"
 import type { ReactElement, ReactNode } from "react"
-import { Area, AreaChart, XAxis } from "recharts"
+import { Area, AreaChart, Line } from "recharts"
 
 import { KpiCard } from "./kpi-card"
 import type { TrafficPoint } from "../lib/types"
@@ -24,64 +24,33 @@ function findElement(
 }
 
 describe("KpiCard", () => {
-  it("uses the traffic point label for hover tooltips", () => {
-    const card = KpiCard({
-      label: "Sessions",
-      value: "12",
-      delta: { label: "5", tone: "positive" },
-      color: "#1288ff",
-      data: [
-        {
-          label: "Mo",
-          sessions: 12,
-          visitors: 10,
-          bounceRate: 0.25,
-          avgDuration: 90,
-        },
-      ],
-      dataKey: "sessions",
-    })
-
-    const xAxis = findElement(card, XAxis)
-
-    expect(xAxis).toBeDefined()
-    expect(xAxis?.props).toMatchObject({ dataKey: "label", hide: true })
-  })
-
-  it("keeps the timescale but hides only leading empty values", () => {
+  it("renders only the leading empty interval at 60% line opacity", () => {
     const data: TrafficPoint[] = [
       {
-        label: "Mo",
+        label: "0",
         sessions: 0,
         visitors: 0,
         bounceRate: 0,
         avgDuration: 0,
       },
       {
-        label: "Tu",
+        label: "1",
         sessions: 12,
         visitors: 10,
         bounceRate: 0.25,
         avgDuration: 90,
       },
       {
-        label: "We",
+        label: "2",
         sessions: 0,
         visitors: 0,
         bounceRate: 0,
         avgDuration: 0,
       },
-      {
-        label: "Th",
-        sessions: 8,
-        visitors: 6,
-        bounceRate: 0,
-        avgDuration: 45,
-      },
     ]
     const card = KpiCard({
       label: "Sessions",
-      value: "20",
+      value: "12",
       delta: { label: "5", tone: "positive" },
       color: "#1288ff",
       data,
@@ -91,17 +60,33 @@ describe("KpiCard", () => {
     const areaChart = findElement(card, AreaChart)
     const chartData = (
       areaChart?.props as {
-        data?: Array<TrafficPoint & { chartValue: number | null }>
+        data?: Array<
+          TrafficPoint & {
+            chartValue: number | null
+            leadingValue: number | null
+          }
+        >
       }
     ).data
-    const area = findElement(card, Area)
+    const leadingLine = findElement(card, Line)
+    const actualArea = findElement(card, Area)
 
-    expect(chartData?.map((point) => point.label)).toEqual(["Mo", "Tu", "We", "Th"])
-    expect(chartData?.map((point) => point.chartValue)).toEqual([null, 12, 0, 8])
-    expect(area?.props).toMatchObject({ dataKey: "chartValue" })
+    expect(chartData?.map((point) => point.label)).toEqual(["0", "1", "2"])
+    expect(chartData?.map((point) => point.leadingValue)).toEqual([0, 0, null])
+    expect(chartData?.map((point) => point.chartValue)).toEqual([null, 12, 0])
+    expect(leadingLine?.props).toMatchObject({
+      dataKey: "leadingValue",
+      stroke: "#1288ff",
+      strokeOpacity: 0.6,
+      tooltipType: "none",
+    })
+    expect(actualArea?.props).toMatchObject({
+      dataKey: "chartValue",
+      stroke: "#1288ff",
+    })
   })
 
-  it("does not draw a sparkline when every traffic point is empty", () => {
+  it("uses the 60% line for a completely empty series", () => {
     const card = KpiCard({
       label: "Sessions",
       value: "0",
@@ -109,7 +94,14 @@ describe("KpiCard", () => {
       color: "#1288ff",
       data: [
         {
-          label: "Mo",
+          label: "0",
+          sessions: 0,
+          visitors: 0,
+          bounceRate: 0,
+          avgDuration: 0,
+        },
+        {
+          label: "1",
           sessions: 0,
           visitors: 0,
           bounceRate: 0,
@@ -122,39 +114,11 @@ describe("KpiCard", () => {
     const areaChart = findElement(card, AreaChart)
     const chartData = (
       areaChart?.props as {
-        data?: Array<TrafficPoint & { chartValue: number | null }>
+        data?: Array<{ chartValue: number | null; leadingValue: number | null }>
       }
     ).data
 
-    expect(chartData).toHaveLength(1)
-    expect(chartData?.[0]?.chartValue).toBeNull()
-  })
-
-  it("keeps a genuine zero when the traffic bucket contains data", () => {
-    const card = KpiCard({
-      label: "Bounce rate",
-      value: "0%",
-      delta: { label: "0", tone: "neutral" },
-      color: "#848994",
-      data: [
-        {
-          label: "Mo",
-          sessions: 2,
-          visitors: 2,
-          bounceRate: 0,
-          avgDuration: 60,
-        },
-      ],
-      dataKey: "bounceRate",
-    })
-
-    const areaChart = findElement(card, AreaChart)
-    const chartData = (
-      areaChart?.props as {
-        data?: Array<TrafficPoint & { chartValue: number | null }>
-      }
-    ).data
-
-    expect(chartData?.[0]?.chartValue).toBe(0)
+    expect(chartData?.map((point) => point.leadingValue)).toEqual([0, 0])
+    expect(chartData?.map((point) => point.chartValue)).toEqual([null, null])
   })
 })
