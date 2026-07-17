@@ -1,6 +1,6 @@
 import { Text } from "@/components/ui/text"
 import { DeltaBadge } from "./delta-badge"
-import { Area, AreaChart, ResponsiveContainer, Tooltip } from "recharts"
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts"
 import type { DeltaTone } from "../lib/constants"
 import type { TrafficPoint } from "../lib/types"
 import { formatDuration } from "../lib/utils"
@@ -82,6 +82,7 @@ export function KpiCard({
               </linearGradient>
             </defs>
 
+            <XAxis dataKey="label" hide />
             <Tooltip
               content={<KpiChartTooltip dataKey={dataKey} />}
               cursor={{ stroke: color, strokeOpacity: 0.25 }}
