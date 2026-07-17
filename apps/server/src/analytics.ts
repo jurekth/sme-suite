@@ -39,7 +39,7 @@ export const trackEvent = publicProcedure.analytics.trackEvent.handler(async ({ 
 export const getDashboardStats = ownedProjectProcedure.analytics.getDashboardStats.handler(async ({ input, context }) => {
         const to = input.to ? new Date(input.to) : new Date();
         const from = input.from ? new Date(input.from) : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
-        const projectId = ownedProject.id;
+        const projectId = context.project.id;
 
         if (env.USE_MOCK_DATA) {
             return createMockAnalyticsData(from, to);

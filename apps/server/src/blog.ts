@@ -55,20 +55,14 @@ export const getOneBlogPost = ownedProjectProcedure.blog.getOne.handler(async ({
         return foundPost;
     });
 
-export const createBlogPost = protectedProcedure.blog.create.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
-        if (await isBlogSlugTaken(ownedProject.id, input.slug)) {
+export const createBlogPost = ownedProjectProcedure.blog.create.handler(async ({ input, errors, context }) => {
+        if (await isBlogSlugTaken(context.project.id, input.slug)) {
             throw errors.SLUG_TAKEN();
         }
 
         try {
             const created = await db.insert(blogPost).values({
-                projectId: ownedProject.id,
+                projectId: context.project.id,
                 title: input.title,
                 slug: input.slug,
                 excerpt: "",
@@ -90,17 +84,11 @@ export const createBlogPost = protectedProcedure.blog.create.handler(async ({ in
         }
     });
 
-export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ input, errors, context }) => {
-        const ownedProject = await assertOwnedProject(
-            input.projectId,
-            context.session.user.id,
-            () => errors.FORBIDDEN(),
-        );
-
+export const updateBlogPost = ownedProjectProcedure.blog.update.handler(async ({ input, errors, context }) => {
         const existingPost = await db.query.blogPost.findFirst({
             where: and(
                 eq(blogPost.id, input.id),
-                eq(blogPost.projectId, ownedProject.id),
+                eq(blogPost.projectId, context.project.id),
             ),
         });
 
@@ -108,7 +96,7 @@ export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ in
             throw errors.NOT_FOUND();
         }
 
-        if (await isBlogSlugTaken(ownedProject.id, input.slug, input.id)) {
+        if (await isBlogSlugTaken(context.project.id, input.slug, input.id)) {
             throw errors.SLUG_TAKEN();
         }
 
@@ -132,7 +120,7 @@ export const updateBlogPost = protectedProcedure.blog.update.handler(async ({ in
                 .where(
                     and(
                         eq(blogPost.id, input.id),
-                        eq(blogPost.projectId, ownedProject.id),
+                        eq(blogPost.projectId, context.project.id),
                     ),
                 )
                 .returning();

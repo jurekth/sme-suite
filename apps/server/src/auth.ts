@@ -32,7 +32,7 @@ const authMiddleware = implement(appContract)
 
 export const publicProcedure = implement(appContract).$context<Context>()
 export const protectedProcedure = publicProcedure.use(authMiddleware)
-export const ownedProjectProcedure = protectedProcedure.use(async ({ input, context, errors, next }) => {
+export const ownedProjectProcedure = protectedProcedure.use(async ({ context, errors, next }, input) => {
     if (!('FORBIDDEN' in errors)) {
         throw new Error('Contract is missing FORBIDDEN error')
     }

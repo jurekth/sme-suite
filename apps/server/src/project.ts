@@ -10,7 +10,7 @@ import {
     createDefaultHomePageContent,
 } from "./default-builder-documents";
 import { DEFAULT_BRANDING } from "@sme-suite/domain/branding";
-import { mergeProjectSettingsStorage, normalizeProjectSettingsStorage } from "@sme-suite/domain/project-settings";
+import { mergeProjectSettingsStorage } from "@sme-suite/domain/project-settings";
 
 export const createProject = protectedProcedure.project.create
     .handler(async ({ input, context }) => {
