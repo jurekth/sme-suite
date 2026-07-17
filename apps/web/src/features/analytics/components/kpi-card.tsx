@@ -30,11 +30,11 @@ function KpiChartTooltip({
   dataKey,
 }: {
   active?: boolean
-  payload?: Array<{ value?: number | string }>
+  payload?: Array<{ value?: number | string | null }>
   label?: string | number
   dataKey: KpiDataKey
 }) {
-  if (!active || !payload?.length) return null
+  if (!active || !payload?.length || payload[0]?.value == null) return null
 
   const value = Number(payload[0]?.value ?? 0)
 
@@ -46,6 +46,22 @@ function KpiChartTooltip({
       </p>
     </div>
   )
+}
+
+function hideLeadingEmptyTrafficValues(data: TrafficPoint[], dataKey: KpiDataKey) {
+  const firstDataPoint = data.findIndex(
+    (point) =>
+      point.sessions !== 0 ||
+      point.visitors !== 0 ||
+      point.bounceRate !== 0 ||
+      point.avgDuration !== 0,
+  )
+
+  return data.map((point, index) => ({
+    ...point,
+    chartValue:
+      firstDataPoint === -1 || index < firstDataPoint ? null : point[dataKey],
+  }))
 }
 
 export function KpiCard({
@@ -63,6 +79,8 @@ export function KpiCard({
   data: TrafficPoint[]
   dataKey: KpiDataKey
 }) {
+  const chartData = hideLeadingEmptyTrafficValues(data, dataKey)
+
   return (
     <Card className="relative h-42 overflow-hidden">
       <div className="flex flex-col gap-2">
@@ -74,7 +92,7 @@ export function KpiCard({
       </div>
       <div className="absolute bottom-[6px] left-0 h-[65px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 8, right: 0, bottom: 2, left: 0 }}>
+          <AreaChart data={chartData} margin={{ top: 8, right: 0, bottom: 2, left: 0 }}>
             <defs>
               <linearGradient id={`lineFill-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={color} stopOpacity={0.28} />
@@ -91,7 +109,7 @@ export function KpiCard({
 
             <Area
               type="monotone"
-              dataKey={dataKey}
+              dataKey="chartValue"
               stroke={color}
               strokeWidth={1.5}
               fill={`url(#lineFill-${dataKey})`}
