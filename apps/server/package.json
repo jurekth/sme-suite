@@ -13,8 +13,8 @@
     "compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "bun run --hot src/index.ts",
     "worker": "bun run --hot src/worker.ts",
-    "start": "bun run dist/index.js",
-    "start:worker": "bun run dist/worker.js"
+    "start": "bun run src/index.ts",
+    "start:worker": "bun run src/worker.ts"
   },
   "dependencies": {
     "@bull-board/api": "^8.0.0",

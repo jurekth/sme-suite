@@ -73,7 +73,7 @@ services:
   worker:
     image: ${SERVER_IMAGE:?SERVER_IMAGE is required}:${IMAGE_TAG:?IMAGE_TAG is required}
     restart: unless-stopped
-    command: ["bun", "run", "dist/worker.js"]
+    command: ["bun", "run", "apps/server/src/worker.ts"]
     env_file:
       - .env
     environment:
