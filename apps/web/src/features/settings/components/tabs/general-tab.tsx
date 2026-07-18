@@ -70,6 +70,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
       description: settings.description || "",
       profile: {
         category: settings.profile?.category || "",
+        revenue: settings.profile?.revenue || "",
         audience: settings.profile?.audience || "",
         location: settings.profile?.location || "",
         offerings: (settings.profile?.offerings ?? []).join("\n"),
@@ -85,6 +86,7 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
       description: settings.description || "",
       profile: {
         category: settings.profile?.category || "",
+        revenue: settings.profile?.revenue || "",
         audience: settings.profile?.audience || "",
         location: settings.profile?.location || "",
         offerings: (settings.profile?.offerings ?? []).join("\n"),
@@ -149,6 +151,21 @@ export function GeneralTabForm({ projectId, project, refetchProject }: SettingsT
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="profile.revenue"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel><Trans>Monthly revenue</Trans></FormLabel>
+                  <FormControl>
+                    <Input {...field} value={field.value ?? ""} placeholder={t`Prefer not to say`} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="grid gap-[22px] md:grid-cols-2">
             <FormField
               control={form.control}
               name="profile.location"
