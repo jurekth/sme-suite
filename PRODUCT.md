@@ -67,8 +67,20 @@ An intuitive, all-in-one platform to create, manage, and grow a small business w
   (owned by `@sme-suite/editor-content`), so rendering and editing can evolve separately.
 - Public blog pages on the published site (planned next; not yet rendered).
 
+### 8. CRM (In Progress)
+**Concept:** Project-scoped contact management for small businesses.
+**Functionality:**
+- One Contact record for each person the business knows, with multiple email addresses and phone numbers.
+- Pipeline and directory views over the same Contacts; a Lead is a Contact in an active relationship stage, not a separate entity.
+- Default relationship stages: New, Contacted, Qualified, Customer, and Not a Fit.
+- Long-term Contact lifecycle is tracked separately from the current Pipeline Stage.
+- Assignment to Project owners and members.
+- Immutable Activity timeline for notes, stage changes, assignments, and future inbound events.
+- Source-agnostic Origins and an idempotent intake boundary for future integrations.
+- The CRM is developed independently; Forms integration is explicitly deferred until the CRM model is stable.
+
 ## Future Scope (Potential)
 - **E-commerce:** Simple product listings and checkout.
 - **Scheduling:** Appointment booking for service-based businesses.
-- **CRM:** Basic customer contact management and newsletters.
+- **CRM expansion:** Custom pipelines, deals/opportunities, and email synchronization.
 - **Media Library:** Centralized asset management with S3 integration.

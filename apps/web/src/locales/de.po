@@ -178,6 +178,14 @@ msgstr "Aktionen"
 msgid "Active"
 msgstr "Aktiv"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Activity"
+msgstr "Aktivität"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Activity recorded"
+msgstr "Aktivität erfasst"
+
 #: src/features/page-editor/components/section/gallery-content-editor.tsx
 #: src/features/settings/components/tabs/members-tab.tsx
 #: src/routes/_authenticated/project.$projectId/media.tsx
@@ -204,6 +212,10 @@ msgstr "Spezifischeres Briefing hinzufügen"
 msgid "Add a new page to your website structure."
 msgstr "Fügen Sie eine neue Seite zu Ihrer Website-Struktur hinzu."
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Add a note about this contact"
+msgstr "Notiz zu diesem Kontakt hinzufügen"
+
 #: src/features/page-editor/components/section/testimonials-content-editor.tsx
 msgid "Add a testimonial to start editing the list."
 msgstr "Fügen Sie ein Testimonial hinzu, um mit der Bearbeitung der Liste zu beginnen."
@@ -220,6 +232,14 @@ msgstr "Karte hinzufügen"
 msgid "Add column"
 msgstr "Spalte hinzufügen"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Add contact"
+msgstr "Kontakt hinzufügen"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Add contact detail"
+msgstr "Kontaktdetail hinzufügen"
+
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Add custom HTML, CSS, or JavaScript when needed"
 msgstr "Bei Bedarf eigenes HTML, CSS oder JavaScript hinzufügen"
@@ -232,6 +252,10 @@ msgstr "Feld hinzufügen"
 #: src/features/page-editor/components/section/gallery-content-editor.tsx
 msgid "Add image"
 msgstr "Bild hinzufügen"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Add note"
+msgstr "Notiz hinzufügen"
 
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
@@ -262,6 +286,10 @@ msgstr "Leistungstext hinzufügen"
 msgid "Add testimonial"
 msgstr "Testimonial hinzufügen"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Add the first person you want to keep in touch with."
+msgstr "Fügen Sie die erste Person hinzu, mit der Sie in Kontakt bleiben möchten."
+
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Add workspace"
 msgstr "Workspace hinzufügen"
@@ -277,6 +305,10 @@ msgstr "Fügen Sie Ihren ersten Abschnitt hinzu, um zu beginnen"
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
 msgid "Add YouTube video"
 msgstr "YouTube-Video hinzufügen"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Added"
+msgstr "Hinzugefügt"
 
 #: src/features/settings/components/tabs/members-tab.tsx
 msgid "Adding..."
@@ -329,6 +361,10 @@ msgstr "Ausrichtung"
 #: src/features/page-editor/components/toolbar.tsx
 msgid "All changes are saved"
 msgstr "Alle Änderungen wurden gespeichert"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "All contacts"
+msgstr "Alle Kontakte"
 
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "All Files"
@@ -386,6 +422,11 @@ msgstr "Auf jeder Seite angewendet"
 msgid "Apply"
 msgstr "Anwenden"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Archive"
+msgstr "Archivieren"
+
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/forms/components/forms-management.tsx
 msgid "Archived"
 msgstr "Archiviert"
@@ -407,8 +448,8 @@ msgid "Are you sure you want to delete <0>{0}</0>? This action cannot be undone.
 msgstr "Möchten Sie <0>{0}</0> wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
 
 #: src/features/landing/components/sections/wall-of-love-section.tsx
-msgid "As a plumber, I don't have time to learn complicated software. Seya let me create a professional site in 2 hours. Highly recommend for any tradesperson!"
-msgstr "Als Klempner habe ich keine Zeit, komplizierte Software zu lernen. Mit Seya konnte ich in 2 Stunden eine professionelle Website erstellen. Sehr zu empfehlen für alle Handwerker!"
+msgid "As a plumber, I don't have time to learn complicated software. Klero let me create a professional site in 2 hours. Highly recommend for any tradesperson!"
+msgstr "Als Klempner habe ich keine Zeit, komplizierte Software zu lernen. Mit Klero konnte ich in 2 Stunden eine professionelle Website erstellen. Sehr zu empfehlen für alle Handwerker!"
 
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Aspect ratio"
@@ -418,6 +459,14 @@ msgstr "Seitenverhältnis"
 #: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
 msgid "Aspect Ratio"
 msgstr "Seitenverhältnis"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Assignee"
+msgstr "Zuständig"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Assignee updated"
+msgstr "Zuständigkeit aktualisiert"
 
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "At {liveSiteHost}"
@@ -703,6 +752,7 @@ msgstr "Call-to-Action"
 
 #: src/components/flow-dialog.tsx
 #: src/features/blog/components/blog-overview.tsx
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/page-editor/components/publish-button.tsx
 #: src/features/page-editor/components/toolbar.tsx
 #: src/features/projects/components/add-project-dialog.tsx
@@ -878,6 +928,10 @@ msgstr "Spalten"
 msgid "Coming Soon"
 msgstr "Bald verfügbar"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Company"
+msgstr "Unternehmen"
+
 #: src/features/landing/components/sections/core-features-section.tsx
 msgid "Complete Brand Control"
 msgstr "Volle Markenkontrolle"
@@ -938,6 +992,7 @@ msgstr "Eigene Domain verbinden"
 msgid "Connect your own domain with free SSL"
 msgstr "Eigene Domain mit kostenlosem SSL verbinden"
 
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/core-features-section.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/page-editor/lib/section-catalog.tsx
@@ -946,6 +1001,30 @@ msgstr "Eigene Domain mit kostenlosem SSL verbinden"
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Contact"
 msgstr "Kontakt"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact archived"
+msgstr "Kontakt archiviert"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact created"
+msgstr "Kontakt erstellt"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact detail added"
+msgstr "Kontaktdetail hinzugefügt"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact detail removed"
+msgstr "Kontaktdetail entfernt"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact details"
+msgstr "Kontaktdaten"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact details and activity"
+msgstr "Kontaktdaten und Aktivitäten"
 
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Contact form connected"
@@ -959,9 +1038,21 @@ msgstr "Kontaktformulare"
 msgid "Contact Forms"
 msgstr "Kontaktformulare"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact restored"
+msgstr "Kontakt wiederhergestellt"
+
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Contact support"
 msgstr "Support kontaktieren"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contact updated"
+msgstr "Kontakt aktualisiert"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Contacts"
+msgstr "Kontakte"
 
 #: src/features/media/components/image-field.tsx
 msgid "Contain"
@@ -1009,6 +1100,10 @@ msgstr "Abdecken"
 msgid "Create →"
 msgstr "Erstellen →"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Create a contact directly in this project’s CRM."
+msgstr "Erstellen Sie einen Kontakt direkt im CRM dieses Projekts."
+
 #: src/features/forms/components/forms-management.tsx
 msgid "Create a contact form to start collecting customer inquiries from your website."
 msgstr "Erstellen Sie ein Kontaktformular, um Kundenanfragen von Ihrer Website zu sammeln."
@@ -1028,6 +1123,10 @@ msgstr "Unbegrenzt viele Unternehmens-Websites erstellen und verwalten"
 #: src/features/blog/components/blog-overview.tsx
 msgid "Create blog post"
 msgstr "Blogbeitrag erstellen"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Create contact"
+msgstr "Kontakt erstellen"
 
 #: src/features/forms/components/forms-management.tsx
 msgid "Create Contact Form"
@@ -1067,9 +1166,15 @@ msgid "Create your first blog post to start building your audience and improving
 msgstr "Erstellen Sie Ihren ersten Blogbeitrag, um Ihre Zielgruppe aufzubauen und Ihr SEO zu verbessern."
 
 #: src/features/blog/components/blog-overview.tsx
+#: src/features/crm/components/crm-screen.tsx
 #: src/routes/_authenticated/project.$projectId/pages.tsx
 msgid "Creating..."
 msgstr "Wird erstellt..."
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/crm/components/crm-screen.tsx
+msgid "CRM"
+msgstr "CRM"
 
 #: src/features/page-editor/components/section/cards-content-editor.tsx
 msgid "CTA Style"
@@ -1119,6 +1224,10 @@ msgstr "Benutzerdefinierte Domains"
 msgid "Custom www domain"
 msgstr "Benutzerdefinierte www-Domain"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Customer"
+msgstr "Kunde"
+
 #: src/features/landing/components/sections/coming-soon-section.tsx
 msgid "Customer CRM"
 msgstr "Kunden-CRM"
@@ -1130,6 +1239,14 @@ msgstr "Kundenname"
 #: src/features/page-editor/components/section/testimonials-content-editor.tsx
 msgid "Customer quote"
 msgstr "Kundenzitat"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Customer relationships"
+msgstr "Kundenbeziehungen"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Customers"
+msgstr "Kunden"
 
 #: src/routes/_authenticated/project.$projectId/branding.tsx
 msgid "Customize your brand's colors, typography, and button styles."
@@ -1243,6 +1360,10 @@ msgstr "Desktop"
 #: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
 msgid "Destination"
 msgstr "Ziel"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Details"
+msgstr "Details"
 
 #: src/features/media/components/image-field.tsx
 msgid "Dimensions"
@@ -1450,11 +1571,16 @@ msgstr "{0} wird bearbeitet"
 
 #: src/features/auth/components/login-form.tsx
 #: src/features/auth/components/sign-up-form.tsx
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 #: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Email"
 msgstr "E-Mail"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Email address"
+msgstr "E-Mail-Adresse"
 
 #: src/features/settings/components/tabs/contact-tab.tsx
 msgid "Email Address"
@@ -1640,6 +1766,10 @@ msgstr "Brennpunkt"
 #: src/features/page-editor/components/section/section-renderer.tsx
 msgid "Focus"
 msgstr "Fokus"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Follow up"
+msgstr "Nachfassen"
 
 #: src/features/page-editor/components/sections-panel.tsx
 #: src/features/page-editor/lib/section-catalog.tsx
@@ -1985,6 +2115,10 @@ msgstr "Bilder"
 msgid "Images, videos, or PDFs (max. 100MB)"
 msgstr "Bilder, Videos oder PDFs (max. 100MB)"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Inactive"
+msgstr "Inaktiv"
+
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Ink"
 msgstr "Tinte"
@@ -2039,12 +2173,16 @@ msgid "Jennifer Wright"
 msgstr "Jennifer Wright"
 
 #: src/features/landing/components/sections/final-cta-section.tsx
-msgid "Join thousands of small business owners who've built their professional website with Seya."
-msgstr "Schließen Sie sich tausenden Kleinunternehmern an, die ihre professionelle Website mit Seya erstellt haben."
+msgid "Join thousands of small business owners who've built their professional website with Klero."
+msgstr "Schließen Sie sich Tausenden Kleinunternehmern an, die ihre professionelle Website mit Klero erstellt haben."
 
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Kanban Board"
 msgstr "Kanban-Board"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Keep every contact and conversation moving in one place."
+msgstr "Verwalten Sie alle Kontakte und Gespräche zentral an einem Ort."
 
 #: src/features/landing/components/sections/core-features-section.tsx
 msgid "Keep your visual identity consistent across every page. Set your colors, fonts, and logo once—apply everywhere automatically."
@@ -2087,6 +2225,10 @@ msgstr "Spracheinstellung aktualisiert"
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Last 30 days"
 msgstr "Letzte 30 Tage"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Last activity"
+msgstr "Letzte Aktivität"
 
 #. placeholder {0}: new Date(customDomain.lastCheckedAt).toLocaleString()
 #: src/features/settings/components/tabs/domain-tab.tsx
@@ -2132,6 +2274,7 @@ msgstr "Anwalt"
 msgid "Layout"
 msgstr "Layout"
 
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Leads"
 msgstr "Leads"
@@ -2153,6 +2296,15 @@ msgstr "Länge"
 #: src/features/landing/components/sections/coming-soon-section.tsx
 msgid "Let customers book appointments online."
 msgstr "Lassen Sie Kunden online Termine buchen."
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Lifecycle"
+msgstr "Kontaktstatus"
+
+#. placeholder {0}: String(payload.to ?? "")
+#: src/features/crm/components/crm-screen.tsx
+msgid "Lifecycle changed to {0}"
+msgstr "Kontaktstatus zu {0} geändert"
 
 #: src/features/landing/components/sections/more-features-section.tsx
 msgid "Lightning fast"
@@ -2211,6 +2363,18 @@ msgstr "Blogbeitrag wird geladen..."
 #: src/features/blog/components/blog-overview.tsx
 msgid "Loading blog posts..."
 msgstr "Blogbeiträge werden geladen..."
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Loading contact..."
+msgstr "Kontakt wird geladen..."
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Loading contacts..."
+msgstr "Kontakte werden geladen..."
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Loading CRM..."
+msgstr "CRM wird geladen..."
 
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Loading domain status..."
@@ -2461,6 +2625,7 @@ msgid "mysite"
 msgstr "meineseite"
 
 #: src/features/auth/components/sign-up-form.tsx
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/settings/components/tabs/domain-tab.tsx
 #: src/features/settings/components/tabs/profile-tab.tsx
@@ -2543,10 +2708,26 @@ msgstr "Für diesen {0}-Abschnitt sind noch keine alternativen Layouts verfügba
 msgid "No cards yet"
 msgstr "Noch keine Karten"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "No contact details"
+msgstr "Keine Kontaktdaten"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "No contacts in this stage"
+msgstr "Keine Kontakte in dieser Phase"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "No contacts yet"
+msgstr "Noch keine Kontakte"
+
 #: src/features/landing/components/sections/final-cta-section.tsx
 #: src/features/landing/components/sections/hero-section.tsx
 msgid "No credit card required • Free forever for 1 site"
 msgstr "Keine Kreditkarte erforderlich • Für 1 Website für immer kostenlos"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "No email address or phone number yet."
+msgstr "Noch keine E-Mail-Adresse oder Telefonnummer."
 
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
@@ -2918,10 +3099,15 @@ msgstr "Leistungsbewertung"
 msgid "Pexels photo"
 msgstr "Pexels-Foto"
 
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Phone"
 msgstr "Telefon"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Phone number"
+msgstr "Telefonnummer"
 
 #: src/features/settings/components/tabs/contact-tab.tsx
 msgid "Phone Number"
@@ -2938,6 +3124,14 @@ msgstr "Datum auswählen"
 #: src/features/landing/components/sections/how-it-works-section.tsx
 msgid "Pick from dozens of professionally designed templates made for your industry. Customize colors, fonts, and layout to match your brand."
 msgstr "Wählen Sie aus Dutzenden professionell gestalteter Vorlagen für Ihre Branche. Passen Sie Farben, Schriftarten und Layout an Ihre Marke an."
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Pipeline"
+msgstr "Pipeline"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Pipeline stage"
+msgstr "Pipeline-Phase"
 
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
@@ -3032,6 +3226,7 @@ msgstr "Zurück"
 msgid "Pricing"
 msgstr "Preise"
 
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/page-editor/components/branding-panel.tsx
 msgid "Primary"
 msgstr "Primär"
@@ -3061,6 +3256,7 @@ msgstr "Pro-Komponenten"
 msgid "Pro Plan"
 msgstr "Pro-Tarif"
 
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/pro-components-bento.tsx
 #: src/features/settings/components/project-settings.tsx
 msgid "Profile"
@@ -3249,6 +3445,10 @@ msgstr "{0} entfernen"
 msgid "Remove column"
 msgstr "Spalte entfernen"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Remove contact detail"
+msgstr "Kontaktdetail entfernen"
+
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
 #: src/features/page-editor/components/atom/atom-editors/image-atom-editor.tsx
 #: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
@@ -3309,6 +3509,10 @@ msgstr "Restaurant"
 msgid "Restaurants"
 msgstr "Restaurants"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Restore contact"
+msgstr "Kontakt wiederherstellen"
+
 #: src/features/landing/components/sections/industries-section.tsx
 msgid "Retail Stores"
 msgstr "Einzelhandelsgeschäfte"
@@ -3343,8 +3547,8 @@ msgid "Row"
 msgstr "Zeile"
 
 #: src/features/landing/components/sections/wall-of-love-section.tsx
-msgid "Running a yoga studio means I need to focus on my students, not my website. Seya handles everything so I can do what I love."
-msgstr "Ein Yoga-Studio zu leiten bedeutet, dass ich mich auf meine Schüler konzentrieren muss, nicht auf meine Website. Seya übernimmt alles, damit ich tun kann, was ich liebe."
+msgid "Running a yoga studio means I need to focus on my students, not my website. Klero handles everything so I can do what I love."
+msgstr "Als Betreiberin eines Yogastudios möchte ich mich auf meine Schüler konzentrieren, nicht auf meine Website. Klero kümmert sich um alles, damit ich tun kann, was ich liebe."
 
 #: src/features/landing/components/sections/how-it-works-section.tsx
 msgid "Salon"
@@ -3371,6 +3575,7 @@ msgid "Save 15%"
 msgstr "15 % sparen"
 
 #: src/features/blog/components/blog-post-editor.tsx
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/settings/components/shared.tsx
 #: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Save changes"
@@ -3401,6 +3606,7 @@ msgid "Saving changes"
 msgstr "Änderungen werden gespeichert"
 
 #: src/features/blog/components/blog-post-editor.tsx
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 #: src/features/settings/components/shared.tsx
@@ -3419,6 +3625,10 @@ msgstr "Suchen"
 #: src/features/page-editor/components/prop-editor/icon-search-input.tsx
 msgid "Search {collectionName}"
 msgstr "{collectionName} durchsuchen"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Search contacts"
+msgstr "Kontakte durchsuchen"
 
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Search files..."
@@ -3461,12 +3671,12 @@ msgid "See examples"
 msgstr "Beispiele ansehen"
 
 #: src/features/landing/components/sections/testimonials-section.tsx
-msgid "See what other business owners are saying about Seya."
-msgstr "Lesen Sie, was andere Unternehmer über Seya sagen."
+msgid "See what other business owners are saying about Klero."
+msgstr "Lesen Sie, was andere Unternehmer über Klero sagen."
 
 #: src/features/landing/components/sections/wall-of-love-section.tsx
-msgid "See why business owners love Seya"
-msgstr "Erfahren Sie, warum Unternehmer Seya lieben"
+msgid "See why business owners love Klero"
+msgstr "Warum Unternehmer Klero lieben"
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/media/components/image-field.tsx
@@ -3562,6 +3772,10 @@ msgstr "Sitzungen nach Akquisitionskanal."
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Sessions over time"
 msgstr "Sitzungen im Zeitverlauf"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Set as primary"
+msgstr "Als primär festlegen"
 
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Set colors, fonts, and logos globally"
@@ -3774,6 +3988,16 @@ msgstr "Quadrat 1:1"
 msgid "Stack"
 msgstr "Stapeln"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Stage"
+msgstr "Phase"
+
+#. placeholder {0}: String(payload.from ?? "—")
+#. placeholder {1}: String(payload.to ?? "—")
+#: src/features/crm/components/crm-screen.tsx
+msgid "Stage changed from {0} to {1}"
+msgstr "Phase von {0} zu {1} geändert"
+
 #: src/features/landing/components/sections/core-features-section.tsx
 msgid "Start building"
 msgstr "Mit dem Erstellen beginnen"
@@ -3879,13 +4103,17 @@ msgid "Switch aesthetics in a click. Includes Glass, Brutalist, and more."
 msgstr "Wechseln Sie die Ästhetik mit einem Klick. Inklusive Glass, Brutalist und mehr."
 
 #: src/features/landing/components/sections/wall-of-love-section.tsx
-msgid "Switched from Wix to Seya and couldn't be happier. It's so much simpler and my site loads 3x faster now. Plus the analytics actually make sense!"
-msgstr "Ich bin von Wix zu Seya gewechselt und bin glücklicher denn je. Es ist viel einfacher und meine Website lädt jetzt dreimal schneller. Außerdem ergeben die Analysen endlich Sinn!"
+msgid "Switched from Wix to Klero and couldn't be happier. It's so much simpler and my site loads 3x faster now. Plus the analytics actually make sense!"
+msgstr "Ich bin von Wix zu Klero gewechselt und könnte nicht zufriedener sein. Es ist viel einfacher, meine Website lädt jetzt dreimal schneller und die Analysen sind endlich verständlich!"
 
 #: src/features/page-editor/components/section/cards-content-editor.tsx
 #: src/features/page-editor/components/section/testimonials-content-editor.tsx
 msgid "Synced Fields"
 msgstr "Synchronisierte Felder"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "System"
+msgstr "System"
 
 #. placeholder {0}: rowIndex + 1
 #. placeholder {1}: columnIndex + 1
@@ -4118,6 +4346,10 @@ msgstr "Typografie"
 #: src/routes/_authenticated/project.$projectId/_discoverability.tsx
 msgid "Unable to load project data."
 msgstr "Projektdaten können nicht geladen werden."
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Unassigned"
+msgstr "Nicht zugewiesen"
 
 #: src/features/landing/components/sections/core-features-section.tsx
 msgid "Understand your visitors without compromising their privacy. See what's working and get actionable insights to improve engagement."

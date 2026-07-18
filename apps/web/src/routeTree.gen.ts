@@ -25,6 +25,7 @@ import { Route as AuthenticatedProjectProjectIdSettingsRouteImport } from './rou
 import { Route as AuthenticatedProjectProjectIdPagesRouteImport } from './routes/_authenticated/project.$projectId/pages'
 import { Route as AuthenticatedProjectProjectIdMediaRouteImport } from './routes/_authenticated/project.$projectId/media'
 import { Route as AuthenticatedProjectProjectIdFormsRouteImport } from './routes/_authenticated/project.$projectId/forms'
+import { Route as AuthenticatedProjectProjectIdCrmRouteImport } from './routes/_authenticated/project.$projectId/crm'
 import { Route as AuthenticatedProjectProjectIdBrandingRouteImport } from './routes/_authenticated/project.$projectId/branding'
 import { Route as AuthenticatedProjectProjectIdAnalyticsRouteImport } from './routes/_authenticated/project.$projectId/analytics'
 import { Route as AuthenticatedProjectProjectIdDiscoverabilityRouteImport } from './routes/_authenticated/project.$projectId/_discoverability'
@@ -122,6 +123,12 @@ const AuthenticatedProjectProjectIdFormsRoute =
     path: '/forms',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
+const AuthenticatedProjectProjectIdCrmRoute =
+  AuthenticatedProjectProjectIdCrmRouteImport.update({
+    id: '/crm',
+    path: '/crm',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
 const AuthenticatedProjectProjectIdBrandingRoute =
   AuthenticatedProjectProjectIdBrandingRouteImport.update({
     id: '/branding',
@@ -187,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/project/$projectId': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/project/$projectId/crm': typeof AuthenticatedProjectProjectIdCrmRoute
   '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
@@ -212,6 +220,7 @@ export interface FileRoutesByTo {
   '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/project/$projectId/crm': typeof AuthenticatedProjectProjectIdCrmRoute
   '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
@@ -239,6 +248,7 @@ export interface FileRoutesById {
   '/_authenticated/project/$projectId/_discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/_authenticated/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/_authenticated/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/_authenticated/project/$projectId/crm': typeof AuthenticatedProjectProjectIdCrmRoute
   '/_authenticated/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/_authenticated/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/_authenticated/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/project/$projectId'
     | '/project/$projectId/analytics'
     | '/project/$projectId/branding'
+    | '/project/$projectId/crm'
     | '/project/$projectId/forms'
     | '/project/$projectId/media'
     | '/project/$projectId/pages'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/project/$projectId'
     | '/project/$projectId/analytics'
     | '/project/$projectId/branding'
+    | '/project/$projectId/crm'
     | '/project/$projectId/forms'
     | '/project/$projectId/media'
     | '/project/$projectId/pages'
@@ -317,6 +329,7 @@ export interface FileRouteTypes {
     | '/_authenticated/project/$projectId/_discoverability'
     | '/_authenticated/project/$projectId/analytics'
     | '/_authenticated/project/$projectId/branding'
+    | '/_authenticated/project/$projectId/crm'
     | '/_authenticated/project/$projectId/forms'
     | '/_authenticated/project/$projectId/media'
     | '/_authenticated/project/$projectId/pages'
@@ -456,6 +469,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectProjectIdFormsRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
+    '/_authenticated/project/$projectId/crm': {
+      id: '/_authenticated/project/$projectId/crm'
+      path: '/crm'
+      fullPath: '/project/$projectId/crm'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdCrmRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
     '/_authenticated/project/$projectId/branding': {
       id: '/_authenticated/project/$projectId/branding'
       path: '/branding'
@@ -541,6 +561,7 @@ interface AuthenticatedProjectProjectIdRouteChildren {
   AuthenticatedProjectProjectIdDiscoverabilityRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   AuthenticatedProjectProjectIdAnalyticsRoute: typeof AuthenticatedProjectProjectIdAnalyticsRoute
   AuthenticatedProjectProjectIdBrandingRoute: typeof AuthenticatedProjectProjectIdBrandingRoute
+  AuthenticatedProjectProjectIdCrmRoute: typeof AuthenticatedProjectProjectIdCrmRoute
   AuthenticatedProjectProjectIdFormsRoute: typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   AuthenticatedProjectProjectIdMediaRoute: typeof AuthenticatedProjectProjectIdMediaRoute
   AuthenticatedProjectProjectIdPagesRoute: typeof AuthenticatedProjectProjectIdPagesRoute
@@ -563,6 +584,8 @@ const AuthenticatedProjectProjectIdRouteChildren: AuthenticatedProjectProjectIdR
       AuthenticatedProjectProjectIdAnalyticsRoute,
     AuthenticatedProjectProjectIdBrandingRoute:
       AuthenticatedProjectProjectIdBrandingRoute,
+    AuthenticatedProjectProjectIdCrmRoute:
+      AuthenticatedProjectProjectIdCrmRoute,
     AuthenticatedProjectProjectIdFormsRoute:
       AuthenticatedProjectProjectIdFormsRouteWithChildren,
     AuthenticatedProjectProjectIdMediaRoute:

@@ -7,6 +7,7 @@ import { mediaContract } from "./media";
 import { blogContract } from "./blog";
 import { siteLayoutContract } from "./site-layout";
 import { formContract } from "./form";
+import { crmContract } from "./crm";
 
 export const appContract = {
   project: projectContract,
@@ -17,6 +18,7 @@ export const appContract = {
   media: mediaContract,
   blog: blogContract,
   form: formContract,
+  crm: crmContract,
 };
 
 export { authorizedContractBase }

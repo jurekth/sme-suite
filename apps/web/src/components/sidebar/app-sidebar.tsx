@@ -7,6 +7,7 @@ import {
   IconChartBar,
   IconPalette,
   IconForms,
+  IconUsersGroup,
 } from "@tabler/icons-react"
 import { useParams } from "@tanstack/react-router"
 import { NavMain } from "@/components/nav-main"
@@ -88,6 +89,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: t`Forms`,
         url: `/project/${projectId}/forms`,
         icon: IconForms,
+      },
+      {
+        title: t`CRM`,
+        url: `/project/${projectId}/crm`,
+        icon: IconUsersGroup,
       },
       {
         title: t`Blog`,

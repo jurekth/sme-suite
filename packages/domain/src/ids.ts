@@ -34,5 +34,23 @@ export type FormFieldId = z.infer<typeof FormFieldIdSchema>;
 export const SubmissionIdSchema = z.uuid().brand("SubmissionId");
 export type SubmissionId = z.infer<typeof SubmissionIdSchema>;
 
+export const ContactIdSchema = z.uuid().brand("ContactId");
+export type ContactId = z.infer<typeof ContactIdSchema>;
+
+export const ContactPointIdSchema = z.uuid().brand("ContactPointId");
+export type ContactPointId = z.infer<typeof ContactPointIdSchema>;
+
+export const PipelineIdSchema = z.uuid().brand("PipelineId");
+export type PipelineId = z.infer<typeof PipelineIdSchema>;
+
+export const PipelineStageIdSchema = z.uuid().brand("PipelineStageId");
+export type PipelineStageId = z.infer<typeof PipelineStageIdSchema>;
+
+export const ActivityIdSchema = z.uuid().brand("ActivityId");
+export type ActivityId = z.infer<typeof ActivityIdSchema>;
+
+export const OriginIdSchema = z.uuid().brand("OriginId");
+export type OriginId = z.infer<typeof OriginIdSchema>;
+
 export const SubscriptionIdSchema = z.string().brand("SubscriptionId");
 export type SubscriptionId = z.infer<typeof SubscriptionIdSchema>;
