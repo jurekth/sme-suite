@@ -1003,6 +1003,10 @@ msgid "Contact"
 msgstr "Kontakt"
 
 #: src/features/crm/components/crm-screen.tsx
+msgid "Contacted"
+msgstr "Kontaktiert"
+
+#: src/features/crm/components/crm-screen.tsx
 msgid "Contact archived"
 msgstr "Kontakt archiviert"
 
@@ -2275,6 +2279,10 @@ msgid "Layout"
 msgstr "Layout"
 
 #: src/features/crm/components/crm-screen.tsx
+msgid "Lead"
+msgstr "Lead"
+
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Leads"
 msgstr "Leads"
@@ -2836,6 +2844,10 @@ msgstr "Noch keine Videos"
 msgid "None"
 msgstr "Keine"
 
+#: src/features/crm/components/crm-screen.tsx
+msgid "Not a Fit"
+msgstr "Nicht geeignet"
+
 #: src/features/page-editor/components/publish-button.tsx
 msgid "Not published yet"
 msgstr "Noch nicht veröffentlicht"
@@ -3360,6 +3372,10 @@ msgstr "Veröffentlichung"
 #: src/features/page-editor/components/publish-button.tsx
 msgid "Publishing…"
 msgstr "Wird veröffentlicht…"
+
+#: src/features/crm/components/crm-screen.tsx
+msgid "Qualified"
+msgstr "Qualifiziert"
 
 #: src/features/landing/components/sections/core-features-section.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx

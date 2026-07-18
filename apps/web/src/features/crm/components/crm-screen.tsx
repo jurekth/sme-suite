@@ -51,21 +51,25 @@ import { orpc, queryClient } from "@/utils/orpc";
 
 type CrmView = "pipeline" | "contacts";
 
-function stageLabel(stage: CrmPipelineStageOutput, t: ReturnType<typeof useLingui>["t"]) {
-  const labels: Record<string, string> = {
+function useCrmLabels() {
+  const { t } = useLingui();
+  const stageLabels: Record<string, string> = {
     New: t`New`,
     Contacted: t`Contacted`,
     Qualified: t`Qualified`,
     Customer: t`Customer`,
     "Not a Fit": t`Not a Fit`,
   };
-  return labels[stage.name] ?? stage.name;
-}
 
-function lifecycleLabel(lifecycle: CrmContactOutput["lifecycle"], t: ReturnType<typeof useLingui>["t"]) {
-  if (lifecycle === "customer") return t`Customer`;
-  if (lifecycle === "inactive") return t`Inactive`;
-  return t`Lead`;
+  return {
+    t,
+    stageLabel: (stage: CrmPipelineStageOutput) => stageLabels[stage.name] ?? stage.name,
+    lifecycleLabel: (lifecycle: CrmContactOutput["lifecycle"]) => {
+      if (lifecycle === "customer") return t`Customer`;
+      if (lifecycle === "inactive") return t`Inactive`;
+      return t`Lead`;
+    },
+  };
 }
 
 function formatDate(value: Date | string | null) {
@@ -87,7 +91,7 @@ function invalidateCrm(contactId?: ContactId) {
 
 export function CrmScreen({ projectId }: { projectId: string }) {
   const typedProjectId = projectId as ProjectId;
-  const { t } = useLingui();
+  const { t, stageLabel } = useCrmLabels();
   const [view, setView] = useState<CrmView>("pipeline");
   const [query, setQuery] = useState("");
   const [selectedContactId, setSelectedContactId] = useState<ContactId | null>(null);
@@ -172,7 +176,7 @@ export function CrmScreen({ projectId }: { projectId: string }) {
                   <Select value={effectiveMobileStage ?? undefined} onValueChange={(value) => setMobileStageId(value as PipelineStageId)}>
                     <SelectTrigger className="mt-2 w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {stages.map((stage) => <SelectItem key={stage.id} value={stage.id}>{stageLabel(stage, t)}</SelectItem>)}
+                      {stages.map((stage) => <SelectItem key={stage.id} value={stage.id}>{stageLabel(stage)}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -186,9 +190,9 @@ export function CrmScreen({ projectId }: { projectId: string }) {
                   {stages.map((stage) => {
                     const stageContacts = contacts.filter((contact) => contact.stageId === stage.id);
                     return (
-                      <section key={stage.id} className="min-h-[420px] rounded-2xl bg-layer-1 p-3">
+                      <section key={stage.id} className="min-h-[420px] rounded-2xl bg-neutral-200/60 p-3">
                         <div className="mb-3 flex items-center justify-between px-1">
-                          <h2 className="text-sm font-semibold">{stageLabel(stage, t)}</h2>
+                          <h2 className="text-sm font-semibold">{stageLabel(stage)}</h2>
                           <Badge variant="secondary">{stageContacts.length}</Badge>
                         </div>
                         <div className="space-y-3">
@@ -226,7 +230,7 @@ function ContactCard({ contact, stages, onOpen }: {
   stages: CrmPipelineStageOutput[];
   onOpen: (id: ContactId) => void;
 }) {
-  const { t } = useLingui();
+  const { t, stageLabel } = useCrmLabels();
   const moveMutation = useMutation(orpc.crm.contact.moveToStage.mutationOptions({
     onSuccess: async () => invalidateCrm(contact.id),
     onError: (error) => toast.error(error.message),
@@ -251,14 +255,14 @@ function ContactCard({ contact, stages, onOpen }: {
         disabled={moveMutation.isPending}
       >
         <SelectTrigger className="mt-3 h-8 w-full text-xs"><SelectValue /></SelectTrigger>
-        <SelectContent>{stages.map((stage) => <SelectItem key={stage.id} value={stage.id}>{stageLabel(stage, t)}</SelectItem>)}</SelectContent>
+        <SelectContent>{stages.map((stage) => <SelectItem key={stage.id} value={stage.id}>{stageLabel(stage)}</SelectItem>)}</SelectContent>
       </Select>
     </Surface>
   );
 }
 
 function ContactsTable({ contacts, onOpen }: { contacts: CrmContactOutput[]; onOpen: (id: ContactId) => void }) {
-  const { t } = useLingui();
+  const { t, stageLabel, lifecycleLabel } = useCrmLabels();
   return (
     <Table>
       <TableHeader><TableHeadRow>
@@ -274,8 +278,8 @@ function ContactsTable({ contacts, onOpen }: { contacts: CrmContactOutput[]; onO
         return <TableRow key={contact.id}>
           <TableCell><button className="font-semibold hover:underline" onClick={() => onOpen(contact.id)}>{contact.displayName}</button><p className="text-xs text-muted-foreground">{contact.companyName}</p></TableCell>
           <TableCell>{point?.value ?? "—"}</TableCell>
-          <TableCell><Badge variant="secondary">{lifecycleLabel(contact.lifecycle, t)}</Badge></TableCell>
-          <TableCell>{stageLabel(contact.stage, t)}</TableCell>
+          <TableCell><Badge variant="secondary">{lifecycleLabel(contact.lifecycle)}</Badge></TableCell>
+          <TableCell>{stageLabel(contact.stage)}</TableCell>
           <TableCell>{contact.assignee?.name ?? t`Unassigned`}</TableCell>
           <TableCell>{formatDate(contact.lastActivityAt)}</TableCell>
         </TableRow>;
@@ -350,7 +354,7 @@ function ContactDetailSheet({ projectId, contactId, stages, onOpenChange }: {
   stages: CrmPipelineStageOutput[];
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t } = useLingui();
+  const { t, stageLabel } = useCrmLabels();
   const detailQuery = useQuery({
     ...orpc.crm.contact.get.queryOptions({ input: { projectId, id: contactId ?? ("00000000-0000-0000-0000-000000000000" as ContactId) } }),
     enabled: Boolean(contactId),
@@ -375,7 +379,7 @@ function ContactDetailSheet({ projectId, contactId, stages, onOpenChange }: {
       {!contact || detailQuery.isLoading ? <Loader message={t`Loading contact...`} /> : <div className="space-y-6 p-6">
         <ContactProfileForm key={contact.id} contact={contact} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><Label><Trans>Stage</Trans></Label><Select value={contact.stageId} onValueChange={(stageId) => moveMutation.mutate({ projectId, id: contact.id, stageId: stageId as PipelineStageId })}><SelectTrigger className="mt-2 w-full"><SelectValue /></SelectTrigger><SelectContent>{stages.map((stage) => <SelectItem key={stage.id} value={stage.id}>{stageLabel(stage, t)}</SelectItem>)}</SelectContent></Select></div>
+          <div><Label><Trans>Stage</Trans></Label><Select value={contact.stageId} onValueChange={(stageId) => moveMutation.mutate({ projectId, id: contact.id, stageId: stageId as PipelineStageId })}><SelectTrigger className="mt-2 w-full"><SelectValue /></SelectTrigger><SelectContent>{stages.map((stage) => <SelectItem key={stage.id} value={stage.id}>{stageLabel(stage)}</SelectItem>)}</SelectContent></Select></div>
           <div><Label><Trans>Assignee</Trans></Label><Select value={contact.assignedToUserId ?? "unassigned"} onValueChange={(userId) => assignMutation.mutate({ projectId, id: contact.id, userId: userId === "unassigned" ? null : userId as UserId })}><SelectTrigger className="mt-2 w-full"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="unassigned"><Trans>Unassigned</Trans></SelectItem>{membersQuery.data?.map((member) => <SelectItem key={member.userId} value={member.userId}>{member.name}</SelectItem>)}</SelectContent></Select></div>
         </div>
 

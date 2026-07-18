@@ -28,8 +28,8 @@ import {
   asc,
   desc,
   eq,
-  exists,
   ilike,
+  inArray,
   isNotNull,
   isNull,
   or,
@@ -159,16 +159,16 @@ export async function listContacts(input: {
 
   if (input.query) {
     const pattern = `%${input.query}%`;
-    const contactPointMatch = db.select({ value: sql`1` })
+    const matchingContactIds = db.select({ contactId: crmContactPoint.contactId })
       .from(crmContactPoint)
-      .where(and(
-        eq(crmContactPoint.contactId, crmContact.id),
-        or(ilike(crmContactPoint.value, pattern), ilike(crmContactPoint.normalizedValue, pattern)),
+      .where(or(
+        ilike(crmContactPoint.value, pattern),
+        ilike(crmContactPoint.normalizedValue, pattern),
       ));
     const search = or(
       ilike(crmContact.displayName, pattern),
       ilike(crmContact.companyName, pattern),
-      exists(contactPointMatch),
+      inArray(crmContact.id, matchingContactIds),
     );
     if (search) conditions.push(search);
   }
