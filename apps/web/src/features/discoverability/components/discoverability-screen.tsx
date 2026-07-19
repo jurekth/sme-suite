@@ -5,10 +5,7 @@ import { Text } from "@/components/ui/text"
 import { Trans, useLingui } from "@lingui/react/macro"
 import {
   Claude,
-  Facebook,
   Gemini,
-  Google,
-  Grok,
   OpenaiChatgpt,
   Perplexity,
   Yelp,
@@ -66,7 +63,7 @@ const AI_PLATFORMS: AiPlatform[] = [
     mentions: 4,
     sentiment: "Positive",
   },
-  { name: "Grok", icon: Grok, rank: 19, mentions: 1, sentiment: "Neutral" },
+  { name: "Grok", icon: GrokMark, rank: 19, mentions: 1, sentiment: "Neutral" },
 ]
 
 export function DiscoverabilityScreen() {
@@ -80,9 +77,9 @@ export function DiscoverabilityScreen() {
   ]
 
   const directories = [
-    { name: "Google Business Profile", icon: Google },
+    { name: "Google Business Profile", icon: GoogleMark },
     { name: "Yelp", icon: Yelp },
-    { name: "Facebook", icon: Facebook },
+    { name: "Facebook", icon: FacebookMark },
   ]
 
   const seoItems = [
@@ -316,7 +313,7 @@ function AiRankingsCard() {
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setExpandedPlatform(expanded ? "" : platform.name)}
-                className={`flex w-full items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-muted/40 ${expanded ? "bg-layer-1" : ""}`}
+                className={`flex w-full items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-muted/40 ${expanded ? "bg-muted/30" : ""}`}
               >
                 <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-layer-2">
                   <Icon className="size-5" width={20} height={20} />
@@ -329,7 +326,7 @@ function AiRankingsCard() {
               </button>
 
               {expanded && (
-                <div className="grid grid-cols-1 gap-2 border-t border-[#eef0f3] bg-layer-1 px-4 py-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 border-t border-[#eef0f3] bg-muted/30 px-4 py-4 sm:grid-cols-3">
                   <RankingMetric label={t`Recommendation rank`} value={`#${platform.rank}`} />
                   <RankingMetric label={t`Brand mentions`} value={platform.mentions.toString()} />
                   <RankingMetric label={t`Sentiment`} value={platform.sentiment} positive />
@@ -378,7 +375,7 @@ function GoogleBusinessCard() {
     <Surface className="overflow-hidden">
       <div className="p-card">
         <div className="flex items-center gap-2.5">
-          <Google className="size-4" width={16} height={16} />
+          <GoogleMark className="size-4 text-blue-500" width={16} height={16} />
           <Text variant="heading-sm" className="text-neutral-600">
             <Trans>Google Business Profile</Trans>
           </Text>
@@ -398,13 +395,85 @@ function GoogleBusinessCard() {
         </div>
       </div>
 
-      <div className="border-t border-[#eef0f3] bg-layer-1 px-4 py-3">
+      <div className="border-t border-[#eef0f3] bg-muted/30 px-4 py-3">
         <Button variant="outline" size="sm" disabled>
-          <Google className="size-3.5" width={14} height={14} />
+          <GoogleMark className="size-3.5 text-blue-500" width={14} height={14} />
           <Trans>Continue with Google</Trans>
         </Button>
         <p className="mt-1.5 text-[10px] text-neutral-400"><Trans>Connection coming soon</Trans></p>
       </div>
     </Surface>
+  )
+}
+
+function GoogleMark({
+  className,
+  width,
+  height,
+}: {
+  className?: string
+  width?: number
+  height?: number
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      width={width}
+      height={height}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path d="M12.48 10.92v3.28h4.66c-.3 1.5-1.8 4.4-4.66 4.4a6.6 6.6 0 0 1 0-13.2c1.62 0 2.71.69 3.33 1.29l2.27-2.2A9.73 9.73 0 0 0 12.48 2a10 10 0 1 0 0 20c5.78 0 9.6-4.06 9.6-9.78 0-.66-.07-1.16-.16-1.66h-9.44v.36Z" />
+    </svg>
+  )
+}
+
+function FacebookMark({
+  className,
+  width,
+  height,
+}: {
+  className?: string
+  width?: number
+  height?: number
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      width={width}
+      height={height}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path d="M13.5 8H16l.5-3h-3c-3 0-4.5 1.8-4.5 4.7V12H6v3h3v7h3.5v-7h3l.5-3h-3.5v-2c0-1.3.4-2 1-2Z" />
+    </svg>
+  )
+}
+
+function GrokMark({
+  className,
+  width,
+  height,
+}: {
+  className?: string
+  width?: number
+  height?: number
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      width={width}
+      height={height}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    >
+      <path d="m5 5 14 14M19 5 5 19" />
+    </svg>
   )
 }
