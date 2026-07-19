@@ -8,6 +8,7 @@ import {
   IconPalette,
   IconForms,
   IconUsersGroup,
+  IconSearch,
 } from "@tabler/icons-react"
 import { useParams } from "@tanstack/react-router"
 import { NavMain } from "@/components/nav-main"
@@ -79,6 +80,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         title: t`Analytics`,
         url: `/project/${projectId}/analytics`,
         icon: IconChartBar,
+      },
+      {
+        title: t`Discoverability`,
+        url: `/project/${projectId}/discoverability`,
+        icon: IconSearch,
       },
       {
         title: t`Media`,
