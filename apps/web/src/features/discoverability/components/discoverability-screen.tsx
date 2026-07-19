@@ -31,7 +31,6 @@ import {
   Network,
   Search,
   Smartphone,
-  Sparkles,
 } from "lucide-react"
 import type { ComponentType } from "react"
 import { useState } from "react"
@@ -69,9 +68,6 @@ const AI_PLATFORMS: AiPlatform[] = [
   },
   { name: "Grok", icon: Grok, rank: 19, mentions: 1, sentiment: "Neutral" },
 ]
-
-const cardClass =
-  "rounded-2xl border-transparent bg-[#f7f7f7] shadow-none"
 
 export function DiscoverabilityScreen() {
   const { t } = useLingui()
@@ -132,35 +128,28 @@ export function DiscoverabilityScreen() {
       }}
     >
       <div className="mx-auto w-full max-w-[1200px]">
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-[17px]">
           <Text variant="h5" className="font-semibold text-neutral-600">
             <Trans>See how easily customers can find your business.</Trans>
           </Text>
-          <Badge
-            variant="outline"
-            className="border-purple-200 bg-purple-50 text-purple-700"
-          >
-            <Sparkles className="size-3" />
-            <Trans>Demo data</Trans>
-          </Badge>
         </div>
 
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)] lg:items-start">
           <div className="flex min-w-0 flex-col gap-3">
             <VisibilityScoreCard />
             <AiRankingsCard />
-            <Surface className={`${cardClass} p-card`}>
+            <Surface className="p-card">
               <SectionTitle icon={Globe2}><Trans>Top directories</Trans></SectionTitle>
-              <div className="mt-5 space-y-4">
+              <div className="mt-4 divide-y divide-[#eef0f3]">
                 {directories.map(({ name, icon: Icon }) => (
-                  <div key={name} className="flex items-center gap-3">
+                  <div key={name} className="flex items-center gap-3 px-2 py-3 first:pt-0 last:pb-0">
                     <Icon className="size-5 shrink-0" width={20} height={20} />
                     <Text variant="heading-sm" className="min-w-0 flex-1 truncate text-neutral-900">
                       {name}
                     </Text>
                     <Badge
                       variant="secondary"
-                      className="h-5 bg-neutral-200/80 px-2 text-[10px] text-neutral-600"
+                      className="h-5 px-2 text-[10px] text-neutral-600"
                     >
                       <Trans>Not listed</Trans>
                     </Badge>
@@ -171,13 +160,13 @@ export function DiscoverabilityScreen() {
           </div>
 
           <div className="flex min-w-0 flex-col gap-3">
-            <Surface className={`${cardClass} p-card`}>
+            <Surface className="p-card">
               <SectionTitle icon={Lightbulb}><Trans>Improve your visibility</Trans></SectionTitle>
-              <div className="mt-5 space-y-2">
+              <div className="mt-4 divide-y divide-[#eef0f3]">
                 {setupItems.map((item) => (
                   <div
                     key={item.label}
-                    className="flex min-h-12 items-center gap-3 rounded-xl bg-neutral-200/70 px-4 py-2.5"
+                    className="flex min-h-12 items-center gap-3 px-2 py-3 transition-colors hover:bg-muted/40"
                   >
                     {item.complete ? (
                       <CircleCheck className="size-4 shrink-0 text-neutral-500" />
@@ -198,11 +187,11 @@ export function DiscoverabilityScreen() {
 
             <GoogleBusinessCard />
 
-            <Surface className={`${cardClass} p-card`}>
+            <Surface className="p-card">
               <SectionTitle icon={Globe2}><Trans>SEO</Trans></SectionTitle>
-              <div className="mt-5 space-y-5">
+              <div className="mt-4 divide-y divide-[#eef0f3]">
                 {seoItems.map(({ label, description, icon: Icon }, index) => (
-                  <div key={label} className="flex items-start gap-3">
+                  <div key={label} className="flex items-start gap-3 px-2 py-3 first:pt-0 last:pb-0">
                     <span className="mt-1.5 size-2 shrink-0 rounded-full bg-emerald-600/70" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -235,7 +224,7 @@ function SectionTitle({
   return (
     <div className="flex items-center gap-2.5">
       <Icon className="size-4 text-neutral-500" />
-      <Text variant="heading-sm" className="text-neutral-600">{children}</Text>
+      <Text variant="subheading">{children}</Text>
     </div>
   )
 }
@@ -250,7 +239,7 @@ function VisibilityScoreCard() {
   ]
 
   return (
-    <Surface className={`${cardClass} overflow-hidden`}>
+    <Surface className="overflow-hidden">
       <div className="p-card pb-0">
         <SectionTitle icon={ChartNoAxesColumnIncreasing}>
           <Trans>Visibility score</Trans>
@@ -264,7 +253,7 @@ function VisibilityScoreCard() {
               d="M 43 148 A 91 91 0 1 1 217 148"
               fill="none"
               pathLength="100"
-              stroke="#e4e7eb"
+              stroke="#eef0f3"
               strokeLinecap="round"
               strokeWidth="14"
             />
@@ -272,22 +261,22 @@ function VisibilityScoreCard() {
               d="M 43 148 A 91 91 0 1 1 217 148"
               fill="none"
               pathLength="100"
-              stroke="#d72b0d"
+              stroke="var(--destructive)"
               strokeDasharray={`${score} 100`}
               strokeLinecap="round"
               strokeWidth="14"
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center pt-9">
-            <span className="text-6xl font-semibold tracking-tight text-[#d72b0d]">{score}</span>
+            <span className="text-destructive text-6xl font-semibold tracking-tight">{score}</span>
             <span className="text-2xl font-medium text-neutral-600">/100</span>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 px-card sm:grid-cols-3">
+      <div className="grid grid-cols-1 border-t border-[#eef0f3] px-card sm:grid-cols-3 sm:divide-x sm:divide-[#eef0f3]">
         {technicalMetrics.map(({ label, value, icon: Icon }) => (
-          <div key={label} className="flex items-center gap-2 rounded-xl bg-white/80 px-3 py-2.5">
+          <div key={label} className="flex items-center gap-2 px-3 py-3">
             <Icon className="size-4 shrink-0 text-neutral-500" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-[11px] text-neutral-500">{label}</p>
@@ -297,7 +286,7 @@ function VisibilityScoreCard() {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center gap-2 border-t border-neutral-200/70 px-card py-3 text-xs text-neutral-500">
+      <div className="flex items-center gap-2 border-t border-[#eef0f3] px-card py-3 text-xs text-neutral-500">
         <Info className="size-3.5 shrink-0" />
         <Trans>Tracks business visibility across AI tools and Google.</Trans>
         <span className="underline underline-offset-2"><Trans>Learn more</Trans></span>
@@ -311,28 +300,25 @@ function AiRankingsCard() {
   const [expandedPlatform, setExpandedPlatform] = useState("ChatGPT")
 
   return (
-    <Surface className={`${cardClass} p-card`}>
+    <Surface className="p-card">
       <SectionTitle icon={ChartNoAxesColumnIncreasing}>
         <Trans>AI visibility rankings</Trans>
       </SectionTitle>
 
-      <div className="mt-5 space-y-1.5">
+      <div className="mt-4 divide-y divide-[#eef0f3]">
         {AI_PLATFORMS.map((platform) => {
           const Icon = platform.icon
           const expanded = expandedPlatform === platform.name
 
           return (
-            <div
-              key={platform.name}
-              className={expanded ? "overflow-hidden rounded-xl bg-white" : ""}
-            >
+            <div key={platform.name}>
               <button
                 type="button"
                 aria-expanded={expanded}
                 onClick={() => setExpandedPlatform(expanded ? "" : platform.name)}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-white/70"
+                className={`flex w-full items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-muted/40 ${expanded ? "bg-layer-1" : ""}`}
               >
-                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-white shadow-sm">
+                <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-layer-2">
                   <Icon className="size-5" width={20} height={20} />
                 </span>
                 <Text variant="heading-sm" className="flex-1 text-neutral-950">{platform.name}</Text>
@@ -343,11 +329,11 @@ function AiRankingsCard() {
               </button>
 
               {expanded && (
-                <div className="grid grid-cols-1 gap-2 border-t border-neutral-100 px-4 py-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 border-t border-[#eef0f3] bg-layer-1 px-4 py-4 sm:grid-cols-3">
                   <RankingMetric label={t`Recommendation rank`} value={`#${platform.rank}`} />
                   <RankingMetric label={t`Brand mentions`} value={platform.mentions.toString()} />
                   <RankingMetric label={t`Sentiment`} value={platform.sentiment} positive />
-                  <div className="rounded-lg bg-neutral-50 px-3 py-2 sm:col-span-3">
+                  <div className="rounded-lg bg-white px-3 py-2 sm:col-span-3">
                     <p className="text-xs leading-5 text-neutral-500">
                       <Trans>Your business appears in sample recommendations for “website help near me.”</Trans>
                     </p>
@@ -359,14 +345,10 @@ function AiRankingsCard() {
         })}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="mt-3">
         <span className="text-xs text-neutral-500">
           <Trans>See AI ranking insights</Trans>
         </span>
-        <Badge className="gap-1 bg-neutral-800 text-white">
-          <Sparkles className="size-3" />
-          <Trans>Demo</Trans>
-        </Badge>
       </div>
     </Surface>
   )
@@ -382,7 +364,7 @@ function RankingMetric({
   positive?: boolean
 }) {
   return (
-    <div className="rounded-lg bg-neutral-50 px-3 py-2.5">
+    <div className="rounded-lg bg-white px-3 py-2.5">
       <p className="text-[11px] text-neutral-400">{label}</p>
       <p className={`mt-0.5 text-sm font-semibold ${positive ? "text-emerald-600" : "text-neutral-900"}`}>
         {value}
@@ -393,7 +375,7 @@ function RankingMetric({
 
 function GoogleBusinessCard() {
   return (
-    <Surface className={`${cardClass} overflow-hidden`}>
+    <Surface className="overflow-hidden">
       <div className="p-card">
         <div className="flex items-center gap-2.5">
           <Google className="size-4" width={16} height={16} />
@@ -403,7 +385,7 @@ function GoogleBusinessCard() {
         </div>
 
         <div className="flex min-h-64 flex-col items-center justify-center px-4 py-8 text-center">
-          <div className="relative mb-5 grid size-14 place-items-center rounded-full bg-emerald-600/70 text-white">
+          <div className="relative mb-5 grid size-14 place-items-center rounded-full bg-layer-2 text-neutral-600">
             <MapPin className="size-6" />
             <span className="absolute -bottom-1 -left-2 text-lg">✦</span>
           </div>
@@ -416,8 +398,8 @@ function GoogleBusinessCard() {
         </div>
       </div>
 
-      <div className="border-t border-neutral-200/70 bg-white/30 px-4 py-3">
-        <Button variant="outline" size="sm" disabled className="rounded-xl bg-white text-neutral-600">
+      <div className="border-t border-[#eef0f3] bg-layer-1 px-4 py-3">
+        <Button variant="outline" size="sm" disabled>
           <Google className="size-3.5" width={14} height={14} />
           <Trans>Continue with Google</Trans>
         </Button>
