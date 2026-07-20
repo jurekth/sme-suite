@@ -1,15 +1,17 @@
 import { create } from 'zustand'
 
 interface SettingsState {
-  isOpen: boolean
+  activeDialog: "project" | "account" | null
   projectId: string | null
-  openSettings: (projectId: string) => void
+  openProjectSettings: (projectId: string) => void
+  openAccountSettings: () => void
   closeSettings: () => void
 }
 
 export const useSettingsStore = create<SettingsState>((set) => ({
-  isOpen: false,
+  activeDialog: null,
   projectId: null,
-  openSettings: (projectId) => set({ isOpen: true, projectId }),
-  closeSettings: () => set({ isOpen: false, projectId: null }),
+  openProjectSettings: (projectId) => set({ activeDialog: "project", projectId }),
+  openAccountSettings: () => set({ activeDialog: "account", projectId: null }),
+  closeSettings: () => set({ activeDialog: null, projectId: null }),
 }))

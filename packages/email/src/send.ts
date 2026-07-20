@@ -8,7 +8,7 @@ import { Welcome } from "./templates/welcome";
 export function sendVerificationEmail(params: { to: string; url: string; name?: string }) {
   return sendEmail({
     to: params.to,
-    subject: "Confirm your email",
+    subject: "Confirm your email for Klero",
     react: VerifyEmail({ url: params.url, name: params.name }),
   });
 }
@@ -16,7 +16,7 @@ export function sendVerificationEmail(params: { to: string; url: string; name?: 
 export function sendResetPasswordEmail(params: { to: string; url: string; name?: string }) {
   return sendEmail({
     to: params.to,
-    subject: "Reset your password",
+    subject: "Reset your Klero password",
     react: ResetPassword({ url: params.url, name: params.name }),
   });
 }
@@ -24,7 +24,7 @@ export function sendResetPasswordEmail(params: { to: string; url: string; name?:
 export function sendWelcomeEmail(params: { to: string; name?: string }) {
   return sendEmail({
     to: params.to,
-    subject: "Welcome to SME Suite",
+    subject: "Welcome to Klero",
     react: Welcome({ name: params.name }),
   });
 }

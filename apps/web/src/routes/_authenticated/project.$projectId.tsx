@@ -1,6 +1,7 @@
 import { AppSidebar } from '@/components/sidebar/app-sidebar'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { ProjectSettings } from '@/features/settings/components/project-settings'
+import { AccountSettings } from '@/features/account-settings'
 import { orpc } from '@/utils/orpc'
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router'
 import { Trans } from '@lingui/react/macro'
@@ -51,6 +52,7 @@ function RouteComponent() {
       <Outlet />
     </SidebarInset>
     <ProjectSettings />
+    <AccountSettings />
 
   </SidebarProvider>
 }
