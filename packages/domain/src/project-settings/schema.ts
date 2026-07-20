@@ -19,6 +19,7 @@ export const ProjectI18nSettingsSchema = z.object({
 
 export const ProjectProfileSettingsSchema = z.object({
   category: z.string().optional(),
+  revenue: z.string().optional(),
   audience: z.string().optional(),
   location: z.string().optional(),
   offerings: z.array(z.string()).optional(),
@@ -58,6 +59,7 @@ export const GeneralProjectSettingsFormSchema = z.object({
   description: z.string().optional(),
   profile: z.object({
     category: z.string().optional(),
+    revenue: z.string().optional(),
     audience: z.string().optional(),
     location: z.string().optional(),
     offerings: z.string().optional(),

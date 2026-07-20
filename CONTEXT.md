@@ -1,6 +1,6 @@
-# SME Suite Context
+# Klero Context
 
-Domain language for SME Suite, a website builder for small business owners. This file records product terms that should shape module names, seams, and tests.
+Domain language for Klero, a website builder for small business owners. This file records product terms that should shape module names, seams, and tests.
 
 ## Language
 
@@ -36,6 +36,34 @@ _Avoid_: settings helper, CSS helper
 Theme values computed from minimal Branding, such as foreground, primary foreground, muted, and border colors.
 _Avoid_: persisted branding fields
 
+**Contact**:
+The primary CRM record for a person known to a Site / Project. A Lead is represented by a Contact in an active relationship stage, not by a separate record.
+_Avoid_: lead row, form submitter
+
+**Contact Point**:
+An email address or phone number belonging to a Contact. Normalized Contact Points provide identity matching within a Site / Project.
+_Avoid_: email field, form value
+
+**Contact Lifecycle**:
+The long-term relationship between the Site / Project and a Contact: Lead, Customer, or Inactive. It is independent from the Contact's current Pipeline Stage.
+_Avoid_: form status, pipeline column
+
+**CRM Pipeline**:
+The ordered relationship workflow used to manage Contacts in a Site / Project.
+_Avoid_: lead table, submission queue
+
+**Pipeline Stage**:
+The current handling state of a Contact inside a CRM Pipeline, such as New, Contacted, Qualified, Customer, or Not a Fit.
+_Avoid_: lifecycle, task status
+
+**CRM Activity**:
+An immutable timeline record describing a Contact event such as a note, Stage change, assignment, or inbound interaction.
+_Avoid_: mutable audit text, task
+
+**Contact Origin**:
+The source provenance for a Contact, including an integration provider, source kind, external identifier, and source-specific metadata.
+_Avoid_: form foreign key, referrer field
+
 ## Relationships
 
 - A **Site / Project** has one **Branding** configuration.
@@ -47,6 +75,11 @@ _Avoid_: persisted branding fields
 - The **Branding Module** owns the canonical Branding shape and Page theme variable generation.
 - Branding content should stay minimal for now: persist primary color, background color, heading font, and body font.
 - **Derived Branding Values** are computed by the **Branding Module** and should not be stored as user-editable Branding fields until product need is clear.
+- A **Site / Project** owns Contacts, CRM Pipelines, Pipeline Stages, CRM Activities, and Contact Origins.
+- A **Contact** may have multiple Contact Points and appears at most once per CRM Pipeline.
+- A **Contact Lifecycle** records the long-term relationship while a **Pipeline Stage** records the current handling state.
+- A **CRM Activity** belongs to one Contact and preserves relationship history.
+- A **Contact Origin** belongs to one Contact but never makes the CRM domain depend on the originating feature.
 
 ## Example Dialogue
 

@@ -16,13 +16,14 @@ export const createProject = protectedProcedure.project.create
     .handler(async ({ input, context }) => {
         const userId = context.session.user.id
 
-        const { name, description, contact } = input
+        const { name, description, profile, contact } = input
         
         // Settings is stored separately from name (name is its own column)
         const settings = {
             description,
+            profile,
             contact,
-                branding: DEFAULT_BRANDING
+            branding: DEFAULT_BRANDING
         }
 
         const values = await db.insert(project).values({

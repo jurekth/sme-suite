@@ -48,6 +48,7 @@ import { ScreenshotTooltip } from "@f/analytics/components/screenshot-tooltip"
 import {
   formatDuration,
   formatCompact,
+  formatTrafficBucketLabel,
   getTrend,
   sum,
 } from "@f/analytics/lib/utils"
@@ -80,7 +81,7 @@ function RouteComponent() {
   const { projectId } = Route.useParams()
   const { data: project, isLoading, error } = useProject()
   const { hasVisited: hasVisitedBranding, markVisited: markBrandingVisited } = useBrandingVisited(projectId)
-  const openSettings = useSettingsStore((state) => state.openSettings)
+  const openProjectSettings = useSettingsStore((state) => state.openProjectSettings)
   const { t } = useLingui()
 
   const { data: customDomainData } = useQuery(
@@ -358,7 +359,7 @@ function RouteComponent() {
                           </Button>
                         )}
                         {isNext && step.id === 3 && (
-                          <Button size="sm" variant="ghost" className="h-5 px-1.5 text-xs text-primary hover:bg-primary/10 -mt-0.5" onClick={() => openSettings(projectId)}>
+                          <Button size="sm" variant="ghost" className="h-5 px-1.5 text-xs text-primary hover:bg-primary/10 -mt-0.5" onClick={() => openProjectSettings(projectId)}>
                             <Trans>Publish →</Trans>
                           </Button>
                         )}
@@ -425,7 +426,7 @@ function RouteComponent() {
                 </Button>
                 <UpgradeDialog
                   featureName="Custom domains"
-                  onSubscribedClick={() => openSettings(projectId)}
+                  onSubscribedClick={() => openProjectSettings(projectId)}
                 >
                   {({ onClick, disabled }) => (
                     <Button
@@ -478,7 +479,7 @@ function getOverviewTrafficData(
     const date = new Date(startDate)
     date.setUTCDate(startDate.getUTCDate() + index)
     dailyTraffic.set(getDayKey(date), {
-      label: date.toLocaleDateString("en-US", { weekday: "short" }),
+      label: formatTrafficBucketLabel(date, "7d"),
       visitors: 0,
       sessions: 0,
       bounceRateTotal: 0,

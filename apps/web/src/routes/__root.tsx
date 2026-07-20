@@ -22,7 +22,7 @@ export interface RouterAppContext {
   queryClient: QueryClient;
 }
 
-const appDescription = msg`sme-suite is a web application`;
+const appDescription = msg`Klero is a web application`;
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
@@ -30,7 +30,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
   head: () => ({
     meta: [
       {
-        title: "Seya",
+        title: "Klero",
       },
       {
         name: "description",
@@ -40,7 +40,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     links: [
       {
         rel: "icon",
-        href: "/favicon.ico",
+        type: "image/svg+xml",
+        href: "/assets/fonts/logo.svg",
       },
     ],
   }),

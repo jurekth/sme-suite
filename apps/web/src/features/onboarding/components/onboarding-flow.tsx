@@ -1,278 +1,449 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { toast } from "@/components/ui/toast"
+import { cn } from "@/lib/utils"
 import { orpc } from "@/utils/orpc"
+import { useLingui } from "@lingui/react/macro"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
-import { Trans, useLingui } from "@lingui/react/macro"
 import { AnimatePresence, motion } from "framer-motion"
-import { ArrowRight, Sparkles, Loader2, ArrowLeft } from "lucide-react"
-import { useState } from "react"
-import { toast } from "@/components/ui/toast"
+import {
+  ArrowLeft,
+  BadgeCheck,
+  BriefcaseBusiness,
+  Building2,
+  CircleDollarSign,
+  Globe2,
+  HandHelping,
+  Lightbulb,
+  ListPlus,
+  Loader2,
+  MapPin,
+  MessageSquareText,
+  MousePointerClick,
+  Navigation,
+  PiggyBank,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Users,
+  WalletCards,
+  type LucideIcon,
+} from "lucide-react"
+import { useMemo, useState } from "react"
 
-const STEPS = ["type", "revenue", "location", "name", "generating"] as const
-type Step = typeof STEPS[number]
+const STEPS = ["business", "revenue", "goals", "location", "details", "name"] as const
+type Step = (typeof STEPS)[number]
 
-// Added emojis to visualize growth stages
-const REVENUE_OPTIONS = [
-  "🌱 $0 (Pre-revenue)", "🐣 $1k - $5k", 
-  "📈 $5k - $20k", "🚀 $20k - $50k", 
-  "🏢 $50k - $100k", "🦄 $100k+"
-]
+interface OnboardingFlowProps {
+  onComplete?: () => void
+}
 
-export function OnboardingFlow() {
+interface Choice {
+  value: string
+  label: string
+}
+
+const STEP_ICONS: Record<Step, [LucideIcon, LucideIcon, LucideIcon]> = {
+  business: [Lightbulb, BriefcaseBusiness, HandHelping],
+  revenue: [CircleDollarSign, PiggyBank, WalletCards],
+  goals: [MousePointerClick, Target, TrendingUp],
+  location: [MapPin, Globe2, Navigation],
+  details: [MessageSquareText, Users, ListPlus],
+  name: [BadgeCheck, Building2, Sparkles],
+}
+
+const STEP_ICON_COLORS: Record<Step, string> = {
+  business: "text-red-500",
+  revenue: "text-emerald-600",
+  goals: "text-blue-600",
+  location: "text-amber-600",
+  details: "text-violet-600",
+  name: "text-cyan-600",
+}
+
+function splitList(value: string): string[] {
+  return value
+    .split(/[\n,]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
+export function OnboardingFlow({ onComplete }: OnboardingFlowProps = {}) {
   const { t } = useLingui()
-  const [step, setStep] = useState<Step>("type")
-  const [formData, setFormData] = useState({
-    type: "",
-    revenue: "",
-    location: "",
-    name: "",
-  })
+  const [stepIndex, setStepIndex] = useState(0)
+  const [businessType, setBusinessType] = useState("")
+  const [revenue, setRevenue] = useState("")
+  const [goals, setGoals] = useState<string[]>([])
+  const [operatingModel, setOperatingModel] = useState("")
+  const [location, setLocation] = useState("")
+  const [description, setDescription] = useState("")
+  const [audience, setAudience] = useState("")
+  const [offerings, setOfferings] = useState("")
+  const [name, setName] = useState("")
+  const [creating, setCreating] = useState(false)
 
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const step = STEPS[stepIndex] ?? "business"
 
-  const createProject = useMutation(orpc.project.create.mutationOptions({
-    onSuccess: async (data) => {
-      await queryClient.invalidateQueries({ queryKey: orpc.project.getAll.key() })
-      setTimeout(() => {
-        toast.success(t`Workspace ready 🚀`)
-        if (data?.id) navigate({ to: "/project/$projectId", params: { projectId: data.id } })
-      }, 800)
-    },
-    onError: () => {
-      setStep("type")
-      toast.error(t`Something went wrong 😓`)
-    }
-  }))
+  const revenueChoices = useMemo<Choice[]>(
+    () => [
+      { value: "starting", label: t`Just starting` },
+      { value: "1-1000", label: t`$1 to $1,000` },
+      { value: "1001-5000", label: t`$1,001 to $5,000` },
+      { value: "5001-15000", label: t`$5,001 to $15,000` },
+      { value: "15000-plus", label: t`$15,000+` },
+      { value: "prefer-not", label: t`Prefer not to say` },
+    ],
+    [t],
+  )
 
-  const handleNext = () => {
-    const currentIndex = STEPS.indexOf(step)
-    const nextStep = STEPS[currentIndex + 1]
-    if (nextStep) setStep(nextStep)
-    else handleSubmit()
+  const goalChoices = useMemo<Choice[]>(
+    () => [
+      { value: "get-enquiries", label: t`Get more enquiries` },
+      { value: "show-services", label: t`Explain my services` },
+      { value: "showcase-work", label: t`Showcase my work` },
+      { value: "take-bookings", label: t`Take bookings` },
+      { value: "sell-products", label: t`Sell products` },
+      { value: "share-updates", label: t`Share updates` },
+    ],
+    [t],
+  )
+
+  const operatingChoices = useMemo<Choice[]>(
+    () => [
+      { value: "local", label: t`Local customers` },
+      { value: "online", label: t`Online or remote` },
+      { value: "both", label: t`Local and online` },
+      { value: "flexible", label: t`No fixed location` },
+    ],
+    [t],
+  )
+
+  const createProject = useMutation(
+    orpc.project.create.mutationOptions({
+      onSuccess: async (data) => {
+        await queryClient.invalidateQueries({ queryKey: orpc.project.getAll.key() })
+        toast.success(t`Your site is ready to shape`)
+        onComplete?.()
+        if (data?.id) {
+          navigate({ to: "/project/$projectId", params: { projectId: data.id } })
+        }
+      },
+      onError: () => {
+        setCreating(false)
+        toast.error(t`We couldn't create your site. Please try again.`)
+      },
+    }),
+  )
+
+  const goBack = () => setStepIndex((current) => Math.max(0, current - 1))
+  const goNext = () => setStepIndex((current) => Math.min(STEPS.length - 1, current + 1))
+
+  const toggleGoal = (value: string) => {
+    setGoals((current) =>
+      current.includes(value)
+        ? current.filter((goal) => goal !== value)
+        : [...current, value],
+    )
   }
 
-  const handleBack = () => {
-    const currentIndex = STEPS.indexOf(step)
-    const prevStep = STEPS[currentIndex - 1]
-    if (prevStep) setStep(prevStep)
-  }
+  const handleCreate = () => {
+    const trimmedName = name.trim()
+    if (!trimmedName || createProject.isPending) return
 
-  const handleSubmit = () => {
-    setStep("generating")
-    createProject.mutate({ 
-      name: formData.name,
-      description: formData.type, 
+    const revenueLabel = revenueChoices.find((choice) => choice.value === revenue)?.label
+    const goalLabels = goalChoices
+      .filter((choice) => goals.includes(choice.value))
+      .map((choice) => choice.label)
+    const operatingLabel = operatingChoices.find(
+      (choice) => choice.value === operatingModel,
+    )?.label
+    const storedLocation = [operatingLabel, location.trim()].filter(Boolean).join(" — ")
+
+    setCreating(true)
+    createProject.mutate({
+      name: trimmedName,
+      description: description.trim() || undefined,
+      profile: {
+        category: businessType.trim(),
+        revenue: revenueLabel,
+        location: storedLocation || undefined,
+        audience: audience.trim() || undefined,
+        offerings: splitList(offerings),
+        goals: goalLabels,
+      },
     })
   }
 
-  const handleChange = (field: keyof typeof formData) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({ ...prev, [field]: e.target.value }))
+  if (creating) {
+    return (
+      <div className="flex min-h-svh w-full items-center justify-center bg-white px-6 font-sans">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="text-center"
+        >
+          <Loader2 className="mx-auto size-7 animate-spin text-muted-foreground" aria-hidden="true" />
+          <h1 className="mt-5 text-xl font-bold tracking-tight">{t`Creating ${name.trim()}`}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t`We're preparing your workspace and a starting page.`}
+          </p>
+        </motion.div>
+      </div>
+    )
   }
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault()
-      if (step === "type" && !formData.type) return
-      if (step === "location" && !formData.location) return
-      if (step === "name" && !formData.name) return
-      step === "name" ? handleSubmit() : handleNext()
-    }
-  }
-
-  // Calculate Progress
-  const progress = ((STEPS.indexOf(step) + 1) / (STEPS.length - 1)) * 100
 
   return (
-    <div className="min-h-screen w-full bg-background flex flex-col font-sans">
-      
-      {/* Header */}
-      <div className="w-full h-16 px-6 flex items-center justify-between">
-         <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4" />
-            <span className="font-semibold text-sm">Seya</span>
-         </div>
-      </div>
-
-      {/* Main Content Container */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 max-w-2xl mx-auto w-full">
+    <div className="relative flex min-h-svh w-full flex-col overflow-hidden bg-white font-sans">
+      <main className="flex flex-1 items-center justify-center px-5 py-20 sm:px-8">
         <AnimatePresence mode="wait">
-          
-          {/* STEP 1: TYPE */}
-          {step === "type" && (
-            <motion.div 
-                key="type" 
-                initial={{ opacity: 0, y: 10 }} 
-                animate={{ opacity: 1, y: 0 }} 
-                exit={{ opacity: 0, y: -10 }}
-                className="w-full space-y-6"
-            >
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                <Trans>What type of business are you building? 🏗️</Trans>
-              </h1>
-              <Input 
-                autoFocus
-                placeholder={t`e.g. Design Agency 🎨`}
-                value={formData.type}
-                onChange={handleChange("type")}
-                onKeyDown={handleKeyDown}
-                className="h-14 text-lg"
-              />
-            </motion.div>
-          )}
+          <motion.section
+            key={step}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.18 }}
+            className="relative w-full max-w-[520px]"
+          >
+            {stepIndex > 0 && (
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label={t`Back`}
+                className="absolute left-0 top-0 flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-neutral-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              >
+                <ArrowLeft className="size-4" aria-hidden="true" />
+              </button>
+            )}
 
-          {/* STEP 2: REVENUE */}
-          {step === "revenue" && (
-            <motion.div 
-                key="revenue" 
-                initial={{ opacity: 0, y: 10 }} 
-                animate={{ opacity: 1, y: 0 }} 
-                exit={{ opacity: 0, y: -10 }}
-                className="w-full space-y-6"
-            >
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                <Trans>What is your monthly revenue? 💸</Trans>
-              </h1>
-              {/* 3 Columns x 2 Rows Grid */}
-              <div className="grid grid-cols-3 gap-4"> 
-                {REVENUE_OPTIONS.map((option) => (
-                  <Button
-                    key={option}
-                    variant={formData.revenue === option ? "default" : "outline"}
-                    className="h-24 white-space-normal text-wrap px-2 text-base"
-                    onClick={() => {
-                      setFormData(prev => ({ ...prev, revenue: option }))
-                      // Optional: Auto-advance could be added here
-                    }}
-                  >
-                    {option}
-                  </Button>
-                ))}
-              </div>
-            </motion.div>
-          )}
+            <StepIcons step={step} />
 
-          {/* STEP 3: LOCATION */}
-          {step === "location" && (
-            <motion.div 
-                key="location" 
-                initial={{ opacity: 0, y: 10 }} 
-                animate={{ opacity: 1, y: 0 }} 
-                exit={{ opacity: 0, y: -10 }}
-                className="w-full space-y-6"
-            >
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                <Trans>Where is your business located? 📍</Trans>
-              </h1>
-              <div className="space-y-4">
-                <Input 
+            {step === "business" && (
+              <Question title={t`What type of business are you building?`}>
+                <Textarea
                   autoFocus
-                  placeholder={t`e.g. New York, USA 🗽`}
-                  value={formData.location}
-                  onChange={handleChange("location")}
-                  onKeyDown={handleKeyDown}
-                  className="h-14 text-lg"
+                  value={businessType}
+                  onChange={(event) => setBusinessType(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey && businessType.trim()) {
+                      event.preventDefault()
+                      goNext()
+                    }
+                  }}
+                  placeholder={t`Residential cleaning, general contracting, AI consulting...`}
+                  className="h-[86px] min-h-[86px] resize-none rounded-2xl border border-neutral-200 bg-neutral-50 px-5 py-4 text-sm shadow-xs focus-visible:ring-neutral-300/60"
                 />
-                <div className="flex justify-start">
-                    <Button 
-                        variant={formData.location === "Global / Remote" ? "default" : "outline"}
-                        onClick={() => {
-                            setFormData(prev => ({ ...prev, location: "Global / Remote" }))
-                        }}
-                    >
-                        <Trans>🌍 I operate globally / remote</Trans>
-                    </Button>
+                <NextButton onClick={goNext} disabled={!businessType.trim()} label={t`Next`} />
+              </Question>
+            )}
+
+            {step === "revenue" && (
+              <Question title={t`What is your current monthly revenue?`}>
+                <ChoiceGrid
+                  choices={revenueChoices}
+                  selected={[revenue]}
+                  onSelect={(value) => setRevenue(value)}
+                />
+                <NextButton onClick={goNext} disabled={!revenue} label={t`Next`} />
+              </Question>
+            )}
+
+            {step === "goals" && (
+              <Question
+                title={t`What should your website help with?`}
+                description={t`Select everything that fits.`}
+              >
+                <ChoiceGrid
+                  choices={goalChoices}
+                  selected={goals}
+                  onSelect={toggleGoal}
+                />
+                <NextButton onClick={goNext} label={goals.length ? t`Next` : t`Skip for now`} />
+              </Question>
+            )}
+
+            {step === "location" && (
+              <Question title={t`Where do you work with customers?`}>
+                <ChoiceGrid
+                  choices={operatingChoices}
+                  selected={[operatingModel]}
+                  onSelect={(value) => setOperatingModel(value)}
+                  columns={2}
+                />
+                {(operatingModel === "local" || operatingModel === "both") && (
+                  <Input
+                    autoFocus
+                    value={location}
+                    onChange={(event) => setLocation(event.target.value)}
+                    placeholder={t`City, region, or service area`}
+                    className="mt-2 h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 shadow-xs"
+                  />
+                )}
+                <NextButton onClick={goNext} disabled={!operatingModel} label={t`Next`} />
+              </Question>
+            )}
+
+            {step === "details" && (
+              <Question
+                title={t`Want to add a little more detail?`}
+                description={t`This is optional and can be changed later.`}
+              >
+                <Textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder={t`What makes your business useful or different?`}
+                  className="h-[76px] min-h-[76px] resize-none rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm shadow-xs"
+                />
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <Input
+                    value={audience}
+                    onChange={(event) => setAudience(event.target.value)}
+                    placeholder={t`Ideal customer`}
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 shadow-xs"
+                  />
+                  <Input
+                    value={offerings}
+                    onChange={(event) => setOfferings(event.target.value)}
+                    placeholder={t`Main services, comma separated`}
+                    className="h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 shadow-xs"
+                  />
                 </div>
-              </div>
-            </motion.div>
-          )}
+                <NextButton
+                  onClick={goNext}
+                  label={description.trim() || audience.trim() || offerings.trim() ? t`Next` : t`Skip for now`}
+                />
+              </Question>
+            )}
 
-          {/* STEP 4: NAME */}
-          {step === "name" && (
-            <motion.div 
-                key="name" 
-                initial={{ opacity: 0, y: 10 }} 
-                animate={{ opacity: 1, y: 0 }} 
-                exit={{ opacity: 0, y: -10 }}
-                className="w-full space-y-6"
-            >
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                <Trans>Finally, what is the name of your business? ✨</Trans>
-              </h1>
-              <Input 
-                autoFocus
-                placeholder={t`e.g. Acme Innovations 🏷️`}
-                value={formData.name}
-                onChange={handleChange("name")}
-                onKeyDown={handleKeyDown}
-                className="h-14 text-lg"
-              />
-            </motion.div>
-          )}
-
-          {/* LOADING STATE */}
-          {step === "generating" && (
-            <motion.div 
-                key="generating" 
-                initial={{ opacity: 0, scale: 0.95 }} 
-                animate={{ opacity: 1, scale: 1 }} 
-                className="flex flex-col items-center justify-center space-y-6 text-center"
-            >
-              <Loader2 className="h-10 w-10 animate-spin" />
-              <div>
-                <h2 className="text-xl font-semibold"><Trans>Setting up workspace... 🛠️</Trans></h2>
-                <p className="text-muted-foreground text-sm mt-1"><Trans>Populating data for {formData.name}</Trans></p>
-              </div>
-            </motion.div>
-          )}
+            {step === "name" && (
+              <Question title={t`What is your business called?`}>
+                <Input
+                  autoFocus
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && name.trim()) handleCreate()
+                  }}
+                  placeholder={t`For example, Northwind Plumbing`}
+                  className="h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base shadow-xs"
+                />
+                <NextButton
+                  onClick={handleCreate}
+                  disabled={!name.trim()}
+                  label={t`Create project`}
+                />
+              </Question>
+            )}
+          </motion.section>
         </AnimatePresence>
+      </main>
 
-        {/* Footer Container: Progress Bar + Navigation */}
-        {step !== "generating" && (
-            <div className="w-full mt-10 space-y-6">
-                
-                {/* Progress Bar */}
-                <div className="w-full h-1.5 bg-secondary rounded-full overflow-hidden">
-                    <motion.div 
-                        className="h-full bg-primary"
-                        initial={{ width: 0 }}
-                        animate={{ width: `${Math.min(progress, 100)}%` }}
-                        transition={{ duration: 0.3 }}
-                    />
-                </div>
+      <StepDots current={stepIndex} count={STEPS.length} />
+    </div>
+  )
+}
 
-                <motion.div 
-                    className="flex items-center justify-between"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.1 }}
-                >
-                    {step !== "type" ? (
-                        <Button variant="ghost" onClick={handleBack}>
-                            <ArrowLeft className="mr-2 h-4 w-4" /> <Trans>Back</Trans>
-                        </Button>
-                    ) : (
-                        <div /> /* Spacer */
-                    )}
-                    
-                    {/* Revenue step doesn't usually need a continue button if auto-advance is on, but keeping for consistency as per request */}
-                    <Button 
-                        size="lg"
-                        onClick={step === "name" ? handleSubmit : handleNext}
-                        disabled={
-                            (step === "type" && !formData.type) ||
-                            (step === "location" && !formData.location) ||
-                            (step === "name" && !formData.name)
-                        }
-                    >
-                        {step === "name" ? <Trans>Complete Setup</Trans> : <Trans>Continue</Trans>}
-                        {step !== "name" && <ArrowRight className="ml-2 h-4 w-4" />}
-                    </Button>
-                </motion.div>
-            </div>
-        )}
-      </div>
+function StepIcons({ step }: { step: Step }) {
+  const icons = STEP_ICONS[step]
+
+  return (
+    <div className={cn("mb-5 flex items-center justify-center gap-3", STEP_ICON_COLORS[step])}>
+      {icons.map((Icon, index) => (
+        <Icon key={index} className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+      ))}
+    </div>
+  )
+}
+
+function Question({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div>
+      <h1 className="text-xl font-bold tracking-tight text-neutral-950 sm:text-[22px]">{title}</h1>
+      {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
+      <div className="mt-5">{children}</div>
+    </div>
+  )
+}
+
+function ChoiceGrid({
+  choices,
+  selected,
+  onSelect,
+  columns = 3,
+}: {
+  choices: Choice[]
+  selected: string[]
+  onSelect: (value: string) => void
+  columns?: 2 | 3
+}) {
+  return (
+    <div className={cn("grid gap-2", columns === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}>
+      {choices.map((choice) => {
+        const isSelected = selected.includes(choice.value)
+
+        return (
+          <button
+            key={choice.value}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => onSelect(choice.value)}
+            className={cn(
+              "min-h-11 rounded-xl bg-neutral-100 px-3 py-2 text-center text-sm font-semibold text-neutral-900 outline-none transition-colors hover:bg-neutral-200 focus-visible:ring-2 focus-visible:ring-ring/40",
+              isSelected && "bg-neutral-900 text-white hover:bg-neutral-800",
+            )}
+          >
+            {choice.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function NextButton({
+  onClick,
+  label,
+  disabled = false,
+}: {
+  onClick: () => void
+  label: string
+  disabled?: boolean
+}) {
+  return (
+    <Button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="mt-5 h-11 w-full rounded-xl shadow-sm"
+    >
+      {label}
+    </Button>
+  )
+}
+
+function StepDots({ current, count }: { current: number; count: number }) {
+  return (
+    <div className="absolute bottom-7 left-1/2 flex -translate-x-1/2 items-center gap-1.5" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          key={index}
+          className={cn(
+            "size-1.5 rounded-full bg-neutral-200 transition-all",
+            index === current && "w-5 bg-neutral-400",
+          )}
+        />
+      ))}
     </div>
   )
 }

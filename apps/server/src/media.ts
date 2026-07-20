@@ -202,7 +202,7 @@ async function generateImageWithOpenRouter(input: {
     const headers = new Headers({
         Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
-        "X-Title": "SME Suite",
+        "X-Title": "Klero",
     });
 
     if (env.OPENROUTER_HTTP_REFERER) {

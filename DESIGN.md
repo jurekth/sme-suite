@@ -1,17 +1,17 @@
 # Design Guide
 
-This document is the visual and UX source of truth for SME Suite. It reflects
+This document is the visual and UX source of truth for Klero. It reflects
 the design currently implemented in the web app and editor, and should be kept
 updated when the product's visual language changes.
 
 ## Design Intent
 
-SME Suite is a website builder for small business owners. The interface should
+Klero is a website builder for small business owners. The interface should
 feel professional, direct, and approachable rather than decorative or technical.
 
 The current product design has two related visual layers:
 
-- **Product shell:** the SME Suite app, dashboard, media library, page list,
+- **Product shell:** the Klero app, dashboard, media library, page list,
   settings, and page editor chrome.
 - **Page canvas:** the editable page preview and public rendering, controlled by
   each project's branding settings.
@@ -216,8 +216,24 @@ Dashboard screens currently use cards, grids, and direct data labels:
 
 - Overview: KPI cards, traffic chart, onboarding progress, quick actions.
 - Pages: visual page thumbnails, create card, per-card action menu.
-- Media: file grid, upload placeholder, search, tabs, per-file actions.
+- Media: file grid, upload placeholder, search, tabs, and per-file actions.
+  Stock-photo discovery opens inline below the toolbar as a compact horizontal
+  result row, with an explicit control to expand into a full-screen browser.
 - Branding: evolving into visual brand customization cards.
+
+## CRM
+
+The CRM is part of the neutral product shell and must not inherit Project Branding.
+
+- Use one CRM navigation item with Pipeline and Contacts views.
+- Pipeline columns use quiet `bg-layer-*` surfaces and compact white Contact cards.
+- Keep stage controls explicit and keyboard accessible; drag-and-drop is an enhancement, not the only interaction.
+- On small screens, replace the multi-column board with a Stage selector and a single Contact list.
+- The Contacts view uses the existing rounded Table treatment on desktop and must remain horizontally usable at smaller widths.
+- Contact detail uses a Sheet with identity and Contact Points before the Activity timeline.
+- Use green only for converted/customer outcomes. Active and inactive stages remain neutral or muted.
+- Creation uses a rounded Dialog with direct labels and a single primary action.
+- Empty states should explain the business outcome and provide an obvious Add contact action.
 
 Guidance:
 

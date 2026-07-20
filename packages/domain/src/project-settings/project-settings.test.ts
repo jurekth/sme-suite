@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { DEFAULT_BRANDING } from "../branding";
 import {
   buildBrandingStoragePatch,
+  buildGeneralProjectSettingsPatch,
   normalizeProjectSettings,
   normalizeProjectSettingsStorage,
 } from "./index";
@@ -32,6 +33,23 @@ describe("Project Settings domain model", () => {
   it("builds Branding storage patches without copying stale Project Settings", () => {
     expect(buildBrandingStoragePatch(DEFAULT_BRANDING)).toEqual({
       branding: DEFAULT_BRANDING,
+    });
+  });
+
+  it("preserves onboarding revenue in normalized settings and profile updates", () => {
+    const settings = normalizeProjectSettings({
+      profile: {
+        category: "Residential cleaning",
+        revenue: "$1,001 to $5,000",
+      },
+    });
+
+    expect(settings.profile?.revenue).toBe("$1,001 to $5,000");
+    expect(buildGeneralProjectSettingsPatch({ profile: settings.profile })).toMatchObject({
+      profile: {
+        category: "Residential cleaning",
+        revenue: "$1,001 to $5,000",
+      },
     });
   });
 });

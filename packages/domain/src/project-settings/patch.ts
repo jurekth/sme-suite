@@ -10,6 +10,7 @@ export type ProjectSettingsStoragePatch = Partial<ProjectSettingsStorage>;
 
 type ProjectProfileFormValues = {
   category?: string;
+  revenue?: string;
   audience?: string;
   location?: string;
   offerings?: string;
@@ -37,6 +38,7 @@ function buildProjectProfilePatch(
 ): ProjectProfileSettings {
   return {
     category: trimOrUndefined(profile.category),
+    revenue: trimOrUndefined(profile.revenue),
     audience: trimOrUndefined(profile.audience),
     location: trimOrUndefined(profile.location),
     offerings: splitMultilineList(profile.offerings),

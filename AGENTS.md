@@ -90,6 +90,10 @@ Use `turbo` filters to target specific packages or apps.
 ### UI Constraint
 - Prefer `shadcn/ui` primitives/components before introducing custom UI primitives.
 
+### Localization
+- Wrap every new or changed user-facing frontend string with the existing Lingui macros.
+- Run the web app's `lingui:extract` command and provide translations for every supported locale before considering UI work complete.
+
 ### Formatting & Naming
 - **Formatting:** Follow Prettier defaults (if present) or standard TypeScript formatting.
 - **Naming:**
@@ -127,9 +131,6 @@ Use `turbo` filters to target specific packages or apps.
 - Keep changes small and type-safe.
 - Update docs when behavior or scope changes.
 - **Always commit changes**; do not leave uncommitted work after meaningful updates.
-
-## 3. Cursor / Copilot Rules
-*(No specific Cursor or Copilot rules were found in `.cursor/rules/`, `.cursorrules`, or `.github/copilot-instructions.md`.)*
 
 ---
 *Updated by opencode on Wed Jan 07 2026; merged and deduplicated with `AGENTS copy.md`.*

@@ -2,7 +2,7 @@ import * as React from "react";
 import { type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 
 export interface SidebarDialogItem {
   id: string;
@@ -61,14 +61,14 @@ export function SidebarDialog({
         showCloseButton={false}
         overlayClassName="bg-black/35"
         className={cn(
-          "h-[780px] max-h-[calc(100vh-8px)] z-800 w-[1100px] max-w-[calc(100vw-8px)] overflow-hidden rounded-[24px] border-0 bg-white p-0 shadow-2xl sm:max-w-[calc(100vw-8px)] ",
+          "isolate h-[780px] max-h-[calc(100vh-8px)] z-800 w-[1100px] max-w-[calc(100vw-8px)] overflow-hidden rounded-[24px] border-0 bg-white p-0 shadow-2xl sm:max-w-[calc(100vw-8px)] ",
           className,
         )}
       >
         <DialogTitle className="sr-only">
           {dialogTitle ?? (typeof title === "string" ? title : t`Panel`)}
         </DialogTitle>
-        <div className="grid max-h-full overflow-hidden items-stretch grid-cols-[220px_minmax(0,1fr)] bg-white">
+        <div className="grid h-full max-h-full overflow-hidden rounded-[inherit] items-stretch grid-cols-[220px_minmax(0,1fr)] bg-white">
           <aside className="flex min-h-0 flex-col bg-white border-r border-sidebar-border px-[14px] pb-[18px] pt-[26px]">
             {title && (
               <div className="mb-[22px] px-3 text-[14px] font-bold leading-none text-[#111]">

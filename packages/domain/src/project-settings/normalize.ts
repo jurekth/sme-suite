@@ -27,6 +27,7 @@ export function normalizeProjectProfileSettings(input: unknown): ProjectProfileS
 
   return {
     category: parsed.data.category,
+    revenue: parsed.data.revenue,
     audience: parsed.data.audience,
     location: parsed.data.location,
     offerings: parsed.data.offerings ?? [],

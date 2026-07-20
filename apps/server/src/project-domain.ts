@@ -61,7 +61,7 @@ function buildInstructions(domain: typeof projectDomain.$inferSelect | null): Dn
       type: "CNAME",
       name: domain.hostname,
       value: dnsConfig.cnameTarget,
-      purpose: "Point www to SME Suite through Cloudflare",
+      purpose: "Point www to Klero through Cloudflare",
       required: true,
     },
   ];

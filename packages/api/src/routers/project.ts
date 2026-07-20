@@ -4,6 +4,7 @@ import { PageIdSchema, PlanIdSchema, ProjectDomainIdSchema, ProjectIdSchema, Use
 import {
     ProjectContactSettingsSchema,
     ProjectNameSchema,
+    ProjectProfileSettingsSchema,
     ProjectSettingsStorageSchema,
     ProjectSubdomainSchema,
 } from "@sme-suite/domain/project-settings";
@@ -75,6 +76,7 @@ export const pageSelectSchema = z.object({
 const projectInsertSchema = z.object({
     name: ProjectNameSchema,
     description: z.string().optional(),
+    profile: ProjectProfileSettingsSchema.optional(),
     contact: ProjectContactSettingsSchema.optional(),
 });
 

@@ -8,6 +8,7 @@ import { mediaRouter } from "./media";
 import { blogRouter } from "./blog";
 import { siteLayoutRouter } from "./site-layout";
 import { formRouter } from "./form";
+import { crmRouter } from "./crm/handlers";
 import {
     checkProjectDomain,
     deleteProjectDomain,
@@ -42,6 +43,7 @@ export const appRouter = publicProcedure.router({
     media: mediaRouter,
     blog: blogRouter,
     form: formRouter,
+    crm: crmRouter,
 })
 
 export type AppRouter = typeof appRouter;

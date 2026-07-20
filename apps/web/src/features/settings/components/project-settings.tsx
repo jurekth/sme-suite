@@ -1,10 +1,7 @@
-import { useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { LogOut } from "lucide-react";
 
 import Loader from "@/components/loader";
-import { SidebarDialog } from "@/components/sidebar-dialog";
 import type { SidebarDialogItem } from "@/components/sidebar-dialog";
 import { BillingScreen } from "@/features/billing/components/billing-screen";
 import { useProject } from "@/hooks/use-project";
@@ -15,8 +12,8 @@ import { ContactTabForm } from "./tabs/contact-tab";
 import { DomainTabForm } from "./tabs/domain-tab";
 import { GeneralTabForm } from "./tabs/general-tab";
 import { MembersTabForm } from "./tabs/members-tab";
-import { ProfileTabForm } from "./tabs/profile-tab";
 import { PublishingTab } from "./tabs/publishing-tab";
+import { SettingsDialog } from "./settings-dialog";
 
 function BillingTab() {
   return (
@@ -29,25 +26,12 @@ function BillingTab() {
   );
 }
 
-function SettingsFooter() {
-  return (
-    <button
-      type="button"
-      className="flex h-[31px] w-[112px] items-center gap-[7px] rounded-[14px] px-[10px] text-left text-[14px] font-semibold leading-none text-[#666] hover:bg-[#eaeaea] hover:text-[#333]"
-    >
-      <LogOut className="h-[15px] w-[15px] shrink-0 stroke-[1.8]" />
-      <span><Trans>Logout</Trans></span>
-    </button>
-  );
-}
+type ProjectSettingsDialogItem = Omit<SidebarDialogItem, "id"> & {
+  id: SettingsTabId;
+};
 
-function buildSettingsItems(tabProps: SettingsTabProps | null): SidebarDialogItem[] {
+function buildSettingsItems(tabProps: SettingsTabProps | null): ProjectSettingsDialogItem[] {
   return [
-    {
-      id: "profile",
-      label: <Trans>Profile</Trans>,
-      content: <ProfileTabForm />,
-    },
     {
       id: "general",
       label: <Trans>General</Trans>,
@@ -85,9 +69,8 @@ export function ProjectSettings() {
   const { t } = useLingui();
   const params = useParams({ strict: false });
   const projectId = useSettingsStore((state) => state.projectId) ?? params.projectId;
-  const isOpen = useSettingsStore((state) => state.isOpen);
+  const isOpen = useSettingsStore((state) => state.activeDialog === "project");
   const closeSettings = useSettingsStore((state) => state.closeSettings);
-  const [activeTab, setActiveTab] = useState<SettingsTabId>("profile");
 
   const { data: project, refetch: refetchProject, isLoading: isProjectLoading } = useProject(projectId);
 
@@ -98,11 +81,10 @@ export function ProjectSettings() {
     : null;
 
   const items = buildSettingsItems(tabProps);
-  const footer = <SettingsFooter />;
 
   if (isProjectLoading) {
     return (
-      <SidebarDialog
+      <SettingsDialog<SettingsTabId>
         open={isOpen}
         onOpenChange={(open) => !open && closeSettings()}
         items={items.map((item) => ({
@@ -114,24 +96,20 @@ export function ProjectSettings() {
           ),
         }))}
         title={project?.name || t`Business`}
-        activeItemId={activeTab}
-        onActiveItemChange={(id) => setActiveTab(id as SettingsTabId)}
-        footer={footer}
-        dialogTitle={t`Settings`}
+        defaultItemId="general"
+        dialogTitle={t`Project settings`}
       />
     );
   }
 
   return (
-    <SidebarDialog
+    <SettingsDialog<SettingsTabId>
       open={isOpen}
       onOpenChange={(open) => !open && closeSettings()}
       items={items}
       title={project?.name || t`Business`}
-      activeItemId={activeTab}
-      onActiveItemChange={(id) => setActiveTab(id as SettingsTabId)}
-      footer={footer}
-      dialogTitle={t`Settings`}
+      defaultItemId="general"
+      dialogTitle={t`Project settings`}
     />
   );
 }

@@ -1,13 +1,52 @@
 import { Text } from "@/components/ui/text"
 import { DeltaBadge } from "./delta-badge"
-import {
-  Area,
-  AreaChart,
-  ResponsiveContainer,
-} from "recharts"
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from "recharts"
 import type { DeltaTone } from "../lib/constants"
 import type { TrafficPoint } from "../lib/types"
+import { formatDuration } from "../lib/utils"
 import { Card } from "@/components/ui/card"
+
+type KpiDataKey = keyof Pick<
+  TrafficPoint,
+  "sessions" | "visitors" | "bounceRate" | "avgDuration"
+>
+
+function formatKpiChartValue(value: number, dataKey: KpiDataKey) {
+  if (dataKey === "bounceRate") {
+    return `${(value * 100).toFixed(1)}%`
+  }
+
+  if (dataKey === "avgDuration") {
+    return formatDuration(value)
+  }
+
+  return value.toLocaleString()
+}
+
+function KpiChartTooltip({
+  active,
+  payload,
+  label,
+  dataKey,
+}: {
+  active?: boolean
+  payload?: Array<{ value?: number | string }>
+  label?: string | number
+  dataKey: KpiDataKey
+}) {
+  if (!active || !payload?.length) return null
+
+  const value = Number(payload[0]?.value ?? 0)
+
+  return (
+    <div className="rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-xs shadow-lg">
+      <p className="font-medium text-neutral-900">{label}</p>
+      <p className="mt-0.5 font-mono tabular-nums text-neutral-600">
+        {formatKpiChartValue(value, dataKey)}
+      </p>
+    </div>
+  )
+}
 
 export function KpiCard({
   label,
@@ -22,7 +61,7 @@ export function KpiCard({
   delta: { label: string; tone: DeltaTone }
   color: string
   data: TrafficPoint[]
-  dataKey: keyof Pick<TrafficPoint, "sessions" | "visitors" | "bounceRate" | "avgDuration">
+  dataKey: KpiDataKey
 }) {
   return (
     <Card className="relative h-42 overflow-hidden">
@@ -42,6 +81,13 @@ export function KpiCard({
                 <stop offset="100%" stopColor={color} stopOpacity={0} />
               </linearGradient>
             </defs>
+
+            <XAxis dataKey="label" hide />
+            <Tooltip
+              content={<KpiChartTooltip dataKey={dataKey} />}
+              cursor={{ stroke: color, strokeOpacity: 0.25 }}
+              wrapperStyle={{ zIndex: 60 }}
+            />
 
             <Area
               type="monotone"

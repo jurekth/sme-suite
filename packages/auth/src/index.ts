@@ -27,6 +27,7 @@ export const auth = betterAuth({
   trustedOrigins: env.CORS_ORIGIN.split(",").map((origin) => origin.trim()),
   emailAndPassword: {
     enabled: true,
+    revokeSessionsOnPasswordReset: true,
     // Reset-password mail is sent out-of-band via the email queue.
     sendResetPassword: async ({ user, url }) => {
       await enqueue("email", {
@@ -48,6 +49,11 @@ export const auth = betterAuth({
         url,
         recipientName: user.name,
       });
+    },
+  },
+  user: {
+    changeEmail: {
+      enabled: true,
     },
   },
   databaseHooks: {

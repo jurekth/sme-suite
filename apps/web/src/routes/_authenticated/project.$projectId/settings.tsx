@@ -11,12 +11,12 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { projectId } = Route.useParams()
   const navigate = useNavigate()
-  const openSettings = useSettingsStore((state) => state.openSettings)
+  const openProjectSettings = useSettingsStore((state) => state.openProjectSettings)
 
   useEffect(() => {
-    openSettings(projectId)
+    openProjectSettings(projectId)
     navigate({ to: '/project/$projectId', params: { projectId }, replace: true })
-  }, [navigate, openSettings, projectId])
+  }, [navigate, openProjectSettings, projectId])
 
   return null
 }

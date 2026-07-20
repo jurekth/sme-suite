@@ -7,11 +7,6 @@ interface SettingsTabConfig {
 }
 
 export const SETTINGS_TAB_CONFIG = {
-  profile: {
-    id: "profile",
-    title: "Profile",
-    description: "Manage your personal account details.",
-  },
   general: {
     id: "general",
     title: "General",

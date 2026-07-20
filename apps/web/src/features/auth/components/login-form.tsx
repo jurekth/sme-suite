@@ -144,12 +144,13 @@ export default function LoginForm({
                                     <div className="space-y-2">
                                         <div className="flex items-center">
                                             <FieldLabel htmlFor={field.name}><Trans>Password</Trans></FieldLabel>
-                                            <a
-                                                href="#"
+                                            <Link
+                                                to="/forgot-password"
+                                                search={{ email: form.getFieldValue("email") || undefined }}
                                                 className="ml-auto text-sm underline-offset-4 hover:underline"
                                             >
                                                 <Trans>Forgot your password?</Trans>
-                                            </a>
+                                            </Link>
                                         </div>
                                         <Input
                                             id={field.name}

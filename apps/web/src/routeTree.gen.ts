@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as SuccessRouteImport } from './routes/success'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
@@ -25,9 +27,10 @@ import { Route as AuthenticatedProjectProjectIdSettingsRouteImport } from './rou
 import { Route as AuthenticatedProjectProjectIdPagesRouteImport } from './routes/_authenticated/project.$projectId/pages'
 import { Route as AuthenticatedProjectProjectIdMediaRouteImport } from './routes/_authenticated/project.$projectId/media'
 import { Route as AuthenticatedProjectProjectIdFormsRouteImport } from './routes/_authenticated/project.$projectId/forms'
+import { Route as AuthenticatedProjectProjectIdDiscoverabilityRouteImport } from './routes/_authenticated/project.$projectId/discoverability'
+import { Route as AuthenticatedProjectProjectIdCrmRouteImport } from './routes/_authenticated/project.$projectId/crm'
 import { Route as AuthenticatedProjectProjectIdBrandingRouteImport } from './routes/_authenticated/project.$projectId/branding'
 import { Route as AuthenticatedProjectProjectIdAnalyticsRouteImport } from './routes/_authenticated/project.$projectId/analytics'
-import { Route as AuthenticatedProjectProjectIdDiscoverabilityRouteImport } from './routes/_authenticated/project.$projectId/_discoverability'
 import { Route as AuthenticatedProjectProjectIdPreviewIndexRouteImport } from './routes/_authenticated/project.$projectId/preview.index'
 import { Route as AuthenticatedProjectProjectIdBlogIndexRouteImport } from './routes/_authenticated/project.$projectId/blog.index'
 import { Route as AuthenticatedProjectProjectIdPreviewSlugRouteImport } from './routes/_authenticated/project.$projectId/preview.$slug'
@@ -50,6 +53,11 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RefundPolicyRoute = RefundPolicyRouteImport.update({
   id: '/refund-policy',
   path: '/refund-policy',
@@ -58,6 +66,11 @@ const RefundPolicyRoute = RefundPolicyRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -122,6 +135,18 @@ const AuthenticatedProjectProjectIdFormsRoute =
     path: '/forms',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
+const AuthenticatedProjectProjectIdDiscoverabilityRoute =
+  AuthenticatedProjectProjectIdDiscoverabilityRouteImport.update({
+    id: '/discoverability',
+    path: '/discoverability',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
+const AuthenticatedProjectProjectIdCrmRoute =
+  AuthenticatedProjectProjectIdCrmRouteImport.update({
+    id: '/crm',
+    path: '/crm',
+    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
+  } as any)
 const AuthenticatedProjectProjectIdBrandingRoute =
   AuthenticatedProjectProjectIdBrandingRouteImport.update({
     id: '/branding',
@@ -132,11 +157,6 @@ const AuthenticatedProjectProjectIdAnalyticsRoute =
   AuthenticatedProjectProjectIdAnalyticsRouteImport.update({
     id: '/analytics',
     path: '/analytics',
-    getParentRoute: () => AuthenticatedProjectProjectIdRoute,
-  } as any)
-const AuthenticatedProjectProjectIdDiscoverabilityRoute =
-  AuthenticatedProjectProjectIdDiscoverabilityRouteImport.update({
-    id: '/_discoverability',
     getParentRoute: () => AuthenticatedProjectProjectIdRoute,
   } as any)
 const AuthenticatedProjectProjectIdPreviewIndexRoute =
@@ -178,15 +198,19 @@ const AuthenticatedProjectProjectIdBlogPostIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/success': typeof SuccessRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/projects': typeof AuthenticatedProjectsRoute
-  '/project/$projectId': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
+  '/project/$projectId': typeof AuthenticatedProjectProjectIdRouteWithChildren
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/project/$projectId/crm': typeof AuthenticatedProjectProjectIdCrmRoute
+  '/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
@@ -203,21 +227,25 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/success': typeof SuccessRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/projects': typeof AuthenticatedProjectsRoute
-  '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/project/$projectId/crm': typeof AuthenticatedProjectProjectIdCrmRoute
+  '/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
   '/project/$projectId/settings': typeof AuthenticatedProjectProjectIdSettingsRoute
   '/project/$projectId/success': typeof AuthenticatedProjectProjectIdSuccessRoute
   '/project/$projectId/website': typeof AuthenticatedProjectProjectIdWebsiteRoute
+  '/project/$projectId': typeof AuthenticatedProjectProjectIdIndexRoute
   '/project/$projectId/blog/$postId': typeof AuthenticatedProjectProjectIdBlogPostIdRoute
   '/project/$projectId/forms/$formId': typeof AuthenticatedProjectProjectIdFormsFormIdRoute
   '/project/$projectId/page/$pageId': typeof AuthenticatedProjectProjectIdPagePageIdRoute
@@ -229,16 +257,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/success': typeof SuccessRoute
   '/terms-of-service': typeof TermsOfServiceRoute
   '/_authenticated/projects': typeof AuthenticatedProjectsRoute
   '/_authenticated/project/$projectId': typeof AuthenticatedProjectProjectIdRouteWithChildren
-  '/_authenticated/project/$projectId/_discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/_authenticated/project/$projectId/analytics': typeof AuthenticatedProjectProjectIdAnalyticsRoute
   '/_authenticated/project/$projectId/branding': typeof AuthenticatedProjectProjectIdBrandingRoute
+  '/_authenticated/project/$projectId/crm': typeof AuthenticatedProjectProjectIdCrmRoute
+  '/_authenticated/project/$projectId/discoverability': typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   '/_authenticated/project/$projectId/forms': typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   '/_authenticated/project/$projectId/media': typeof AuthenticatedProjectProjectIdMediaRoute
   '/_authenticated/project/$projectId/pages': typeof AuthenticatedProjectProjectIdPagesRoute
@@ -257,8 +288,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
     | '/login'
     | '/refund-policy'
+    | '/reset-password'
     | '/signup'
     | '/success'
     | '/terms-of-service'
@@ -266,6 +299,8 @@ export interface FileRouteTypes {
     | '/project/$projectId'
     | '/project/$projectId/analytics'
     | '/project/$projectId/branding'
+    | '/project/$projectId/crm'
+    | '/project/$projectId/discoverability'
     | '/project/$projectId/forms'
     | '/project/$projectId/media'
     | '/project/$projectId/pages'
@@ -282,21 +317,25 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forgot-password'
     | '/login'
     | '/refund-policy'
+    | '/reset-password'
     | '/signup'
     | '/success'
     | '/terms-of-service'
     | '/projects'
-    | '/project/$projectId'
     | '/project/$projectId/analytics'
     | '/project/$projectId/branding'
+    | '/project/$projectId/crm'
+    | '/project/$projectId/discoverability'
     | '/project/$projectId/forms'
     | '/project/$projectId/media'
     | '/project/$projectId/pages'
     | '/project/$projectId/settings'
     | '/project/$projectId/success'
     | '/project/$projectId/website'
+    | '/project/$projectId'
     | '/project/$projectId/blog/$postId'
     | '/project/$projectId/forms/$formId'
     | '/project/$projectId/page/$pageId'
@@ -307,16 +346,19 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/forgot-password'
     | '/login'
     | '/refund-policy'
+    | '/reset-password'
     | '/signup'
     | '/success'
     | '/terms-of-service'
     | '/_authenticated/projects'
     | '/_authenticated/project/$projectId'
-    | '/_authenticated/project/$projectId/_discoverability'
     | '/_authenticated/project/$projectId/analytics'
     | '/_authenticated/project/$projectId/branding'
+    | '/_authenticated/project/$projectId/crm'
+    | '/_authenticated/project/$projectId/discoverability'
     | '/_authenticated/project/$projectId/forms'
     | '/_authenticated/project/$projectId/media'
     | '/_authenticated/project/$projectId/pages'
@@ -335,8 +377,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   SuccessRoute: typeof SuccessRoute
   TermsOfServiceRoute: typeof TermsOfServiceRoute
@@ -365,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/refund-policy': {
       id: '/refund-policy'
       path: '/refund-policy'
@@ -377,6 +428,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -456,6 +514,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProjectProjectIdFormsRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
+    '/_authenticated/project/$projectId/discoverability': {
+      id: '/_authenticated/project/$projectId/discoverability'
+      path: '/discoverability'
+      fullPath: '/project/$projectId/discoverability'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
+    '/_authenticated/project/$projectId/crm': {
+      id: '/_authenticated/project/$projectId/crm'
+      path: '/crm'
+      fullPath: '/project/$projectId/crm'
+      preLoaderRoute: typeof AuthenticatedProjectProjectIdCrmRouteImport
+      parentRoute: typeof AuthenticatedProjectProjectIdRoute
+    }
     '/_authenticated/project/$projectId/branding': {
       id: '/_authenticated/project/$projectId/branding'
       path: '/branding'
@@ -468,13 +540,6 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/project/$projectId/analytics'
       preLoaderRoute: typeof AuthenticatedProjectProjectIdAnalyticsRouteImport
-      parentRoute: typeof AuthenticatedProjectProjectIdRoute
-    }
-    '/_authenticated/project/$projectId/_discoverability': {
-      id: '/_authenticated/project/$projectId/_discoverability'
-      path: ''
-      fullPath: '/project/$projectId'
-      preLoaderRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRouteImport
       parentRoute: typeof AuthenticatedProjectProjectIdRoute
     }
     '/_authenticated/project/$projectId/preview/': {
@@ -538,9 +603,10 @@ const AuthenticatedProjectProjectIdFormsRouteWithChildren =
   )
 
 interface AuthenticatedProjectProjectIdRouteChildren {
-  AuthenticatedProjectProjectIdDiscoverabilityRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   AuthenticatedProjectProjectIdAnalyticsRoute: typeof AuthenticatedProjectProjectIdAnalyticsRoute
   AuthenticatedProjectProjectIdBrandingRoute: typeof AuthenticatedProjectProjectIdBrandingRoute
+  AuthenticatedProjectProjectIdCrmRoute: typeof AuthenticatedProjectProjectIdCrmRoute
+  AuthenticatedProjectProjectIdDiscoverabilityRoute: typeof AuthenticatedProjectProjectIdDiscoverabilityRoute
   AuthenticatedProjectProjectIdFormsRoute: typeof AuthenticatedProjectProjectIdFormsRouteWithChildren
   AuthenticatedProjectProjectIdMediaRoute: typeof AuthenticatedProjectProjectIdMediaRoute
   AuthenticatedProjectProjectIdPagesRoute: typeof AuthenticatedProjectProjectIdPagesRoute
@@ -557,12 +623,14 @@ interface AuthenticatedProjectProjectIdRouteChildren {
 
 const AuthenticatedProjectProjectIdRouteChildren: AuthenticatedProjectProjectIdRouteChildren =
   {
-    AuthenticatedProjectProjectIdDiscoverabilityRoute:
-      AuthenticatedProjectProjectIdDiscoverabilityRoute,
     AuthenticatedProjectProjectIdAnalyticsRoute:
       AuthenticatedProjectProjectIdAnalyticsRoute,
     AuthenticatedProjectProjectIdBrandingRoute:
       AuthenticatedProjectProjectIdBrandingRoute,
+    AuthenticatedProjectProjectIdCrmRoute:
+      AuthenticatedProjectProjectIdCrmRoute,
+    AuthenticatedProjectProjectIdDiscoverabilityRoute:
+      AuthenticatedProjectProjectIdDiscoverabilityRoute,
     AuthenticatedProjectProjectIdFormsRoute:
       AuthenticatedProjectProjectIdFormsRouteWithChildren,
     AuthenticatedProjectProjectIdMediaRoute:
@@ -612,8 +680,10 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   RefundPolicyRoute: RefundPolicyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   SuccessRoute: SuccessRoute,
   TermsOfServiceRoute: TermsOfServiceRoute,

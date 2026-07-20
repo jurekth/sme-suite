@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm"
 import { protectedProcedure, assertProjectAccess } from "./auth"
 import { getProjectEntitlements } from "./plan"
 import { projectMember } from "@sme-suite/db/schema/project"
+import { crmContact } from "@sme-suite/db/schema/crm"
 import { user } from "@sme-suite/db/schema/auth"
 
 export const listProjectMembers = protectedProcedure.projectMember.list
@@ -115,12 +116,22 @@ export const removeProjectMember = protectedProcedure.projectMember.remove
             throw errors.FORBIDDEN()
         }
 
-        await db
-            .delete(projectMember)
-            .where(and(
-                eq(projectMember.projectId, input.projectId),
-                eq(projectMember.userId, input.userId),
-            ))
+        await db.transaction(async (tx) => {
+            await tx
+                .update(crmContact)
+                .set({ assignedToUserId: null, updatedAt: new Date() })
+                .where(and(
+                    eq(crmContact.projectId, input.projectId),
+                    eq(crmContact.assignedToUserId, input.userId),
+                ))
+
+            await tx
+                .delete(projectMember)
+                .where(and(
+                    eq(projectMember.projectId, input.projectId),
+                    eq(projectMember.userId, input.userId),
+                ))
+        })
 
         return { success: true }
     })
