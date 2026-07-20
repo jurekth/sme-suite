@@ -90,6 +90,10 @@ Use `turbo` filters to target specific packages or apps.
 ### UI Constraint
 - Prefer `shadcn/ui` primitives/components before introducing custom UI primitives.
 
+### Localization
+- Wrap every new or changed user-facing frontend string with the existing Lingui macros.
+- Run the web app's `lingui:extract` command and provide translations for every supported locale before considering UI work complete.
+
 ### Formatting & Naming
 - **Formatting:** Follow Prettier defaults (if present) or standard TypeScript formatting.
 - **Naming:**

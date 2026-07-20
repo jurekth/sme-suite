@@ -4722,3 +4722,262 @@ msgstr "YouTube video"
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
 msgid "YouTube video title"
 msgstr "YouTube video title"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "{browser} on {platform}"
+msgstr "{browser} on {platform}"
+
+#: src/features/account-settings/components/account-settings.tsx
+msgid "Account settings"
+msgstr "Account settings"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Active sessions"
+msgstr "Active sessions"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "All other sessions signed out"
+msgstr "All other sessions signed out"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Back to login"
+msgstr "Back to login"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Browser"
+msgstr "Browser"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Changing your email requires confirmation from the new address."
+msgstr "Changing your email requires confirmation from the new address."
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Check your email"
+msgstr "Check your email"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Check your new email address to confirm the change"
+msgstr "Check your new email address to confirm the change"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Choose a new password"
+msgstr "Choose a new password"
+
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "Choose how Klero works for you on this device."
+msgstr "Choose how Klero works for you on this device."
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Confirm new password"
+msgstr "Confirm new password"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Devices and browsers currently signed in to your account."
+msgstr "Devices and browsers currently signed in to your account."
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Enter a valid email address"
+msgstr "Enter a valid email address"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Enter a valid image URL"
+msgstr "Enter a valid image URL"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Enter your account email and we'll send you a secure reset link."
+msgstr "Enter your account email and we'll send you a secure reset link."
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Failed to request email change"
+msgstr "Failed to request email change"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Failed to send password reset email"
+msgstr "Failed to send password reset email"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Failed to send verification email"
+msgstr "Failed to send verification email"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "For your security, password changes are confirmed through your account email."
+msgstr "For your security, password changes are confirmed through your account email."
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Full name"
+msgstr "Full name"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "If an account exists for {sentTo}, a secure password reset link is on its way."
+msgstr "If an account exists for {sentTo}, a secure password reset link is on its way."
+
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "Interface language"
+msgstr "Interface language"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "IP unavailable"
+msgstr "IP unavailable"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Last active {lastActiveAt}"
+msgstr "Last active {lastActiveAt}"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Last active unknown"
+msgstr "Last active unknown"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Loading sessions..."
+msgstr "Loading sessions..."
+
+#: src/components/sidebar/user-menu.tsx
+msgid "Logging out..."
+msgstr "Logging out..."
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Manage the personal details used across your Klero account."
+msgstr "Manage the personal details used across your Klero account."
+
+#: src/components/sidebar/user-menu.tsx
+#: src/features/account-settings/components/account-settings.tsx
+msgid "My Account"
+msgstr "My Account"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "New password"
+msgstr "New password"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Password reset email sent"
+msgstr "Password reset email sent"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Password reset successfully. Please sign in again."
+msgstr "Password reset successfully. Please sign in again."
+
+#: src/features/account-settings/components/account-settings.tsx
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "Preferences"
+msgstr "Preferences"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Profile image URL"
+msgstr "Profile image URL"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Protect your account and review where you are signed in."
+msgstr "Protect your account and review where you are signed in."
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Remove photo"
+msgstr "Remove photo"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Request a new link"
+msgstr "Request a new link"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Resend verification email"
+msgstr "Resend verification email"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Reset link unavailable"
+msgstr "Reset link unavailable"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Reset link will be sent to"
+msgstr "Reset link will be sent to"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Reset password"
+msgstr "Reset password"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Reset your password"
+msgstr "Reset your password"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Resetting..."
+msgstr "Resetting..."
+
+#: src/features/account-settings/components/account-settings.tsx
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Security"
+msgstr "Security"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Send password reset email"
+msgstr "Send password reset email"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Send reset link"
+msgstr "Send reset link"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Sending..."
+msgstr "Sending..."
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Session signed out"
+msgstr "Session signed out"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Sign out others"
+msgstr "Sign out others"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "This password reset link is invalid or expired"
+msgstr "This password reset link is invalid or expired"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "This password reset link is invalid or has expired. Request a new one to continue."
+msgstr "This password reset link is invalid or has expired. Request a new one to continue."
+
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "This preference is saved in this browser."
+msgstr "This preference is saved in this browser."
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Unknown device"
+msgstr "Unknown device"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Unknown platform"
+msgstr "Unknown platform"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Unverified"
+msgstr "Unverified"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Use a public image URL. Leave this empty to show your initials."
+msgstr "Use a public image URL. Leave this empty to show your initials."
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Use at least 8 characters. Your existing sessions will be signed out."
+msgstr "Use at least 8 characters. Your existing sessions will be signed out."
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Verification email sent"
+msgstr "Verification email sent"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Verified"
+msgstr "Verified"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "We couldn't load your active sessions."
+msgstr "We couldn't load your active sessions."
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Your account email is unavailable"
+msgstr "Your account email is unavailable"

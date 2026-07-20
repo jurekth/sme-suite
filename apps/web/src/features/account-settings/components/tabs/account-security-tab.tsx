@@ -11,7 +11,7 @@ import { authClient } from "@/lib/auth-client";
 const sessionsQueryKey = ["auth", "sessions"] as const;
 
 function describeDevice(userAgent?: string | null) {
-  if (!userAgent) return { label: "Unknown device", mobile: false };
+  if (!userAgent) return { browser: null, platform: null, mobile: false };
   const mobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
   const browser = /Edg\//i.test(userAgent)
     ? "Edge"
@@ -21,7 +21,7 @@ function describeDevice(userAgent?: string | null) {
         ? "Chrome"
         : /Safari\//i.test(userAgent)
           ? "Safari"
-          : "Browser";
+          : null;
   const platform = /Windows/i.test(userAgent)
     ? "Windows"
     : /Mac OS|Macintosh/i.test(userAgent)
@@ -32,14 +32,14 @@ function describeDevice(userAgent?: string | null) {
           ? "iOS"
           : /Linux/i.test(userAgent)
             ? "Linux"
-            : "Unknown platform";
+            : null;
 
-  return { label: `${browser} on ${platform}`, mobile };
+  return { browser, platform, mobile };
 }
 
 function formatSessionDate(value: Date | string) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown";
+  if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -173,6 +173,12 @@ export function AccountSecurityTab() {
           )}
           {sessions.data?.map((item) => {
             const device = describeDevice(item.userAgent);
+            const browser = device.browser ?? t`Browser`;
+            const platform = device.platform ?? t`Unknown platform`;
+            const deviceLabel = item.userAgent
+              ? t`${browser} on ${platform}`
+              : t`Unknown device`;
+            const lastActiveAt = formatSessionDate(item.updatedAt);
             const isCurrent = item.id === currentSessionId;
             const DeviceIcon = device.mobile ? Smartphone : Laptop;
             return (
@@ -182,13 +188,15 @@ export function AccountSecurityTab() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-semibold">{device.label}</p>
+                    <p className="truncate text-sm font-semibold">{deviceLabel}</p>
                     {isCurrent && (
                       <Badge variant="secondary"><ShieldCheck className="size-3" /><Trans>Current</Trans></Badge>
                     )}
                   </div>
                   <p className="truncate text-xs text-muted-foreground">
-                    {item.ipAddress || t`IP unavailable`} · {t`Last active ${formatSessionDate(item.updatedAt)}`}
+                    {item.ipAddress || t`IP unavailable`} · {lastActiveAt
+                      ? t`Last active ${lastActiveAt}`
+                      : t`Last active unknown`}
                   </p>
                 </div>
                 {!isCurrent && (
