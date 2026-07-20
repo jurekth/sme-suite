@@ -138,7 +138,7 @@ export function AccountProfileTab() {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-[22px]">
-          <div className="flex items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-4">
+          <div className="flex items-center gap-4 border-b border-neutral-200 pb-6">
             <Avatar className="size-16">
               <AvatarImage src={isValidImageUrl(image) ? image : ""} alt={name || user.name} />
               <AvatarFallback className="text-lg font-semibold">

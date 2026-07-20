@@ -4,7 +4,6 @@ import { Laptop, Loader2, LogOut, Mail, ShieldCheck, Smartphone } from "lucide-r
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { TabHeader } from "@/features/settings/components/shared";
 import { authClient } from "@/lib/auth-client";
@@ -103,22 +102,22 @@ export function AccountSecurityTab() {
   const otherSessionCount = sessions.data?.filter((item) => item.id !== currentSessionId).length ?? 0;
 
   return (
-    <div className="max-w-[628px] space-y-8">
+    <div className="max-w-[628px]">
       <TabHeader
         title={t`Security`}
         description={t`Protect your account and review where you are signed in.`}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle><Trans>Reset password</Trans></CardTitle>
-          <CardDescription>
+      <section className="border-b border-neutral-200 pb-10">
+        <div>
+          <h2 className="text-base font-semibold"><Trans>Reset password</Trans></h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             <Trans>For your security, password changes are confirmed through your account email.</Trans>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-layer-1 p-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white">
+          </p>
+        </div>
+        <div className="mt-5 space-y-4">
+          <div className="flex items-center gap-3 py-1">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-layer-2">
               <Mail className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -139,48 +138,46 @@ export function AccountSecurityTab() {
                 : <Trans>Send password reset email</Trans>}
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <CardTitle><Trans>Active sessions</Trans></CardTitle>
-              <CardDescription className="mt-2">
-                <Trans>Devices and browsers currently signed in to your account.</Trans>
-              </CardDescription>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!otherSessionCount || revokeOtherSessions.isPending}
-              onClick={() => revokeOtherSessions.mutate()}
-            >
-              <LogOut className="size-4" />
-              <Trans>Sign out others</Trans>
-            </Button>
+      <section className="pt-10">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold"><Trans>Active sessions</Trans></h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <Trans>Devices and browsers currently signed in to your account.</Trans>
+            </p>
           </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!otherSessionCount || revokeOtherSessions.isPending}
+            onClick={() => revokeOtherSessions.mutate()}
+          >
+            <LogOut className="size-4" />
+            <Trans>Sign out others</Trans>
+          </Button>
+        </div>
+        <div className="mt-5">
           {sessions.isPending && (
             <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" /> <Trans>Loading sessions...</Trans>
             </div>
           )}
           {sessions.isError && (
-            <div className="rounded-xl bg-destructive/5 p-4 text-sm text-destructive">
+            <p className="py-4 text-sm text-destructive">
               <Trans>We couldn't load your active sessions.</Trans>
-            </div>
+            </p>
           )}
           {sessions.data?.map((item) => {
             const device = describeDevice(item.userAgent);
             const isCurrent = item.id === currentSessionId;
             const DeviceIcon = device.mobile ? Smartphone : Laptop;
             return (
-              <div key={item.id} className="flex items-center gap-3 rounded-xl border border-neutral-200 p-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-layer-2">
+              <div key={item.id} className="flex items-center gap-3 border-b border-neutral-200 py-4 last:border-b-0">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-layer-2">
                   <DeviceIcon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -208,8 +205,8 @@ export function AccountSecurityTab() {
               </div>
             );
           })}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

@@ -3,7 +3,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 
 import { useI18nLocale } from "@/components/i18n-provider";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -38,14 +37,14 @@ export function AccountPreferencesTab() {
         title={t`Preferences`}
         description={t`Choose how Klero works for you on this device.`}
       />
-      <Card>
-        <CardHeader>
-          <CardTitle><Trans>Interface language</Trans></CardTitle>
-          <CardDescription>
+      <section>
+        <div>
+          <h2 className="text-base font-semibold"><Trans>Interface language</Trans></h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             <Trans>This preference is saved in this browser.</Trans>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-[22px]">
+          </p>
+        </div>
+        <div className="mt-5 space-y-[22px]">
           <Select value={pendingLocale} onValueChange={onValueChange}>
             <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -64,8 +63,8 @@ export function AccountPreferencesTab() {
               <Trans>Save changes</Trans>
             </Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }
