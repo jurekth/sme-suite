@@ -16,6 +16,7 @@ function LandingHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
         <div className="flex items-center gap-8">
           <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-90">
+            <img src="/assets/fonts/logo.svg" alt="logo" className="w-8 h-8" />
             <span className="text-xl font-bold tracking-tight">klero</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">

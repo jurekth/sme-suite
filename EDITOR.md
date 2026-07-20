@@ -1,6 +1,6 @@
 # Page Editor
 
-This document explains how the SME Suite page editor works as of the current
+This document explains how the Klero page editor works as of the current
 implementation. It is intended for agents and engineers changing editor
 behavior, adding section variants, adding atoms, or debugging persistence.
 

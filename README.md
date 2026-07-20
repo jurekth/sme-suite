@@ -1,8 +1,11 @@
-# SME Suite
+# Klero
 
-SME Suite is a website builder for small businesses. It gives owners a focused
-workspace for creating sites, managing pages, controlling branding, publishing
-content, and growing their online presence without needing technical expertise.
+Klero is an all-in-one online operations platform for small businesses. Beyond a
+website builder, it gives owners a focused workspace to create sites, manage
+pages, control branding, publish content, capture leads through forms, run a
+lightweight CRM pipeline, and understand visitor behavior through analytics —
+so they can establish, manage, and grow their online presence without technical
+expertise or custom development.
 
 Product decisions live in `PRODUCT.md`. Design and UX decisions live in
 `DESIGN.md`. Agent instructions live in `AGENTS.md`.

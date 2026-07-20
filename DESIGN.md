@@ -1,17 +1,17 @@
 # Design Guide
 
-This document is the visual and UX source of truth for SME Suite. It reflects
+This document is the visual and UX source of truth for Klero. It reflects
 the design currently implemented in the web app and editor, and should be kept
 updated when the product's visual language changes.
 
 ## Design Intent
 
-SME Suite is a website builder for small business owners. The interface should
+Klero is a website builder for small business owners. The interface should
 feel professional, direct, and approachable rather than decorative or technical.
 
 The current product design has two related visual layers:
 
-- **Product shell:** the SME Suite app, dashboard, media library, page list,
+- **Product shell:** the Klero app, dashboard, media library, page list,
   settings, and page editor chrome.
 - **Page canvas:** the editable page preview and public rendering, controlled by
   each project's branding settings.
@@ -216,7 +216,9 @@ Dashboard screens currently use cards, grids, and direct data labels:
 
 - Overview: KPI cards, traffic chart, onboarding progress, quick actions.
 - Pages: visual page thumbnails, create card, per-card action menu.
-- Media: file grid, upload placeholder, search, tabs, per-file actions.
+- Media: file grid, upload placeholder, search, tabs, and per-file actions.
+  Stock-photo discovery opens inline below the toolbar as a compact horizontal
+  result row, with an explicit control to expand into a full-screen browser.
 - Branding: evolving into visual brand customization cards.
 
 ## CRM

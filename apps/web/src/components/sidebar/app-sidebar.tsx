@@ -97,7 +97,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         icon: IconForms,
       },
       {
-        title: t`CRM`,
+        title: t`Contacts`,
         url: `/project/${projectId}/crm`,
         icon: IconUsersGroup,
       },

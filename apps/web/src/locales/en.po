@@ -60,6 +60,10 @@ msgstr "{0}: {1}"
 msgid "{0}: {1} sessions"
 msgstr "{0}: {1} sessions"
 
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "{browser} on {platform}"
+msgstr "{browser} on {platform}"
+
 #: src/features/page-editor/components/publish-button.tsx
 msgid "{changeCount, plural, one {# change to publish} other {# changes to publish}}"
 msgstr "{changeCount, plural, one {# change to publish} other {# changes to publish}}"
@@ -82,8 +86,20 @@ msgid "+ Add page"
 msgstr "+ Add page"
 
 #: src/features/onboarding/components/onboarding-flow.tsx
-msgid "🌍 I operate globally / remote"
-msgstr "🌍 I operate globally / remote"
+msgid "$1 to $1,000"
+msgstr "$1 to $1,000"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "$1,001 to $5,000"
+msgstr "$1,001 to $5,000"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "$15,000+"
+msgstr "$15,000+"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "$5,001 to $15,000"
+msgstr "$5,001 to $15,000"
 
 #: src/features/landing/components/sections/final-cta-section.tsx
 msgid "10,000+ websites built"
@@ -145,10 +161,6 @@ msgstr "6 pages"
 msgid "A brief summary of the post..."
 msgstr "A brief summary of the post..."
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "A higher score increases your chances of being recommended by AI."
-msgstr "A higher score increases your chances of being recommended by AI."
-
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "A warm, modern bakery storefront with fresh pastries in the window"
 msgstr "A warm, modern bakery storefront with fresh pastries in the window"
@@ -160,6 +172,14 @@ msgstr "About"
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Accent"
 msgstr "Accent"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Accessibility"
+msgstr "Accessibility"
+
+#: src/features/account-settings/components/account-settings.tsx
+msgid "Account settings"
+msgstr "Account settings"
 
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Acme"
@@ -177,6 +197,10 @@ msgstr "Actions"
 #: src/features/forms/components/forms-management.tsx
 msgid "Active"
 msgstr "Active"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Active sessions"
+msgstr "Active sessions"
 
 #: src/features/crm/components/crm-screen.tsx
 msgid "Activity"
@@ -307,6 +331,7 @@ msgid "Add YouTube video"
 msgstr "Add YouTube video"
 
 #: src/features/crm/components/crm-screen.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Added"
 msgstr "Added"
 
@@ -330,14 +355,6 @@ msgstr "Affordable, easy to use, and actually looks professional. What more coul
 msgid "AI generates the perfect keywords based on your business type and location. No guesswork needed."
 msgstr "AI generates the perfect keywords based on your business type and location. No guesswork needed."
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "AI models have a training cutoff. Updates made today may take 2-4 weeks to reflect in search results."
-msgstr "AI models have a training cutoff. Updates made today may take 2-4 weeks to reflect in search results."
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "AI Platforms"
-msgstr "AI Platforms"
-
 #: src/features/landing/components/features-dropdown.tsx
 #: src/features/landing/components/sections/hero-section.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
@@ -347,6 +364,14 @@ msgstr "AI SEO"
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "AI SEO score"
 msgstr "AI SEO score"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "AI tools can understand and crawl your website"
+msgstr "AI tools can understand and crawl your website"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "AI visibility rankings"
+msgstr "AI visibility rankings"
 
 #: src/features/landing/components/sections/ai-seo-section.tsx
 msgid "AI-Powered SEO"
@@ -369,6 +394,10 @@ msgstr "All contacts"
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "All Files"
 msgstr "All Files"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "All other sessions signed out"
+msgstr "All other sessions signed out"
 
 #: src/features/landing/components/sections/hero-section.tsx
 msgid "All-in-one platform for small businesses to create, manage, and grow their online presence. Built-in analytics, branding, AI-powered SEO, and visual editing — no technical expertise required."
@@ -505,6 +534,7 @@ msgid "auto repair austin"
 msgstr "auto repair austin"
 
 #: src/features/landing/components/sections/how-it-works-section.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Auto Shop"
 msgstr "Auto Shop"
 
@@ -553,6 +583,10 @@ msgstr "Back to cards"
 msgid "Back to Forms"
 msgstr "Back to Forms"
 
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Back to login"
+msgstr "Back to login"
+
 #: src/features/page-editor/components/section/testimonials-content-editor.tsx
 msgid "Back to testimonials"
 msgstr "Back to testimonials"
@@ -584,10 +618,6 @@ msgstr "Basic Analytics"
 #: src/features/settings/components/tabs/general-tab.tsx
 msgid "Basic details about your project."
 msgstr "Basic details about your project."
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Beta"
-msgstr "Beta"
 
 #: src/features/settings/components/project-settings.tsx
 msgid "Billing"
@@ -696,6 +726,10 @@ msgstr "brake service"
 msgid "Brand kit"
 msgstr "Brand kit"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Brand mentions"
+msgstr "Brand mentions"
+
 #: src/components/sidebar/app-sidebar.tsx
 #: src/features/landing/components/features-dropdown.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
@@ -705,6 +739,10 @@ msgstr "Brand kit"
 #: src/routes/_authenticated/project.$projectId/branding.tsx
 msgid "Branding"
 msgstr "Branding"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Browser"
+msgstr "Browser"
 
 #: src/features/page-editor/components/toolbar.tsx
 msgid "Build a homepage for a family-owned dental clinic in Berlin. Emphasize same-week appointments, gentle care, Invisalign, and strong patient reviews. Tone should feel calm, modern, and trustworthy."
@@ -755,7 +793,6 @@ msgstr "Call to Action"
 #: src/features/crm/components/crm-screen.tsx
 #: src/features/page-editor/components/publish-button.tsx
 #: src/features/page-editor/components/toolbar.tsx
-#: src/features/projects/components/add-project-dialog.tsx
 #: src/features/settings/components/tabs/general-tab.tsx
 #: src/routes/_authenticated/project.$projectId/media.tsx
 #: src/routes/_authenticated/project.$projectId/pages.tsx
@@ -803,14 +840,6 @@ msgstr "Change"
 msgid "Change image"
 msgstr "Change image"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Change password"
-msgstr "Change password"
-
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Change Password"
-msgstr "Change Password"
-
 #: src/features/page-editor/components/toolbar.tsx
 msgid "Changes are stored locally and will be saved shortly"
 msgstr "Changes are stored locally and will be saved shortly"
@@ -819,13 +848,21 @@ msgstr "Changes are stored locally and will be saved shortly"
 msgid "Changes published"
 msgstr "Changes published"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Changing..."
-msgstr "Changing..."
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Changing your email requires confirmation from the new address."
+msgstr "Changing your email requires confirmation from the new address."
 
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Check DNS"
 msgstr "Check DNS"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Check your email"
+msgstr "Check your email"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Check your new email address to confirm the change"
+msgstr "Check your new email address to confirm the change"
 
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Checkbox"
@@ -839,6 +876,10 @@ msgstr "Checked {0}"
 #: src/features/page-editor/components/section/cards-content-editor.tsx
 msgid "Choose a card to edit its individual content."
 msgstr "Choose a card to edit its individual content."
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Choose a new password"
+msgstr "Choose a new password"
 
 #: src/features/page-editor/components/section/testimonials-content-editor.tsx
 msgid "Choose a testimonial to edit its individual content."
@@ -860,14 +901,14 @@ msgstr "Choose an image from the media library."
 msgid "Choose an image from your media library or upload a new one."
 msgstr "Choose an image from your media library or upload a new one."
 
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "Choose how Klero works for you on this device."
+msgstr "Choose how Klero works for you on this device."
+
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
 #: src/features/page-editor/components/section/section-renderer.tsx
 msgid "Choose image"
 msgstr "Choose image"
-
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Choose the language for the interface. This is stored on this device only."
-msgstr "Choose the language for the interface. This is stored on this device only."
 
 #: src/features/page-editor/components/section/section-props-editor.tsx
 msgid "Choose which published posts this section shows. Manage posts from the Blog page."
@@ -881,6 +922,14 @@ msgstr "Choose your template"
 msgid "City, region, or online"
 msgstr "City, region, or online"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "City, region, or service area"
+msgstr "City, region, or service area"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Clear search"
+msgstr "Clear search"
+
 #: src/features/page-editor/components/toolbar.tsx
 msgid "Click to retry saving"
 msgstr "Click to retry saving"
@@ -889,6 +938,11 @@ msgstr "Click to retry saving"
 msgid "Click to upload or drag and drop"
 msgstr "Click to upload or drag and drop"
 
+#: src/features/projects/components/add-project-dialog.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Close"
+msgstr "Close"
+
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Cloudflare proxy"
 msgstr "Cloudflare proxy"
@@ -896,6 +950,10 @@ msgstr "Cloudflare proxy"
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "CNAME target"
 msgstr "CNAME target"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Collapse"
+msgstr "Collapse"
 
 #: src/features/forms/components/forms-management.tsx
 msgid "Collect inquiries and leads from your website."
@@ -936,10 +994,6 @@ msgstr "Company"
 msgid "Complete Brand Control"
 msgstr "Complete Brand Control"
 
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Complete Setup"
-msgstr "Complete Setup"
-
 #: src/features/page-editor/components/editor-panels.tsx
 msgid "Component"
 msgstr "Component"
@@ -952,33 +1006,17 @@ msgstr "Configure SEO Settings"
 msgid "Configure your site's web address."
 msgstr "Configure your site's web address."
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Confirm New Password"
-msgstr "Confirm New Password"
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Confirm new password"
+msgstr "Confirm new password"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
+#: src/features/auth/components/reset-password-form.tsx
 msgid "Confirm your new password"
 msgstr "Confirm your new password"
 
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Connect Custom Domain"
 msgstr "Connect Custom Domain"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Connect Google Business"
-msgstr "Connect Google Business"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Connect Google Business Profile"
-msgstr "Connect Google Business Profile"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Connect more directories to boost this score."
-msgstr "Connect more directories to boost this score."
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Connect Now"
-msgstr "Connect Now"
 
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Connect one `www` domain such as www.example.com through Cloudflare."
@@ -992,6 +1030,10 @@ msgstr "Connect your own domain name"
 msgid "Connect your own domain with free SSL"
 msgstr "Connect your own domain with free SSL"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Connection coming soon"
+msgstr "Connection coming soon"
+
 #: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/core-features-section.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
@@ -1001,10 +1043,6 @@ msgstr "Connect your own domain with free SSL"
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Contact"
 msgstr "Contact"
-
-#: src/features/crm/components/crm-screen.tsx
-msgid "Contacted"
-msgstr "Contacted"
 
 #: src/features/crm/components/crm-screen.tsx
 msgid "Contact archived"
@@ -1025,10 +1063,6 @@ msgstr "Contact detail removed"
 #: src/features/crm/components/crm-screen.tsx
 msgid "Contact details"
 msgstr "Contact details"
-
-#: src/features/crm/components/crm-screen.tsx
-msgid "Contact details and activity"
-msgstr "Contact details and activity"
 
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Contact form connected"
@@ -1055,6 +1089,11 @@ msgid "Contact updated"
 msgstr "Contact updated"
 
 #: src/features/crm/components/crm-screen.tsx
+msgid "Contacted"
+msgstr "Contacted"
+
+#: src/components/sidebar/app-sidebar.tsx
+#: src/features/crm/components/crm-screen.tsx
 msgid "Contacts"
 msgstr "Contacts"
 
@@ -1074,9 +1113,9 @@ msgstr "Content"
 msgid "Content Suggestions"
 msgstr "Content Suggestions"
 
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Continue"
-msgstr "Continue"
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Continue with Google"
+msgstr "Continue with Google"
 
 #: src/features/landing/components/pro-components-bento.tsx
 #: src/routes/_authenticated/project.$projectId/media.tsx
@@ -1111,6 +1150,10 @@ msgstr "Create a contact directly in this project’s CRM."
 #: src/features/forms/components/forms-management.tsx
 msgid "Create a contact form to start collecting customer inquiries from your website."
 msgstr "Create a contact form to start collecting customer inquiries from your website."
+
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Create a new project"
+msgstr "Create a new project"
 
 #: src/features/auth/components/sign-up-form.tsx
 msgid "Create Account"
@@ -1149,9 +1192,9 @@ msgstr "Create Issue"
 msgid "Create New Page"
 msgstr "Create New Page"
 
-#: src/features/projects/components/add-project-dialog.tsx
-msgid "Create new project"
-msgstr "Create new project"
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Create or connect your Google Business Profile"
+msgstr "Create or connect your Google Business Profile"
 
 #: src/routes/_authenticated/project.$projectId/pages.tsx
 msgid "Create Page"
@@ -1161,7 +1204,7 @@ msgstr "Create Page"
 msgid "Create post"
 msgstr "Create post"
 
-#: src/features/projects/components/add-project-dialog.tsx
+#: src/features/onboarding/components/onboarding-flow.tsx
 msgid "Create project"
 msgstr "Create project"
 
@@ -1169,21 +1212,22 @@ msgstr "Create project"
 msgid "Create your first blog post to start building your audience and improving your SEO."
 msgstr "Create your first blog post to start building your audience and improving your SEO."
 
+#. placeholder {0}: name.trim()
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Creating {0}"
+msgstr "Creating {0}"
+
 #: src/features/blog/components/blog-overview.tsx
 #: src/features/crm/components/crm-screen.tsx
 #: src/routes/_authenticated/project.$projectId/pages.tsx
 msgid "Creating..."
 msgstr "Creating..."
 
-#: src/components/sidebar/app-sidebar.tsx
-#: src/features/crm/components/crm-screen.tsx
-msgid "CRM"
-msgstr "CRM"
-
 #: src/features/page-editor/components/section/cards-content-editor.tsx
 msgid "CTA Style"
 msgstr "CTA Style"
 
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
 #: src/features/page-editor/components/section/section-design-editor.tsx
 msgid "Current"
 msgstr "Current"
@@ -1191,10 +1235,6 @@ msgstr "Current"
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Current domain"
 msgstr "Current domain"
-
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Current Password"
-msgstr "Current Password"
 
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Custom Code"
@@ -1369,6 +1409,10 @@ msgstr "Destination"
 msgid "Details"
 msgstr "Details"
 
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Devices and browsers currently signed in to your account."
+msgstr "Devices and browsers currently signed in to your account."
+
 #: src/features/media/components/image-field.tsx
 msgid "Dimensions"
 msgstr "Dimensions"
@@ -1376,10 +1420,6 @@ msgstr "Dimensions"
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Direct"
 msgstr "Direct"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Directories"
-msgstr "Directories"
 
 #: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
 msgid "Disabled"
@@ -1402,13 +1442,10 @@ msgstr "Discard draft changes?"
 msgid "Discard failed: {0}"
 msgstr "Discard failed: {0}"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+#: src/components/sidebar/app-sidebar.tsx
+#: src/routes/_authenticated/project.$projectId/discoverability.tsx
 msgid "Discoverability"
 msgstr "Discoverability"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Discoverability Score"
-msgstr "Discoverability Score"
 
 #: src/features/page-editor/components/branding-panel.tsx
 msgid "Display"
@@ -1499,25 +1536,9 @@ msgstr "Duplicate"
 msgid "E-commerce"
 msgstr "E-commerce"
 
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "e.g. Acme Innovations 🏷️"
-msgstr "e.g. Acme Innovations 🏷️"
-
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "e.g. Design Agency 🎨"
-msgstr "e.g. Design Agency 🎨"
-
 #: src/routes/_authenticated/project.$projectId/pages.tsx
 msgid "e.g. Legal Notice"
 msgstr "e.g. Legal Notice"
-
-#: src/features/projects/components/add-project-dialog.tsx
-msgid "e.g. My New Business"
-msgstr "e.g. My New Business"
-
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "e.g. New York, USA 🗽"
-msgstr "e.g. New York, USA 🗽"
 
 #: src/features/blog/components/blog-overview.tsx
 msgid "e.g. Spring Menu Updates"
@@ -1578,10 +1599,11 @@ msgstr "Editing {0}"
 #: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
-#: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Email"
 msgstr "Email"
 
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+#: src/features/auth/components/request-password-reset-form.tsx
 #: src/features/crm/components/crm-screen.tsx
 msgid "Email address"
 msgstr "Email address"
@@ -1590,13 +1612,18 @@ msgstr "Email address"
 msgid "Email Address"
 msgstr "Email Address"
 
-#: src/features/projects/components/add-project-dialog.tsx
-msgid "Enter a name for your new project. You can add more details later."
-msgstr "Enter a name for your new project. You can add more details later."
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Enter a valid email address"
+msgstr "Enter a valid email address"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Enter your current password"
-msgstr "Enter your current password"
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Enter a valid image URL"
+msgstr "Enter a valid image URL"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Enter your account email and we'll send you a secure reset link."
+msgstr "Enter your account email and we'll send you a secure reset link."
 
 #: src/features/landing/components/sections/landing-header.tsx
 msgid "Enterprise"
@@ -1651,9 +1678,17 @@ msgstr "Excerpt"
 msgid "Exclusive files and a plugin to keep your Figma designs in perfect sync with code."
 msgstr "Exclusive files and a plugin to keep your Figma designs in perfect sync with code."
 
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Expand"
+msgstr "Expand"
+
 #: src/features/analytics/components/performance-score-card.tsx
 msgid "Experience score {normalizedScore}. {label}. {description}"
 msgstr "Experience score {normalizedScore}. {label}. {description}"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Explain my services"
+msgstr "Explain my services"
 
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Explore how your product is performing."
@@ -1671,14 +1706,6 @@ msgstr "Eyebrow"
 msgid "Eyebrow Size"
 msgstr "Eyebrow Size"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Failed to change password"
-msgstr "Failed to change password"
-
-#: src/features/projects/components/add-project-dialog.tsx
-msgid "Failed to create project"
-msgstr "Failed to create project"
-
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Failed to get download link"
 msgstr "Failed to get download link"
@@ -1687,12 +1714,24 @@ msgstr "Failed to get download link"
 msgid "Failed to get link"
 msgstr "Failed to get link"
 
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Failed to request email change"
+msgstr "Failed to request email change"
+
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Failed to save form"
 msgstr "Failed to save form"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Failed to send password reset email"
+msgstr "Failed to send password reset email"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Failed to send verification email"
+msgstr "Failed to send verification email"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
 msgid "Failed to update profile"
 msgstr "Failed to update profile"
 
@@ -1746,10 +1785,6 @@ msgstr "Fill"
 msgid "Finally, a website builder that doesn't require a computer science degree. My auto shop looks professional now."
 msgstr "Finally, a website builder that doesn't require a computer science degree. My auto shop looks professional now."
 
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Finally, what is the name of your business? ✨"
-msgstr "Finally, what is the name of your business? ✨"
-
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Find Media"
 msgstr "Find Media"
@@ -1779,6 +1814,14 @@ msgstr "Follow up"
 #: src/features/page-editor/lib/section-catalog.tsx
 msgid "Footer"
 msgstr "Footer"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "For example, Northwind Plumbing"
+msgstr "For example, Northwind Plumbing"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "For your security, password changes are confirmed through your account email."
+msgstr "For your security, password changes are confirmed through your account email."
 
 #: src/features/auth/components/login-form.tsx
 msgid "Forgot your password?"
@@ -1839,6 +1882,10 @@ msgstr "from last month"
 msgid "Full height"
 msgstr "Full height"
 
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Full name"
+msgstr "Full name"
+
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Full-page templates for email, finance, and AI chat. Start from real structure, not a blank file."
 msgstr "Full-page templates for email, finance, and AI chat. Start from real structure, not a blank file."
@@ -1895,6 +1942,10 @@ msgstr "Generating"
 msgid "Generation failed: {0}"
 msgstr "Generation failed: {0}"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Get discovered more easily on search and AI with a Google Business Profile."
+msgstr "Get discovered more easily on search and AI with a Google Business Profile."
+
 #: src/features/landing/components/sections/coming-soon-section.tsx
 msgid "Get early access"
 msgstr "Get early access"
@@ -1906,6 +1957,10 @@ msgstr "Get found by customers with<0/><1>AI-powered discoverability</1>"
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Get high-priority support and exclusive badge in our community."
 msgstr "Get high-priority support and exclusive badge in our community."
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Get more enquiries"
+msgstr "Get more enquiries"
 
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Get notified when visitors contact you"
@@ -1929,7 +1984,7 @@ msgstr "Get started for free"
 msgid "Get started free"
 msgstr "Get started free"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+#: src/features/discoverability/components/discoverability-screen.tsx
 msgid "Get your first review"
 msgstr "Get your first review"
 
@@ -1948,6 +2003,14 @@ msgstr "Good"
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Good afternoon, Fred"
 msgstr "Good afternoon, Fred"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Google Business Profile"
+msgstr "Google Business Profile"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Google SEO"
+msgstr "Google SEO"
 
 #: src/features/landing/components/sections/wall-of-love-section.tsx
 msgid "Great support team! Had a question about custom domains and they responded in minutes. The whole experience has been fantastic."
@@ -1973,6 +2036,10 @@ msgstr "Grow your business with an upgraded plan"
 #: src/features/landing/components/sections/how-it-works-section.tsx
 msgid "Growing"
 msgstr "Growing"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "H1 tags"
+msgstr "H1 tags"
 
 #: src/features/page-editor/components/section/section-props-editor.tsx
 msgid "Hand-picked posts"
@@ -2064,6 +2131,14 @@ msgstr "Icon"
 msgid "Icon search is unavailable right now."
 msgstr "Icon search is unavailable right now."
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Ideal customer"
+msgstr "Ideal customer"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "If an account exists for {sentTo}, a secure password reset link is on its way."
+msgstr "If an account exists for {sentTo}, a secure password reset link is on its way."
+
 #: src/features/landing/components/sections/core-features-section.tsx
 #: src/features/media/components/image-field.tsx
 msgid "Image"
@@ -2079,6 +2154,7 @@ msgid "Image added to media library"
 msgstr "Image added to media library"
 
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
+#: src/features/discoverability/components/discoverability-screen.tsx
 msgid "Image alt text"
 msgstr "Image alt text"
 
@@ -2119,6 +2195,10 @@ msgstr "Images"
 msgid "Images, videos, or PDFs (max. 100MB)"
 msgstr "Images, videos, or PDFs (max. 100MB)"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Improve your visibility"
+msgstr "Improve your visibility"
+
 #: src/features/crm/components/crm-screen.tsx
 msgid "Inactive"
 msgstr "Inactive"
@@ -2134,6 +2214,10 @@ msgstr "Inline code"
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Inspection"
 msgstr "Inspection"
+
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "Interface language"
+msgstr "Interface language"
 
 #: src/features/landing/components/sections/how-it-works-section.tsx
 msgid "Intuitive visual editor. No coding. No design skills needed."
@@ -2164,6 +2248,10 @@ msgstr "Invite team members to collaborate"
 msgid "Inviting members is a Pro feature"
 msgstr "Inviting members is a Pro feature"
 
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "IP unavailable"
+msgstr "IP unavailable"
+
 #: src/features/analytics/components/realtime-visitors-card.tsx
 msgid "is busiest"
 msgstr "is busiest"
@@ -2180,6 +2268,10 @@ msgstr "Jennifer Wright"
 msgid "Join thousands of small business owners who've built their professional website with Klero."
 msgstr "Join thousands of small business owners who've built their professional website with Klero."
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Just starting"
+msgstr "Just starting"
+
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Kanban Board"
 msgstr "Kanban Board"
@@ -2195,6 +2287,10 @@ msgstr "Keep your visual identity consistent across every page. Set your colors,
 #: src/features/landing/components/sections/ai-seo-section.tsx
 msgid "Keyword Strategy"
 msgstr "Keyword Strategy"
+
+#: src/routes/__root.tsx
+msgid "Klero is a web application"
+msgstr "Klero is a web application"
 
 #: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
 #: src/features/page-editor/components/atom/atom-editors/button-atom-editor.tsx
@@ -2218,17 +2314,21 @@ msgstr "Landscape 4:3"
 msgid "Landscape 5:4"
 msgstr "Landscape 5:4"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Language"
-msgstr "Language"
-
-#: src/features/settings/components/tabs/profile-tab.tsx
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
 msgid "Language preference updated"
 msgstr "Language preference updated"
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Last 30 days"
 msgstr "Last 30 days"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Last active {lastActiveAt}"
+msgstr "Last active {lastActiveAt}"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Last active unknown"
+msgstr "Last active unknown"
 
 #: src/features/crm/components/crm-screen.tsx
 msgid "Last activity"
@@ -2265,6 +2365,7 @@ msgid "Launch checklist"
 msgstr "Launch checklist"
 
 #: src/features/landing/components/sections/industries-section.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Law Firms"
 msgstr "Law Firms"
 
@@ -2287,6 +2388,7 @@ msgstr "Lead"
 msgid "Leads"
 msgstr "Leads"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
 #: src/features/landing/components/sections/ai-seo-section.tsx
 #: src/features/page-editor/components/atom/atom-editors/link-atom-editor.tsx
 #: src/features/page-editor/components/atom/atom-editors/repeatable-atom-editor.tsx
@@ -2340,13 +2442,13 @@ msgstr "Link Type"
 msgid "Lisa Park"
 msgstr "Lisa Park"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "List on 2+ directories"
-msgstr "List on 2+ directories"
-
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "List View"
 msgstr "List View"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "List your business on 2+ directories"
+msgstr "List your business on 2+ directories"
 
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Live"
@@ -2360,6 +2462,10 @@ msgstr "Live user count"
 msgid "Live!"
 msgstr "Live!"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "LLM readability"
+msgstr "LLM readability"
+
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Loading analytics..."
 msgstr "Loading analytics..."
@@ -2371,18 +2477,6 @@ msgstr "Loading blog post..."
 #: src/features/blog/components/blog-overview.tsx
 msgid "Loading blog posts..."
 msgstr "Loading blog posts..."
-
-#: src/features/crm/components/crm-screen.tsx
-msgid "Loading contact..."
-msgstr "Loading contact..."
-
-#: src/features/crm/components/crm-screen.tsx
-msgid "Loading contacts..."
-msgstr "Loading contacts..."
-
-#: src/features/crm/components/crm-screen.tsx
-msgid "Loading CRM..."
-msgstr "Loading CRM..."
 
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Loading domain status..."
@@ -2419,18 +2513,28 @@ msgstr "Loading pages..."
 msgid "Loading posts..."
 msgstr "Loading posts..."
 
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Loading sessions..."
+msgstr "Loading sessions..."
+
 #: src/features/forms/components/forms-management.tsx
 msgid "Loading submissions..."
 msgstr "Loading submissions..."
 
 #: src/features/billing/components/upgrade-dialog.tsx
 #: src/features/settings/components/project-settings.tsx
-#: src/features/settings/components/tabs/profile-tab.tsx
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
 #: src/routes/_authenticated/project.$projectId/index.tsx
 #: src/routes/_authenticated/project.$projectId/pages.tsx
 msgid "Loading..."
 msgstr "Loading..."
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Local and online"
+msgstr "Local and online"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Local customers"
+msgstr "Local customers"
 
 #: src/features/settings/components/tabs/general-tab.tsx
 msgid "Local service, nonprofit, creator"
@@ -2448,6 +2552,10 @@ msgstr "Locations"
 #: src/components/sidebar/user-menu.tsx
 msgid "Log out"
 msgstr "Log out"
+
+#: src/components/sidebar/user-menu.tsx
+msgid "Logging out..."
+msgstr "Logging out..."
 
 #: src/features/auth/components/login-form.tsx
 msgid "Login"
@@ -2469,10 +2577,6 @@ msgstr "Login with your Apple or Google account"
 msgid "Logos"
 msgstr "Logos"
 
-#: src/features/settings/components/project-settings.tsx
-msgid "Logout"
-msgstr "Logout"
-
 #: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
 msgid "Loop"
 msgstr "Loop"
@@ -2488,6 +2592,10 @@ msgstr "m@example.com"
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Main"
 msgstr "Main"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Main services, comma separated"
+msgstr "Main services, comma separated"
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Main St. Bakery"
@@ -2516,6 +2624,10 @@ msgstr "Manage multiple business websites from a single dashboard. Each site get
 #: src/features/billing/components/upgrade-dialog.tsx
 msgid "Manage Subscription"
 msgstr "Manage Subscription"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Manage the personal details used across your Klero account."
+msgstr "Manage the personal details used across your Klero account."
 
 #: src/features/settings/components/tabs/members-tab.tsx
 msgid "Manage who can access and edit this project."
@@ -2590,6 +2702,10 @@ msgstr "Mobile ready"
 msgid "Mobile responsive"
 msgstr "Mobile responsive"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Mobile responsiveness"
+msgstr "Mobile responsiveness"
+
 #: src/features/landing/components/sections/core-features-section.tsx
 msgid "Mono"
 msgstr "Mono"
@@ -2597,6 +2713,10 @@ msgstr "Mono"
 #: src/features/billing/components/upgrade-dialog.tsx
 msgid "Monthly"
 msgstr "Monthly"
+
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Monthly revenue"
+msgstr "Monthly revenue"
 
 #: src/features/analytics/components/performance-score-card.tsx
 msgid "Most visitors are having a smooth experience on your site."
@@ -2624,6 +2744,11 @@ msgstr "Move up"
 msgid "Muted"
 msgstr "Muted"
 
+#: src/components/sidebar/user-menu.tsx
+#: src/features/account-settings/components/account-settings.tsx
+msgid "My Account"
+msgstr "My Account"
+
 #: src/features/projects/components/slug-input.tsx
 msgid "my-business"
 msgstr "my-business"
@@ -2636,11 +2761,10 @@ msgstr "mysite"
 #: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/settings/components/tabs/domain-tab.tsx
-#: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Name"
 msgstr "Name"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
 msgid "Name is required"
 msgstr "Name is required"
 
@@ -2661,6 +2785,7 @@ msgstr "Need help?"
 msgid "Needs work"
 msgstr "Needs work"
 
+#: src/features/crm/components/crm-screen.tsx
 #: src/features/page-editor/components/atom/atom-editors/badge-atom-editor.tsx
 msgid "New"
 msgstr "New"
@@ -2682,15 +2807,16 @@ msgstr "new leads"
 msgid "New option"
 msgstr "New option"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "New Password"
-msgstr "New Password"
+#: src/features/auth/components/reset-password-form.tsx
+msgid "New password"
+msgstr "New password"
 
 #: src/features/blog/components/blog-overview.tsx
 msgid "New Post"
 msgstr "New Post"
 
 #: src/components/flow-dialog.tsx
+#: src/features/onboarding/components/onboarding-flow.tsx
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Next"
 msgstr "Next"
@@ -2715,10 +2841,6 @@ msgstr "No alternate layouts are available for this {0} section yet."
 #: src/features/page-editor/components/section/cards-content-editor.tsx
 msgid "No cards yet"
 msgstr "No cards yet"
-
-#: src/features/crm/components/crm-screen.tsx
-msgid "No contact details"
-msgstr "No contact details"
 
 #: src/features/crm/components/crm-screen.tsx
 msgid "No contacts in this stage"
@@ -2746,6 +2868,10 @@ msgstr "No fields yet — add one"
 msgid "No files found."
 msgstr "No files found."
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "No fixed location"
+msgstr "No fixed location"
+
 #: src/features/forms/components/forms-management.tsx
 msgid "No forms yet"
 msgstr "No forms yet"
@@ -2763,6 +2889,7 @@ msgstr "No image selected"
 
 #: src/features/media/components/image-picker-popover.tsx
 #: src/features/media/components/image-quick-select.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "No images found."
 msgstr "No images found."
 
@@ -2848,6 +2975,10 @@ msgstr "None"
 msgid "Not a Fit"
 msgstr "Not a Fit"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Not listed"
+msgstr "Not listed"
+
 #: src/features/page-editor/components/publish-button.tsx
 msgid "Not published yet"
 msgstr "Not published yet"
@@ -2889,6 +3020,10 @@ msgstr "oil change"
 msgid "Oil change"
 msgstr "Oil change"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Online or remote"
+msgstr "Online or remote"
+
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Only `www` domains are supported. Enable the Cloudflare proxy on the CNAME record."
 msgstr "Only `www` domains are supported. Enable the Cloudflare proxy on the CNAME record."
@@ -2906,6 +3041,10 @@ msgstr "Open in new tab"
 #: src/routes/_authenticated/project.$projectId/pages.tsx
 msgid "Open Live"
 msgstr "Open Live"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Open on Pexels"
+msgstr "Open on Pexels"
 
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Optimize for search engines automatically"
@@ -3022,6 +3161,10 @@ msgstr "Page Name"
 msgid "Page not found"
 msgstr "Page not found"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Page titles"
+msgstr "Page titles"
+
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Page views"
 msgstr "Page views"
@@ -3046,6 +3189,10 @@ msgstr "Pages"
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Pages, branding, SEO, forms, and analytics work together. We handle<0/>the website tools so you can focus on your business."
 msgstr "Pages, branding, SEO, forms, and analytics work together. We handle<0/>the website tools so you can focus on your business."
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "PageSpeed"
+msgstr "PageSpeed"
 
 #: src/features/page-editor/components/branding-panel.tsx
 msgid "Pairings"
@@ -3072,16 +3219,20 @@ msgstr "Password"
 msgid "Password cannot be empty"
 msgstr "Password cannot be empty"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Password changed"
-msgstr "Password changed"
-
+#: src/features/auth/components/reset-password-form.tsx
 #: src/features/auth/components/sign-up-form.tsx
-#: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Password must be at least 8 characters"
 msgstr "Password must be at least 8 characters"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Password reset email sent"
+msgstr "Password reset email sent"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Password reset successfully. Please sign in again."
+msgstr "Password reset successfully. Please sign in again."
+
+#: src/features/auth/components/reset-password-form.tsx
 msgid "Passwords do not match"
 msgstr "Passwords do not match"
 
@@ -3163,11 +3314,6 @@ msgstr "Platform subdomain"
 msgid "Playback"
 msgstr "Playback"
 
-#. placeholder {0}: formData.name
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Populating data for {0}"
-msgstr "Populating data for {0}"
-
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Portfolio"
 msgstr "Portfolio"
@@ -3217,13 +3363,19 @@ msgstr "Pre-built components crafted with care for React and React Native applic
 msgid "Predefined"
 msgstr "Predefined"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+#: src/features/settings/components/tabs/general-tab.tsx
+msgid "Prefer not to say"
+msgstr "Prefer not to say"
+
+#: src/features/account-settings/components/account-settings.tsx
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "Preferences"
+msgstr "Preferences"
+
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Premium design systems"
 msgstr "Premium design systems"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Presence in Large Language Models"
-msgstr "Presence in Large Language Models"
 
 #: src/features/page-editor/components/atom/atom-editors/text-atom-editor.tsx
 msgid "Pretty wrapping"
@@ -3268,31 +3420,32 @@ msgstr "Pro components"
 msgid "Pro Plan"
 msgstr "Pro Plan"
 
+#: src/features/account-settings/components/account-settings.tsx
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
 #: src/features/crm/components/crm-screen.tsx
 #: src/features/landing/components/pro-components-bento.tsx
-#: src/features/settings/components/project-settings.tsx
 msgid "Profile"
 msgstr "Profile"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Profile image URL"
+msgstr "Profile image URL"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
 msgid "Profile updated"
 msgstr "Profile updated"
-
-#: src/features/projects/components/add-project-dialog.tsx
-msgid "Project created successfully"
-msgstr "Project created successfully"
 
 #: src/features/settings/components/tabs/general-tab.tsx
 msgid "Project deleted successfully"
 msgstr "Project deleted successfully"
 
-#: src/features/projects/components/add-project-dialog.tsx
-msgid "Project name"
-msgstr "Project name"
-
 #: src/features/settings/components/tabs/general-tab.tsx
 msgid "Project Name"
 msgstr "Project Name"
+
+#: src/features/settings/components/project-settings.tsx
+msgid "Project settings"
+msgstr "Project settings"
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Projects"
@@ -3305,6 +3458,10 @@ msgstr "Prompt"
 #: src/features/page-editor/components/editor-panels.tsx
 msgid "Properties"
 msgstr "Properties"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Protect your account and review where you are signed in."
+msgstr "Protect your account and review where you are signed in."
 
 #: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
 msgid "Provider"
@@ -3347,7 +3504,7 @@ msgstr "Publish Site"
 msgid "Publish your site"
 msgstr "Publish your site"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
+#: src/features/discoverability/components/discoverability-screen.tsx
 msgid "Publish your website"
 msgstr "Publish your website"
 
@@ -3430,6 +3587,10 @@ msgstr "Real-time analytics"
 msgid "Recent Leads"
 msgstr "Recent Leads"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Recommendation rank"
+msgstr "Recommendation rank"
+
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Reconnect default"
 msgstr "Reconnect default"
@@ -3476,6 +3637,10 @@ msgstr "Remove image"
 msgid "Remove option"
 msgstr "Remove option"
 
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Remove photo"
+msgstr "Remove photo"
+
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
 msgid "Remove row"
 msgstr "Remove row"
@@ -3504,6 +3669,10 @@ msgstr "Renews automatically"
 msgid "Replace domain"
 msgstr "Replace domain"
 
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Request a new link"
+msgstr "Request a new link"
+
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Request a quote"
 msgstr "Request a quote"
@@ -3512,6 +3681,35 @@ msgstr "Request a quote"
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Required"
 msgstr "Required"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Resend verification email"
+msgstr "Resend verification email"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Reset link unavailable"
+msgstr "Reset link unavailable"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Reset link will be sent to"
+msgstr "Reset link will be sent to"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Reset password"
+msgstr "Reset password"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Reset your password"
+msgstr "Reset your password"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Resetting..."
+msgstr "Resetting..."
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Residential cleaning, general contracting, AI consulting..."
+msgstr "Residential cleaning, general contracting, AI consulting..."
 
 #: src/features/landing/components/sections/landing-header.tsx
 msgid "Resources"
@@ -3522,6 +3720,7 @@ msgid "Restaurant"
 msgstr "Restaurant"
 
 #: src/features/landing/components/sections/industries-section.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Restaurants"
 msgstr "Restaurants"
 
@@ -3530,6 +3729,7 @@ msgid "Restore contact"
 msgstr "Restore contact"
 
 #: src/features/landing/components/sections/industries-section.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Retail Stores"
 msgstr "Retail Stores"
 
@@ -3571,6 +3771,7 @@ msgid "Salon"
 msgstr "Salon"
 
 #: src/features/landing/components/sections/industries-section.tsx
+#: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Salons"
 msgstr "Salons"
 
@@ -3590,10 +3791,10 @@ msgstr "Sarah K."
 msgid "Save 15%"
 msgstr "Save 15%"
 
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
 #: src/features/blog/components/blog-post-editor.tsx
 #: src/features/crm/components/crm-screen.tsx
 #: src/features/settings/components/shared.tsx
-#: src/features/settings/components/tabs/profile-tab.tsx
 msgid "Save changes"
 msgstr "Save changes"
 
@@ -3642,13 +3843,13 @@ msgstr "Search"
 msgid "Search {collectionName}"
 msgstr "Search {collectionName}"
 
-#: src/features/crm/components/crm-screen.tsx
-msgid "Search contacts"
-msgstr "Search contacts"
-
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Search files..."
 msgstr "Search files..."
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Search free stock photos and add them directly to your media library."
+msgstr "Search free stock photos and add them directly to your media library."
 
 #: src/features/page-editor/components/prop-editor/icon-search-input.tsx
 msgid "Search icons..."
@@ -3682,9 +3883,22 @@ msgstr "Section"
 msgid "Sections"
 msgstr "Sections"
 
+#: src/features/account-settings/components/account-settings.tsx
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Security"
+msgstr "Security"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "See AI ranking insights"
+msgstr "See AI ranking insights"
+
 #: src/features/landing/components/sections/how-it-works-section.tsx
 msgid "See examples"
 msgstr "See examples"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "See how easily customers can find your business."
+msgstr "See how easily customers can find your business."
 
 #: src/features/landing/components/sections/testimonials-section.tsx
 msgid "See what other business owners are saying about Klero."
@@ -3717,6 +3931,10 @@ msgstr "Select a page..."
 msgid "Select an element to edit properties"
 msgstr "Select an element to edit properties"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Select everything that fits."
+msgstr "Select everything that fits."
+
 #: src/features/media/components/image-picker-popover.tsx
 #: src/features/media/components/image-quick-select.tsx
 msgid "Select Image"
@@ -3742,9 +3960,35 @@ msgstr "Selected icon id: <0>{normalizedValue}</0>"
 msgid "Selected image"
 msgstr "Selected image"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Sell products"
+msgstr "Sell products"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Send password reset email"
+msgstr "Send password reset email"
+
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Send request"
 msgstr "Send request"
+
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Send reset link"
+msgstr "Send reset link"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+#: src/features/auth/components/request-password-reset-form.tsx
+msgid "Sending..."
+msgstr "Sending..."
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Sentiment"
+msgstr "Sentiment"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "SEO"
+msgstr "SEO"
 
 #: src/features/landing/components/sections/more-features-section.tsx
 msgid "SEO optimized"
@@ -3774,6 +4018,10 @@ msgstr "Services"
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Session duration"
 msgstr "Session duration"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Session signed out"
+msgstr "Session signed out"
 
 #: src/features/analytics/components/analytics-screen.tsx
 #: src/features/analytics/components/channels-panel.tsx
@@ -3805,34 +4053,33 @@ msgstr "Set focal point"
 msgid "Set up →"
 msgstr "Set up →"
 
+#: src/features/projects/components/add-project-dialog.tsx
+msgid "Set up a new business website."
+msgstr "Set up a new business website."
+
 #: src/features/settings/components/tabs/publishing-tab.tsx
 msgid "Set up a platform subdomain or active custom domain before publishing your site."
 msgstr "Set up a platform subdomain or active custom domain before publishing your site."
 
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Setting up workspace... 🛠️"
-msgstr "Setting up workspace... 🛠️"
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Set up your Google Business Profile"
+msgstr "Set up your Google Business Profile"
 
 #: src/components/sidebar/nav-footer.tsx
 #: src/features/forms/components/forms-management.tsx
 #: src/features/landing/components/sections/pro-components-section.tsx
 #: src/features/page-editor/components/page-editor-sidebar.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
-#: src/features/settings/components/project-settings.tsx
 msgid "Settings"
 msgstr "Settings"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Setup Progress"
-msgstr "Setup Progress"
 
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Share"
 msgstr "Share"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Share Report"
-msgstr "Share Report"
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Share updates"
+msgstr "Share updates"
 
 #: src/features/landing/components/features-dropdown.tsx
 msgid "Share updates and news with your customers"
@@ -3866,6 +4113,10 @@ msgstr "Show more"
 msgid "Show the circular initial before the logo text."
 msgstr "Show the circular initial before the logo text."
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Showcase my work"
+msgstr "Showcase my work"
+
 #: src/features/forms/components/forms-management.tsx
 #: src/features/page-editor/components/section/contact-form-content-editor.tsx
 msgid "Shown under the field"
@@ -3879,9 +4130,13 @@ msgstr "Sign in"
 msgid "Sign in successful"
 msgstr "Sign in successful"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Sign in to manage your profile."
-msgstr "Sign in to manage your profile."
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Sign out"
+msgstr "Sign out"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Sign out others"
+msgstr "Sign out others"
 
 #: src/features/auth/components/sign-up-form.tsx
 msgid "Sign Up"
@@ -3934,6 +4189,10 @@ msgstr "Sites, pages, analytics, branding, AI SEO, and forms — all in one plac
 msgid "Size"
 msgstr "Size"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Skip for now"
+msgstr "Skip for now"
+
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Skyscraper 1:8"
 msgstr "Skyscraper 1:8"
@@ -3941,10 +4200,6 @@ msgstr "Skyscraper 1:8"
 #: src/features/blog/components/blog-overview.tsx
 msgid "Slug"
 msgstr "Slug"
-
-#: src/routes/__root.tsx
-msgid "sme-suite is a web application"
-msgstr "sme-suite is a web application"
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Social"
@@ -3961,10 +4216,6 @@ msgstr "Solid"
 #: src/features/analytics/components/performance-score-card.tsx
 msgid "Some visitors may be leaving before they find what they need."
 msgstr "Some visitors may be leaving before they find what they need."
-
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Something went wrong 😓"
-msgstr "Something went wrong 😓"
 
 #: src/components/not-found.tsx
 msgid "Sorry, we couldn't find the page you're looking for."
@@ -4141,6 +4392,10 @@ msgstr "Table cell {0}, {1}"
 msgid "Tablet"
 msgstr "Tablet"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Take bookings"
+msgstr "Take bookings"
+
 #: src/features/landing/components/sections/final-cta-section.tsx
 msgid "Talk to us"
 msgstr "Talk to us"
@@ -4272,9 +4527,25 @@ msgstr "This feature is currently under development."
 msgid "This form may have been deleted or moved."
 msgstr "This form may have been deleted or moved."
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "This is optional and can be changed later."
+msgstr "This is optional and can be changed later."
+
 #: src/features/page-editor/components/section/section-props-editor.tsx
 msgid "This layout does not expose shared section props."
 msgstr "This layout does not expose shared section props."
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "This password reset link is invalid or expired"
+msgstr "This password reset link is invalid or expired"
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "This password reset link is invalid or has expired. Request a new one to continue."
+msgstr "This password reset link is invalid or has expired. Request a new one to continue."
+
+#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
+msgid "This preference is saved in this browser."
+msgstr "This preference is saved in this browser."
 
 #: src/features/projects/components/slug-input.tsx
 msgid "This subdomain is available!"
@@ -4310,6 +4581,10 @@ msgstr "Title Size"
 msgid "Top channels"
 msgstr "Top channels"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Top directories"
+msgstr "Top directories"
+
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Top pages"
 msgstr "Top pages"
@@ -4326,13 +4601,9 @@ msgstr "Total control over your design system. Tweak variables, fine-tune animat
 msgid "Total Visitors"
 msgstr "Total Visitors"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Track how your business is perceived by AI models and local directories."
-msgstr "Track how your business is perceived by AI models and local directories."
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Traditional Search & Maps"
-msgstr "Traditional Search & Maps"
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Tracks business visibility across AI tools and Google."
+msgstr "Tracks business visibility across AI tools and Google."
 
 #: src/features/analytics/components/device-panel.tsx
 msgid "Traffic by device"
@@ -4346,9 +4617,21 @@ msgstr "Transactions"
 msgid "Trusted by thousands of<0/>small businesses worldwide"
 msgstr "Trusted by thousands of<0/>small businesses worldwide"
 
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Try a broader search or choose another orientation."
+msgstr "Try a broader search or choose another orientation."
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Try again"
+msgstr "Try again"
+
 #: src/features/landing/components/sections/ai-seo-section.tsx
 msgid "Try AI SEO"
 msgstr "Try AI SEO"
+
+#: src/routes/_authenticated/project.$projectId/media.tsx
+msgid "Try an industry, service, mood, or color."
+msgstr "Try an industry, service, mood, or color."
 
 #. placeholder {0}: project.name
 #: src/features/settings/components/tabs/general-tab.tsx
@@ -4358,10 +4641,6 @@ msgstr "Type \"{0}\" to confirm."
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Typography"
 msgstr "Typography"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Unable to load project data."
-msgstr "Unable to load project data."
 
 #: src/features/crm/components/crm-screen.tsx
 msgid "Unassigned"
@@ -4386,6 +4665,14 @@ msgstr "Unique users"
 #: src/features/analytics/components/analytics-screen.tsx
 msgid "Unknown"
 msgstr "Unknown"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Unknown device"
+msgstr "Unknown device"
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Unknown platform"
+msgstr "Unknown platform"
 
 #: src/features/page-editor/components/section/section-preview-renderer.tsx
 msgid "Unknown section: {variantId}"
@@ -4443,6 +4730,10 @@ msgstr "Untitled form"
 #: src/features/page-editor/components/section/testimonials-content-editor.tsx
 msgid "Untitled testimonial"
 msgstr "Untitled testimonial"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Unverified"
+msgstr "Unverified"
 
 #: src/features/page-editor/components/publish-button.tsx
 msgid "Up to date"
@@ -4504,9 +4795,13 @@ msgstr "URL"
 msgid "URL Slug"
 msgstr "URL Slug"
 
-#: src/features/settings/components/tabs/profile-tab.tsx
-msgid "Use a strong password that you don't reuse elsewhere."
-msgstr "Use a strong password that you don't reuse elsewhere."
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Use a public image URL. Leave this empty to show your initials."
+msgstr "Use a public image URL. Leave this empty to show your initials."
+
+#: src/features/auth/components/reset-password-form.tsx
+msgid "Use at least 8 characters. Your existing sessions will be signed out."
+msgstr "Use at least 8 characters. Your existing sessions will be signed out."
 
 #: src/features/analytics/components/analytics-screen.tsx
 #: src/features/analytics/components/traffic-chart.tsx
@@ -4517,9 +4812,13 @@ msgstr "Users"
 msgid "Value"
 msgstr "Value"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Verifying your physical existence is the #1 way to improve AI visibility."
-msgstr "Verifying your physical existence is the #1 way to improve AI visibility."
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Verification email sent"
+msgstr "Verification email sent"
+
+#: src/features/account-settings/components/tabs/account-profile-tab.tsx
+msgid "Verified"
+msgstr "Verified"
 
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
 msgid "Video title"
@@ -4536,10 +4835,6 @@ msgstr "View All"
 #: src/features/landing/components/sections/core-features-section.tsx
 msgid "View all features"
 msgstr "View all features"
-
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "View Details"
-msgstr "View Details"
 
 #: src/features/blog/components/blog-overview.tsx
 msgid "View Live"
@@ -4565,9 +4860,9 @@ msgstr "Vimeo URL or ID"
 msgid "VIP member"
 msgstr "VIP member"
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Visibility Overview"
-msgstr "Visibility Overview"
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Visibility score"
+msgstr "Visibility score"
 
 #: src/routes/_authenticated/project.$projectId/index.tsx
 msgid "Visitors"
@@ -4598,13 +4893,29 @@ msgstr "Waiting for DNS check."
 msgid "Wall of love"
 msgstr "Wall of love"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Want to add a little more detail?"
+msgstr "Want to add a little more detail?"
+
 #: src/features/landing/components/sections/hero-section.tsx
 msgid "Watch demo"
 msgstr "Watch demo"
 
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "We couldn't create your site. Please try again."
+msgstr "We couldn't create your site. Please try again."
+
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "We couldn't load your active sessions."
+msgstr "We couldn't load your active sessions."
+
 #: src/features/landing/components/sections/coming-soon-section.tsx
 msgid "We're building the tools small businesses need most. From selling products to booking appointments, everything in one place."
 msgstr "We're building the tools small businesses need most. From selling products to booking appointments, everything in one place."
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "We're preparing your workspace and a starting page."
+msgstr "We're preparing your workspace and a starting page."
 
 #: src/features/landing/components/sections/pro-components-section.tsx
 msgid "Web ready"
@@ -4614,21 +4925,37 @@ msgstr "Web ready"
 msgid "Website builder"
 msgstr "Website builder"
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Website indexable"
+msgstr "Website indexable"
+
 #: src/features/auth/components/login-form.tsx
 msgid "Welcome back"
 msgstr "Welcome back"
 
 #: src/features/onboarding/components/onboarding-flow.tsx
-msgid "What is your monthly revenue? 💸"
-msgstr "What is your monthly revenue? 💸"
+msgid "What is your business called?"
+msgstr "What is your business called?"
 
 #: src/features/onboarding/components/onboarding-flow.tsx
-msgid "What type of business are you building? 🏗️"
-msgstr "What type of business are you building? 🏗️"
+msgid "What is your current monthly revenue?"
+msgstr "What is your current monthly revenue?"
 
 #: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Where is your business located? 📍"
-msgstr "Where is your business located? 📍"
+msgid "What makes your business useful or different?"
+msgstr "What makes your business useful or different?"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "What should your website help with?"
+msgstr "What should your website help with?"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "What type of business are you building?"
+msgstr "What type of business are you building?"
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Where do you work with customers?"
+msgstr "Where do you work with customers?"
 
 #: src/routes/_authenticated/project.$projectId/media.tsx
 msgid "Wide 16:9"
@@ -4641,10 +4968,6 @@ msgstr "Width"
 #: src/routes/_authenticated/project.$projectId.tsx
 msgid "Work in Progress"
 msgstr "Work in Progress"
-
-#: src/features/onboarding/components/onboarding-flow.tsx
-msgid "Workspace ready 🚀"
-msgstr "Workspace ready 🚀"
 
 #: src/features/landing/components/pro-components-bento.tsx
 msgid "Workspaces"
@@ -4666,13 +4989,29 @@ msgstr "Yearly"
 msgid "yet"
 msgstr "yet"
 
+#: src/features/account-settings/components/tabs/account-security-tab.tsx
+msgid "Your account email is unavailable"
+msgstr "Your account email is unavailable"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Your business appears in sample recommendations for “website help near me.”"
+msgstr "Your business appears in sample recommendations for “website help near me.”"
+
 #: src/features/landing/components/sections/hero-section.tsx
 msgid "Your business deserves<0/>a website that works."
 msgstr "Your business deserves<0/>a website that works."
 
-#: src/routes/_authenticated/project.$projectId/_discoverability.tsx
-msgid "Your combined presence score across LLMs and directories."
-msgstr "Your combined presence score across LLMs and directories."
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Your images have descriptive alternative text"
+msgstr "Your images have descriptive alternative text"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Your pages have unique and descriptive titles"
+msgstr "Your pages have unique and descriptive titles"
+
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Your pages use clear primary heading tags"
+msgstr "Your pages use clear primary heading tags"
 
 #: src/routes/refund-policy.tsx
 msgid "Your Refund Policy content goes here."
@@ -4686,9 +5025,17 @@ msgstr "Your site"
 msgid "Your site is live and accessible to the public."
 msgstr "Your site is live and accessible to the public."
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Your site is optimized for mobile screens"
+msgstr "Your site is optimized for mobile screens"
+
 #: src/features/settings/components/tabs/publishing-tab.tsx
 msgid "Your site is private. Only you can see it."
 msgstr "Your site is private. Only you can see it."
+
+#: src/features/onboarding/components/onboarding-flow.tsx
+msgid "Your site is ready to shape"
+msgstr "Your site is ready to shape"
 
 #: src/features/settings/components/tabs/domain-tab.tsx
 msgid "Your site will be available at:"
@@ -4707,6 +5054,10 @@ msgstr "Your subscription is now active."
 msgid "Your Terms of Service content goes here."
 msgstr "Your Terms of Service content goes here."
 
+#: src/features/discoverability/components/discoverability-screen.tsx
+msgid "Your website can be indexed by search engines like Google"
+msgstr "Your website can be indexed by search engines like Google"
+
 #: src/features/page-editor/components/atom/atom-editors/video-atom-editor.tsx
 msgid "YouTube URL or ID"
 msgstr "YouTube URL or ID"
@@ -4722,262 +5073,3 @@ msgstr "YouTube video"
 #: src/features/blog/components/rich-text-editor/blog-block-nodes.tsx
 msgid "YouTube video title"
 msgstr "YouTube video title"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "{browser} on {platform}"
-msgstr "{browser} on {platform}"
-
-#: src/features/account-settings/components/account-settings.tsx
-msgid "Account settings"
-msgstr "Account settings"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Active sessions"
-msgstr "Active sessions"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "All other sessions signed out"
-msgstr "All other sessions signed out"
-
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Back to login"
-msgstr "Back to login"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Browser"
-msgstr "Browser"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Changing your email requires confirmation from the new address."
-msgstr "Changing your email requires confirmation from the new address."
-
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Check your email"
-msgstr "Check your email"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Check your new email address to confirm the change"
-msgstr "Check your new email address to confirm the change"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Choose a new password"
-msgstr "Choose a new password"
-
-#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
-msgid "Choose how Klero works for you on this device."
-msgstr "Choose how Klero works for you on this device."
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Confirm new password"
-msgstr "Confirm new password"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Devices and browsers currently signed in to your account."
-msgstr "Devices and browsers currently signed in to your account."
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Enter a valid email address"
-msgstr "Enter a valid email address"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Enter a valid image URL"
-msgstr "Enter a valid image URL"
-
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Enter your account email and we'll send you a secure reset link."
-msgstr "Enter your account email and we'll send you a secure reset link."
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Failed to request email change"
-msgstr "Failed to request email change"
-
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Failed to send password reset email"
-msgstr "Failed to send password reset email"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Failed to send verification email"
-msgstr "Failed to send verification email"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "For your security, password changes are confirmed through your account email."
-msgstr "For your security, password changes are confirmed through your account email."
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Full name"
-msgstr "Full name"
-
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "If an account exists for {sentTo}, a secure password reset link is on its way."
-msgstr "If an account exists for {sentTo}, a secure password reset link is on its way."
-
-#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
-msgid "Interface language"
-msgstr "Interface language"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "IP unavailable"
-msgstr "IP unavailable"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Last active {lastActiveAt}"
-msgstr "Last active {lastActiveAt}"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Last active unknown"
-msgstr "Last active unknown"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Loading sessions..."
-msgstr "Loading sessions..."
-
-#: src/components/sidebar/user-menu.tsx
-msgid "Logging out..."
-msgstr "Logging out..."
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Manage the personal details used across your Klero account."
-msgstr "Manage the personal details used across your Klero account."
-
-#: src/components/sidebar/user-menu.tsx
-#: src/features/account-settings/components/account-settings.tsx
-msgid "My Account"
-msgstr "My Account"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "New password"
-msgstr "New password"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Password reset email sent"
-msgstr "Password reset email sent"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Password reset successfully. Please sign in again."
-msgstr "Password reset successfully. Please sign in again."
-
-#: src/features/account-settings/components/account-settings.tsx
-#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
-msgid "Preferences"
-msgstr "Preferences"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Profile image URL"
-msgstr "Profile image URL"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Protect your account and review where you are signed in."
-msgstr "Protect your account and review where you are signed in."
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Remove photo"
-msgstr "Remove photo"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Request a new link"
-msgstr "Request a new link"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Resend verification email"
-msgstr "Resend verification email"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Reset link unavailable"
-msgstr "Reset link unavailable"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Reset link will be sent to"
-msgstr "Reset link will be sent to"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Reset password"
-msgstr "Reset password"
-
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Reset your password"
-msgstr "Reset your password"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Resetting..."
-msgstr "Resetting..."
-
-#: src/features/account-settings/components/account-settings.tsx
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Security"
-msgstr "Security"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Send password reset email"
-msgstr "Send password reset email"
-
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Send reset link"
-msgstr "Send reset link"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-#: src/features/auth/components/request-password-reset-form.tsx
-msgid "Sending..."
-msgstr "Sending..."
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Session signed out"
-msgstr "Session signed out"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Sign out"
-msgstr "Sign out"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Sign out others"
-msgstr "Sign out others"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "This password reset link is invalid or expired"
-msgstr "This password reset link is invalid or expired"
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "This password reset link is invalid or has expired. Request a new one to continue."
-msgstr "This password reset link is invalid or has expired. Request a new one to continue."
-
-#: src/features/account-settings/components/tabs/account-preferences-tab.tsx
-msgid "This preference is saved in this browser."
-msgstr "This preference is saved in this browser."
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Unknown device"
-msgstr "Unknown device"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Unknown platform"
-msgstr "Unknown platform"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Unverified"
-msgstr "Unverified"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Use a public image URL. Leave this empty to show your initials."
-msgstr "Use a public image URL. Leave this empty to show your initials."
-
-#: src/features/auth/components/reset-password-form.tsx
-msgid "Use at least 8 characters. Your existing sessions will be signed out."
-msgstr "Use at least 8 characters. Your existing sessions will be signed out."
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Verification email sent"
-msgstr "Verification email sent"
-
-#: src/features/account-settings/components/tabs/account-profile-tab.tsx
-msgid "Verified"
-msgstr "Verified"
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "We couldn't load your active sessions."
-msgstr "We couldn't load your active sessions."
-
-#: src/features/account-settings/components/tabs/account-security-tab.tsx
-msgid "Your account email is unavailable"
-msgstr "Your account email is unavailable"

@@ -132,8 +132,5 @@ Use `turbo` filters to target specific packages or apps.
 - Update docs when behavior or scope changes.
 - **Always commit changes**; do not leave uncommitted work after meaningful updates.
 
-## 3. Cursor / Copilot Rules
-*(No specific Cursor or Copilot rules were found in `.cursor/rules/`, `.cursorrules`, or `.github/copilot-instructions.md`.)*
-
 ---
 *Updated by opencode on Wed Jan 07 2026; merged and deduplicated with `AGENTS copy.md`.*

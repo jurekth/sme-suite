@@ -20,7 +20,9 @@ import {
     ImagePlus,
     ExternalLink,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    Maximize2,
+    Minimize2
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -54,6 +56,7 @@ import { SiteWrapper } from '@/components/site-wrapper'
 import Loader from '@/components/loader'
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Trans, useLingui } from '@lingui/react/macro'
 
 export const Route = createFileRoute('/_authenticated/project/$projectId/media')({
@@ -207,7 +210,11 @@ function RouteComponent() {
                                 />
                             </div>
 
-                            <Button onClick={() => setIsFindMediaOpen(true)} variant="secondary" className="h-9 flex-1 sm:flex-none">
+                            <Button
+                                onClick={() => setIsFindMediaOpen((current) => !current)}
+                                variant={isFindMediaOpen ? "outline" : "secondary"}
+                                className="h-9 flex-1 sm:flex-none"
+                            >
                                 <ImagePlus className="mr-2 h-4 w-4" /> <Trans>Find Media</Trans>
                             </Button>
                             <Button onClick={() => setIsGenerateOpen(true)} variant="secondary" className="h-9 flex-1 sm:flex-none">
@@ -219,6 +226,12 @@ function RouteComponent() {
                         </div>
                     </div>
 
+                    {isFindMediaOpen && (
+                        <FindMediaPanel
+                            projectId={projectId as ProjectId}
+                            onClose={() => setIsFindMediaOpen(false)}
+                        />
+                    )}
 
                     {/* Loading State */}
                     {isInitialLoading && (
@@ -259,11 +272,6 @@ function RouteComponent() {
                 <GenerateImageDialog
                     open={isGenerateOpen}
                     onOpenChange={setIsGenerateOpen}
-                    projectId={projectId as ProjectId}
-                />
-                <FindMediaDialog
-                    open={isFindMediaOpen}
-                    onOpenChange={setIsFindMediaOpen}
                     projectId={projectId as ProjectId}
                 />
             </div>
@@ -496,6 +504,14 @@ interface PexelsSearchPhoto {
     }
 }
 
+interface PexelsSearchResult {
+    photos: PexelsSearchPhoto[]
+    page: number
+    perPage: number
+    totalResults: number
+    nextPage: string | null
+}
+
 type GeneratedImageAspectRatio =
     | '1:1'
     | '2:3'
@@ -527,10 +543,16 @@ function generateUUID() {
     return crypto.randomUUID();
 }
 
-function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
+function FindMediaPanel({ projectId, onClose }: { projectId: ProjectId; onClose: () => void }) {
     const [pexelsQuery, setPexelsQuery] = useState('')
     const [orientation, setOrientation] = useState<PexelsOrientation>('any')
+    const [isExpanded, setIsExpanded] = useState(false)
     const [page, setPage] = useState(1)
+    const [pendingPage, setPendingPage] = useState<number | null>(null)
+    const [lastSearchQuery, setLastSearchQuery] = useState('')
+    const [searchResult, setSearchResult] = useState<PexelsSearchResult | null>(null)
+    const [importingPhotoIds, setImportingPhotoIds] = useState<Set<number>>(() => new Set())
+    const [addedPhotoIds, setAddedPhotoIds] = useState<Set<number>>(() => new Set())
     const { t } = useLingui()
     const pexelsOrientationOptions: Array<{ value: PexelsOrientation; label: string }> = [
         { value: 'any', label: t`Any orientation` },
@@ -538,20 +560,45 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
         { value: 'portrait', label: t`Portrait` },
         { value: 'square', label: t`Square` },
     ]
+    const quickSearches = [
+        { label: t`Restaurants`, query: 'restaurant interior' },
+        { label: t`Salons`, query: 'beauty salon' },
+        { label: t`Auto Shop`, query: 'auto repair shop' },
+        { label: t`Law Firms`, query: 'modern law office' },
+        { label: t`Retail Stores`, query: 'retail store' },
+    ]
 
     const trimmedQuery = pexelsQuery.trim()
 
+    useEffect(() => {
+        if (!isExpanded) return
+
+        const previousOverflow = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+        return () => {
+            document.body.style.overflow = previousOverflow
+        }
+    }, [isExpanded])
+
     const searchMutation = useMutation({
-        mutationFn: (input: { page: number }) =>
+        mutationFn: (input: { query: string; orientation: PexelsOrientation; page: number }) =>
             orpc.media.searchPexelsImages.call({
                 projectId,
-                query: trimmedQuery,
-                orientation: orientation === 'any' ? undefined : orientation,
+                query: input.query,
+                orientation: input.orientation === 'any' ? undefined : input.orientation,
                 page: input.page,
                 perPage: PEXELS_PER_PAGE,
             }),
+        onSuccess: (result, input) => {
+            setSearchResult(result as PexelsSearchResult)
+            setPage(input.page)
+            setLastSearchQuery(input.query)
+        },
         onError: (error) => {
             toast.error(error.message)
+        },
+        onSettled: () => {
+            setPendingPage(null)
         },
     })
 
@@ -561,7 +608,11 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                 projectId,
                 photoId,
             }),
-        onSuccess: async () => {
+        onMutate: (photoId) => {
+            setImportingPhotoIds((current) => new Set(current).add(photoId))
+        },
+        onSuccess: async (_, photoId) => {
+            setAddedPhotoIds((current) => new Set(current).add(photoId))
             await Promise.all([
                 queryClient.invalidateQueries({
                     queryKey: orpc.media.getAll.key({ input: { projectId } }),
@@ -575,164 +626,315 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
         onError: (error) => {
             toast.error(error.message)
         },
+        onSettled: (_, __, photoId) => {
+            setImportingPhotoIds((current) => {
+                const next = new Set(current)
+                next.delete(photoId)
+                return next
+            })
+        },
     })
 
-    const runSearch = (nextPage = 1) => {
-        if (!trimmedQuery) return
-        setPage(nextPage)
-        searchMutation.mutate({ page: nextPage })
-    }
+    const runSearch = (
+        nextPage = 1,
+        nextOrientation = orientation,
+        nextQuery = trimmedQuery,
+    ) => {
+        const query = nextQuery.trim()
+        if (!query) return
 
-    const handleOpenChange = (nextOpen: boolean) => {
-        if (!nextOpen && !importMutation.isPending) {
-            setPexelsQuery('')
-            setOrientation('any')
-            setPage(1)
-            searchMutation.reset()
+        if (nextPage === 1) {
+            setSearchResult(null)
         }
-
-        onOpenChange(nextOpen)
+        setPendingPage(nextPage)
+        setLastSearchQuery(query)
+        searchMutation.mutate({ query, orientation: nextOrientation, page: nextPage })
     }
 
-    const photos = (searchMutation.data?.photos ?? []) as PexelsSearchPhoto[]
-    const totalPages = searchMutation.data
-        ? Math.max(1, Math.ceil(searchMutation.data.totalResults / searchMutation.data.perPage))
+    const clearSearch = () => {
+        setPexelsQuery('')
+        setLastSearchQuery('')
+        setSearchResult(null)
+        setPage(1)
+        setPendingPage(null)
+        searchMutation.reset()
+    }
+
+    const photos = searchResult?.photos ?? []
+    const totalPages = searchResult
+        ? Math.max(1, Math.ceil(searchResult.totalResults / searchResult.perPage))
         : 1
-    const importingPhotoId = importMutation.isPending ? importMutation.variables : null
+    const isInitialSearch = searchMutation.isPending && searchResult === null
+    const isChangingPage = searchMutation.isPending && searchResult !== null
 
     return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-[900px]">
-                <DialogHeader>
-                    <DialogTitle><Trans>Find Media</Trans></DialogTitle>
-                    <DialogDescription>
-                        <a
-                            href="https://www.pexels.com"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-primary hover:underline"
-                        >
-                            <Trans>Photos provided by Pexels</Trans>
-                            <ExternalLink className="h-3 w-3" />
-                        </a>
-                    </DialogDescription>
-                </DialogHeader>
-
-                <form
-                    className="flex flex-col gap-3 sm:flex-row"
-                    onSubmit={(event) => {
-                        event.preventDefault()
-                        runSearch(1)
-                    }}
-                >
-                    <div className="relative min-w-0 flex-1">
-                        <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            value={pexelsQuery}
-                            onChange={(event) => setPexelsQuery(event.target.value)}
-                            placeholder={t`Bakery, salon, repair shop...`}
-                            className="h-9 border-none bg-secondary pl-8 text-sm"
-                            disabled={searchMutation.isPending}
-                        />
+        <section
+            className={isExpanded
+                ? "fixed inset-0 z-500 flex h-dvh flex-col overflow-hidden bg-background"
+                : "relative flex flex-col overflow-hidden rounded-3xl border border-neutral-200 bg-background shadow-[0_8px_30px_rgba(15,23,42,0.05)]"
+            }
+        >
+                <header className="flex items-start justify-between gap-4 border-b px-5 py-5 sm:px-7">
+                    <div className="flex items-start gap-3">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-layer-2">
+                            <ImagePlus className="size-5 text-foreground" />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="text-base font-semibold"><Trans>Find Media</Trans></h2>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                <Trans>Search free stock photos and add them directly to your media library.</Trans>
+                            </p>
+                            <a
+                                href="https://www.pexels.com"
+                                target="_blank"
+                                rel="noreferrer"
+                                className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                            >
+                                <Trans>Photos provided by Pexels</Trans>
+                                <ExternalLink className="size-3" />
+                            </a>
+                        </div>
                     </div>
-
-                    <Select
-                        value={orientation}
-                        onValueChange={(value) => {
-                            setOrientation(value as PexelsOrientation)
-                            setPage(1)
-                        }}
-                        disabled={searchMutation.isPending}
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={onClose}
+                        disabled={importingPhotoIds.size > 0}
+                        aria-label={t`Close`}
                     >
-                        <SelectTrigger className="w-full sm:w-[170px]">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {pexelsOrientationOptions.map((option) => (
-                                <SelectItem key={option.value} value={option.value}>
-                                    {option.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-
-                    <Button type="submit" disabled={!trimmedQuery || searchMutation.isPending}>
-                        {searchMutation.isPending ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                            <Search className="h-4 w-4" />
-                        )}
-                        <Trans>Search</Trans>
+                        <X className="size-4" />
                     </Button>
-                </form>
+                </header>
 
-                <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-                    {searchMutation.isPending && photos.length === 0 ? (
-                        <div className="flex min-h-72 items-center justify-center">
-                            <Loader message={t`Searching Pexels...`} />
+                <div className="border-b bg-layer-1 px-5 py-4 sm:px-7">
+                    <form
+                        className="flex flex-col gap-2 sm:flex-row"
+                        onSubmit={(event) => {
+                            event.preventDefault()
+                            runSearch(1)
+                        }}
+                    >
+                        <div className="relative min-w-0 flex-1">
+                            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                value={pexelsQuery}
+                                onChange={(event) => {
+                                    setPexelsQuery(event.target.value)
+                                    if (searchMutation.isError) searchMutation.reset()
+                                }}
+                                placeholder={t`Bakery, salon, repair shop...`}
+                                className="h-11 rounded-xl border-neutral-200 bg-background pl-10 pr-10 text-sm shadow-sm"
+                                autoFocus
+                            />
+                            {pexelsQuery && (
+                                <button
+                                    type="button"
+                                    onClick={clearSearch}
+                                    className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-layer-2 hover:text-foreground"
+                                    aria-label={t`Clear search`}
+                                >
+                                    <X className="size-3.5" />
+                                </button>
+                            )}
                         </div>
-                    ) : photos.length > 0 ? (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {photos.map((photo) => (
-                                <div key={photo.id} className="overflow-hidden rounded-xl border bg-background">
-                                    <div className="aspect-[4/3] bg-muted">
-                                        <img
-                                            src={photo.src.medium}
-                                            alt={photo.alt ?? `Photo by ${photo.photographer}`}
-                                            className="h-full w-full object-cover"
-                                        />
-                                    </div>
-                                    <div className="space-y-3 p-3">
-                                        <div className="min-w-0 space-y-1">
-                                            <p className="truncate text-sm font-medium">
-                                                {photo.alt || <Trans>Pexels photo</Trans>}
-                                            </p>
-                                            <a
-                                                href={photo.photographerUrl}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                className="inline-flex max-w-full items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
-                                            >
-                                                <span className="truncate">{photo.photographer}</span>
-                                                <ExternalLink className="h-3 w-3 shrink-0" />
-                                            </a>
-                                        </div>
-                                        <div className="flex items-center gap-2">
-                                            <Button
-                                                size="sm"
-                                                className="flex-1"
-                                                onClick={() => importMutation.mutate(photo.id)}
-                                                disabled={importMutation.isPending}
-                                            >
-                                                {importingPhotoId === photo.id ? (
-                                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                                ) : (
-                                                    <ImagePlus className="h-4 w-4" />
-                                                )}
-                                                <Trans>Add</Trans>
-                                            </Button>
-                                            <Button variant="secondary" size="icon-sm" asChild>
-                                                <a href={photo.url} target="_blank" rel="noreferrer" aria-label="Open on Pexels">
-                                                    <ExternalLink className="h-4 w-4" />
-                                                </a>
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </div>
+                        <Select
+                            value={orientation}
+                            onValueChange={(value) => {
+                                const nextOrientation = value as PexelsOrientation
+                                setOrientation(nextOrientation)
+                                if (searchResult && trimmedQuery) {
+                                    runSearch(1, nextOrientation)
+                                }
+                            }}
+                            disabled={searchMutation.isPending}
+                        >
+                            <SelectTrigger className="h-11 w-full rounded-xl border-neutral-200 bg-background shadow-sm sm:w-[180px]">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {pexelsOrientationOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <Button type="submit" className="h-11 px-5" disabled={!trimmedQuery || searchMutation.isPending}>
+                            {searchMutation.isPending && pendingPage === 1 ? (
+                                <Loader2 className="size-4 animate-spin" />
+                            ) : (
+                                <Search className="size-4" />
+                            )}
+                            <Trans>Search</Trans>
+                        </Button>
+                    </form>
+
+                    {!searchResult && !searchMutation.isPending && (
+                        <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5">
+                            {quickSearches.map((suggestion) => (
+                                <button
+                                    key={suggestion.query}
+                                    type="button"
+                                    onClick={() => {
+                                        setPexelsQuery(suggestion.query)
+                                        runSearch(1, orientation, suggestion.query)
+                                    }}
+                                    className="shrink-0 rounded-full border border-neutral-200 bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-neutral-300 hover:bg-layer-2 hover:text-foreground"
+                                >
+                                    {suggestion.label}
+                                </button>
                             ))}
-                        </div>
-                    ) : (
-                        <div className="flex min-h-72 items-center justify-center text-center text-sm text-muted-foreground">
-                            <Trans>Search Pexels to find photos.</Trans>
                         </div>
                     )}
                 </div>
 
-                {searchMutation.data && (
-                    <div className="flex items-center justify-between gap-3 border-t pt-3">
+                <div className={isExpanded
+                    ? "relative min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7"
+                    : "relative px-5 py-5 sm:px-7"
+                }>
+                    {isInitialSearch ? (
+                        <div
+                            className={isExpanded
+                                ? "grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                                : "flex gap-4 overflow-hidden"
+                            }
+                            aria-label={t`Searching Pexels...`}
+                        >
+                            {Array.from({ length: isExpanded ? 12 : 5 }, (_, index) => (
+                                <div key={index} className={`${isExpanded ? '' : 'w-[260px] shrink-0'} overflow-hidden rounded-2xl border border-neutral-200 bg-background`}>
+                                    <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                                    <div className="space-y-2 p-3">
+                                        <Skeleton className="h-4 w-3/4" />
+                                        <Skeleton className="h-3 w-1/2" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : searchMutation.isError && !searchResult ? (
+                        <div className={`flex flex-col items-center justify-center px-6 text-center ${isExpanded ? 'min-h-full py-16' : 'min-h-52 py-8'}`}>
+                            <div className="flex size-12 items-center justify-center rounded-2xl bg-layer-2">
+                                <Search className="size-5 text-muted-foreground" />
+                            </div>
+                            <p className="mt-4 max-w-sm text-sm text-muted-foreground">{searchMutation.error.message}</p>
+                            <Button type="button" variant="secondary" size="sm" className="mt-4" onClick={() => runSearch(1)}>
+                                <Trans>Try again</Trans>
+                            </Button>
+                        </div>
+                    ) : photos.length > 0 ? (
+                        <>
+                            <div className="mb-4 flex items-center justify-between gap-4">
+                                <div className="min-w-0">
+                                    <p className="text-sm font-semibold">
+                                        {searchResult?.totalResults.toLocaleString()} <Trans>Images</Trans>
+                                    </p>
+                                    <p className="truncate text-xs text-muted-foreground">“{lastSearchQuery}”</p>
+                                </div>
+                                {isChangingPage && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                            </div>
+                            <div className={`${isExpanded
+                                ? 'grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                                : 'flex gap-4 overflow-x-auto pb-2'
+                            } transition-opacity ${isChangingPage ? 'pointer-events-none opacity-55' : ''}`}>
+                                {photos.map((photo) => {
+                                    const isImporting = importingPhotoIds.has(photo.id)
+                                    const isAdded = addedPhotoIds.has(photo.id)
+
+                                    return (
+                                        <article key={photo.id} className={`${isExpanded ? '' : 'w-[260px] shrink-0'} group overflow-hidden rounded-2xl border border-neutral-200 bg-background shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-shadow hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)]`}>
+                                            <div className="relative aspect-[4/3] overflow-hidden bg-layer-1">
+                                                <img
+                                                    src={photo.src.medium}
+                                                    alt={photo.alt ?? `Photo by ${photo.photographer}`}
+                                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                                                    loading="lazy"
+                                                />
+                                                <Button variant="overlay" size="icon-sm" className="absolute right-2.5 top-2.5 rounded-xl bg-white/90 shadow-sm backdrop-blur-sm" asChild>
+                                                    <a href={photo.url} target="_blank" rel="noreferrer" aria-label={t`Open on Pexels`}>
+                                                        <ExternalLink className="size-3.5" />
+                                                    </a>
+                                                </Button>
+                                            </div>
+                                            <div className="flex items-center gap-3 p-3">
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="truncate text-sm font-medium" title={photo.alt ?? undefined}>
+                                                        {photo.alt || <Trans>Pexels photo</Trans>}
+                                                    </p>
+                                                    <a
+                                                        href={photo.photographerUrl}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="block truncate text-xs text-muted-foreground transition-colors hover:text-foreground hover:underline"
+                                                    >
+                                                        {photo.photographer}
+                                                    </a>
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant={isAdded ? 'secondary' : 'default'}
+                                                    className="min-w-[82px]"
+                                                    onClick={() => importMutation.mutate(photo.id)}
+                                                    disabled={isImporting || isAdded}
+                                                >
+                                                    {isImporting ? (
+                                                        <Loader2 className="size-4 animate-spin" />
+                                                    ) : isAdded ? (
+                                                        <CheckCircle2 className="size-4 text-green-600" />
+                                                    ) : (
+                                                        <ImagePlus className="size-4" />
+                                                    )}
+                                                    {isAdded ? <Trans>Added</Trans> : <Trans>Add</Trans>}
+                                                </Button>
+                                            </div>
+                                        </article>
+                                    )
+                                })}
+                            </div>
+                        </>
+                    ) : searchResult ? (
+                        <div className={`flex flex-col items-center justify-center px-6 text-center ${isExpanded ? 'min-h-full py-16' : 'min-h-52 py-8'}`}>
+                            <div className="flex size-12 items-center justify-center rounded-2xl bg-layer-2">
+                                <Search className="size-5 text-muted-foreground" />
+                            </div>
+                            <p className="mt-4 text-sm font-medium"><Trans>No images found.</Trans></p>
+                            <p className="mt-1 max-w-sm text-xs text-muted-foreground"><Trans>Try a broader search or choose another orientation.</Trans></p>
+                        </div>
+                    ) : (
+                        <div className={`flex flex-col items-center justify-center px-6 text-center ${isExpanded ? 'min-h-full py-16' : 'min-h-52 py-8'}`}>
+                            <div className="flex size-14 items-center justify-center rounded-2xl bg-layer-2">
+                                <ImagePlus className="size-6 text-muted-foreground" />
+                            </div>
+                            <p className="mt-4 text-sm font-medium"><Trans>Search Pexels to find photos.</Trans></p>
+                            <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                                <Trans>Try an industry, service, mood, or color.</Trans>
+                            </p>
+                        </div>
+                    )}
+                </div>
+
+                <footer className="relative flex min-h-16 items-center justify-between gap-3 border-t bg-background px-5 py-3 sm:px-7">
+                    {searchResult ? (
                         <p className="text-xs text-muted-foreground">
                             <Trans>Page {page} of {totalPages}</Trans>
                         </p>
+                    ) : <span />}
+
+                    <Button
+                        type="button"
+                        variant="overlay"
+                        size="sm"
+                        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background shadow-[0_8px_24px_rgba(15,23,42,0.14)]"
+                        onClick={() => setIsExpanded((current) => !current)}
+                        aria-pressed={isExpanded}
+                    >
+                        {isExpanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+                        <span className="hidden sm:inline">
+                            {isExpanded ? <Trans>Collapse</Trans> : <Trans>Expand</Trans>}
+                        </span>
+                    </Button>
+
+                    {searchResult ? (
                         <div className="flex items-center gap-2">
                             <Button
                                 type="button"
@@ -741,24 +943,23 @@ function FindMediaDialog({ open, onOpenChange, projectId }: UploadDialogProps) {
                                 onClick={() => runSearch(page - 1)}
                                 disabled={page <= 1 || searchMutation.isPending}
                             >
-                                <ChevronLeft className="h-4 w-4" />
-                                <Trans>Previous</Trans>
+                                <ChevronLeft className="size-4" />
+                                <span className="hidden sm:inline"><Trans>Previous</Trans></span>
                             </Button>
                             <Button
                                 type="button"
                                 variant="secondary"
                                 size="sm"
                                 onClick={() => runSearch(page + 1)}
-                                disabled={!searchMutation.data.nextPage || searchMutation.isPending}
+                                disabled={!searchResult.nextPage || searchMutation.isPending}
                             >
-                                <Trans>Next</Trans>
-                                <ChevronRight className="h-4 w-4" />
+                                <span className="hidden sm:inline"><Trans>Next</Trans></span>
+                                <ChevronRight className="size-4" />
                             </Button>
                         </div>
-                    </div>
-                )}
-            </DialogContent>
-        </Dialog>
+                    ) : <span />}
+                </footer>
+        </section>
     )
 }
 

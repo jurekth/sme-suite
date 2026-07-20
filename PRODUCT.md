@@ -1,4 +1,4 @@
-# Product Scope: SME Suite Website Builder
+# Product Scope: Klero Website Builder
 
 ## Target Audience
 Small Business Owners who need a professional online presence but lack technical expertise or the budget for custom development.

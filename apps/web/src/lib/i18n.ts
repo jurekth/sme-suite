@@ -9,7 +9,7 @@ export const localeLabels: Record<Locale, string> = {
   de: "Deutsch",
 };
 
-const STORAGE_KEY = "seya.locale";
+const STORAGE_KEY = "klero.locale";
 
 export function isLocale(value: string | null): value is Locale {
   return value !== null && (locales as readonly string[]).includes(value);

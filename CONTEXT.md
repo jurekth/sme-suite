@@ -1,6 +1,6 @@
-# SME Suite Context
+# Klero Context
 
-Domain language for SME Suite, a website builder for small business owners. This file records product terms that should shape module names, seams, and tests.
+Domain language for Klero, a website builder for small business owners. This file records product terms that should shape module names, seams, and tests.
 
 ## Language
 
